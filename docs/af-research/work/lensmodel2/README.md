@@ -40,7 +40,7 @@ shots/ + *.png      对话框、镜头信息页、取景页、P 档截图
 ```bash
 cd ~/lensmodel2
 ./lm2_build.sh                                  # 产出 ~/lensmodel2/qemu-lens2
-QEMU=/home/yp/lensmodel2/qemu-lens2 ./lm2_run.sh t1 50 \
+QEMU=/home/<user>/lensmodel2/qemu-lens2 ./lm2_run.sh t1 50 \
   S5M2_LENS_GPIO=4 S5M2_LENS_RESP=1 S5M2_LENS_TRACE=1
 python3 ~/emufirst/setup_ui.py /tmp/qmp-lm2-t1.sock --screen-dir ~/lensmodel2/shots
 python3 qstate.py /tmp/qmp-lm2-t1.sock 0x116D02AD0 8

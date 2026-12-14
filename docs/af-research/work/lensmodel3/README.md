@@ -38,13 +38,13 @@ AF 没跑起来，但**"AF 任务没创建"这个前提被推翻**了：
 ```bash
 cd ~/lensmodel3 && ./lm3_build.sh
 cd ~/lensmodel2
-QEMU=/home/yp/lensmodel3/qemu-lens3 ./lm2_run.sh t1 120 \
+QEMU=/home/<user>/lensmodel3/qemu-lens3 ./lm2_run.sh t1 120 \
   S5M2_LENS_GPIO=4 S5M2_LENS_RESP=2 S5M2_LENS_TRACE=1
 python3 ~/emufirst/setup_ui.py /tmp/qmp-lm2-t1.sock --screen-dir ~/lensmodel2/shots
 python3 bpcnt.py <gdbport> 6 0x11DA79620 0x11CDAA450 0x11CDC3EF0 0x11CD75920
 ```
 
-喂帧：启动时加 `S5M2_PREVIEW_RGB=/home/yp/lensmodel3/bars.rgb`。
+喂帧：启动时加 `S5M2_PREVIEW_RGB=/home/<user>/lensmodel3/bars.rgb`。
 
 ## 合规
 

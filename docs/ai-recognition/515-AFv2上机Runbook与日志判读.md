@@ -11,7 +11,7 @@
 ## 0. 先看什么
 
 ```bash
-cd /Users/yp/Documents/lumix
+cd <workspace>
 source work/mac/env.sh
 
 # 0.1 只读状态

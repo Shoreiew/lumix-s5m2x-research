@@ -11,10 +11,14 @@
 >
 > **原文保留，以便追溯。**
 
+> ## ⚠️ 勘误（2026-12-12）—— §12.1「没有硬亲和性字段」是错的
+>
+> TCB `+0x148` 是 **CPU 亲和掩码**（bit0/1/2 = 物理 CPU0/1/2）：508 个应用任务中 242 个掩码 `0x1`、141 个 `0x2`、120 个 `0x4`、5 个 GPU 任务 `0x7`；TID1/2 也是 `0x7`。运行期 1456 个「核-当前任务」样本与掩码 **0 违背**。详见 [报告 577](577-线程任务绑核与CPU占用率-20261212.md)。
+
 
 > 属于 [236 总览](236-相机完整工作原理框架.md)。
 > **口径**：◆ = 模拟器 TCB dump / 本机静态可复核；◇ = 推断；○ = 未决。
-> **数据源**：`work\emuirq\tcb_table_frame2.csv`（508 行，模拟器 frame2 启动的完整 TCB 池）。
+> **数据源**：`work/emuirq/tcb_table_frame2.csv`（508 行，模拟器 frame2 启动的完整 TCB 池）。
 > **一句话**：RTOS 不是「60 个任务」，而是 **508 个 TCB 槽**；其中 **310 个是 `TSK####` 匿名任务**，**198 个是命名流水线任务**。所有 508 个任务的入口都在 `compress_pr` 里——RTOS 镜像只是内核 + BSP，业务应用整体是一个 34.48 MiB 的裸镜像。
 
 ---
@@ -132,6 +136,8 @@ TCB 池 PA   0x4_17D7D2B0
 | `+0x140` | 任务名 `char[8]` | `TSK1002` |
 
 ### 3.3 当前任务数组（◆ 215）
+
+> ⚠️ 2026-12-12 更正：本节地址 `0x4_17D2A638` 是 **next/scheduled（A）** 数组，不是 active/current；active/current 是 `0x4_17D295A0`（B）。本节下列“当前任务”表应读作“调度器 next 选择”，不是正在运行的任务。静态 Task/TCB/亲和掩码结论不受影响。详见 [580](580-camprof完整技术方案与可行性定稿-20261212.md) §③④、[579](579-camprof可行性复核与current-task修正-20261212.md)。
 
 ```
 PA 0x4_17D2A638，按 MPIDR affinity 索引（不是 QEMU CPU 编号）
@@ -907,7 +913,7 @@ PA 0x4_0FABDF48
 
 ### 10.3 这张表怎么用
 
-- **反查地址：** `python work\rtosobs\addr.py --find TSK1119`
+- **反查地址：** `python work/rtosobs/addr.py --find TSK1119`
 - **静态分析：** 从名字表反推对象 ID 范围、初始化顺序、模块归属；
 - **运行时：** 把 TCB/对象 CB 里的 8 字节名字与表对上，就知道「这个 CB 是谁」。
 
@@ -1014,12 +1020,12 @@ T-Kernel 1.00.01（CPU0–2，SMP）
 
 | 文件 | 内容 |
 |---|---|
-| `work\emuirq\tcb_table_frame2.csv` | 508 个 TCB 的完整表（index/va/name/tid/entry/pri/state/sp/ssz） |
-| `work\emuirq\parse_tcb_array.py` | TCB 解析器 |
-| `work\emuirq\rtos_tasks.py` | 读当前任务表（affinity → 名字/入口/优先级） |
-| `work\rtosobs\objname_registry.csv` | 1732 个对象名 |
-| `work\rtosobs\addr.py` | 地址换算 / 名字反查 |
-| `work\rtosobs\rtos_map.csv` | 39 段物理内存地图 |
+| `work/emuirq/tcb_table_frame2.csv` | 508 个 TCB 的完整表（index/va/name/tid/entry/pri/state/sp/ssz） |
+| `work/emuirq/parse_tcb_array.py` | TCB 解析器 |
+| `work/emuirq/rtos_tasks.py` | 读当前任务表（affinity → 名字/入口/优先级） |
+| `work/rtosobs/objname_registry.csv` | 1732 个对象名 |
+| `work/rtosobs/addr.py` | 地址换算 / 名字反查 |
+| `work/rtosobs/rtos_map.csv` | 39 段物理内存地图 |
 
 ## 附录 B · 关键地址
 

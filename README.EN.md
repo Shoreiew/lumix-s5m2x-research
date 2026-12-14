@@ -56,10 +56,10 @@ L4  fully decrypt the firmware                      ✅  offline; keys withheld 
 | Write primitives | ✅ two | arbitrary flash address (policy-gated) + settings partition (no gate) |
 | Read primitive | ◐ 4 bytes/read | `0x48`: arbitrary 64-bit physical address, ~512 B/s; 4 KiB / 4 sessions / ≈8 s gets the key |
 | Code execution on device | ◐ **DRAM only** | 373 runs a real shell auto-script + `wr` dump on hardware (212 B patch, one-shot, battery pull reverts); persistent execution still missing |
-| Emulator | ✅ past first screen | real S5M2X firmware 7/7 boots; 3/3 past the time-zone screen into live view; `uid=0` shell over UART `0xE700070` |
+| Emulator | ✅ first screen, live view, subsystems | home-grown QEMU `s5m2` model (9.2.4); boot chain / storage / USB / lens / audio / sensor / ICC lines closed and merged into one unified build; unified binary regresses 5 PASS / 0 FAIL / 1 SKIP; console is ttyUSI0 `0xE700010`, `uid=0` shell |
 | Recovery channel | ⚠️ **split** | still none for `compress_pr` / `loader1`; a factory `.upd` early-boot full-partition reflash channel can rescue Linux / rootfs / `program` bricks (`0x11D3BE710`, zero version threshold) |
 | Service mode / EL3 | ✅ verified | `0x9B`/`0x9C`/`0x5C` RAM access; **`0x48` 64-bit address read (4 B/read)**; EL3 stub entry `0x0820CC2C`; 55 MiB RTOS-state window mapped |
-| Reports | ✅ 178 public | 172 main series (126–286, 372–379, 442–454) + 1 tutorial (ram-patch-tutorial) + 6 af-research (000–004b); 1–125 are earlier internal records, not published |
+| Reports | ✅ 585 public | 579 main series (126–286, 372–379, 442–808) + 6 af-research (000–004b) + 1 tutorial (ram-patch-tutorial); 1–125 are earlier internal records, not published |
 
 ---
 
@@ -444,6 +444,41 @@ product DTS; the `pvc_mass_storage` gadget (PID `0x2834`) never matches the serv
 
 ---
 
+### 3.19 Batch 13 (2026-12-09 – 12-14): the 60p/FULL16:9 campaign, the USB-C debug console, and in-camera native AF
+
+- **USB-C debug console on hardware**: after flashing v9.3a (UPD `0x0361`) the camera enumerates as
+  `04da:2380` ("LUMIX S5M2X ACM debug"); opening `/dev/cu.usbmodem1102` gives a root shell (`id` -> `uid=0`).
+  This is the first usable console besides UART and the entry point for every later on-device experiment;
+  full failure-to-success post-mortem in 503 / 511 / 512. -> [docs/511](docs/511-真机USB-C调试控制台打通-20261209.md)
+- **Emulator: seven lines closed and one unified build**: boot chain (521), storage/SD (522), lens (523),
+  audio (524), sensor/3A (525), USB/dwc3 (520/526) and ICC (527) each closed; the unified model
+  (12,060 lines / 40 hunks) builds once and regresses **5 PASS / 0 FAIL / 1 SKIP**, with a pixel-identical
+  first screen; console confirmed at ttyUSI0 `0xE700010` (the old `0xE700070` is void).
+  -> [docs/530](docs/530-模拟器整体收束与回归-20261210.md), [docs/535](docs/535-模拟器统一构建与回归-20261210.md)
+- **60p / FULL16:9 PDAF campaign (534–808, ~360 reports)**: the earliest break is that the **video request
+  layer never asks for PAS/PDAF output** (534); CE is configured but no PD data appears (554); the real path
+  is the **w21 bypass** (559); the D1 registration-chain fix makes layer A fully correct for the first time
+  (572/601) but recording still corrupts the image; `T0[42]=10` is the error source (603); the fatal mechanism
+  is a mixed registered/computed tuple (788). Current state: **FULL16:9+PDAF is not end-to-end** — P6 alone
+  produces a FULL16:9 file with PD=0, P3 alone gives live view but recording corrupts, `eSM46->SDM24` fatals in
+  1 s; the last candidates are A9b/A10/A7. -> [docs/788](docs/788-FULL60PDAF全量总文档-20261214.md)
+- **Native ARRI LogC3 in firmware**: S1M2's "native ARRI" is one gamma set (set 11) plus two 208 B records,
+  and the curve is standard LogC3 EI800; S5M2X already has all required structures (gamma-set stride `0x48`,
+  nine V-Log record slots, TDL 17^3 table); what is missing is the data and the switch path.
+  -> [docs/544](docs/544-S5M2X固件原生ARRI-结构与补丁设计-20261211.md)
+- **camprof**: host CLI + emulator probe + optional read-only in-camera agent; the emulator B-address route
+  (`0x1_17D295A0`) closes for RTOS task observation, but exact per-task CPU time is not attainable under TCG.
+  -> [docs/580](docs/580-camprof完整技术方案与可行性定稿-20261212.md)
+- **In-camera native AF N1 / N1-B**: focus smoothing enters factory history and changes later scoring;
+  N1-O keeps factory history and smooths only the output (restores the factory score but changes the first
+  slot); N1-B inlines the subject-box mapping before the commit point and clamps inside the box, holding
+  60 points on the same counter-example, with a four-version diff and a 390-cell regression passing.
+  -> [docs/801](docs/801-S5M2X机内原生追焦研究-20261214.md)
+- **Rescue chain closed (this body)**: `loader1=s3` here; PLAY+half-press is a black-screen trap, so the rescue
+  chain is dead — no NAND writes without a programmer / second body. -> [docs/468](docs/468-救援链黑屏定位-20261209.md)
+
+---
+
 ## 4. Two write primitives
 
 | | **Primitive A — update container** | **Primitive B — config import** |
@@ -529,7 +564,7 @@ admission policies, transports and device-tree `status` strings — not in explo
 ├── delivery/
 │   └── 443-S5M2X_V27-20261207/   443 delivery package (238 files / ~30 MB): 48k-line full report, 8022-row master XLSX, 17-workflow map, QA/audit tables, register-page dumps
 ├── docs/
-│   ├── README.md             Chinese series index (twelve batches, 178 reports)
+│   ├── README.md             Chinese series index (thirteen batches, 585 reports)
 │   ├── INDEX.md              classified index: one-liners, key findings, sizes, evidence, status
 │   ├── UPDATE-CHECKLIST.md   the five steps every new report must go through
 │   ├── 127..173-*.md         batches 1–2 (44 Chinese reports)
@@ -543,7 +578,8 @@ admission policies, transports and device-tree `status` strings — not in explo
 │   ├── 372..379-*.md         batch 11 (7 Chinese reports; 374 stays local)
 │   ├── af-research/          full AF project: 000–004b + af-global/ (51 docs) + docs/ series + visual/tools/evidence
 │   ├── ai-recognition/       AI scene recognition 470–490 + bound volume + XLSX tables + HTML maps + sections/data/tools
-│   └── 517-外置AI识别-总方案.md  external-AI AF master plan (merges R14–R27 and af-global 12/32/33)
+│   ├── 517-外置AI识别-总方案.md  external-AI AF master plan (merges R14–R27 and af-global 12/32/33)
+│   └── 455..808-*.md         batch 13 (407 Chinese reports: rescue chain / USB-C console / emulator closure / 60p PDAF / native AF; duplicate numbers across workstreams)
 ├── images/
 │   ├── 166-s5m2-emulator-lcd.png     emulator first boot (960×640)
 │   ├── 181-SD卡为什么会卡.svg/.png    the SD-card "faster is slower" one-pager
@@ -626,6 +662,7 @@ lives in [docs/UPDATE-CHECKLIST.md](docs/UPDATE-CHECKLIST.md).
 | 2026-12-10 | 53 drifted reports backfilled | All 53 analysis reports newer than their docs copies re-synced and re-sanitised (drive paths, build accounts, external-study filenames, key paths, proxy exit IP); `docs/INDEX` sizes and totals recomputed; scan CLEAN, zero broken .md links. | `2796d7f` |
 | 2026-12-10 | af-research complete set + AI recognition | Published `af-research/af-global/` (51 framework docs), the AF doc series (14/16/18–27, 534/536), `af-research/visual/`, research notes, `ai-recognition/` 470–490 (incl. 589 KB bound volume, 5 XLSX, 4 HTML maps, sections/data/tools) `517-外置AI识别-总方案.md`, plus 127 text-only evidence files under `af-research/work/` (md/txt/csv, 1.6 MB); sanitised, zero broken links. | `a62fb45` |
 | 2026-12-10 | Publishing rule (no new reports) | Hard rule: every sync updates the README in the same commit (`publish.py log` helper; `status` warns when docs changed without README); checklist step 0 gains a README check. | `3ea50c9` |
+| 2026-12-14 | 455–808 (407) + 3 updates | **60p/FULL16:9 PDAF campaign** (534–808: earliest break, v7–v8 probes, registration-row / row-identity / fatal chains, P6/P2/P3 hardware runs, full dossier 788 and feasible path 796); **USB-C debug console on hardware** (511/512); **emulator seven lines and unified build** (519–527/530/535); **native ARRI LogC3** (543/544/591/592); camprof (578–581); **in-camera native AF N1/N1-B** (799–806); rescue-chain wrap-up (455–468). Published copies sanitised (home paths, drive paths, build accounts, external IDs); zero key material, zero broken `.md` links. Drift exemption: `analysis/README.md` / `analysis/INDEX.md` are local working indexes (same names, different files, not synced); `443` stays the trimmed public edition with the `delivery/` pointer. | `PENDING` |
 
 ---
 
