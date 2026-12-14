@@ -397,9 +397,11 @@ squashfs 解树、Capstone 反汇编、逐字节差分），辅以有限的**只
 > 450 的 MakerNote/CameraIFD 结案、452 的持久化方案，以及一份 RAM 插桩调试教程一起归档。
 > 原 452 勘误表改号为 **453**（452 保留给持久化方案），所有引用已同步。
 
-> **交付包**：443 的全量资料另打包在 [`../delivery/443-S5M2X_V27-20261207/`](../delivery/443-S5M2X_V27-20261207/)，
-> 238 文件 / 约 30 MB——含 4.8 万行完整版报告（2026-12-09 §117 运行期业务流程）、8022 行总表 xlsx、
-> 17 工作流交互图谱 HTML、QA/审计 CSV、13 版 eep 差分表，以及真机寄存器页 dump（每个 1 KiB）。
+> **交付包**：443 的全量资料另打包在 [`../delivery/443-S5M2X_V27-20261214/`](../delivery/443-S5M2X_V27-20261214/)，
+> **500 文件 / 约 47 MB**（2026-12-14 全量换代）——含 4.8 万行完整版报告（第 117/118 章）、
+> 总表 + 深挖增补 xlsx（20,883 行 canonical）、17+ 工作流交互图谱 HTML、QA/审计 CSV、
+> 13 版 eep 差分表、真机寄存器页 dump（每个 1 KiB）与 `36_全面深挖20261213/` 七域深挖。
+> 合规裁掉 3 个文件（EEPROM dump / 已打补丁固件包 / eep 参数块），清单见包内 `PUBLISH-NOTES.md`。
 
 | # | 报告 | 主题 |
 |---:|---|---|
@@ -934,6 +936,27 @@ squashfs 解树、Capstone 反汇编、逐字节差分），辅以有限的**只
 | [219-gpu-with.png](../images/219-gpu-with.png) | 有 GPU 时模拟器 UI 截图（960×640，25 色），配套报告 219 |
 | [219-gpu-without.png](../images/219-gpu-without.png) | 去掉 GPU 后模拟器 UI 截图（800×600，1 色），配套报告 219 |
 | [256-stock-loader1-menu.png](../images/256-stock-loader1-menu.png) | 原厂 Loader1 四核冷启动后进入相机菜单的截图（960×640，Image Quality 1 页），配套报告 256 |
+| [h1_h2_oversampling.gif](../visual/h1_h2_oversampling.gif) | H1/H2 超采样对比动画（2026-12-14 新增） |
+
+## 项目资料（projects/）
+
+2026-12-14 起，工作区里的项目级资料整理进 [`../projects/`](../projects/)（9 个项目 / 约 33 MB），
+与 `docs/` 的编号报告互为索引：
+
+| 目录 | 内容 |
+|---|---|
+| [`60pPDAF-handoff-20261210/`](../projects/60pPDAF-handoff-20261210/) | 60p(h1v3) PDAF 交接包：528–540 报告、`work/s9port/open` 全部 deep 逆向、v54–v71 探针、实验台账、mode7 补丁表 |
+| [`arrilogc3/`](../projects/arrilogc3/) | 原生 ARRI LogC3 / S1M2E 色彩链路：591–634 报告、DCTL、对齐脚本 |
+| [`handover/`](../projects/handover/) | 项目交接文档：全项目交接、H1/H2/H3 三线、60pPDAF 技术档案、真机测试 SOP |
+| [`oh-l2/`](../projects/oh-l2/) | OpenHarmony L2 显示/服务层移植研究（demo/reports/research/scripts） |
+| [`openharmony/`](../projects/openharmony/) | OpenHarmony 协议栈/总线原型、可行性分析、验收结果 |
+| [`camprof/`](../projects/camprof/) | camprof CPU/内存采样数据（577–583-data 的 JSONL/CSV/截图） |
+| [`win-service-handoff/`](../projects/win-service-handoff/) | Windows 服务模式只读工具链交接（探针、只读工具、驱动安装脚本、报告） |
+| [`v5-package-docs/`](../projects/v5-package-docs/) | S5M2 V5 打包分发文档（真机无签名刷写手册、optA 原理、脚本；不含固件） |
+| [`misc-learning/`](../projects/misc-learning/) | 额外学习文档（录制规格入口、救砖/SD 启动总报告、ARRI 安装指南、Wi-Fi 认证协议） |
+
+> 每个目录的 `PUBLISH-NOTES.md` 写明来源、脱敏项与未发布的二进制文件；总索引见
+> [`../projects/README.md`](../projects/README.md)。
 
 ## 未收录说明
 
@@ -995,6 +1018,9 @@ squashfs 解树、Capstone 反汇编、逐字节差分），辅以有限的**只
   `<emulator-host>` / `<user>` / `[REDACTED]`）；
 - **外部私有仓库的标识与路径**（报告 160 / 164 / 187 / 196 / 197 / 201 已泛化为"外部同机型研究"）；
 - **任何工具链本体**（报告 171 只记录编译器名称、版本与公开归档出处，不分发编译器文件）。
+- **项目资料（projects/）与 443 交付包（2026-12-14）**：文本类统一脱敏（本机盘符、服务器家目录、构建机用户名、
+  外部来源标识、公网地址）；**不发布** EEPROM dump、已打补丁固件包、固件组件本体（OH-L2 的 compress_pr、
+  V5 的两个 179 MB 固件包）、第三方工具本体（zadig.exe）与公开密钥材料；各项目 `PUBLISH-NOTES.md` 列明。
 - **本批（455–808）新增脱敏**：服务器家目录 `/home/yp` → `/home/<user>`，Mac 工作区 `/Users/yp/...` → `<workspace>` / `<home>`，
   外部标识 → `<external>`，私有仓库名 → “外部同机型研究”，构建机用户名 → `<build-user>`；密钥本体 0 命中、公网 IPv4 0、
   相机序列号 0、服务器凭据 0；指向未发布本地文件的链接统一降级为纯文本，`.md` 断链 0。

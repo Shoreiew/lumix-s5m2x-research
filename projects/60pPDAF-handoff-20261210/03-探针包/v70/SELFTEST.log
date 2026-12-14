@@ -1,0 +1,135 @@
+# v7.0 SELFTEST  2026-12-10 19:34:40 CST
+# 环境：纯离线（未连相机/USB/模拟器），unicorn 2.1.4 capstone 5.0.7
+
+===== 1) build_v70.py =====
+=== v7.0 build OK ===
+  cave_merged file 0x1c00 len 404B <= 0x1c0（H1 156B @0x11ca37c00 / H2 112B @0x11ca37ca0 / H3 132B @0x11ca37d10；pad 4/0）
+  H1 hook 0xceee80: ff0318d1 -> 604bcc17  (b -> 0x11ca37c00)
+  H2 hook 0x8cb1b0: 78021214 -> bcdadc17  (b -> 0x11ca37ca0)
+  H3 hook 0x89b050: 020080d2 -> 309bdd17  (b -> 0x11ca37d10)
+  NEW=416B descs=4 NEW sha=b40dd94f1e61a53f
+  DESC=007ca31c040000009401000000000000804e721d040000000400000094010000b011301d04000000040000009801000050102d1d04000000040000009c010000
+  WIN0 0x4_10000000..0x4_30000000 / WIN1 0x4_1A000000..0x4_1A004000 / MB_FLAGS=1
+  读窗 洞 PA 0x41a000000 + 0x2000..0x2320
+  H1 adrp 洞页+事件页；H2/H3 洞页；每 cave dc/dsb = 5/1, 3/1, 5/1
+
+===== 2) unicorn_test.py =====
+=== v7.0 unicorn_test（Unicorn 2.1.4）===
+
+=== A) 包级 ===
+  [PASS] A1 desc 数 = 4（cave 合并为 1 + 3 hook；<=8 引擎上限）  (4)
+  [PASS] A2 NEW = 416B <= 0x400 且 == len(cave)+12  (416)
+  [PASS] A3 MB_FLAGS = 1（代码补丁 → IC IALLUIS）
+  [PASS] A4 窗0 = 0x4_10000000..0x4_30000000  (['0x410000000', '0x430000000'])
+  [PASS] A5 窗1(洞) = 0x4_1A000000..0x4_1A004000  (['0x41a000000', '0x41a004000'])
+  [PASS] A6 desc 顺序 = cave_merged / hook_statpas / hook_fill_thunk / hook_g2_entry  (['cave_merged', 'hook_statpas', 'hook_fill_thunk', 'hook_g2_entry'])
+  [PASS] A7 desc src_off = 0 / 404 / 408 / 412，len = 404/4/4/4
+  [PASS] A8 所有 dst PA 在窗0 内且 PA = VA + 0x3_00000000
+  [PASS] A9 cave file = 0x1C00，镜像 0x1C00..0x1DC0 stock 全零（避开 v6.3 0x1B80 / v5.2 0x1EDC）
+  [PASS] A10 cave 总长 404B <= 0x1C0；三段 16B 对齐、不重叠
+  [PASS] A11 cave bin sha256 == json
+  [PASS] A12 三 hook 原字 == 镜像（sub sp / b 0xD4BB90 / mov x2,#0）
+  [PASS] A13 三 hook 新 b 目标 = cave1/cave2/cave3 VA
+  [PASS] A14 三 hook 原 next 字 == 镜像（H1 stp / H2 fill 实现首字 / H3 add x3,x1,x2）
+  [PASS] A15 cave1 尾 = 重放 sub sp,sp,#0x600 + b 原 next
+  [PASS] A16 cave2 尾 = b 原分支目标 0xD4BB90（无指令重放）
+  [PASS] A17 cave3 尾 = 重放 mov x2,#0 + b 原 next
+  [PASS] A18 adrp：cave1 = 洞页+事件页（x16/x17）；cave2/cave3 = 洞页（x16）
+  [PASS] A19 三 cave 均无栈帧访问（mem_bases 不含 sp）
+  [PASS] A20 三 cave 均 dc civac>=3 且 dsb ish>=1
+  [PASS] A21 写面基址 ⊆ {x16,x13}（构建期审计 store_bases）
+  [PASS] A22 json 洞 read_range=[0x2000,0x2320] / write_span=[0x2000,0x2310]
+  [PASS] A23 json 洞布局 21 项（H1 9 + H2 5 + H3 7）  (21)
+  [PASS] A24 事件 A6658：VA 0x1_160B6658 / PA = VA + 0x3_00000000 / H1 直采（不 hook）
+  [PASS] A25 H1 LR 期望 = {0xDD0110, 0xDDF8F4}（call-site +4）；H2/H3 LR 期望已记录
+  [PASS] A26 H3 寄存器语义 json 说明：x1=ctx、u8[x1+0x3C]（含函数体 ldrb 依据）
+
+=== B) H1：Isp_common_StatPas 入口（magic 0xE1E1） ===
+  [PASS] B1 PC = 原 next 0x11d724e84  (0x11d724e84)
+  [PASS] B2 SP = SP0 - 0x600（重放 StatPas prologue）  (0x17f007a00)
+  [PASS] B3 x0(ctx)/x1/x30(LR) 保持（采集后未破坏）
+  [PASS] B4 H1 magic=0xE1E1 / count=1 / idx=1
+  [PASS] B5 槽1 x0(ctx)/LR = 现场值
+  [PASS] B6 槽1 u32[ctx+8] = 0x11223344（PD 帧号）  (0x11223344)
+  [PASS] B7 槽1 u32[ctx+0xAEAC] = 0x55667788（PD 主数据哨兵）  (0x55667788)
+  [PASS] B8 槽1 u32[ctx+0x318] = 0x99AABBCC  (0x99aabbcc)
+  [PASS] B9 槽1 u32[VA 0x1_160B6658] 事件 = 0x00000002（H1 直采，不 hook）  (0x2)
+  [PASS] B10 H1 不写 H2 区（0x2120..0x21B0）与 H3 区（0x2200..0x2320）
+  [PASS] B11 H1 不写洞 0x2000 之前 / 0x2320 之后
+  [PASS] B12 连跑 9 次：count=9 / idx=1（count 先 ++ 再 &7）
+  [PASS] B13 8 槽 x0 轮转正确（槽 s = 最后一次 k&7==s 的 x0）
+  [PASS] B14 9 次后 H2/H3 区仍全零
+  [PASS] B15 段外坏 ctx x0（0 / 0xDEADBEEF / 0x4_… / 0x2_…）不 fault、不 deref，仅 x0/LR 落盘
+  [PASS] B16 边界：x0=0x1_2FFF…（0x1 段内但未映射）仍 deref → fault；范围检查=段级，与原函数 deref ctx 同风险（json 已注明）
+
+=== C) H2：fill thunk 0x8CB1B0（magic 0xE2E2） ===
+  [PASS] C1 PC = fill 实现 0x11d781b90（原 b 目标）  (0x11d781b90)
+  [PASS] C2 H2 magic=0xE2E2 / count=1 / idx=1
+  [PASS] C3 LR ring 槽1 = 视频 LR 0x11d2d4930（call-site 0x89E92C）
+  [PASS] C4 LR 直方图 bin((LR>>4)&0xF = 0x3) = 1（视频类）
+  [PASS] C5 x0/x1/x30 保持（无 deref、无重放指令）
+  [PASS] C6 H2 不写 H1 区（0x2000..0x2120）与 H3 区（0x2200..0x2320）
+  [PASS] C7 静照 LR 0x11d2ea984 → bin 0x8 计数=1；视频 bin 仍 0（两类可区分）
+  [PASS] C8 连跑 9 次：count=9 / idx=1
+  [PASS] C9 8 槽 LR ring 全 = 视频 LR
+  [PASS] C10 hist 视频 bin 累计 = 9
+  [PASS] C11 重入 9 次后 H1/H3 区仍全零
+
+=== D) H3：G2 入口 0x89B050（magic 0xE3E3） ===
+  [PASS] D1 PC = 原 next 0x11d2d1054  (0x11d2d1054)
+  [PASS] D2 x2 = 0（重放 mov x2,#0）/ x0/x1/x30 保持
+  [PASS] D3 H3 magic=0xE3E3 / count=1 / idx=1
+  [PASS] D4 槽1 LR/x0(desc)/x1(ctx) = 现场值
+  [PASS] D5 槽1 ctx 标志 u32[[ctx+0x3C]..+0x3F] = 0x04030201（低字节=u8[x1+0x3C]=1）  (0x4030201)
+  [PASS] D6 H3 不写 H1 区（0x2000..0x2120）与 H2 区（0x2120..0x21B0）
+  [PASS] D7 连跑 9 次：count=9 / idx=1（count 先 ++ 再 &7）
+  [PASS] D8 8 槽 x1/LR 轮转正确
+  [PASS] D9 H1/H2 区在 H3 连跑后仍全零
+  [PASS] D10 段外坏 x1（0 / 0xDEADBEEF / 0x4_… / 0x2_…）不 fault、不取标志，仅 LR/x0/x1 落盘
+  [PASS] D11 边界：x1=0x1_2FFF…（0x1 段内但未映射）仍 deref → fault；范围检查=段级，与原函数 ldrb [x1+0x3C] 同风险
+
+=== E) 集成：三 cave 共洞互不污染 ===
+  [PASS] E1 三个 magic/count 同时正确（0xE1E1/1、0xE2E2/1、0xE3E3/1）
+  [PASS] E2 H1 槽值未被 H2/H3 覆盖（槽1 x0/ctx+8 仍正确）
+  [PASS] E3 H2 LR ring / H3 槽值未被 H1 覆盖
+  [PASS] E4 全洞只有 0x2000..0x2310 被写（<0x2000 与 >=0x2320 全零）
+  [PASS] E5 洞内 0x2310..0x2320（H3 槽 7 之后）全零（写面未越界）
+  [PASS] E6 三 cave 代码来自同一 cave_merged.bin 且 VA 连续映射
+
+=== 结果：PASS 70 / FAIL 0 ===
+ALL PASS
+
+===== 3) read_v70.py --self-test =====
+=== read_v70 self-test（离线，不连相机）===
+  [PASS] 1 30p 场景（计数>0 + ctx+8 非0）⇒ CONTROL_CHAIN_ALIVE
+  [PASS] 2 60p 场景（计数>0 + ctx+8 全0）⇒ TARGET_CE_ONLY
+  [PASS] 3 三站点 0 ⇒ TARGET_DEAD
+  [PASS] 4 只有 H1 ⇒ TARGET_PARTIAL
+  [PASS] 5 magic 缺 ⇒ PROBE_BLIND（不得判读）
+  [PASS] 6 H2 LR 分布含视频类且计数=3
+  [PASS] 7 H3 LR 分布含视频类
+  [PASS] 8 H1 LR 身份 = callerA(0xDD010C)
+  [PASS] 9 ctx 不同值 / ctx+8 值分布（2 值）/ AEAC 哨兵 / 事件 bit1
+  [PASS] 10 H2 hist bin3 = 1（视频 LR (>>4)&0xF=3）
+  [PASS] 11 compare：正对照活 + 60p CE_ONLY ⇒ B4_CE_WRITES_NO_PD_DATA
+  [PASS] 12 compare：正对照死 ⇒ PROBE_BLIND_CONTROL_BROKEN（本轮作废）
+  [PASS] 13 compare：正对照活 + 60p 死 ⇒ TARGET_UPSTREAM_DEAD
+  [PASS] 14 json 判读码齐全（CONTROL_CHAIN_ALIVE / TARGET_CE_ONLY / TARGET_DEAD / 对比说明）
+  [PASS] 15 读窗 = 0x2000..0x2320（0x320B），H1/H2/H3 区不重叠
+  [PASS] 16 used_slots 0/1/7/8/9
+
+=== self-test：PASS 16 / FAIL 0 ===
+
+===== 4) stage_v70.py --plan-only =====
+=== v7.0 staging 计划（4 desc / FLAGS=1 / ARM）===
+  [0] cave_merged      dst PA 0x41ca37c00 len  404 src_off    0  live ∈ {stock 全零, 本包 cave_merged.bin}
+  [1] hook_statpas     dst PA 0x41d724e80 len    4 src_off  404  live ∈ {stock ff 03 18 d1, 本包 b}
+  [2] hook_fill_thunk  dst PA 0x41d3011b0 len    4 src_off  408  live ∈ {stock 78 02 12 14, 本包 b}
+  [3] hook_g2_entry    dst PA 0x41d2d1050 len    4 src_off  412  live ∈ {stock 02 00 80 d2, 本包 b}
+  NEW=416B  DESC=007ca31c040000009401000000000000804e721d040000000400000094010000b011301d04000000040000009801000050102d1d04000000040000009c010000
+  窗0 0x410000000..0x430000000；窗1(洞) 0x41a000000..0x41a004000；MB_FLAGS=1
+  cave 合并 = H1 StatPas(156B) + H2 fill thunk(112B) + H3 G2(132B)，file 0x1C00 共 404B
+  上机顺序：装桩 PASS → stage+ARM → 同 boot 触发写桩 → 读 DONE
+            → 电源周期 → stock 30p 录 ≥30s → 电源周期 → 服务模式 read --label stock30
+            → 再 60p（h1v3）一轮 → read --label target60 → --compare 两份 json
+（--plan-only：未连接相机，零写入）

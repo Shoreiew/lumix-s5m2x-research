@@ -1,0 +1,484 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "camprof JSONL v1",
+  "description": "One JSON object per line. All timestamps are Linux CLOCK_MONOTONIC nanoseconds; wall time only in meta/event.",
+  "type": "object",
+  "required": [
+    "v",
+    "type",
+    "mono_ns"
+  ],
+  "properties": {
+    "v": {
+      "const": 1
+    },
+    "type": {
+      "enum": [
+        "meta",
+        "linux_cpu",
+        "linux_mem",
+        "linux_proc",
+        "rtos_core",
+        "rtos_task",
+        "rtos_mem",
+        "event",
+        "heartbeat",
+        "error",
+        "linux_thread"
+      ]
+    },
+    "mono_ns": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "seq": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "wall": {
+      "type": "string"
+    },
+    "session": {
+      "type": "string"
+    },
+    "scenario": {
+      "type": "string"
+    },
+    "source": {
+      "enum": [
+        "host",
+        "linux",
+        "rtos",
+        "emulator"
+      ]
+    },
+    "note": {
+      "type": "string"
+    }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "type": {
+          "const": "meta"
+        },
+        "camera": {
+          "type": "string"
+        },
+        "fw": {
+          "type": "string"
+        },
+        "boot_id": {
+          "type": "string"
+        },
+        "kernel": {
+          "type": "string"
+        },
+        "rtos": {
+          "type": "string"
+        },
+        "sample_hz": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "mode": {
+          "enum": [
+            "emulator",
+            "camera"
+          ]
+        },
+        "agent": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "camera",
+        "fw",
+        "sample_hz",
+        "mode"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "linux_cpu"
+        },
+        "cpu": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "user": {
+          "type": "integer"
+        },
+        "nice": {
+          "type": "integer"
+        },
+        "system": {
+          "type": "integer"
+        },
+        "idle": {
+          "type": "integer"
+        },
+        "iowait": {
+          "type": "integer"
+        },
+        "irq": {
+          "type": "integer"
+        },
+        "softirq": {
+          "type": "integer"
+        },
+        "steal": {
+          "type": "integer"
+        },
+        "busy_pct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "type",
+        "cpu",
+        "busy_pct"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "linux_mem"
+        },
+        "mem_total_kb": {
+          "type": "integer"
+        },
+        "mem_available_kb": {
+          "type": "integer"
+        },
+        "anon_kb": {
+          "type": "integer"
+        },
+        "slab_kb": {
+          "type": "integer"
+        },
+        "cma_free_kb": {
+          "type": "integer"
+        },
+        "swap_used_kb": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "type",
+        "mem_total_kb",
+        "mem_available_kb"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "linux_proc"
+        },
+        "pid": {
+          "type": "integer"
+        },
+        "comm": {
+          "type": "string"
+        },
+        "threads": {
+          "type": "integer"
+        },
+        "cpu_pct": {
+          "type": "number"
+        },
+        "rss_kb": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "type",
+        "pid",
+        "comm"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "rtos_core"
+        },
+        "core": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2
+        },
+        "method": {
+          "enum": [
+            "task",
+            "pc",
+            "task_sample",
+            "switch_hook"
+          ]
+        },
+        "samples": {
+          "type": "integer"
+        },
+        "idle": {
+          "type": "integer"
+        },
+        "busy": {
+          "type": "integer"
+        },
+        "unknown": {
+          "type": "integer"
+        },
+        "busy_pct": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "switches": {
+          "type": "integer"
+        },
+        "top": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "tid": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "samples": {
+                "type": "integer"
+              },
+              "insns": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "tid",
+              "name"
+            ]
+          }
+        },
+        "runtime_insns": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "type",
+        "core",
+        "method",
+        "busy_pct"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "rtos_task"
+        },
+        "tid": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "pri": {
+          "type": "integer"
+        },
+        "core": {
+          "type": "integer"
+        },
+        "mask": {
+          "type": "integer"
+        },
+        "cpu_pct_est": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "stack_used_max": {
+          "type": "integer"
+        },
+        "stack_size": {
+          "type": "integer"
+        },
+        "state": {
+          "type": "string"
+        },
+        "cpu_pct_exact": {
+          "type": "number"
+        },
+        "runtime_ms": {
+          "type": "number"
+        },
+        "switches": {
+          "type": "integer"
+        },
+        "runtime_insns": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "type",
+        "tid",
+        "name",
+        "core"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "rtos_mem"
+        },
+        "stack_total_kb": {
+          "type": "integer"
+        },
+        "stack_used_kb": {
+          "type": "integer"
+        },
+        "stack_high_water_kb": {
+          "type": "integer"
+        },
+        "heap_free_kb": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "video_ring_used_kb": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "stack_total_kb",
+        "stack_used_kb"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "event"
+        },
+        "scenario": {
+          "type": "string"
+        },
+        "source": {
+          "enum": [
+            "host",
+            "linux",
+            "rtos",
+            "emulator"
+          ]
+        }
+      },
+      "required": [
+        "type",
+        "scenario"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "heartbeat"
+        },
+        "linux_ok": {
+          "type": "boolean"
+        },
+        "rtos_ok": {
+          "type": "boolean"
+        },
+        "sample_lag_ms": {
+          "type": "integer"
+        },
+        "dropped": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "type",
+        "linux_ok",
+        "rtos_ok"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "error"
+        },
+        "where": {
+          "type": "string"
+        },
+        "errno": {
+          "type": "integer"
+        },
+        "note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "where"
+      ]
+    },
+    {
+      "properties": {
+        "type": {
+          "const": "linux_thread"
+        },
+        "pid": {
+          "type": "integer"
+        },
+        "tid": {
+          "type": "integer"
+        },
+        "comm": {
+          "type": "string"
+        },
+        "runtime_ms": {
+          "type": "number"
+        },
+        "nr_switches": {
+          "type": "integer"
+        },
+        "nr_voluntary": {
+          "type": "integer"
+        },
+        "nr_involuntary": {
+          "type": "integer"
+        },
+        "migrations": {
+          "type": "integer"
+        },
+        "prio": {
+          "type": "integer"
+        },
+        "policy": {
+          "type": "integer"
+        },
+        "cpu_pct_exact": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        }
+      },
+      "required": [
+        "type",
+        "pid",
+        "tid",
+        "comm",
+        "runtime_ms",
+        "cpu_pct_exact"
+      ]
+    }
+  ]
+}

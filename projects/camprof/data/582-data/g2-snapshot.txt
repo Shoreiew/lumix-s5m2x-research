@@ -1,0 +1,34 @@
+===BEGIN===
+DBGALIVE 08:18:00
+===ENV===
+Linux mlbel 4.19.124 #1 SMP Thu Jan 22 11:40:11 JST 2026 aarch64 GNU/Linux
+Linux version 4.19.124 (v10.<build-user>@v10linux005) (gcc version 7.5.0 (Linaro GCC 7.5-2019.12)) #1 SMP Thu Jan 22 11:40:11 JST 2026
+# CONFIG_RANDOMIZE_BASE is not set
+CONFIG_DEVMEM=y
+# CONFIG_STRICT_DEVMEM is not set
+===MEM===
+MemTotal:         134468 kB
+MemFree:           61000 kB
+MemAvailable:      86444 kB
+CmaFree:           16088 kB
+tmpfs on /tmp type tmpfs (rw,relatime)
+===B===
+Read at address  0x417D295A0 (0x7f8ec305a0): 0x0000000117D87AB0
+Read at address  0x417D295A8 (0x7f87f7f5a8): 0x0000000117D87C00
+Read at address  0x417D295B0 (0x7faca6d5b0): 0x0000000117D9D7D0
+===A===
+Read at address  0x417D2A638 (0x7f83f09638): 0x0000000117D87AB0
+Read at address  0x417D2A640 (0x7f8c320640): 0x0000000117D87C00
+Read at address  0x417D2A648 (0x7f94ad4648): 0x0000000117D9D7D0
+===TCB===
+Read at address  0x417D87AC0 (0x7fbad88ac0): 0xFFFFFFFF01000083
+Read at address  0x417D87BF0 (0x7f9dcb0bf0): 0x00323030314B5354
+Read at address  0x417D87BF8 (0x7f8ccdfbf8): 0x0000000000000001
+Read at address  0x417D87C10 (0x7f90586c10): 0xFFFFFFFF01000084
+Read at address  0x417D87D40 (0x7fa5e9cd40): 0x00333030324B5354
+Read at address  0x417D87D48 (0x7fa260fd48): 0x0000000000000002
+Read at address  0x417D9D7E0 (0x7f87f787e0): 0xFFFFFFFF0100018D
+Read at address  0x417D9D910 (0x7f9ca76910): 0x00383632344B5354
+Read at address  0x417D9D918 (0x7f887cb918): 0x0000000000000004
+===END===
+

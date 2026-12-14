@@ -1,0 +1,10 @@
+{"v": 2, "type": "event", "mono_ns": 266694420723174, "scenario": "menu_idle", "source": "host", "note": "wizard_timezone_open"}
+{"v": 2, "type": "event", "mono_ns": 266695423050851, "scenario": "menu_idle", "source": "host", "note": "wizard_timezone_select"}
+{"v": 2, "type": "event", "mono_ns": 266696425563791, "scenario": "menu_idle", "source": "host", "note": "wizard_clock_open"}
+{"v": 2, "type": "event", "mono_ns": 266697428035866, "scenario": "menu_idle", "source": "host", "note": "wizard_clock_change_hour"}
+{"v": 2, "type": "event", "mono_ns": 266698430613572, "scenario": "menu_idle", "source": "host", "note": "wizard_clock_set"}
+{"v": 2, "type": "event", "mono_ns": 266700433253459, "scenario": "menu_idle", "source": "host", "note": "wizard_clock_confirm"}
+{"v": 2, "type": "event", "mono_ns": 266702435848061, "scenario": "menu_idle", "source": "host", "note": "wizard_lens_no"}
+{"v": 2, "type": "event", "mono_ns": 266705448726341, "scenario": "menu_idle", "source": "host", "note": "scenario_start"}
+{"v": 2, "type": "event", "mono_ns": 266705448743462, "scenario": "menu_idle", "source": "host", "note": "open_menu ret tap"}
+{"v": 2, "type": "event", "mono_ns": 266719527787981, "scenario": "menu_idle", "source": "host", "note": "scenario_end"}

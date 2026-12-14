@@ -1,0 +1,518 @@
+{
+ "version": "v6.3",
+ "name": "End 读取前重填 PAS 描述符（适配 v6.x 洞环境）",
+ "date": "2026-12-10",
+ "offline": true,
+ "note": "纯离线构建：只读 work/compress_pr_app.bin 与 v59 已验证 cave 二进制；未连相机/未碰 USB/未跑 gate",
+ "question": "h1v3+E1+E2 下 fill 已写描述符但被 Begin memset(0x22B8) 清掉 ⇒ End 读前重填，使 End 输出非 NULL param+0x90（判据链 END_GATE_OPEN→PAS事件→PD环有效槽）",
+ "app": {
+  "path": "work/compress_pr_app.bin",
+  "size": 36160000,
+  "sha256": "75a4946f2b762f0bee32fcd501fcdac0ff7e00f4ba31ab46fa84e2b69eb3b333",
+  "va": "0x11ca36000",
+  "pa": "0x41ca36000",
+  "note": "file = VA - APP_VA；PA = VA + 0x3_00000000"
+ },
+ "caves": {
+  "fill": {
+   "file": 7040,
+   "va": "0x11ca37b80",
+   "pa": "0x41ca37b80",
+   "len": 36,
+   "insn": 9,
+   "limit": "0x80",
+   "sha256": "ad7a37f504e3fa4390ee834a8e5af64be4c60458d2799f68ef5a493c9a1c1fe1",
+   "source": "work/s9port/probe/v59/cave_fill.bin（逐字节复用）",
+   "site": "v5.6 fill cave 原位（hook file 0x8CB1B0 原 b 0xD4BB90）"
+  },
+  "end": {
+   "file": 9216,
+   "va": "0x11ca38400",
+   "pa": "0x41ca38400",
+   "len": 332,
+   "insn": 83,
+   "limit": "0x180",
+   "sha256": "1c04d4ae0eff07afa9fec71109b65b5c116f3d14b63c9d0aad6e96dfa226bbda",
+   "source": "work/s9port/probe/v59/cave_end.bin（逐字节复用）",
+   "stock_zero_span": [
+    "0x2360",
+    "0x2f00"
+   ]
+  }
+ },
+ "hooks": {
+  "fill": {
+   "name": "fill_thunk_entry",
+   "file": 9220528,
+   "site_va": "0x11d3011b0",
+   "site_pa": "0x41d3011b0",
+   "orig_word": "0x14120278",
+   "orig_le": "78021214",
+   "orig_asm": "b #0xD4BB90（写者入口）",
+   "prev_live_le": "78021214",
+   "prev_live_note": "v6.x 不 patch 本站点 ⇒ live 期望 stock 78021214",
+   "new_word": "0x17dcda74",
+   "new_le": "74dadc17",
+   "new_asm": "b #0x11ca37b80",
+   "target_va": "0x11ca37b80",
+   "next_file": 9220532,
+   "next_va": "0x11d3011b4",
+   "next_word": "0x0",
+   "context": [
+    {
+     "file": "0x8cb1a0",
+     "word": "0x1411fe90",
+     "note": "b #0xD4ABE0"
+    },
+    {
+     "file": "0x8cb1a4",
+     "word": "0x0",
+     "note": "udf"
+    },
+    {
+     "file": "0x8cb1ac",
+     "word": "0x0",
+     "note": "udf"
+    },
+    {
+     "file": "0x8cb1b0",
+     "word": "0x14120278",
+     "note": "b #0xD4BB90  <- fill hook 站点（v6.3 patch）"
+    },
+    {
+     "file": "0x8cb1b4",
+     "word": "0x0",
+     "note": "udf（原 next，不可达）"
+    },
+    {
+     "file": "0x8cb1bc",
+     "word": "0x0",
+     "note": "udf"
+    },
+    {
+     "file": "0x8cb1c0",
+     "word": "0x141203dc",
+     "note": "b #0xD4C130"
+    }
+   ],
+   "replay_mode": "none（hook 不重放；cave 尾 b 写者 = 原 b 语义等价）"
+  },
+  "end": {
+   "name": "end_pas_desc_gate",
+   "file": 13895512,
+   "site_va": "0x11d776758",
+   "site_pa": "0x41d776758",
+   "orig_word": "0xd2838d09",
+   "orig_le": "098d83d2",
+   "orig_asm": "mov x9, #0x1c68",
+   "prev_live_le": "5e08cb17",
+   "prev_live_note": "v6.1 H6 已装 b → cave 0x1CA388D0（本包替换）",
+   "new_word": "0x17cb072a",
+   "new_le": "2a07cb17",
+   "new_asm": "b #0x11ca38400",
+   "target_va": "0x11ca38400",
+   "next_file": 13895516,
+   "next_va": "0x11d77675c",
+   "next_word": "0x8b090300",
+   "context": [
+    {
+     "file": "0xd40754",
+     "word": "0xf9004420",
+     "note": "str x0,[x1,#0x88]（前一条记录槽 +0x88）"
+    },
+    {
+     "file": "0xd40758",
+     "word": "0xd2838d09",
+     "note": "mov x9,#0x1c68  <- hook_end 站点"
+    },
+    {
+     "file": "0xd4075c",
+     "word": "0x8b090300",
+     "note": "add x0,x24,x9    <- 原 next"
+    },
+    {
+     "file": "0xd40760",
+     "word": "0xb95c6f02",
+     "note": "ldr w2,[x24,#0x1c6c]"
+    },
+    {
+     "file": "0xd40764",
+     "word": "0x7100005f",
+     "note": "cmp w2,#0"
+    },
+    {
+     "file": "0xd40768",
+     "word": "0x9a9f1000",
+     "note": "csel x0,x0,xzr,ne"
+    },
+    {
+     "file": "0xd4076c",
+     "word": "0xf9004820",
+     "note": "str x0,[x1,#0x90]"
+    }
+   ],
+   "replay_mode": "none（hook 不重放原指令；cave 尾以语义 mov x9,#0x1c68 + b 原 next 等价）"
+  }
+ },
+ "hole": {
+  "va": "0x11a000000",
+  "pa": "0x41a000000",
+  "write_range": [
+   3840,
+   4096
+  ],
+  "layout": [
+   {
+    "off": "0xF00",
+    "size": 8,
+    "writer": "cave_fill",
+    "field": "msg",
+    "note": "最新 fill 消息指针全局槽（cave_end 读）"
+   },
+   {
+    "off": "0xF08",
+    "size": 4,
+    "writer": "cave_end",
+    "field": "magic=0xC9C9"
+   },
+   {
+    "off": "0xF0C",
+    "size": 4,
+    "writer": "cave_end",
+    "field": "count++（idx=count&7）"
+   },
+   {
+    "off": "0xF10",
+    "size": 4,
+    "writer": "cave_end",
+    "field": "idx"
+   },
+   {
+    "off": "0xF14",
+    "size": 4,
+    "writer": "cave_fill",
+    "field": "fill_count++"
+   },
+   {
+    "off": "0xF20..0xF3F",
+    "size": 32,
+    "writer": "cave_end",
+    "field": "flags[8] u32：bit0=本样本执行 memcpy"
+   },
+   {
+    "off": "0xF40..0xF7F",
+    "size": 64,
+    "writer": "cave_end",
+    "field": "rec[8] u64 = x24"
+   },
+   {
+    "off": "0xF80..0xF9F",
+    "size": 32,
+    "writer": "cave_end",
+    "field": "gate_before[8] u32 = u32[x24+0x1C6C]"
+   },
+   {
+    "off": "0xFA0..0xFBF",
+    "size": 32,
+    "writer": "cave_end",
+    "field": "gate_after[8] u32 = u32[x24+0x1C6C]"
+   },
+   {
+    "off": "0xFC0..0xFFF",
+    "size": 64,
+    "writer": "cave_end",
+    "field": "msg_used[8] u64"
+   }
+  ],
+  "reuse_v6x": [
+   {
+    "off": "0x1100",
+    "writer": "v6.0/v6.1 H2",
+    "field": "CE 配置写 magic=0xD2D2/count/x30/x8/x20"
+   },
+   {
+    "off": "0x1400",
+    "writer": "v6.0/v6.1 H5",
+    "field": "PD 发布 magic=0xD5D5/count/x30/x0"
+   },
+   {
+    "off": "0x1500",
+    "writer": "v6.1 H6（本 boot 已被本包 hook 替换 ⇒ 不再更新）",
+    "field": "旧 End 采样 magic=0xD6D6；只作历史对照"
+   }
+  ]
+ },
+ "addresses": {
+  "writer": {
+   "file": 13941648,
+   "va": "0x11d781b90"
+  },
+  "memcpy_veneer": {
+   "file": 4260,
+   "va": "0x11ca370a4",
+   "note": "app memcpy veneer（写者 0xD4BCCC bl 同一目标）"
+  },
+  "record_desc_off": 7272,
+  "record_gate_off": 7276,
+  "msg_runtime_sample": "0x1_16EA62D8（v5.6/v5.7 实测）",
+  "evt_a6654": {
+   "va": "0x1_160B6654",
+   "pa": "0x4_160B6654"
+  },
+  "evt_a6658": {
+   "va": "0x1_160B6658",
+   "pa": "0x4_160B6658",
+   "note": "bit1=J1（PAS/PD 使能事件）"
+  },
+  "ctx": {
+   "va": "0x1_15C0C1E0",
+   "pa": "0x4_15C0C1E0",
+   "note": "+0x6C=key 帧号；+0x08=PD 帧序号"
+  },
+  "pdobj": {
+   "va": "0x1_15C893D8",
+   "pa": "0x4_15C893D8",
+   "note": "+0x98=测量状态（→6=有 PD）；+0xC0=lookup 到的 slot 指针"
+  },
+  "pd_ring": {
+   "base_va": "0x1_0FD61E18",
+   "base_pa": "0x4_0FD61E18",
+   "idx_va": "0x1_15C8898C",
+   "idx_pa": "0x4_15C8898C",
+   "base_ptr_pa": "0x4_1CDB3EC8",
+   "idx_ptr_pa": "0x4_1CDB3EC0",
+   "slots": 16,
+   "stride": 38584,
+   "slot_layout": {
+    "valid_u8": 0,
+    "seq_u8": 1,
+    "key_u32": 4,
+    "result_tables": [
+     12,
+     12476
+    ]
+   },
+   "note": "valid 只由 0x37DCD0 置 1；禁止 u32/u64!=0 判 valid"
+  },
+  "dedupe": {
+   "va": "0x1_0FA3B424",
+   "pa": "0x4_0FA3B424",
+   "note": "最后一次成功入环的 frame+0xAC"
+  }
+ },
+ "audit": {
+  "fill": {
+   "insn": 9,
+   "code_len": 36,
+   "adrp_pages": [
+    "0x11a000000"
+   ],
+   "tail_b": "0x11d781b90",
+   "bl_target": null,
+   "dc_civac": 1,
+   "dsb": 1,
+   "sp_frame": 0,
+   "text": [
+    "adrp x10, #0x11a000000",
+    "str x0, [x10, #0xf00]",
+    "ldr w11, [x10, #0xf14]",
+    "add w11, w11, #1",
+    "str w11, [x10, #0xf14]",
+    "add x11, x10, #0xf00",
+    "dc civac, x11",
+    "dsb ish",
+    "b #0x11d781b90"
+   ]
+  },
+  "end": {
+   "insn": 83,
+   "code_len": 332,
+   "adrp_pages": [
+    "0x11a000000"
+   ],
+   "tail_b": "0x11d77675c",
+   "bl_target": "0x11ca370a4",
+   "dc_civac": 2,
+   "dsb": 2,
+   "sp_frame": 160,
+   "text": [
+    "stp x0, x1, [sp, #-0xa0]!",
+    "stp x2, x3, [sp, #0x10]",
+    "stp x4, x5, [sp, #0x20]",
+    "stp x6, x7, [sp, #0x30]",
+    "stp x8, x10, [sp, #0x40]",
+    "stp x11, x12, [sp, #0x50]",
+    "stp x13, x14, [sp, #0x60]",
+    "stp x15, x16, [sp, #0x70]",
+    "stp x17, x18, [sp, #0x80]",
+    "str x30, [sp, #0x90]",
+    "mrs x9, nzcv",
+    "str x9, [sp, #0x98]",
+    "adrp x10, #0x11a000000",
+    "mov w11, #0xc9c9",
+    "str w11, [x10, #0xf08]",
+    "ldr w11, [x10, #0xf0c]",
+    "add w11, w11, #1",
+    "str w11, [x10, #0xf0c]",
+    "and w12, w11, #7",
+    "str w12, [x10, #0xf10]",
+    "add x11, x10, #0xf08",
+    "dc civac, x11",
+    "dsb ish",
+    "add x13, x10, #0xf40",
+    "add x13, x13, x12, lsl #3",
+    "str x24, [x13]",
+    "add x13, x10, #0xf20",
+    "add x13, x13, x12, lsl #2",
+    "str wzr, [x13]",
+    "ldr x13, [x10, #0xf00]",
+    "add x14, x10, #0xfc0",
+    "add x14, x14, x12, lsl #3",
+    "str x13, [x14]",
+    "lsr x14, x13, #0x1c",
+    "cmp x14, #0x11",
+    "b.ne #0x11ca384f4",
+    "lsr x14, x24, #0x1c",
+    "cmp x14, #0x11",
+    "b.ne #0x11ca384f4",
+    "ldr w15, [x13, #4]",
+    "cbz w15, #0x11ca384f4",
+    "ldr w15, [x24, #0x1c6c]",
+    "add x14, x10, #0xf80",
+    "add x14, x14, x12, lsl #2",
+    "str w15, [x14]",
+    "cbnz w15, #0x11ca384f4",
+    "mov x1, #0x1c68",
+    "add x0, x24, x1",
+    "mov x1, x13",
+    "mov x2, #0x120",
+    "bl #0x11ca370a4",
+    "adrp x10, #0x11a000000",
+    "ldr w12, [x10, #0xf10]",
+    "add x14, x10, #0xf20",
+    "add x14, x14, x12, lsl #2",
+    "mov w15, #1",
+    "str w15, [x14]",
+    "ldr w15, [x24, #0x1c6c]",
+    "add x14, x10, #0xfa0",
+    "add x14, x14, x12, lsl #2",
+    "str w15, [x14]",
+    "adrp x10, #0x11a000000",
+    "add x13, x10, #0xf00",
+    "add x14, x10, #1, lsl #12",
+    "dc civac, x13",
+    "add x13, x13, #0x40",
+    "cmp x13, x14",
+    "b.lo #0x11ca38500",
+    "dsb ish",
+    "ldr x9, [sp, #0x98]",
+    "ldr x30, [sp, #0x90]",
+    "ldp x17, x18, [sp, #0x80]",
+    "ldp x15, x16, [sp, #0x70]",
+    "ldp x13, x14, [sp, #0x60]",
+    "ldp x11, x12, [sp, #0x50]",
+    "ldp x8, x10, [sp, #0x40]",
+    "ldp x6, x7, [sp, #0x30]",
+    "ldp x4, x5, [sp, #0x20]",
+    "ldp x2, x3, [sp, #0x10]",
+    "ldp x0, x1, [sp], #0xa0",
+    "msr nzcv, x9",
+    "mov x9, #0x1c68",
+    "b #0x11d77675c"
+   ]
+  }
+ },
+ "stage": {
+  "ndesc": 4,
+  "new_total": 376,
+  "flags": 1,
+  "win0": [
+   "0x410000000",
+   "0x430000000"
+  ],
+  "win1": [
+   "0x41a000000",
+   "0x41a002000"
+  ],
+  "descs": [
+   {
+    "i": 0,
+    "name": "cave_fill",
+    "kind": "cave_fill",
+    "file": 7040,
+    "va": 4775443328,
+    "pa": 17660345216,
+    "len": 36,
+    "src_off": 0,
+    "stock_zero": true,
+    "prev_live_le": "000000000000000000000000000000000000000000000000000000000000000000000000",
+    "exp_gate": "live ∈ {stock 全零, 本包 cave_fill.bin}（与 v5.9 字节相同）",
+    "note": "复用 v59 cave_fill.bin；fill thunk 入口：msg->洞0xF00、fill_count++、尾 b 写者"
+   },
+   {
+    "i": 1,
+    "name": "hook_fill",
+    "kind": "hook_fill",
+    "file": 9220528,
+    "va": 4784656816,
+    "pa": 17669558704,
+    "len": 4,
+    "src_off": 36,
+    "stock_zero": false,
+    "prev_live_le": "78021214",
+    "exp_gate": "live ∈ {stock 78021214, 本包 b}",
+    "note": "file 0x8CB1B0 b 0xD4BB90 → b cave_fill_new"
+   },
+   {
+    "i": 2,
+    "name": "cave_end",
+    "kind": "cave_end",
+    "file": 9216,
+    "va": 4775445504,
+    "pa": 17660347392,
+    "len": 332,
+    "src_off": 40,
+    "stock_zero": true,
+    "prev_live_le": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "exp_gate": "live ∈ {stock 全零, 本包 cave_end.bin}（与 v5.9 字节相同）",
+    "note": "复用 v59 cave_end.bin；End 门==0 时 memcpy(rec+0x1C68,msg,0x120)"
+   },
+   {
+    "i": 3,
+    "name": "hook_end",
+    "kind": "hook_end",
+    "file": 13895512,
+    "va": 4789331800,
+    "pa": 17674233688,
+    "len": 4,
+    "src_off": 372,
+    "stock_zero": false,
+    "prev_live_le": "5e08cb17",
+    "exp_gate": "live ∈ {stock 098d83d2, v6.1 H6 b 5e08cb17, 本包 b}",
+    "note": "替换 v6.1 H6 hook：file 0xD40758 → b cave_end_new"
+   }
+  ],
+  "desc_hex": "807ba31c040000002400000000000000b011301d0400000004000000240000000084a31c040000004c010000280000005867771d040000000400000074010000",
+  "new_sha256": "4110d4c72f62f0ab9f56d24a1bd800e887102402f2e293250d1a144f06ee838f",
+  "gate_note": "stage_v63.py：默认 EXP=live；--min cave EXP=全零、只读 2 个 hook 现场"
+ },
+ "judge": {
+  "codes": [
+   "REFILL_NOT_RUN",
+   "REFILL_RAN",
+   "END_GATE_OPEN",
+   "EVENT_ON",
+   "PD_RING_VALID"
+  ],
+  "primary": [
+   "END_GATE_OPEN：End 时 gate_before 已非 0（描述符本轮存活，无需重填）",
+   "REFILL_RAN：任一有效样本 flags bit0=1 或 gate_after != 0（重填生效）",
+   "REFILL_NOT_RUN：cave_end 跑过但无任何重填（看 msg/fill_count/守卫）"
+  ],
+  "flags": [
+   "EVENT_ON = A6658 bit1=1 或 A6654 非 0",
+   "PD_RING_VALID = PD 环前 4 槽任一 valid_u8==1（且 key 匹配 ctx+0x6C ⇒ PD_DATA）"
+  ],
+  "chain": "END_GATE_OPEN → EVENT_ON → PD_RING_VALID/PD_DATA"
+ }
+}

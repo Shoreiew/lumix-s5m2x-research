@@ -1,0 +1,358 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2560" height="1900" viewBox="0 0 2560 1900">
+<rect x="0.0" y="0.0" width="2560.0" height="1900.0" fill="#FFFFFF"/>
+<text x="78.0" y="50.0" font-family="PingFang SC" font-size="16.5" font-weight="400" fill="#5B6B75" text-anchor="start">LUMIX DC-S5M2X（MC8223X）· IMX410 传感器 · Socionext SC2006B · 真机 DRAM 易失补丁（零 NAND 写）</text>
+<text x="78.0" y="111.0" font-family="PingFang SC" font-size="44" font-weight="600" fill="#0E3B2E" text-anchor="start">S5M2X 60p PDAF · 正确路径与技术路线图（2026-12-12）</text>
+<text x="78.0" y="150.0" font-family="PingFang SC" font-size="17" font-weight="400" fill="#5B6B75" text-anchor="start">目标：FULL 画幅 1080p59.94 录制启用 PDAF　|　现状：录制基线可复现，但 fill 错配、PD 未打通（真机实测，服务模式为主）</text>
+<rect x="1810.0" y="46.0" width="672.0" height="98.0" rx="16" ry="16" fill="#FDF1EF" stroke="#E7B4AE" stroke-width="1.8"/>
+<text x="2146.0" y="83.5" font-family="PingFang SC" font-size="21" font-weight="600" fill="#8E1B1B" text-anchor="middle">当前状态：未打通（60p PDAF）</text>
+<text x="2146.0" y="117.0" font-family="PingFang SC" font-size="14" font-weight="400" fill="#8E4A42" text-anchor="middle">数据链上游已首次正确（601）· 60p REC 仍 fatal</text>
+<line x1="78.0" y1="166.0" x2="2482.0" y2="166.0" stroke="#DCE4E7" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="78.0" y="186.0" width="38.0" height="38.0" rx="10" ry="10" fill="#0E3B2E"/>
+<text x="97.0" y="212.5" font-family="PingFang SC" font-size="21" font-weight="600" fill="#FFFFFF" text-anchor="middle">①</text>
+<text x="130.0" y="214.0" font-family="PingFang SC" font-size="27" font-weight="600" fill="#0E3B2E" text-anchor="start">目标正确路径</text>
+<text x="2482.0" y="212.0" font-family="PingFang SC" font-size="16" font-weight="400" fill="#5B6B75" text-anchor="end">绿色 = 已验证　黄色 = 待验证（节点底部状态条标注）</text>
+<rect x="78.0" y="236.0" width="292.0" height="140.0" rx="15" ry="15" fill="#F2FAF5" stroke="#2E8B57" stroke-width="2.2"/>
+<rect x="96.0" y="254.0" width="8.0" height="8.0" rx="4" ry="4" fill="#2E8B57"/>
+<text x="111.0" y="263.0" font-family="PingFang SC" font-size="13" font-weight="500" fill="#5C6B74" text-anchor="start">传感器读出</text>
+<text x="224.0" y="298.0" font-family="PingFang SC" font-size="20.5" font-weight="600" fill="#17252E" text-anchor="middle">IMX410 · h1v3</text>
+<text x="224.0" y="326.0" font-family="PingFang SC" font-size="15" font-weight="400" fill="#5B6B75" text-anchor="middle">16:9 读出 · 6084×1136</text>
+<rect x="148.0" y="340.0" width="152.0" height="23.0" rx="11.5" ry="11.5" fill="#FFFFFF" stroke="#2E8B57" stroke-width="1.1" opacity="0.95"/>
+<text x="224.0" y="356.3" font-family="PingFang SC" font-size="13.5" font-weight="600" fill="#1B7A4B" text-anchor="middle">◆ 已验证（行为级）</text>
+<line x1="378.0" y1="306.0" x2="412.2" y2="306.0" stroke="#2E8B57" stroke-width="3.4" stroke-linecap="round"/>
+<polygon points="422.0,306.0 410.0,299.8 410.0,312.2" fill="#2E8B57"/>
+<rect x="430.0" y="236.0" width="292.0" height="140.0" rx="15" ry="15" fill="#F2FAF5" stroke="#2E8B57" stroke-width="2.2"/>
+<rect x="448.0" y="254.0" width="8.0" height="8.0" rx="4" ry="4" fill="#2E8B57"/>
+<text x="463.0" y="263.0" font-family="PingFang SC" font-size="13" font-weight="500" fill="#5C6B74" text-anchor="start">注册</text>
+<text x="576.0" y="298.0" font-family="PingFang SC" font-size="20.5" font-weight="600" fill="#17252E" text-anchor="middle">SDM / TG / VdOut</text>
+<text x="576.0" y="326.0" font-family="PingFang SC" font-size="15" font-weight="400" fill="#5B6B75" text-anchor="middle">map / desc / bigcfg</text>
+<rect x="494.0" y="340.0" width="164.0" height="23.0" rx="11.5" ry="11.5" fill="#FFFFFF" stroke="#2E8B57" stroke-width="1.1" opacity="0.95"/>
+<text x="576.0" y="356.3" font-family="PingFang SC" font-size="13.5" font-weight="600" fill="#1B7A4B" text-anchor="middle">◆ 已验证（361 回读）</text>
+<line x1="730.0" y1="306.0" x2="764.2" y2="306.0" stroke="#2E8B57" stroke-width="3.4" stroke-linecap="round"/>
+<polygon points="774.0,306.0 762.0,299.8 762.0,312.2" fill="#2E8B57"/>
+<rect x="782.0" y="236.0" width="292.0" height="140.0" rx="15" ry="15" fill="#F2FAF5" stroke="#2E8B57" stroke-width="2.2"/>
+<rect x="800.0" y="254.0" width="8.0" height="8.0" rx="4" ry="4" fill="#2E8B57"/>
+<text x="815.0" y="263.0" font-family="PingFang SC" font-size="13" font-weight="500" fill="#5C6B74" text-anchor="start">引擎</text>
+<text x="928.0" y="298.0" font-family="PingFang SC" font-size="20.5" font-weight="600" fill="#17252E" text-anchor="middle">G2 层 A</text>
+<text x="928.0" y="326.0" font-family="PingFang SC" font-size="15" font-weight="400" fill="#5B6B75" text-anchor="middle">a28=1 · a54=72 · a84=72</text>
+<rect x="846.5" y="340.0" width="163.0" height="23.0" rx="11.5" ry="11.5" fill="#FFFFFF" stroke="#2E8B57" stroke-width="1.1" opacity="0.95"/>
+<text x="928.0" y="356.3" font-family="PingFang SC" font-size="13.5" font-weight="600" fill="#1B7A4B" text-anchor="middle">◆ 已验证（601/604）</text>
+<line x1="1082.0" y1="306.0" x2="1116.2" y2="306.0" stroke="#D9A93A" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="7,5"/>
+<polygon points="1126.0,306.0 1114.0,299.8 1114.0,312.2" fill="#D9A93A"/>
+<rect x="1134.0" y="236.0" width="292.0" height="140.0" rx="15" ry="15" fill="#FFF7DC" stroke="#D9A93A" stroke-width="2.2"/>
+<rect x="1152.0" y="254.0" width="8.0" height="8.0" rx="4" ry="4" fill="#D9A93A"/>
+<text x="1167.0" y="263.0" font-family="PingFang SC" font-size="13" font-weight="500" fill="#5C6B74" text-anchor="start">统计</text>
+<text x="1280.0" y="298.0" font-family="PingFang SC" font-size="20.5" font-weight="600" fill="#17252E" text-anchor="middle">fill / StatPas</text>
+<text x="1280.0" y="326.0" font-family="PingFang SC" font-size="15" font-weight="400" fill="#5B6B75" text-anchor="middle">PAS 统计（feeder）</text>
+<rect x="1188.0" y="340.0" width="184.0" height="23.0" rx="11.5" ry="11.5" fill="#FFFFFF" stroke="#D9A93A" stroke-width="1.1" opacity="0.95"/>
+<text x="1280.0" y="356.3" font-family="PingFang SC" font-size="13.5" font-weight="600" fill="#A96B00" text-anchor="middle">◇ 待验证（feeder 错配）</text>
+<line x1="1434.0" y1="306.0" x2="1468.2" y2="306.0" stroke="#D9A93A" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="7,5"/>
+<polygon points="1478.0,306.0 1466.0,299.8 1466.0,312.2" fill="#D9A93A"/>
+<rect x="1486.0" y="236.0" width="292.0" height="140.0" rx="15" ry="15" fill="#FFF7DC" stroke="#D9A93A" stroke-width="2.2"/>
+<rect x="1504.0" y="254.0" width="8.0" height="8.0" rx="4" ry="4" fill="#D9A93A"/>
+<text x="1519.0" y="263.0" font-family="PingFang SC" font-size="13" font-weight="500" fill="#5C6B74" text-anchor="start">计算</text>
+<text x="1632.0" y="298.0" font-family="PingFang SC" font-size="20.5" font-weight="600" fill="#17252E" text-anchor="middle">CE</text>
+<text x="1632.0" y="326.0" font-family="PingFang SC" font-size="15" font-weight="400" fill="#5B6B75" text-anchor="middle">统计 / PD 计算</text>
+<rect x="1591.0" y="340.0" width="82.0" height="23.0" rx="11.5" ry="11.5" fill="#FFFFFF" stroke="#D9A93A" stroke-width="1.1" opacity="0.95"/>
+<text x="1632.0" y="356.3" font-family="PingFang SC" font-size="13.5" font-weight="600" fill="#A96B00" text-anchor="middle">◇ 待验证</text>
+<line x1="1786.0" y1="306.0" x2="1820.2" y2="306.0" stroke="#D9A93A" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="7,5"/>
+<polygon points="1830.0,306.0 1818.0,299.8 1818.0,312.2" fill="#D9A93A"/>
+<rect x="1838.0" y="236.0" width="292.0" height="140.0" rx="15" ry="15" fill="#FFF7DC" stroke="#D9A93A" stroke-width="2.2"/>
+<rect x="1856.0" y="254.0" width="8.0" height="8.0" rx="4" ry="4" fill="#D9A93A"/>
+<text x="1871.0" y="263.0" font-family="PingFang SC" font-size="13" font-weight="500" fill="#5C6B74" text-anchor="start">PD</text>
+<text x="1984.0" y="298.0" font-family="PingFang SC" font-size="20.5" font-weight="600" fill="#17252E" text-anchor="middle">PD 快照 / 环</text>
+<text x="1984.0" y="326.0" font-family="PingFang SC" font-size="15" font-weight="400" fill="#5B6B75" text-anchor="middle">0x37DC50 · valid=1</text>
+<rect x="1901.0" y="340.0" width="166.0" height="23.0" rx="11.5" ry="11.5" fill="#FFFFFF" stroke="#D9A93A" stroke-width="1.1" opacity="0.95"/>
+<text x="1984.0" y="356.3" font-family="PingFang SC" font-size="13.5" font-weight="600" fill="#A96B00" text-anchor="middle">◇ 未直测（最大疏漏）</text>
+<line x1="2138.0" y1="306.0" x2="2172.2" y2="306.0" stroke="#D9A93A" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="7,5"/>
+<polygon points="2182.0,306.0 2170.0,299.8 2170.0,312.2" fill="#D9A93A"/>
+<rect x="2190.0" y="236.0" width="292.0" height="140.0" rx="15" ry="15" fill="#FFF7DC" stroke="#D9A93A" stroke-width="2.2"/>
+<rect x="2208.0" y="254.0" width="8.0" height="8.0" rx="4" ry="4" fill="#D9A93A"/>
+<text x="2223.0" y="263.0" font-family="PingFang SC" font-size="13" font-weight="500" fill="#5C6B74" text-anchor="start">对焦</text>
+<text x="2336.0" y="298.0" font-family="PingFang SC" font-size="20.5" font-weight="600" fill="#17252E" text-anchor="middle">AF-C</text>
+<text x="2336.0" y="326.0" font-family="PingFang SC" font-size="15" font-weight="400" fill="#5B6B75" text-anchor="middle">查找 / 消费路径</text>
+<rect x="2295.0" y="340.0" width="82.0" height="23.0" rx="11.5" ry="11.5" fill="#FFFFFF" stroke="#D9A93A" stroke-width="1.1" opacity="0.95"/>
+<text x="2336.0" y="356.3" font-family="PingFang SC" font-size="13.5" font-weight="600" fill="#A96B00" text-anchor="middle">◇ 待验证</text>
+<rect x="78.0" y="398.0" width="1180.0" height="100.0" rx="14" ry="14" fill="#F2FAF5" stroke="#2E8B57" stroke-width="1.5"/>
+<rect x="78.0" y="398.0" width="6.0" height="100.0" rx="3" ry="3" fill="#2E8B57"/>
+<text x="102.0" y="428.0" font-family="PingFang SC" font-size="17" font-weight="600" fill="#1B7A4B" text-anchor="start">✓ 361 · 唯一 60p 录制成功（2026-12-04）</text>
+<text x="102.0" y="454.0" font-family="PingFang SC" font-size="15.5" font-weight="400" fill="#33424B" text-anchor="start">七件套：SDM10 h1v3 + map[10]=3 + TG linebase=200 + VdOut[10] + T0[46]=10</text>
+<text x="102.0" y="476.0" font-family="PingFang SC" font-size="15.5" font-weight="400" fill="#33424B" text-anchor="start">→ 录 10s+ 不报错，文件 1920×1080、播放左右全；取景左半 = 显示路残留</text>
+<rect x="1292.0" y="398.0" width="1190.0" height="100.0" rx="14" ry="14" fill="#F2FAF5" stroke="#2E8B57" stroke-width="1.5"/>
+<rect x="1292.0" y="398.0" width="6.0" height="100.0" rx="3" ry="3" fill="#2E8B57"/>
+<text x="1316.0" y="428.0" font-family="PingFang SC" font-size="17" font-weight="600" fill="#1B7A4B" text-anchor="start">✓ 601 / 604 · G2 层 A 首次在运行流中全对</text>
+<text x="1316.0" y="454.0" font-family="PingFang SC" font-size="15.5" font-weight="400" fill="#33424B" text-anchor="start">g_write ring 最近 8 个样本全部：drv=SDM10、8A=1 / 8E=1、h=1 v=3</text>
+<text x="1316.0" y="476.0" font-family="PingFang SC" font-size="15.5" font-weight="400" fill="#33424B" text-anchor="start">a28=1 / a54=72 / a84=72（此前只有零值或停止后单次）</text>
+<rect x="78.0" y="514.0" width="1180.0" height="100.0" rx="14" ry="14" fill="#FFF7DC" stroke="#D9A93A" stroke-width="1.5"/>
+<rect x="78.0" y="514.0" width="6.0" height="100.0" rx="3" ry="3" fill="#D9A93A"/>
+<text x="102.0" y="544.0" font-family="PingFang SC" font-size="17" font-weight="600" fill="#A96B00" text-anchor="start">◆ 604 · fill 真实 feeder = 预览行</text>
+<text x="102.0" y="570.0" font-family="PingFang SC" font-size="15.5" font-weight="400" fill="#33424B" text-anchor="start">v8.14 录制窗口：snapshot eSM42 → 配对 SDM18 4197/4800；eSM46 → 0</text>
+<text x="102.0" y="592.0" font-family="PingFang SC" font-size="15.5" font-weight="400" fill="#33424B" text-anchor="start">⇒ 录制行 h1v3 再正确也不喂 fill —— PD 永远拿不到数据</text>
+<rect x="1292.0" y="514.0" width="1190.0" height="100.0" rx="14" ry="14" fill="#FFF7DC" stroke="#D9A93A" stroke-width="1.5"/>
+<rect x="1292.0" y="514.0" width="6.0" height="100.0" rx="3" ry="3" fill="#D9A93A"/>
+<text x="1316.0" y="544.0" font-family="PingFang SC" font-size="17" font-weight="600" fill="#A96B00" text-anchor="start">未验证项（606 疏漏清单）</text>
+<text x="1316.0" y="570.0" font-family="PingFang SC" font-size="15.5" font-weight="400" fill="#33424B" text-anchor="start">U1：G1 0x4_17053F00+0x1C=3408 且 G2 0x4_0FA66970=10（未跑）</text>
+<text x="1316.0" y="592.0" font-family="PingFang SC" font-size="15.5" font-weight="400" fill="#33424B" text-anchor="start">PD 端点直测 · 正常模式 60p 复现 · AF-C 行为（全部未做）</text>
+<rect x="78.0" y="630.0" width="2404.0" height="50.0" rx="12" ry="12" fill="#F2FAF5" stroke="#2E8B57" stroke-width="1.4"/>
+<text x="102.0" y="661.0" font-family="PingFang SC" font-size="15.5" font-weight="500" fill="#14532D" text-anchor="start">◆ 工具可用：E1（0x89F834 NOP）+ E2（0x89BFF0 mov w2,#1）+ G2NOP（0x89B068 NOP） → 累计录制 3 轮均正常，可保留作 fill 触发 / 诊断工具（604）</text>
+<line x1="78.0" y1="700.0" x2="2482.0" y2="700.0" stroke="#DCE4E7" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="78.0" y="720.0" width="38.0" height="38.0" rx="10" ry="10" fill="#0E3B2E"/>
+<text x="97.0" y="746.5" font-family="PingFang SC" font-size="21" font-weight="600" fill="#FFFFFF" text-anchor="middle">②</text>
+<text x="130.0" y="748.0" font-family="PingFang SC" font-size="27" font-weight="600" fill="#0E3B2E" text-anchor="start">所有试过路径与失败点</text>
+<text x="2482.0" y="746.0" font-family="PingFang SC" font-size="16" font-weight="400" fill="#5B6B75" text-anchor="end">红 = 已失败　灰 = 历史 / 已放弃　黄 = 部分成功 / 待验证　绿 = 已验证</text>
+<rect x="78.0" y="776.0" width="2404.0" height="30.0" rx="7" ry="7" fill="#F3F6F7"/>
+<text x="94.0" y="796.0" font-family="PingFang SC" font-size="14.5" font-weight="600" fill="#5B6B75" text-anchor="start">尝试 / 关键改动</text>
+<text x="660.0" y="796.0" font-family="PingFang SC" font-size="14.5" font-weight="600" fill="#5B6B75" text-anchor="start">路径（节点链 →）</text>
+<text x="2328.0" y="796.0" font-family="PingFang SC" font-size="14.5" font-weight="600" fill="#5B6B75" text-anchor="middle">失败阶段</text>
+<line x1="78.0" y1="878.0" x2="2482.0" y2="878.0" stroke="#E9EEF0" stroke-width="1" stroke-linecap="round"/>
+<text x="94.0" y="842.0" font-family="PingFang SC" font-size="18" font-weight="600" fill="#17252E" text-anchor="start">361 七件套（基线）</text>
+<text x="94.0" y="862.0" font-family="PingFang SC" font-size="13" font-weight="400" fill="#5B6B75" text-anchor="start">SDM10 h1v3 + map/TG/VdOut + T0[46]=10</text>
+<rect x="660.0" y="825.0" width="460.0" height="46.0" rx="11" ry="11" fill="#EDF8F2" stroke="#2E8B57" stroke-width="1.4"/>
+<text x="890.0" y="842.6" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">SDM10 h1v3 16:9</text>
+<text x="890.0" y="864.2" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">+ map/TG/VdOut 注册</text>
+<line x1="1127.0" y1="848.0" x2="1139.9" y2="848.0" stroke="#98A5AC" stroke-width="2.6" stroke-linecap="round"/>
+<polygon points="1147.0,848.0 1138.0,843.3 1138.0,852.7" fill="#98A5AC"/>
+<rect x="1154.0" y="825.0" width="470.0" height="46.0" rx="11" ry="11" fill="#EDF8F2" stroke="#2E8B57" stroke-width="1.4"/>
+<text x="1389.0" y="842.6" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">T0[46]=10 天然开门</text>
+<text x="1389.0" y="864.2" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">id 7→10（表装载）</text>
+<line x1="1631.0" y1="848.0" x2="1643.9" y2="848.0" stroke="#D9A93A" stroke-width="2.6" stroke-linecap="round"/>
+<polygon points="1651.0,848.0 1642.0,843.3 1642.0,852.7" fill="#D9A93A"/>
+<rect x="1658.0" y="825.0" width="500.0" height="46.0" rx="11" ry="11" fill="#FFF9E6" stroke="#D9A93A" stroke-width="2"/>
+<text x="1908.0" y="842.6" font-family="PingFang SC" font-size="15.2" font-weight="600" fill="#7A5200" text-anchor="middle">录制成功 ✓ 1920×1080</text>
+<text x="1908.0" y="864.2" font-family="PingFang SC" font-size="15.2" font-weight="600" fill="#7A5200" text-anchor="middle">取景左半 · PD 未通</text>
+<rect x="2178.0" y="825.0" width="300.0" height="46.0" rx="12" ry="12" fill="#FFF4E2" stroke="#E0A353" stroke-width="1.8"/>
+<text x="2328.0" y="843.0" font-family="PingFang SC" font-size="14.5" font-weight="600" fill="#A45A00" text-anchor="middle">显示 / PDAF</text>
+<text x="2328.0" y="863.3" font-family="PingFang SC" font-size="14.5" font-weight="600" fill="#A45A00" text-anchor="middle">未打通</text>
+<rect x="78.0" y="884.0" width="2404.0" height="60.0" fill="#FBFCFC"/>
+<line x1="78.0" y1="944.0" x2="2482.0" y2="944.0" stroke="#E9EEF0" stroke-width="1" stroke-linecap="round"/>
+<text x="94.0" y="908.0" font-family="PingFang SC" font-size="18" font-weight="600" fill="#17252E" text-anchor="start">D1 / SDM7 h1v3</text>
+<text x="94.0" y="928.0" font-family="PingFang SC" font-size="13" font-weight="400" fill="#5B6B75" text-anchor="start">录制路改 h1v3 + VdOut[7] / map[7]</text>
+<rect x="660.0" y="891.0" width="460.0" height="46.0" rx="11" ry="11" fill="#FFFFFF" stroke="#B7C2C8" stroke-width="1.4"/>
+<text x="890.0" y="908.6" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">SDM7 → h1v3 16:9</text>
+<text x="890.0" y="930.2" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">+ VdOut[7] / map[7]</text>
+<line x1="1127.0" y1="914.0" x2="1139.9" y2="914.0" stroke="#98A5AC" stroke-width="2.6" stroke-linecap="round"/>
+<polygon points="1147.0,914.0 1138.0,909.3 1138.0,918.7" fill="#98A5AC"/>
+<rect x="1154.0" y="891.0" width="470.0" height="46.0" rx="11" ry="11" fill="#FFFFFF" stroke="#B7C2C8" stroke-width="1.4"/>
+<text x="1389.0" y="908.6" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">desc 误指 slot19</text>
+<text x="1389.0" y="930.2" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">bigcfg 6104 隐式自洽</text>
+<line x1="1631.0" y1="914.0" x2="1643.9" y2="914.0" stroke="#D9564A" stroke-width="2.6" stroke-linecap="round"/>
+<polygon points="1651.0,914.0 1642.0,909.3 1642.0,918.7" fill="#D9564A"/>
+<rect x="1658.0" y="891.0" width="500.0" height="46.0" rx="11" ry="11" fill="#FDF1EF" stroke="#D9564A" stroke-width="2"/>
+<text x="1908.0" y="908.6" font-family="PingFang SC" font-size="15.2" font-weight="600" fill="#8E1B1B" text-anchor="middle">录制正常 ✓</text>
+<text x="1908.0" y="930.2" font-family="PingFang SC" font-size="15.2" font-weight="600" fill="#8E1B1B" text-anchor="middle">fill 全零 · PD=0</text>
+<rect x="2178.0" y="891.0" width="300.0" height="46.0" rx="12" ry="12" fill="#FDF1EF" stroke="#D9564A" stroke-width="1.8"/>
+<text x="2328.0" y="919.1" font-family="PingFang SC" font-size="14.5" font-weight="600" fill="#BF3A2B" text-anchor="middle">fill feeder</text>
+<line x1="78.0" y1="1010.0" x2="2482.0" y2="1010.0" stroke="#E9EEF0" stroke-width="1" stroke-linecap="round"/>
+<text x="94.0" y="974.0" font-family="PingFang SC" font-size="18" font-weight="600" fill="#17252E" text-anchor="start">D1c（desc_ptr/conv 修正）</text>
+<text x="94.0" y="994.0" font-family="PingFang SC" font-size="13" font-weight="400" fill="#5B6B75" text-anchor="start">修正 desc→slot12 + conv 指针</text>
+<rect x="660.0" y="957.0" width="460.0" height="46.0" rx="11" ry="11" fill="#FFFFFF" stroke="#B7C2C8" stroke-width="1.4"/>
+<text x="890.0" y="974.6" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">D1 基础上修正</text>
+<text x="890.0" y="996.2" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">desc_ptr→slot12 / conv</text>
+<line x1="1127.0" y1="980.0" x2="1139.9" y2="980.0" stroke="#98A5AC" stroke-width="2.6" stroke-linecap="round"/>
+<polygon points="1147.0,980.0 1138.0,975.3 1138.0,984.7" fill="#98A5AC"/>
+<rect x="1154.0" y="957.0" width="470.0" height="46.0" rx="11" ry="11" fill="#FFFFFF" stroke="#B7C2C8" stroke-width="1.4"/>
+<text x="1389.0" y="974.6" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">bigcfg slot12</text>
+<text x="1389.0" y="996.2" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">H_total=3052 失配</text>
+<line x1="1631.0" y1="980.0" x2="1643.9" y2="980.0" stroke="#D9564A" stroke-width="2.6" stroke-linecap="round"/>
+<polygon points="1651.0,980.0 1642.0,975.3 1642.0,984.7" fill="#D9564A"/>
+<rect x="1658.0" y="957.0" width="500.0" height="46.0" rx="11" ry="11" fill="#FDF1EF" stroke="#D9564A" stroke-width="2"/>
+<text x="1908.0" y="974.6" font-family="PingFang SC" font-size="15.2" font-weight="600" fill="#8E1B1B" text-anchor="middle">取景 / 录制花屏</text>
+<text x="1908.0" y="996.2" font-family="PingFang SC" font-size="15.2" font-weight="600" fill="#8E1B1B" text-anchor="middle">（录制文件正常）</text>
+<rect x="2178.0" y="957.0" width="300.0" height="46.0" rx="12" ry="12" fill="#FDF1EF" stroke="#D9564A" stroke-width="1.8"/>
+<text x="2328.0" y="985.1" font-family="PingFang SC" font-size="14.5" font-weight="600" fill="#BF3A2B" text-anchor="middle">显示一致性</text>
+<rect x="78.0" y="1016.0" width="2404.0" height="60.0" fill="#FBFCFC"/>
+<line x1="78.0" y1="1076.0" x2="2482.0" y2="1076.0" stroke="#E9EEF0" stroke-width="1" stroke-linecap="round"/>
+<text x="94.0" y="1040.0" font-family="PingFang SC" font-size="18" font-weight="600" fill="#17252E" text-anchor="start">T0[42]=10（预览→SDM10）</text>
+<text x="94.0" y="1060.0" font-family="PingFang SC" font-size="13" font-weight="400" fill="#5B6B75" text-anchor="start">预览行从 SDM18 改指 SDM10</text>
+<rect x="660.0" y="1023.0" width="460.0" height="46.0" rx="11" ry="11" fill="#FFFFFF" stroke="#B7C2C8" stroke-width="1.4"/>
+<text x="890.0" y="1040.6" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">361 基线</text>
+<text x="890.0" y="1062.2" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">（录制正常）</text>
+<line x1="1127.0" y1="1046.0" x2="1139.9" y2="1046.0" stroke="#98A5AC" stroke-width="2.6" stroke-linecap="round"/>
+<polygon points="1147.0,1046.0 1138.0,1041.3 1138.0,1050.7" fill="#98A5AC"/>
+<rect x="1154.0" y="1023.0" width="470.0" height="46.0" rx="11" ry="11" fill="#FFFFFF" stroke="#B7C2C8" stroke-width="1.4"/>
+<text x="1389.0" y="1040.6" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">T0[42] 18→10</text>
+<text x="1389.0" y="1062.2" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">预览行重映射</text>
+<line x1="1631.0" y1="1046.0" x2="1643.9" y2="1046.0" stroke="#D9564A" stroke-width="2.6" stroke-linecap="round"/>
+<polygon points="1651.0,1046.0 1642.0,1041.3 1642.0,1050.7" fill="#D9564A"/>
+<rect x="1658.0" y="1023.0" width="500.0" height="46.0" rx="11" ry="11" fill="#FDF1EF" stroke="#D9564A" stroke-width="2"/>
+<text x="1908.0" y="1040.6" font-family="PingFang SC" font-size="15.2" font-weight="600" fill="#8E1B1B" text-anchor="middle">60p REC 启动 fatal</text>
+<text x="1908.0" y="1062.2" font-family="PingFang SC" font-size="15.2" font-weight="600" fill="#8E1B1B" text-anchor="middle">唯一报错源（603/604）</text>
+<rect x="2178.0" y="1023.0" width="300.0" height="46.0" rx="12" ry="12" fill="#FDF1EF" stroke="#D9564A" stroke-width="1.8"/>
+<text x="2328.0" y="1051.1" font-family="PingFang SC" font-size="14.5" font-weight="600" fill="#BF3A2B" text-anchor="middle">REC start</text>
+<line x1="78.0" y1="1142.0" x2="2482.0" y2="1142.0" stroke="#E9EEF0" stroke-width="1" stroke-linecap="round"/>
+<text x="94.0" y="1106.0" font-family="PingFang SC" font-size="18" font-weight="600" fill="#17252E" text-anchor="start">clone18（SDM18 整块）</text>
+<text x="94.0" y="1126.0" font-family="PingFang SC" font-size="13" font-weight="400" fill="#5B6B75" text-anchor="start">SDM18 ← SDM10 192B 整块 = h1v3</text>
+<rect x="660.0" y="1089.0" width="460.0" height="46.0" rx="11" ry="11" fill="#FFFFFF" stroke="#B7C2C8" stroke-width="1.4"/>
+<text x="890.0" y="1106.6" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">SDM18 整块 192B</text>
+<text x="890.0" y="1128.2" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">← SDM10（desc→slot19）</text>
+<line x1="1127.0" y1="1112.0" x2="1139.9" y2="1112.0" stroke="#98A5AC" stroke-width="2.6" stroke-linecap="round"/>
+<polygon points="1147.0,1112.0 1138.0,1107.3 1138.0,1116.7" fill="#98A5AC"/>
+<rect x="1154.0" y="1089.0" width="470.0" height="46.0" rx="11" ry="11" fill="#FFFFFF" stroke="#B7C2C8" stroke-width="1.4"/>
+<text x="1389.0" y="1106.6" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">live == NEW 校验</text>
+<text x="1389.0" y="1128.2" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">h/v=1/3 · class=12</text>
+<line x1="1631.0" y1="1112.0" x2="1643.9" y2="1112.0" stroke="#D9564A" stroke-width="2.6" stroke-linecap="round"/>
+<polygon points="1651.0,1112.0 1642.0,1107.3 1642.0,1116.7" fill="#D9564A"/>
+<rect x="1658.0" y="1089.0" width="500.0" height="46.0" rx="11" ry="11" fill="#FDF1EF" stroke="#D9564A" stroke-width="2"/>
+<text x="1908.0" y="1106.6" font-family="PingFang SC" font-size="15.2" font-weight="600" fill="#8E1B1B" text-anchor="middle">取景左半 / 录制左半</text>
+<text x="1908.0" y="1128.2" font-family="PingFang SC" font-size="15.2" font-weight="600" fill="#8E1B1B" text-anchor="middle">REC 1s fatal</text>
+<rect x="2178.0" y="1089.0" width="300.0" height="46.0" rx="12" ry="12" fill="#FDF1EF" stroke="#D9564A" stroke-width="1.8"/>
+<text x="2328.0" y="1107.0" font-family="PingFang SC" font-size="14.5" font-weight="600" fill="#BF3A2B" text-anchor="middle">REC start</text>
+<text x="2328.0" y="1127.3" font-family="PingFang SC" font-size="14.5" font-weight="600" fill="#BF3A2B" text-anchor="middle">+ 显示</text>
+<rect x="78.0" y="1148.0" width="2404.0" height="60.0" fill="#FBFCFC"/>
+<line x1="78.0" y1="1208.0" x2="2482.0" y2="1208.0" stroke="#E9EEF0" stroke-width="1" stroke-linecap="round"/>
+<text x="94.0" y="1172.0" font-family="PingFang SC" font-size="18" font-weight="600" fill="#17252E" text-anchor="start">clone18b（字段级）</text>
+<text x="94.0" y="1192.0" font-family="PingFang SC" font-size="13" font-weight="400" fill="#5B6B75" text-anchor="start">SDM18 [+0x08,+0xC0) ← h1v3 payload</text>
+<rect x="660.0" y="1155.0" width="460.0" height="46.0" rx="11" ry="11" fill="#FFFFFF" stroke="#B7C2C8" stroke-width="1.4"/>
+<text x="890.0" y="1172.6" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">字段级克隆 184B</text>
+<text x="890.0" y="1194.2" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">（避开运行期字节）</text>
+<line x1="1127.0" y1="1178.0" x2="1139.9" y2="1178.0" stroke="#98A5AC" stroke-width="2.6" stroke-linecap="round"/>
+<polygon points="1147.0,1178.0 1138.0,1173.3 1138.0,1182.7" fill="#98A5AC"/>
+<rect x="1154.0" y="1155.0" width="470.0" height="46.0" rx="11" ry="11" fill="#FFFFFF" stroke="#B7C2C8" stroke-width="1.4"/>
+<text x="1389.0" y="1172.6" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">等价状态</text>
+<text x="1389.0" y="1194.2" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">排除 H2 整块写假设</text>
+<line x1="1631.0" y1="1178.0" x2="1643.9" y2="1178.0" stroke="#D9564A" stroke-width="2.6" stroke-linecap="round"/>
+<polygon points="1651.0,1178.0 1642.0,1173.3 1642.0,1182.7" fill="#D9564A"/>
+<rect x="1658.0" y="1155.0" width="500.0" height="46.0" rx="11" ry="11" fill="#FDF1EF" stroke="#D9564A" stroke-width="2"/>
+<text x="1908.0" y="1172.6" font-family="PingFang SC" font-size="15.2" font-weight="600" fill="#8E1B1B" text-anchor="middle">同上：左半 →</text>
+<text x="1908.0" y="1194.2" font-family="PingFang SC" font-size="15.2" font-weight="600" fill="#8E1B1B" text-anchor="middle">REC 1s fatal</text>
+<rect x="2178.0" y="1155.0" width="300.0" height="46.0" rx="12" ry="12" fill="#FDF1EF" stroke="#D9564A" stroke-width="1.8"/>
+<text x="2328.0" y="1183.1" font-family="PingFang SC" font-size="14.5" font-weight="600" fill="#BF3A2B" text-anchor="middle">REC start</text>
+<line x1="78.0" y1="1274.0" x2="2482.0" y2="1274.0" stroke="#E9EEF0" stroke-width="1" stroke-linecap="round"/>
+<text x="94.0" y="1238.0" font-family="PingFang SC" font-size="18" font-weight="600" fill="#17252E" text-anchor="start">A2（+VdOut[18]+map[18]）</text>
+<text x="94.0" y="1258.0" font-family="PingFang SC" font-size="13" font-weight="400" fill="#5B6B75" text-anchor="start">clone18b + 输出 / 映射一致化</text>
+<rect x="660.0" y="1221.0" width="460.0" height="46.0" rx="11" ry="11" fill="#FFFFFF" stroke="#B7C2C8" stroke-width="1.4"/>
+<text x="890.0" y="1238.6" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">clone18b 基础上</text>
+<text x="890.0" y="1260.2" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">+VdOut[18] h1v3</text>
+<line x1="1127.0" y1="1244.0" x2="1139.9" y2="1244.0" stroke="#98A5AC" stroke-width="2.6" stroke-linecap="round"/>
+<polygon points="1147.0,1244.0 1138.0,1239.3 1138.0,1248.7" fill="#98A5AC"/>
+<rect x="1154.0" y="1221.0" width="470.0" height="46.0" rx="11" ry="11" fill="#FFFFFF" stroke="#B7C2C8" stroke-width="1.4"/>
+<text x="1389.0" y="1238.6" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">+map[18]=3</text>
+<text x="1389.0" y="1260.2" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">（对齐 SDM10）</text>
+<line x1="1631.0" y1="1244.0" x2="1643.9" y2="1244.0" stroke="#D9564A" stroke-width="2.6" stroke-linecap="round"/>
+<polygon points="1651.0,1244.0 1642.0,1239.3 1642.0,1248.7" fill="#D9564A"/>
+<rect x="1658.0" y="1221.0" width="500.0" height="46.0" rx="11" ry="11" fill="#FDF1EF" stroke="#D9564A" stroke-width="2"/>
+<text x="1908.0" y="1238.6" font-family="PingFang SC" font-size="15.2" font-weight="600" fill="#8E1B1B" text-anchor="middle">录制画面显示正常 ✓</text>
+<text x="1908.0" y="1260.2" font-family="PingFang SC" font-size="15.2" font-weight="600" fill="#8E1B1B" text-anchor="middle">REC 仍 1s fatal</text>
+<rect x="2178.0" y="1221.0" width="300.0" height="46.0" rx="12" ry="12" fill="#FDF1EF" stroke="#D9564A" stroke-width="1.8"/>
+<text x="2328.0" y="1249.1" font-family="PingFang SC" font-size="14.5" font-weight="600" fill="#BF3A2B" text-anchor="middle">REC start</text>
+<rect x="78.0" y="1280.0" width="2404.0" height="60.0" fill="#FBFCFC"/>
+<line x1="78.0" y1="1340.0" x2="2482.0" y2="1340.0" stroke="#E9EEF0" stroke-width="1" stroke-linecap="round"/>
+<text x="94.0" y="1304.0" font-family="PingFang SC" font-size="18" font-weight="600" fill="#17252E" text-anchor="start">A3（+TG(18)←TG(10)）</text>
+<text x="94.0" y="1324.0" font-family="PingFang SC" font-size="13" font-weight="400" fill="#5B6B75" text-anchor="start">预览侧全套参数移植</text>
+<rect x="660.0" y="1287.0" width="460.0" height="46.0" rx="11" ry="11" fill="#FFFFFF" stroke="#B7C2C8" stroke-width="1.4"/>
+<text x="890.0" y="1304.6" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">A2 基础上</text>
+<text x="890.0" y="1326.2" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">+TG(18)←TG(10) 40B</text>
+<line x1="1127.0" y1="1310.0" x2="1139.9" y2="1310.0" stroke="#98A5AC" stroke-width="2.6" stroke-linecap="round"/>
+<polygon points="1147.0,1310.0 1138.0,1305.3 1138.0,1314.7" fill="#98A5AC"/>
+<rect x="1154.0" y="1287.0" width="470.0" height="46.0" rx="11" ry="11" fill="#FFFFFF" stroke="#B7C2C8" stroke-width="1.4"/>
+<text x="1389.0" y="1304.6" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">预览侧参数</text>
+<text x="1389.0" y="1326.2" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">完整对齐</text>
+<line x1="1631.0" y1="1310.0" x2="1643.9" y2="1310.0" stroke="#D9564A" stroke-width="2.6" stroke-linecap="round"/>
+<polygon points="1651.0,1310.0 1642.0,1305.3 1642.0,1314.7" fill="#D9564A"/>
+<rect x="1658.0" y="1287.0" width="500.0" height="46.0" rx="11" ry="11" fill="#FDF1EF" stroke="#D9564A" stroke-width="2"/>
+<text x="1908.0" y="1304.6" font-family="PingFang SC" font-size="15.2" font-weight="600" fill="#8E1B1B" text-anchor="middle">仍 fatal：提示</text>
+<text x="1908.0" y="1326.2" font-family="PingFang SC" font-size="15.2" font-weight="600" fill="#8E1B1B" text-anchor="middle">「请关闭相机，然后重新打开」</text>
+<rect x="2178.0" y="1287.0" width="300.0" height="46.0" rx="12" ry="12" fill="#FDF1EF" stroke="#D9564A" stroke-width="1.8"/>
+<text x="2328.0" y="1315.1" font-family="PingFang SC" font-size="14.5" font-weight="600" fill="#BF3A2B" text-anchor="middle">REC start</text>
+<line x1="78.0" y1="1406.0" x2="2482.0" y2="1406.0" stroke="#E9EEF0" stroke-width="1" stroke-linecap="round"/>
+<text x="94.0" y="1370.0" font-family="PingFang SC" font-size="18" font-weight="600" fill="#17252E" text-anchor="start">T0[0]=10 / m7C</text>
+<text x="94.0" y="1390.0" font-family="PingFang SC" font-size="13" font-weight="400" fill="#5B6B75" text-anchor="start">空 drive fallback 改落 SDM10</text>
+<rect x="660.0" y="1353.0" width="460.0" height="46.0" rx="11" ry="11" fill="#FFFFFF" stroke="#B7C2C8" stroke-width="1.4"/>
+<text x="890.0" y="1370.6" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">m7B：T0[42]=[46]=10</text>
+<text x="890.0" y="1392.2" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">（预览侧已改）</text>
+<line x1="1127.0" y1="1376.0" x2="1139.9" y2="1376.0" stroke="#98A5AC" stroke-width="2.6" stroke-linecap="round"/>
+<polygon points="1147.0,1376.0 1138.0,1371.3 1138.0,1380.7" fill="#98A5AC"/>
+<rect x="1154.0" y="1353.0" width="470.0" height="46.0" rx="11" ry="11" fill="#FFFFFF" stroke="#B7C2C8" stroke-width="1.4"/>
+<text x="1389.0" y="1370.6" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">+T0[0]=10</text>
+<text x="1389.0" y="1392.2" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">fallback → SDM10</text>
+<line x1="1631.0" y1="1376.0" x2="1643.9" y2="1376.0" stroke="#D9564A" stroke-width="2.6" stroke-linecap="round"/>
+<polygon points="1651.0,1376.0 1642.0,1371.3 1642.0,1380.7" fill="#D9564A"/>
+<rect x="1658.0" y="1353.0" width="500.0" height="46.0" rx="11" ry="11" fill="#FDF1EF" stroke="#D9564A" stroke-width="2"/>
+<text x="1908.0" y="1370.6" font-family="PingFang SC" font-size="15.2" font-weight="600" fill="#8E1B1B" text-anchor="middle">idle 100% SDM10 ✓</text>
+<text x="1908.0" y="1392.2" font-family="PingFang SC" font-size="15.2" font-weight="600" fill="#8E1B1B" text-anchor="middle">60p REC fatal（混杂）</text>
+<rect x="2178.0" y="1353.0" width="300.0" height="46.0" rx="12" ry="12" fill="#FDF1EF" stroke="#D9564A" stroke-width="1.8"/>
+<text x="2328.0" y="1371.0" font-family="PingFang SC" font-size="14.5" font-weight="600" fill="#BF3A2B" text-anchor="middle">REC start</text>
+<text x="2328.0" y="1391.3" font-family="PingFang SC" font-size="14.5" font-weight="600" fill="#BF3A2B" text-anchor="middle">混杂 · 未单独验证</text>
+<rect x="78.0" y="1412.0" width="2404.0" height="60.0" fill="#FBFCFC"/>
+<line x1="78.0" y1="1472.0" x2="2482.0" y2="1472.0" stroke="#E9EEF0" stroke-width="1" stroke-linecap="round"/>
+<text x="94.0" y="1436.0" font-family="PingFang SC" font-size="18" font-weight="600" fill="#17252E" text-anchor="start">bigcfg slot12 H_total 修复</text>
+<text x="94.0" y="1456.0" font-family="PingFang SC" font-size="13" font-weight="400" fill="#5B6B75" text-anchor="start">slot12 +0x0A/+0x2A 3052→6104</text>
+<rect x="660.0" y="1419.0" width="460.0" height="46.0" rx="11" ry="11" fill="#FFFFFF" stroke="#B7C2C8" stroke-width="1.4"/>
+<text x="890.0" y="1436.6" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">D1c 录制路 h1v3</text>
+<text x="890.0" y="1458.2" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">（录制正常）</text>
+<line x1="1127.0" y1="1442.0" x2="1139.9" y2="1442.0" stroke="#98A5AC" stroke-width="2.6" stroke-linecap="round"/>
+<polygon points="1147.0,1442.0 1138.0,1437.3 1138.0,1446.7" fill="#98A5AC"/>
+<rect x="1154.0" y="1419.0" width="470.0" height="46.0" rx="11" ry="11" fill="#FFFFFF" stroke="#B7C2C8" stroke-width="1.4"/>
+<text x="1389.0" y="1436.6" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">bigcfg slot12</text>
+<text x="1389.0" y="1458.2" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">H_total → 6104</text>
+<line x1="1631.0" y1="1442.0" x2="1643.9" y2="1442.0" stroke="#D9564A" stroke-width="2.6" stroke-linecap="round"/>
+<polygon points="1651.0,1442.0 1642.0,1437.3 1642.0,1446.7" fill="#D9564A"/>
+<rect x="1658.0" y="1419.0" width="500.0" height="46.0" rx="11" ry="11" fill="#FDF1EF" stroke="#D9564A" stroke-width="2"/>
+<text x="1908.0" y="1436.6" font-family="PingFang SC" font-size="15.2" font-weight="600" fill="#8E1B1B" text-anchor="middle">显示仍花屏</text>
+<text x="1908.0" y="1458.2" font-family="PingFang SC" font-size="15.2" font-weight="600" fill="#8E1B1B" text-anchor="middle">（显示链未修复）</text>
+<rect x="2178.0" y="1419.0" width="300.0" height="46.0" rx="12" ry="12" fill="#FDF1EF" stroke="#D9564A" stroke-width="1.8"/>
+<text x="2328.0" y="1447.1" font-family="PingFang SC" font-size="14.5" font-weight="600" fill="#BF3A2B" text-anchor="middle">显示链</text>
+<line x1="78.0" y1="1538.0" x2="2482.0" y2="1538.0" stroke="#E9EEF0" stroke-width="1" stroke-linecap="round"/>
+<text x="94.0" y="1502.0" font-family="PingFang SC" font-size="18" font-weight="600" fill="#17252E" text-anchor="start">E1 / E2 / G2NOP（工具）</text>
+<text x="94.0" y="1522.0" font-family="PingFang SC" font-size="13" font-weight="400" fill="#5B6B75" text-anchor="start">0x89F834 NOP / 0x89BFF0 mov w2,#1 / 0x89B068 NOP</text>
+<rect x="660.0" y="1485.0" width="460.0" height="46.0" rx="11" ry="11" fill="#FFFFFF" stroke="#B7C2C8" stroke-width="1.4"/>
+<text x="890.0" y="1502.6" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">三包累积叠加</text>
+<text x="890.0" y="1524.2" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">361 基线</text>
+<line x1="1127.0" y1="1508.0" x2="1139.9" y2="1508.0" stroke="#98A5AC" stroke-width="2.6" stroke-linecap="round"/>
+<polygon points="1147.0,1508.0 1138.0,1503.3 1138.0,1512.7" fill="#98A5AC"/>
+<rect x="1154.0" y="1485.0" width="470.0" height="46.0" rx="11" ry="11" fill="#FFFFFF" stroke="#B7C2C8" stroke-width="1.4"/>
+<text x="1389.0" y="1502.6" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">各录 10s</text>
+<text x="1389.0" y="1524.2" font-family="PingFang SC" font-size="15.2" font-weight="400" fill="#415058" text-anchor="middle">单变量累积对照</text>
+<line x1="1631.0" y1="1508.0" x2="1643.9" y2="1508.0" stroke="#2E8B57" stroke-width="2.6" stroke-linecap="round"/>
+<polygon points="1651.0,1508.0 1642.0,1503.3 1642.0,1512.7" fill="#2E8B57"/>
+<rect x="1658.0" y="1485.0" width="500.0" height="46.0" rx="11" ry="11" fill="#EDF8F2" stroke="#2E8B57" stroke-width="2"/>
+<text x="1908.0" y="1502.6" font-family="PingFang SC" font-size="15.2" font-weight="600" fill="#14532D" text-anchor="middle">录制均正常 ✓</text>
+<text x="1908.0" y="1524.2" font-family="PingFang SC" font-size="15.2" font-weight="600" fill="#14532D" text-anchor="middle">不影响录制（工具可用）</text>
+<rect x="2178.0" y="1485.0" width="300.0" height="46.0" rx="12" ry="12" fill="#EDF8F2" stroke="#2E8B57" stroke-width="1.8"/>
+<text x="2328.0" y="1513.1" font-family="PingFang SC" font-size="14.5" font-weight="600" fill="#1B7A4B" text-anchor="middle">✓ 不影响录制</text>
+<line x1="78.0" y1="1560.0" x2="2482.0" y2="1560.0" stroke="#DCE4E7" stroke-width="1.5" stroke-linecap="round"/>
+<rect x="78.0" y="1574.0" width="784.0" height="118.0" rx="14" ry="14" fill="#FFF7DC" stroke="#D9A93A" stroke-width="1.5"/>
+<rect x="78.0" y="1574.0" width="6.0" height="118.0" rx="3" ry="3" fill="#D9A93A"/>
+<text x="102.0" y="1603.0" font-family="PingFang SC" font-size="15.5" font-weight="600" fill="#A96B00" text-anchor="start">◆ 关键事实 1 · fill 的真实 feeder（604 v8.14）</text>
+<text x="102.0" y="1632.0" font-family="PingFang SC" font-size="18.5" font-weight="600" fill="#7A5200" text-anchor="start">预览行 eSM42 → SDM18（h2v2）</text>
+<text x="102.0" y="1656.0" font-family="PingFang SC" font-size="13" font-weight="400" fill="#3B4A53" text-anchor="start">录制窗口配对 4197/4800；录制行 eSM46 → SDM10 配对 = 0</text>
+<text x="102.0" y="1676.0" font-family="PingFang SC" font-size="13" font-weight="400" fill="#3B4A53" text-anchor="start">⇒ 要让 fill 拿到 h1v3，必须改预览行或改 feeder，不能只改录制行</text>
+<rect x="888.0" y="1574.0" width="784.0" height="118.0" rx="14" ry="14" fill="#FDF1EF" stroke="#D9564A" stroke-width="1.5"/>
+<rect x="888.0" y="1574.0" width="6.0" height="118.0" rx="3" ry="3" fill="#D9564A"/>
+<text x="912.0" y="1603.0" font-family="PingFang SC" font-size="15.5" font-weight="600" fill="#BF3A2B" text-anchor="start">✗ 关键事实 2 · 预览侧移植判死（605）</text>
+<text x="912.0" y="1632.0" font-family="PingFang SC" font-size="18.5" font-weight="600" fill="#8E1B1B" text-anchor="start">预览行改 h1v3 → 60p REC 必 fatal</text>
+<text x="912.0" y="1656.0" font-family="PingFang SC" font-size="13" font-weight="400" fill="#3B4A53" text-anchor="start">4 次独立尝试：T0[42]=10 / clone18 / clone18b / A2 → A3</text>
+<text x="912.0" y="1676.0" font-family="PingFang SC" font-size="13" font-weight="400" fill="#3B4A53" text-anchor="start">A2 的 VdOut 一致化只能修显示，不能救 REC —— 不要再移植预览侧</text>
+<rect x="1698.0" y="1574.0" width="784.0" height="118.0" rx="14" ry="14" fill="#FDF1EF" stroke="#D9564A" stroke-width="1.5"/>
+<rect x="1698.0" y="1574.0" width="6.0" height="118.0" rx="3" ry="3" fill="#D9564A"/>
+<text x="1722.0" y="1603.0" font-family="PingFang SC" font-size="15.5" font-weight="600" fill="#BF3A2B" text-anchor="start">⚠ 最大疏漏（606 疏漏 1）</text>
+<text x="1722.0" y="1632.0" font-family="PingFang SC" font-size="18.5" font-weight="600" fill="#8E1B1B" text-anchor="start">从未在稳定栈上直接测 PD 端点（0x37DC50）</text>
+<text x="1722.0" y="1656.0" font-family="PingFang SC" font-size="13" font-weight="400" fill="#3B4A53" text-anchor="start">稳定栈 = 361 基线 + E1/E2/G2NOP：录 60s 后读 0x37DC50 / PD 环 / StatPas / CE</text>
+<text x="1722.0" y="1676.0" font-family="PingFang SC" font-size="13" font-weight="400" fill="#3B4A53" text-anchor="start">若 PD 已有增量 ⇒ 方向大改；若 PD=0 ⇒ 再按 StatPas / CE 分层定位</text>
+<rect x="78.0" y="1704.0" width="822.0" height="148.0" rx="14" ry="14" fill="#FAFBFC" stroke="#E2E9EC" stroke-width="1.3"/>
+<text x="102.0" y="1734.0" font-family="PingFang SC" font-size="17" font-weight="600" fill="#17252E" text-anchor="start">图例</text>
+<rect x="102.0" y="1753.0" width="24.0" height="17.0" rx="4" ry="4" fill="#EDF8F2" stroke="#2E8B57" stroke-width="1.4"/>
+<text x="136.0" y="1766.0" font-family="PingFang SC" font-size="14" font-weight="400" fill="#33424B" text-anchor="start">已验证（◆ 寄存器 / 实测）</text>
+<rect x="488.0" y="1753.0" width="24.0" height="17.0" rx="4" ry="4" fill="#FDF1EF" stroke="#D9564A" stroke-width="1.4"/>
+<text x="522.0" y="1766.0" font-family="PingFang SC" font-size="14" font-weight="400" fill="#33424B" text-anchor="start">已失败（✗ fatal / 未达目标）</text>
+<rect x="102.0" y="1785.0" width="24.0" height="17.0" rx="4" ry="4" fill="#E9EEF1" stroke="#B7C2C8" stroke-width="1.4"/>
+<text x="136.0" y="1798.0" font-family="PingFang SC" font-size="14" font-weight="400" fill="#33424B" text-anchor="start">历史 / 已放弃（非独立结论）</text>
+<rect x="488.0" y="1785.0" width="24.0" height="17.0" rx="4" ry="4" fill="#FFF9E6" stroke="#D9A93A" stroke-width="1.4"/>
+<text x="522.0" y="1798.0" font-family="PingFang SC" font-size="14" font-weight="400" fill="#33424B" text-anchor="start">部分成功 / 下一步待验证</text>
+<line x1="102.0" y1="1828.0" x2="157.8" y2="1828.0" stroke="#7F8D95" stroke-width="2.2" stroke-linecap="round"/>
+<polygon points="164.0,1828.0 156.0,1823.8 156.0,1832.2" fill="#7F8D95"/>
+<text x="174.0" y="1832.0" font-family="PingFang SC" font-size="13.5" font-weight="400" fill="#5B6B75" text-anchor="start">节点链推进方向</text>
+<rect x="930.0" y="1704.0" width="1552.0" height="148.0" rx="14" ry="14" fill="#F4F9F6" stroke="#BFD9C8" stroke-width="1.5"/>
+<rect x="930.0" y="1704.0" width="6.0" height="148.0" rx="3" ry="3" fill="#2E8B57"/>
+<text x="954.0" y="1734.0" font-family="PingFang SC" font-size="17" font-weight="600" fill="#14532D" text-anchor="start">下一步（606 修正后的测试顺序）</text>
+<rect x="954.0" y="1748.0" width="480.0" height="62.0" rx="11" ry="11" fill="#FFFFFF" stroke="#BFD9C8" stroke-width="1.2"/>
+<text x="970.0" y="1774.0" font-family="PingFang SC" font-size="15" font-weight="600" fill="#14532D" text-anchor="start">① PD 端点直测（最优先）</text>
+<text x="970.0" y="1796.0" font-family="PingFang SC" font-size="12.5" font-weight="400" fill="#3B4A53" text-anchor="start">稳定栈录 60s → 读 0x37DC50 / PD 环 / StatPas / CE</text>
+<rect x="1456.0" y="1748.0" width="480.0" height="62.0" rx="11" ry="11" fill="#FFFFFF" stroke="#BFD9C8" stroke-width="1.2"/>
+<text x="1472.0" y="1774.0" font-family="PingFang SC" font-size="15" font-weight="600" fill="#14532D" text-anchor="start">② U1 传感器模式验证</text>
+<text x="1472.0" y="1796.0" font-family="PingFang SC" font-size="12.5" font-weight="400" fill="#3B4A53" text-anchor="start">G1 0x4_17053F00+0x1C=3408 且 G2 0x4_0FA66970=10</text>
+<rect x="1958.0" y="1748.0" width="480.0" height="62.0" rx="11" ry="11" fill="#FFFFFF" stroke="#BFD9C8" stroke-width="1.2"/>
+<text x="1974.0" y="1774.0" font-family="PingFang SC" font-size="15" font-weight="600" fill="#14532D" text-anchor="start">③ 正常模式复现</text>
+<text x="1974.0" y="1796.0" font-family="PingFang SC" font-size="12.5" font-weight="400" fill="#3B4A53" text-anchor="start">FULL FHD 59.94 录 60s → 回服务模式读 PD / fill</text>
+<text x="954.0" y="1836.0" font-family="PingFang SC" font-size="13" font-weight="400" fill="#5B6B75" text-anchor="start">停止预览侧移植；先读代码 / 建观测再上机；一次只改一个变量（604 / 606）</text>
+<text x="78.0" y="1878.0" font-family="PingFang SC" font-size="12.8" font-weight="400" fill="#7C8A92" text-anchor="start">依据：analysis/361 · 601 · 604 · 605 · 606；HANDOVER/60pPDAF-技术档案/60pPDAF-现状全景与问题清单-20261212.md　|　全部真机修改均为 DRAM 易失补丁（未写 NAND / loader），回滚 = 拔电池　|　生成：2026-12-12</text>
+</svg>

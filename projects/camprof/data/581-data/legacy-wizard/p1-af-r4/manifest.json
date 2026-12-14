@@ -1,0 +1,18 @@
+{
+ "v": 2,
+ "session": "p1-af-r4",
+ "mode": "emulator",
+ "qemu_sha": "6da54c30c20d72b576801b97f3f831e02e704dd999a8f9a3ca8281f41878f7e2",
+ "plugin_sha": "016789ad1cd73837f352bc63d4c0b57aa0edf99d5ccf5b69b0d1b8a1512d4656",
+ "parser_sha": "423622df634d5ec298e1587c7e4efedde6553bed071561cdaf8136255b48c35d",
+ "agent_sha": "598f700d1699f6ef8f7398d6d7f7666a05f553e2b0ea90db0d33172c2bf08c36",
+ "schema_sha": "f12251127fafa967934e8e5cc17f50b08160eae4be65b97643c29b5045c8cfcf",
+ "window_start_ns": 264645123893502,
+ "window_end_ns": 264657565325901,
+ "scenario": "af_trigger",
+ "agent_seconds": 10,
+ "agent_interval_ms": 1000,
+ "linux_records": 75,
+ "rtos_log_sha": "4c558e1419eb1918c3a872eccf482999e975a07f217dede2ac0dd10a2881467f",
+ "uart_sha": "d38878f0810d898523f0fe355fb5c4c17fb5f1d4c9efb88ebb09d334472a903e"
+}

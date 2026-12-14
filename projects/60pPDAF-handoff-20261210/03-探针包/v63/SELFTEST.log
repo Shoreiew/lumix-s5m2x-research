@@ -1,0 +1,145 @@
+=== SELFTEST v6.3 2026-12-10 18:19:37 ===
+
+### 1) build_v63.py
+=== v6.3 build OK ===
+  cave_fill file 0x1b80 len 36B insn 9  sha ad7a37f504e3fa43
+  cave_end  file 0x2400 len 332B insn 83  sha 1c04d4ae0eff07af
+  hook_fill 0x8cb1b0: 78021214 -> 74dadc17  (LE 74dadc17)
+  hook_end  0xd40758: 098d83d2 -> 2a07cb17  (LE 2a07cb17)
+  NEW=376B descs=4 NEW sha=4110d4c72f62f0ab
+  DESC=807ba31c040000002400000000000000b011301d0400000004000000240000000084a31c040000004c010000280000005867771d040000000400000074010000
+  WIN0 0x4_10000000..0x4_30000000 / WIN1 0x4_1A000000..0x4_1A002000 / MB_FLAGS=1
+
+### 2) unicorn_test.py
+=== v6.3 unicorn_test（v5.9 断言集复用；Unicorn 2.1.4）===
+
+=== A) 包级 ===
+  [PASS] A1 desc 数 = 4（<=8 引擎上限；fill hook 本包一并 patch）  (4)
+  [PASS] A2 NEW = 376B <= 0x400  (376)
+  [PASS] A3 MB_FLAGS = 1（代码补丁强制）
+  [PASS] A4 窗0 = 0x4_10000000..0x4_30000000  (['0x410000000', '0x430000000'])
+  [PASS] A5 窗1 = 洞 0x4_1A000000..0x4_1A002000（v6.3 扩到 0x2000）  (['0x41a000000', '0x41a002000'])
+  [PASS] A6 desc 顺序 = cave_fill / hook_fill / cave_end / hook_end
+  [PASS] A7 desc src_off 连续覆盖 NEW（0/36/40/372）
+  [PASS] A8 所有 dst PA 在窗0 内
+  [PASS] A9 PA = VA + 0x3_00000000（四 desc）
+  [PASS] A10 cave_fill 落 v5.6 fill cave 原位 file 0x1B80
+  [PASS] A11 cave_end 落 file 0x2400（stock 零区 0x2360..0x2F00）
+  [PASS] A12 cave_fill/end 长度在限内（36B<=0x80 / 332B<=0x180）
+  [PASS] A13 镜像 sha256 == json（75a4946f…）
+  [PASS] A14 hook_end 站点原字 == 镜像 mov x9,#0x1c68（098d83d2）
+  [PASS] A15 hook_end 新 b 目标 = cave_end VA
+  [PASS] A16 hook_end live 期望：stock/v6.1(5e08cb17)/本包(2a07cb17)
+  [PASS] A17 fill hook：stock(78021214)→写者 / 本包(74dadc17)→cave_fill
+  [PASS] A18 cave_fill 尾 b 目标 = 写者入口 0x1_1D781B90
+  [PASS] A19 cave_end 尾 b 目标 = 原 next 0x1_1D77675C
+  [PASS] A20 cave_end 尾两条 = mov x9,#0x1c68 + b 原 next（语义重放）
+  [PASS] A21 cave_end 含 1 次 bl → memcpy veneer(file 0x10A4)
+  [PASS] A22 cave_end adrp 全部指向洞页 / 栈帧 0xA0 / dc>=2 dsb>=2  ({"adrp_pages": ["0x11a000000"], "sp_frame": 160, "dc_civac": 2, "dsb": 2})
+  [PASS] A23 cave_fill 无栈帧 / 只 1 个 adrp / 只写 0xF00+0xF14
+  [PASS] A24 洞写范围 json = [0xF00,0x1000]
+  [PASS] A25 洞 0xF00 布局数组齐全（msg/magic/count/idx/fill_count/flags/rec/gate×2/msg_used）
+
+=== B) cave_fill（msg 存全局槽 + 尾 b 写者）===
+  [PASS] B1 PC = 写者入口 0x1_1D781B90  (0x11d781b90)
+  [PASS] B2 洞 0xF00 = x0(msg，无条件落盘)
+  [PASS] B3 洞 0xF14 fill_count = 1
+  [PASS] B4 x0/x1/x2/x30 原样传给写者（thunk 语义）
+  [PASS] B5 SP 不变（无栈帧）
+  [PASS] B6 只写 0xF00/0xF14：洞其余段全零
+  [PASS] B7 洞 0x1000..0x2000 未被写（页尾检查）
+  [PASS] B8 连跑 9 次 fill_count = 9
+  [PASS] B9 无效 msg 指针（0xDEADBEEF）不 deref、不 fault，仍落槽
+  [PASS] B9 无效 msg 指针（0/0xDEADBEEF）不 deref、不 fault，仍落槽
+  [PASS] B10 cave_fill 不写 0x300/0x500/0xA00 历史洞区
+
+=== C) cave_end 有效现场（重填 record+0x1C68）===
+  [PASS] C1 PC = 原 next 0x_1D77675C  (0x11d77675c)
+  [PASS] C2 memcpy 恰调用 1 次且参数 = (rec+0x1C68, msg, 0x120)  ([(4692860008, 4679426776, 288)])
+  [PASS] C3 record+0x1C68 = msg[0:0x120]（描述符重填成功）
+  [PASS] C4 record+0x1C6C = msg+4 非 0（End 门打开）
+  [PASS] C5 record 其余字节不变（只写 +0x1C68..+0x1D87）
+  [PASS] C6 x0-x8/x10-x18/x30 全部保持（memcpy 破坏面已保存/恢复）
+  [PASS] C7 x19-x23/x25-x29 未动（callee-saved）
+  [PASS] C8 NZCV 保持 0x60000000（mrs/msr 跨 memcpy）  (0x60000000)
+  [PASS] C9 x9 = 0x1C68（原指令语义）
+  [PASS] C10 x24 = record 不变
+  [PASS] C11 SP 回入口值
+  [PASS] C12 洞 magic=0xC9C9 / count=1 / idx=1
+  [PASS] C13 槽1 rec = record / msg_used = msg
+  [PASS] C14 槽1 flags bit0=1（已重填）
+  [PASS] C15 槽1 gate_before=0 / gate_after=0x20450291
+  [PASS] C16 洞其余段全零
+  [PASS] C17 洞页 0x1000 之后未写
+  [PASS] C18 NZCV 抽样保持（0x0/0x9/0x3/0xA/0xF <<28）
+
+=== D) cave_end 各门/异常 ===
+  [PASS] D1 门已非 0：不调用 memcpy / record 不变 / flags=0 / gate_before=0x12345678
+  [PASS] D2 msg+4==0：不调用 memcpy / flags=0 / gate_before=0 / 寄存器保持
+  [PASS] D3 msg 无效（0/0xDEADBEEF/0x1_2FFFFFF0）：不 deref、不 fault、magic/count 先落盘
+  [PASS] D4 record 无效（0/0xDEADBEEF/0x1_1E000000）：不 deref、不 fault
+  [PASS] D5 9 次轮转：每轮 memcpy 1 次 / count=9 / gate_after 全非 0
+  [PASS] D6 槽轮转：第 9 次写槽 0（count=9&7=1？按 count 先 ++ 再取 idx ⇒ 槽 1..7,0,1）
+
+=== E) 集成（fill → End 重填）+ 隔离 ===
+  [PASS] E1 fill 后：msg 槽 = MSG / fill_count=1 / 其余洞段仍零
+  [PASS] E2 End cave 从同一槽取到 MSG 并重填（两 cave 共内存不污染）
+  [PASS] E3 洞 magic/count 由 End cave 写入，fill_count 由 fill cave 写入（互不覆盖）
+  [PASS] E4 End cave 不写 0x300/0x500/0x800/0xA00/0xE00 历史洞区
+  [PASS] E5 两 cave 代码 bin 不重叠/不等于 stock（各自 sha 与 json 一致）
+  [PASS] E6 fill 未跑（msg 槽=0）：End cave 跑过但 flags 全 0 / 不 memcpy
+  [PASS] E7 fill 未跑时 msg_used 全 0 / fill_count 仍 0（判读依据）
+
+=== 结果：PASS 67 / FAIL 0 ===
+
+### 3) read_v63.py --self-test
+=== read_v63 self-test（离线，不连相机）===
+  [PASS] 1 cave_end 未执行 ⇒ REFILL_NOT_RUN
+  [PASS] 2 无事件 ⇒ EVENT_ON=False
+  [PASS] 3 洞解码 magic/count/idx/fill_count
+  [PASS] 4 槽1 字段解码（flags/rec/gate×2/msg）
+  [PASS] 5 重填生效 ⇒ REFILL_RAN
+  [PASS] 6 used 槽 = [1]
+  [PASS] 7 gate_before 非 0 ⇒ END_GATE_OPEN（优先）
+  [PASS] 8 memcpy 执行但门仍 0 ⇒ REFILL_NOT_RUN + 异常
+  [PASS] 9 fill_count=0 且 msg=0 ⇒ REFILL_NOT_RUN + fill 子因
+  [PASS] 10 A6658 bit1=1 ⇒ EVENT_ON
+  [PASS] 11 A6654 非 0 ⇒ EVENT_ON
+  [PASS] 12 环槽 valid=1 且 key==ctx+0x6C ⇒ PD_RING_VALID+PD_DATA
+  [PASS] 13 valid=1 但 key 不匹配 ⇒ PD_DATA=False
+  [PASS] 14 slot PA = base + i*0x96B8
+  [PASS] 15 常量：idx 0x4_15C8898C / base 0x4_0FD61E18 / pdobj+0x98
+  [PASS] 16 常量：A6654/A6658 PA
+  [PASS] 17 H2 洞 magic/count 解码（ran=True）
+  [PASS] 18 增量：H2 +520 / H5 +650 / H6旧 +0
+  [PASS] 19 used_slots(9) 覆盖全部 8 槽
+  [PASS] 20 used_slots(3)=[1,2,3]
+  [PASS] 21 hook_end live 允许集合 = {stock 098d83d2, v6.1 5e08cb17, 本包 2a07cb17}
+  [PASS] 22 hook_fill live 允许集合 = {stock 78021214, 本包 74dadc17}
+  [PASS] 23 E1/E2 原字与 json 一致（E1 cbz / E2 mov w2,#1）
+=== 结果：PASS 23 / FAIL 0 ===
+
+### 4) stage_v63.py --plan-only
+=== v6.3 staging 计划（4 desc / NEW=376B / FLAGS=1 / 窗1 洞）===
+  [0] cave_fill  PA 0x41ca37b80 len  36 src_off   0 file 0x01b80
+  [1] hook_fill  PA 0x41d3011b0 len   4 src_off  36 file 0x8cb1b0
+  [2] cave_end   PA 0x41ca38400 len 332 src_off  40 file 0x02400
+  [3] hook_end   PA 0x41d776758 len   4 src_off 372 file 0xd40758
+  DESC=807ba31c040000002400000000000000b011301d0400000004000000240000000084a31c040000004c010000280000005867771d040000000400000074010000
+  窗0 0x410000000..0x430000000；窗1(洞) 0x41a000000..0x41a002000；MB_FLAGS=1；NEW sha=4110d4c72f62f0ab
+  hook_fill 0x41d3011b0: stock 78021214 → 74dadc17；hook_end 0x41d776758: stock 098d83d2 / v6.1 5e08cb17 → 2a07cb17
+  上机顺序：装桩 PASS → stage+ARM → 同 boot 拍照/录 10s 触发 → 读 DONE
+            → 电源周期 → 正常模式录 60p ≥30s → 电源周期 → 服务模式 read_v63.py
+（--plan-only：未连接相机，零写入）
+
+### sha256 产物
+1c04d4ae0eff07afa9fec71109b65b5c116f3d14b63c9d0aad6e96dfa226bbda  work/s9port/probe/v63/cave_end.bin
+ad7a37f504e3fa4390ee834a8e5af64be4c60458d2799f68ef5a493c9a1c1fe1  work/s9port/probe/v63/cave_fill.bin
+cdb5c08448828d0db119dbec98ea0c6efec791425af4610fb98eee124d3b5490  work/s9port/probe/v63/payload_desc.bin
+4110d4c72f62f0ab9f56d24a1bd800e887102402f2e293250d1a144f06ee838f  work/s9port/probe/v63/payload_new.bin
+a2ab538448d1e3f1e6fb0a47b812750197bae2a3bb00c1609cad0ea5eb99e2db  work/s9port/probe/v63/build_v63.py
+c4ddf02437c308ea09f148913b32be78c1ebab34233ab2958c0b0d6abce745df  work/s9port/probe/v63/read_v63.py
+fa6632c6e5a87c09ea484e238394231b83520f5846ac754422768e5c29674452  work/s9port/probe/v63/stage_v63.py
+ed794ba7c9f7336458e62a7946c6827ea5bef0905506e9b49c955ac1dc8469cd  work/s9port/probe/v63/unicorn_test.py
+c0eac8bbe9ad0731dcfde11a26fa3e2aefadaf773b75a355361c7e0bc9767337  work/s9port/probe/v63/build_v63.json
+f0632a1a7e9738f4ce00e508040204d65d1258558ad8e6fd6570fb372dc712ba  work/s9port/probe/v63/README_v63.md

@@ -1,0 +1,27 @@
+camprof JSONL v1 契约复核（2026-12-12）
+
+方法：按 578-data/schema.json 的 base required + oneOf 各 type required 逐项检查；
+另检查 rtos_core.top[].required = [tid, name]。本机未安装 jsonschema，未做类型/取值的全量
+JSON Schema 校验；以下是缺字段检查，已足以判定当前实测产物不符合 v1 契约。
+
+sample_session.jsonl
+  lines=12 errors=0
+
+phase1-demo2/rtos/rtos_core.jsonl
+  lines=3 errors=26
+  - 3 行均缺 base required: mono_ns
+  - top[] 共 23 项均缺 required: name
+
+phase1-demo2/rtos/rtos_task.jsonl
+  lines=64 errors=64
+  - 64 行均缺 base required: mono_ns
+
+demo_rtos_core.jsonl
+  lines=3 errors=26（同类问题）
+
+demo_rtos_task.jsonl
+  lines=56 errors=56（同类问题）
+
+结论：578 的示例 sample_session.jsonl 能过缺字段检查，但实际 parse_plugin.py 产物不能；
+“100% 行可解析”不等于“100% 行符合 schema”。修复时必须把实测产物纳入 schema 回归，
+不能只验证手写示例。

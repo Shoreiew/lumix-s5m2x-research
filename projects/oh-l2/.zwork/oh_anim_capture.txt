@@ -1,0 +1,56 @@
+set -e
+B=~/oh-emu/ohos-r8/ohos-arm64-desktop
+D=~/oh-emu/anim-demo
+cat > $D/capture.sh <<'EOF'
+#!/bin/bash
+# 起 OH virt + QMP，在开机动画窗口抓帧
+set -uo pipefail
+B="$HOME/oh-emu/ohos-r8/ohos-arm64-desktop"
+D="$HOME/oh-emu/anim-demo"
+SOCK=/tmp/oh-anim.qmp
+mkdir -p "$D/frames"
+pkill -f 'oh-anim.qmp' 2>/dev/null || true
+rm -f "$SOCK" "$D/frames/"*.ppm "$D/boot.log"
+cd "$B"
+# 后台启动，日志落文件
+nohup bash "$B/run-qmp.sh" > "$D/boot.log" 2>&1 < /dev/null &
+echo "QEMU_PID=$!"
+# 等 QMP socket
+for i in $(seq 1 60); do [ -S "$SOCK" ] && break; sleep 1; done
+[ -S "$SOCK" ] || { echo NO_SOCKET; tail -10 "$D/boot.log"; exit 1; }
+echo "QMP_READY at $(date +%T)"
+echo "开始抓帧：等待动画窗口 124s-184s（guest 时间），宿主约等 130s 后开抓"
+# QMP 客户端：连上后每 5s 抓一帧，抓 24 帧（覆盖 120s 窗口）
+python3 - <<'PY'
+import socket, json, time, os
+SOCK="/tmp/oh-anim.qmp"
+D=os.path.expanduser("~/oh-emu/anim-demo/frames")
+s=socket.socket(socket.AF_UNIX,socket.SOCK_STREAM); s.settimeout(30); s.connect(SOCK)
+f=s.makefile("rwb",buffering=0)
+json.loads(f.readline())
+def cmd(name, **args):
+    f.write(json.dumps({"execute":name,"arguments":args}).encode()+b"\n")
+    while True:
+        m=json.loads(f.readline())
+        if "event" in m: continue
+        if "return" in m: return m["return"]
+        if "error" in m: raise RuntimeError(m["error"])
+cmd("qmp_capabilities")
+# 开机动画 guest 时间 124-184s；TCG 4 核约等于实时，宿主等 120s 后密集抓
+time.sleep(118)
+for i in range(24):
+    t=time.strftime("%H:%M:%S")
+    p=f"{D}/anim_{i:02d}_{t.replace(':', '')}.ppm"
+    try:
+        cmd("screendump", filename=p, format="ppm")
+        sz=os.path.getsize(p) if os.path.exists(p) else 0
+        print(f"frame {i:02d} {t} {sz}B", flush=True)
+    except Exception as e:
+        print(f"frame {i:02d} ERR {e}", flush=True)
+    time.sleep(4)
+print("CAPTURE_DONE", flush=True)
+PY
+EOF
+chmod +x $D/capture.sh
+echo "=== capture.sh 就绪 ==="
+ls -l $D/capture.sh $B/run-qmp.sh

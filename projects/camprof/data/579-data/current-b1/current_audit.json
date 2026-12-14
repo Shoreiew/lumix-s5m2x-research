@@ -1,0 +1,411 @@
+{
+ "log": "/home/<user>/cpuaff/current_switch.log",
+ "start_ns": 257401153025786,
+ "end_ns": 257447371914701,
+ "rows": 94582,
+ "cores": [
+  {
+   "core": 0,
+   "rows": 39784,
+   "valid_rows": 39784,
+   "writers": {
+    "1": 39784
+   },
+   "expected_vcpu": 1,
+   "writer_mismatch": 0,
+   "writer_mismatch_pct": 0.0,
+   "valid_writer_mismatch": 0,
+   "valid_writer_mismatch_pct": 0.0,
+   "intervals": 39783,
+   "cross_vcpu_intervals": 0,
+   "negative_deltas": 0,
+   "zero_deltas": 0,
+   "positive_deltas": 39783,
+   "insn_span_chronological": 750860281,
+   "host_span_s": 46.217129,
+   "top_insn": [
+    {
+     "tid": 171,
+     "name": "TSK1042",
+     "insns": 276439437,
+     "share_pct": 36.8164
+    },
+    {
+     "tid": 148,
+     "name": "TSK1019",
+     "insns": 139190421,
+     "share_pct": 18.5375
+    },
+    {
+     "tid": 172,
+     "name": "TSK1043",
+     "insns": 113752844,
+     "share_pct": 15.1497
+    },
+    {
+     "tid": 150,
+     "name": "TSK1021",
+     "insns": 108148830,
+     "share_pct": 14.4033
+    },
+    {
+     "tid": 131,
+     "name": "TSK1002",
+     "insns": 28108665,
+     "share_pct": 3.7435
+    },
+    {
+     "tid": 151,
+     "name": "TSK1022",
+     "insns": 20872570,
+     "share_pct": 2.7798
+    },
+    {
+     "tid": 185,
+     "name": "TSK1056",
+     "insns": 15155827,
+     "share_pct": 2.0185
+    },
+    {
+     "tid": 458,
+     "name": "PERTI07",
+     "insns": 13654208,
+     "share_pct": 1.8185
+    },
+    {
+     "tid": 286,
+     "name": "TSK1157",
+     "insns": 8686282,
+     "share_pct": 1.1568
+    },
+    {
+     "tid": 248,
+     "name": "TSK1119",
+     "insns": 4015804,
+     "share_pct": 0.5348
+    }
+   ],
+   "top_host_time": [
+    {
+     "tid": 171,
+     "name": "TSK1042",
+     "host_ns": 16883621440,
+     "share_pct": 36.5311
+    },
+    {
+     "tid": 148,
+     "name": "TSK1019",
+     "host_ns": 8772040653,
+     "share_pct": 18.9801
+    },
+    {
+     "tid": 172,
+     "name": "TSK1043",
+     "host_ns": 6193606088,
+     "share_pct": 13.4011
+    },
+    {
+     "tid": 131,
+     "name": "TSK1002",
+     "host_ns": 4934435743,
+     "share_pct": 10.6766
+    },
+    {
+     "tid": 150,
+     "name": "TSK1021",
+     "host_ns": 4736494784,
+     "share_pct": 10.2484
+    },
+    {
+     "tid": 151,
+     "name": "TSK1022",
+     "host_ns": 1313535226,
+     "share_pct": 2.8421
+    },
+    {
+     "tid": 458,
+     "name": "PERTI07",
+     "host_ns": 944282184,
+     "share_pct": 2.0431
+    },
+    {
+     "tid": 185,
+     "name": "TSK1056",
+     "host_ns": 680229152,
+     "share_pct": 1.4718
+    },
+    {
+     "tid": 286,
+     "name": "TSK1157",
+     "host_ns": 515024993,
+     "share_pct": 1.1144
+    },
+    {
+     "tid": 248,
+     "name": "TSK1119",
+     "host_ns": 199064233,
+     "share_pct": 0.4307
+    }
+   ],
+   "non_idle_insn_share_pct": 96.2565,
+   "non_idle_host_time_share_pct": 89.3234
+  },
+  {
+   "core": 1,
+   "rows": 27216,
+   "valid_rows": 27216,
+   "writers": {
+    "2": 27216
+   },
+   "expected_vcpu": 2,
+   "writer_mismatch": 0,
+   "writer_mismatch_pct": 0.0,
+   "valid_writer_mismatch": 0,
+   "valid_writer_mismatch_pct": 0.0,
+   "intervals": 27215,
+   "cross_vcpu_intervals": 0,
+   "negative_deltas": 0,
+   "zero_deltas": 0,
+   "positive_deltas": 27215,
+   "insn_span_chronological": 243706354,
+   "host_span_s": 46.218259,
+   "top_insn": [
+    {
+     "tid": 184,
+     "name": "TSK2055",
+     "insns": 79666178,
+     "share_pct": 32.6894
+    },
+    {
+     "tid": 469,
+     "name": "VIFPVL0",
+     "insns": 62289954,
+     "share_pct": 25.5594
+    },
+    {
+     "tid": 475,
+     "name": "VIFPVY0",
+     "insns": 31304379,
+     "share_pct": 12.8451
+    },
+    {
+     "tid": 471,
+     "name": "VIFPVE0",
+     "insns": 29429951,
+     "share_pct": 12.076
+    },
+    {
+     "tid": 473,
+     "name": "VIFPVT0",
+     "insns": 26715273,
+     "share_pct": 10.9621
+    },
+    {
+     "tid": 132,
+     "name": "TSK2003",
+     "insns": 14236954,
+     "share_pct": 5.8418
+    },
+    {
+     "tid": 508,
+     "name": "GPUS001",
+     "insns": 63665,
+     "share_pct": 0.0261
+    }
+   ],
+   "top_host_time": [
+    {
+     "tid": 132,
+     "name": "TSK2003",
+     "host_ns": 32609020600,
+     "share_pct": 70.5544
+    },
+    {
+     "tid": 184,
+     "name": "TSK2055",
+     "host_ns": 6428370718,
+     "share_pct": 13.9087
+    },
+    {
+     "tid": 469,
+     "name": "VIFPVL0",
+     "host_ns": 3307667089,
+     "share_pct": 7.1566
+    },
+    {
+     "tid": 475,
+     "name": "VIFPVY0",
+     "host_ns": 1398098112,
+     "share_pct": 3.025
+    },
+    {
+     "tid": 471,
+     "name": "VIFPVE0",
+     "host_ns": 1359086262,
+     "share_pct": 2.9406
+    },
+    {
+     "tid": 473,
+     "name": "VIFPVT0",
+     "host_ns": 1113531526,
+     "share_pct": 2.4093
+    },
+    {
+     "tid": 508,
+     "name": "GPUS001",
+     "host_ns": 2484626,
+     "share_pct": 0.0054
+    }
+   ],
+   "non_idle_insn_share_pct": 94.1582,
+   "non_idle_host_time_share_pct": 29.4456
+  },
+  {
+   "core": 2,
+   "rows": 27582,
+   "valid_rows": 27582,
+   "writers": {
+    "3": 27582
+   },
+   "expected_vcpu": 3,
+   "writer_mismatch": 0,
+   "writer_mismatch_pct": 0.0,
+   "valid_writer_mismatch": 0,
+   "valid_writer_mismatch_pct": 0.0,
+   "intervals": 27581,
+   "cross_vcpu_intervals": 0,
+   "negative_deltas": 0,
+   "zero_deltas": 0,
+   "positive_deltas": 27581,
+   "insn_span_chronological": 237036764,
+   "host_span_s": 46.216543,
+   "top_insn": [
+    {
+     "tid": 433,
+     "name": "TSK4304",
+     "insns": 109660548,
+     "share_pct": 46.2631
+    },
+    {
+     "tid": 467,
+     "name": "PERTI02",
+     "insns": 27950056,
+     "share_pct": 11.7914
+    },
+    {
+     "tid": 454,
+     "name": "PERUR05",
+     "insns": 22482288,
+     "share_pct": 9.4847
+    },
+    {
+     "tid": 440,
+     "name": "PERTI00",
+     "insns": 17870471,
+     "share_pct": 7.5391
+    },
+    {
+     "tid": 453,
+     "name": "PERUS05",
+     "insns": 15929121,
+     "share_pct": 6.7201
+    },
+    {
+     "tid": 137,
+     "name": "TSK4008",
+     "insns": 13219423,
+     "share_pct": 5.577
+    },
+    {
+     "tid": 133,
+     "name": "TSK4004",
+     "insns": 10294005,
+     "share_pct": 4.3428
+    },
+    {
+     "tid": 483,
+     "name": "ISPFS0",
+     "insns": 7302266,
+     "share_pct": 3.0806
+    },
+    {
+     "tid": 480,
+     "name": "ISPCMNG",
+     "insns": 4692367,
+     "share_pct": 1.9796
+    },
+    {
+     "tid": 145,
+     "name": "TSK4016",
+     "insns": 4122356,
+     "share_pct": 1.7391
+    }
+   ],
+   "top_host_time": [
+    {
+     "tid": 133,
+     "name": "TSK4004",
+     "host_ns": 38654329412,
+     "share_pct": 83.6374
+    },
+    {
+     "tid": 467,
+     "name": "PERTI02",
+     "host_ns": 1689647745,
+     "share_pct": 3.6559
+    },
+    {
+     "tid": 433,
+     "name": "TSK4304",
+     "host_ns": 1679880521,
+     "share_pct": 3.6348
+    },
+    {
+     "tid": 440,
+     "name": "PERTI00",
+     "host_ns": 849410496,
+     "share_pct": 1.8379
+    },
+    {
+     "tid": 454,
+     "name": "PERUR05",
+     "host_ns": 805812851,
+     "share_pct": 1.7436
+    },
+    {
+     "tid": 137,
+     "name": "TSK4008",
+     "host_ns": 801142474,
+     "share_pct": 1.7335
+    },
+    {
+     "tid": 453,
+     "name": "PERUS05",
+     "host_ns": 634752011,
+     "share_pct": 1.3734
+    },
+    {
+     "tid": 483,
+     "name": "ISPFS0",
+     "host_ns": 481941690,
+     "share_pct": 1.0428
+    },
+    {
+     "tid": 480,
+     "name": "ISPCMNG",
+     "host_ns": 282227559,
+     "share_pct": 0.6107
+    },
+    {
+     "tid": 145,
+     "name": "TSK4016",
+     "host_ns": 184757965,
+     "share_pct": 0.3998
+    }
+   ],
+   "non_idle_insn_share_pct": 95.6572,
+   "non_idle_host_time_share_pct": 16.3626
+  }
+ ],
+ "identical_chronological_spans": false
+}

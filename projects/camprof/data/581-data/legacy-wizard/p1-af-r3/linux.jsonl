@@ -1,0 +1,75 @@
+{"v": 2, "type": "meta", "mono_ns": 72209897424, "session": "linux-agent", "mode": "camera", "camera": "DC-S5M2X", "fw": "unknown", "agent": "camprof-linux 0.1", "method": "sched_sum_exec_runtime", "sample_hz": 1}
+{"v": 2, "type": "linux_thread", "mono_ns": 73223557616, "seq": 1, "pid": 1, "tid": 1, "comm": "init", "starttime": 10, "runtime_ms": 2506.963, "delta_ms": 0.0, "cpu_pct": 0.0, "born": true}
+{"v": 2, "type": "linux_thread", "mono_ns": 73223557616, "seq": 1, "pid": 2, "tid": 2, "comm": "kthreadd", "starttime": 11, "runtime_ms": 41.99, "delta_ms": 0.0, "cpu_pct": 0.0, "born": true}
+{"v": 2, "type": "linux_thread", "mono_ns": 73223557616, "seq": 1, "pid": 3, "tid": 3, "comm": "rcu_gp", "starttime": 12, "runtime_ms": 3.118, "delta_ms": 0.0, "cpu_pct": 0.0, "born": true}
+{"v": 2, "type": "linux_thread", "mono_ns": 73223557616, "seq": 1, "pid": 4, "tid": 4, "comm": "rcu_par_gp", "starttime": 12, "runtime_ms": 0.39, "delta_ms": 0.0, "cpu_pct": 0.0, "born": true}
+{"v": 2, "type": "linux_thread", "mono_ns": 73223557616, "seq": 1, "pid": 5, "tid": 5, "comm": "kworker/0:0-mm_percpu_wq", "starttime": 13, "runtime_ms": 534.042, "delta_ms": 0.0, "cpu_pct": 0.0, "born": true}
+{"v": 2, "type": "linux_thread", "mono_ns": 73223557616, "seq": 1, "pid": 6, "tid": 6, "comm": "kworker/0:0H-kblockd", "starttime": 13, "runtime_ms": 0.947, "delta_ms": 0.0, "cpu_pct": 0.0, "born": true}
+{"v": 2, "type": "linux_thread", "mono_ns": 73223557616, "seq": 1, "pid": 7, "tid": 7, "comm": "kworker/u2:0-events_power_effic", "starttime": 13, "runtime_ms": 10.381, "delta_ms": 0.0, "cpu_pct": 0.0, "born": true}
+{"v": 2, "type": "linux_thread", "mono_ns": 73223557616, "seq": 1, "pid": 8, "tid": 8, "comm": "mm_percpu_wq", "starttime": 13, "runtime_ms": 0.15, "delta_ms": 0.0, "cpu_pct": 0.0, "born": true}
+{"v": 2, "type": "linux_thread", "mono_ns": 73223557616, "seq": 1, "pid": 9, "tid": 9, "comm": "ksoftirqd/0", "starttime": 14, "runtime_ms": 11.827, "delta_ms": 0.0, "cpu_pct": 0.0, "born": true}
+{"v": 2, "type": "linux_thread", "mono_ns": 73223557616, "seq": 1, "pid": 10, "tid": 10, "comm": "rcu_sched", "starttime": 14, "runtime_ms": 746.246, "delta_ms": 0.0, "cpu_pct": 0.0, "born": true}
+{"v": 2, "type": "linux_thread", "mono_ns": 73223557616, "seq": 1, "pid": 11, "tid": 11, "comm": "rcu_bh", "starttime": 14, "runtime_ms": 0.144, "delta_ms": 0.0, "cpu_pct": 0.0, "born": true}
+{"v": 2, "type": "linux_thread", "mono_ns": 73223557616, "seq": 1, "pid": 12, "tid": 12, "comm": "migration/0", "starttime": 14, "runtime_ms": 5.74, "delta_ms": 0.0, "cpu_pct": 0.0, "born": true}
+{"v": 2, "type": "linux_thread", "mono_ns": 73223557616, "seq": 1, "pid": 13, "tid": 13, "comm": "cpuhp/0", "starttime": 16, "runtime_ms": 8.016, "delta_ms": 0.0, "cpu_pct": 0.0, "born": true}
+{"v": 2, "type": "linux_thread", "mono_ns": 73223557616, "seq": 1, "pid": 14, "tid": 14, "comm": "kdevtmpfs", "starttime": 19, "runtime_ms": 65.584, "delta_ms": 0.0, "cpu_pct": 0.0, "born": true}
+{"v": 2, "type": "linux_thread", "mono_ns": 73223557616, "seq": 1, "pid": 15, "tid": 15, "comm": "netns", "starttime": 27, "runtime_ms": 0.174, "delta_ms": 0.0, "cpu_pct": 0.0, "born": true}
+{"v": 2, "type": "linux_thread", "mono_ns": 73223557616, "seq": 1, "pid": 16, "tid": 16, "comm": "rcu_tasks_kthre", "starttime": 28, "runtime_ms": 5.871, "delta_ms": 0.0, "cpu_pct": 0.0, "born": true}
+{"v": 2, "type": "heartbeat", "mono_ns": 73223557616, "seq": 1, "linux_ok": true, "rtos_ok": false, "sample_lag_ms": 0, "dropped": 0, "coverage": 0.0, "unattributed_ms": 227.877}
+{"v": 2, "type": "linux_cpu", "mono_ns": 73223557616, "cpu": 0, "wall_ms": 1013.66, "user": 6, "nice": 0, "system": 23, "idle": 100, "iowait": 0, "irq": 0, "softirq": 0, "steal": 0, "busy_pct": 22.481}
+{"v": 2, "type": "linux_mem", "mono_ns": 73223557616, "mem_total_kb": 134696, "mem_available_kb": 88860, "anon_kb": 4616, "slab_kb": 16968, "cma_free_kb": 16128}
+{"v": 2, "type": "linux_thread", "mono_ns": 74505636160, "seq": 2, "pid": 150, "tid": 150, "comm": "camprof", "starttime": 7212, "runtime_ms": 474.703, "delta_ms": 190.53, "cpu_pct": 14.861, "born": false}
+{"v": 2, "type": "linux_thread", "mono_ns": 74505636160, "seq": 2, "pid": 10, "tid": 10, "comm": "rcu_sched", "starttime": 14, "runtime_ms": 772.058, "delta_ms": 25.812, "cpu_pct": 2.013, "born": false}
+{"v": 2, "type": "linux_thread", "mono_ns": 74505636160, "seq": 2, "pid": 5, "tid": 5, "comm": "kworker/0:0-events", "starttime": 13, "runtime_ms": 534.676, "delta_ms": 0.634, "cpu_pct": 0.049, "born": false}
+{"v": 2, "type": "heartbeat", "mono_ns": 74505636160, "seq": 2, "linux_ok": true, "rtos_ok": false, "sample_lag_ms": 0, "dropped": 0, "coverage": 1.0, "unattributed_ms": 0.0}
+{"v": 2, "type": "linux_cpu", "mono_ns": 74505636160, "cpu": 0, "wall_ms": 1282.079, "user": 3, "nice": 0, "system": 16, "idle": 100, "iowait": 0, "irq": 0, "softirq": 0, "steal": 0, "busy_pct": 15.966}
+{"v": 2, "type": "linux_mem", "mono_ns": 74505636160, "mem_total_kb": 134696, "mem_available_kb": 88860, "anon_kb": 4616, "slab_kb": 16968, "cma_free_kb": 16128}
+{"v": 2, "type": "linux_thread", "mono_ns": 75685528064, "seq": 3, "pid": 150, "tid": 150, "comm": "camprof", "starttime": 7212, "runtime_ms": 623.645, "delta_ms": 148.942, "cpu_pct": 12.623, "born": false}
+{"v": 2, "type": "linux_thread", "mono_ns": 75685528064, "seq": 3, "pid": 10, "tid": 10, "comm": "rcu_sched", "starttime": 14, "runtime_ms": 790.732, "delta_ms": 18.674, "cpu_pct": 1.583, "born": false}
+{"v": 2, "type": "linux_thread", "mono_ns": 75685528064, "seq": 3, "pid": 5, "tid": 5, "comm": "kworker/0:0-events", "starttime": 13, "runtime_ms": 535.129, "delta_ms": 0.453, "cpu_pct": 0.038, "born": false}
+{"v": 2, "type": "heartbeat", "mono_ns": 75685528064, "seq": 3, "linux_ok": true, "rtos_ok": false, "sample_lag_ms": 0, "dropped": 0, "coverage": 1.0, "unattributed_ms": 0.0}
+{"v": 2, "type": "linux_cpu", "mono_ns": 75685528064, "cpu": 0, "wall_ms": 1179.892, "user": 2, "nice": 0, "system": 13, "idle": 100, "iowait": 0, "irq": 0, "softirq": 0, "steal": 0, "busy_pct": 13.043}
+{"v": 2, "type": "linux_mem", "mono_ns": 75685528064, "mem_total_kb": 134696, "mem_available_kb": 88864, "anon_kb": 4620, "slab_kb": 16976, "cma_free_kb": 16128}
+{"v": 2, "type": "linux_thread", "mono_ns": 76847528208, "seq": 4, "pid": 150, "tid": 150, "comm": "camprof", "starttime": 7212, "runtime_ms": 797.192, "delta_ms": 173.547, "cpu_pct": 14.935, "born": false}
+{"v": 2, "type": "linux_thread", "mono_ns": 76847528208, "seq": 4, "pid": 10, "tid": 10, "comm": "rcu_sched", "starttime": 14, "runtime_ms": 809.677, "delta_ms": 18.945, "cpu_pct": 1.63, "born": false}
+{"v": 2, "type": "linux_thread", "mono_ns": 76847528208, "seq": 4, "pid": 5, "tid": 5, "comm": "kworker/0:0-mm_percpu_wq", "starttime": 13, "runtime_ms": 535.826, "delta_ms": 0.697, "cpu_pct": 0.06, "born": false}
+{"v": 2, "type": "linux_thread", "mono_ns": 76847528208, "seq": 4, "pid": 123, "tid": 132, "comm": "rtp", "starttime": 4141, "runtime_ms": 4.503, "delta_ms": 0.469, "cpu_pct": 0.04, "born": false}
+{"v": 2, "type": "heartbeat", "mono_ns": 76847528208, "seq": 4, "linux_ok": true, "rtos_ok": false, "sample_lag_ms": 0, "dropped": 0, "coverage": 0.9523, "unattributed_ms": 9.693}
+{"v": 2, "type": "linux_cpu", "mono_ns": 76847528208, "cpu": 0, "wall_ms": 1162.0, "user": 3, "nice": 0, "system": 18, "idle": 99, "iowait": 0, "irq": 0, "softirq": 0, "steal": 0, "busy_pct": 17.5}
+{"v": 2, "type": "linux_mem", "mono_ns": 76847528208, "mem_total_kb": 134696, "mem_available_kb": 88864, "anon_kb": 4620, "slab_kb": 16976, "cma_free_kb": 16128}
+{"v": 2, "type": "linux_thread", "mono_ns": 78051866272, "seq": 5, "pid": 150, "tid": 150, "comm": "camprof", "starttime": 7212, "runtime_ms": 954.788, "delta_ms": 157.596, "cpu_pct": 13.086, "born": false}
+{"v": 2, "type": "linux_thread", "mono_ns": 78051866272, "seq": 5, "pid": 10, "tid": 10, "comm": "rcu_sched", "starttime": 14, "runtime_ms": 831.667, "delta_ms": 21.99, "cpu_pct": 1.826, "born": false}
+{"v": 2, "type": "linux_thread", "mono_ns": 78051866272, "seq": 5, "pid": 5, "tid": 5, "comm": "kworker/0:0-events", "starttime": 13, "runtime_ms": 537.936, "delta_ms": 2.11, "cpu_pct": 0.175, "born": false}
+{"v": 2, "type": "heartbeat", "mono_ns": 78051866272, "seq": 5, "linux_ok": true, "rtos_ok": false, "sample_lag_ms": 0, "dropped": 0, "coverage": 0.989, "unattributed_ms": 2.016}
+{"v": 2, "type": "linux_cpu", "mono_ns": 78051866272, "cpu": 0, "wall_ms": 1204.338, "user": 3, "nice": 0, "system": 15, "idle": 100, "iowait": 0, "irq": 0, "softirq": 0, "steal": 0, "busy_pct": 15.254}
+{"v": 2, "type": "linux_mem", "mono_ns": 78051866272, "mem_total_kb": 134696, "mem_available_kb": 88864, "anon_kb": 4620, "slab_kb": 16976, "cma_free_kb": 16128}
+{"v": 2, "type": "linux_thread", "mono_ns": 79225589488, "seq": 6, "pid": 150, "tid": 150, "comm": "camprof", "starttime": 7212, "runtime_ms": 1113.986, "delta_ms": 159.198, "cpu_pct": 13.564, "born": false}
+{"v": 2, "type": "linux_thread", "mono_ns": 79225589488, "seq": 6, "pid": 10, "tid": 10, "comm": "rcu_sched", "starttime": 14, "runtime_ms": 852.537, "delta_ms": 20.87, "cpu_pct": 1.778, "born": false}
+{"v": 2, "type": "linux_thread", "mono_ns": 79225589488, "seq": 6, "pid": 5, "tid": 5, "comm": "kworker/0:0-events", "starttime": 13, "runtime_ms": 538.821, "delta_ms": 0.885, "cpu_pct": 0.075, "born": false}
+{"v": 2, "type": "heartbeat", "mono_ns": 79225589488, "seq": 6, "linux_ok": true, "rtos_ok": false, "sample_lag_ms": 0, "dropped": 0, "coverage": 1.0, "unattributed_ms": 0.0}
+{"v": 2, "type": "linux_cpu", "mono_ns": 79225589488, "cpu": 0, "wall_ms": 1173.723, "user": 4, "nice": 0, "system": 14, "idle": 100, "iowait": 0, "irq": 0, "softirq": 0, "steal": 0, "busy_pct": 15.254}
+{"v": 2, "type": "linux_mem", "mono_ns": 79225589488, "mem_total_kb": 134696, "mem_available_kb": 88864, "anon_kb": 4620, "slab_kb": 16976, "cma_free_kb": 16128}
+{"v": 2, "type": "linux_thread", "mono_ns": 80406937264, "seq": 7, "pid": 150, "tid": 150, "comm": "camprof", "starttime": 7212, "runtime_ms": 1276.168, "delta_ms": 162.182, "cpu_pct": 13.729, "born": false}
+{"v": 2, "type": "linux_thread", "mono_ns": 80406937264, "seq": 7, "pid": 10, "tid": 10, "comm": "rcu_sched", "starttime": 14, "runtime_ms": 872.213, "delta_ms": 19.676, "cpu_pct": 1.666, "born": false}
+{"v": 2, "type": "heartbeat", "mono_ns": 80406937264, "seq": 7, "linux_ok": true, "rtos_ok": false, "sample_lag_ms": 0, "dropped": 0, "coverage": 1.0, "unattributed_ms": 0.0}
+{"v": 2, "type": "linux_cpu", "mono_ns": 80406937264, "cpu": 0, "wall_ms": 1181.348, "user": 2, "nice": 0, "system": 16, "idle": 100, "iowait": 0, "irq": 0, "softirq": 0, "steal": 0, "busy_pct": 15.254}
+{"v": 2, "type": "linux_mem", "mono_ns": 80406937264, "mem_total_kb": 134696, "mem_available_kb": 88864, "anon_kb": 4620, "slab_kb": 16976, "cma_free_kb": 16128}
+{"v": 2, "type": "linux_thread", "mono_ns": 81590199968, "seq": 8, "pid": 150, "tid": 150, "comm": "camprof", "starttime": 7212, "runtime_ms": 1440.671, "delta_ms": 164.503, "cpu_pct": 13.903, "born": false}
+{"v": 2, "type": "linux_thread", "mono_ns": 81590199968, "seq": 8, "pid": 10, "tid": 10, "comm": "rcu_sched", "starttime": 14, "runtime_ms": 894.783, "delta_ms": 22.57, "cpu_pct": 1.907, "born": false}
+{"v": 2, "type": "linux_thread", "mono_ns": 81590199968, "seq": 8, "pid": 123, "tid": 132, "comm": "rtp", "starttime": 4141, "runtime_ms": 4.896, "delta_ms": 0.393, "cpu_pct": 0.033, "born": false}
+{"v": 2, "type": "linux_thread", "mono_ns": 81590199968, "seq": 8, "pid": 5, "tid": 5, "comm": "kworker/0:0-events", "starttime": 13, "runtime_ms": 539.16, "delta_ms": 0.339, "cpu_pct": 0.029, "born": false}
+{"v": 2, "type": "heartbeat", "mono_ns": 81590199968, "seq": 8, "linux_ok": true, "rtos_ok": false, "sample_lag_ms": 0, "dropped": 0, "coverage": 0.9941, "unattributed_ms": 1.119}
+{"v": 2, "type": "linux_cpu", "mono_ns": 81590199968, "cpu": 0, "wall_ms": 1183.263, "user": 2, "nice": 0, "system": 17, "idle": 100, "iowait": 0, "irq": 0, "softirq": 0, "steal": 0, "busy_pct": 15.966}
+{"v": 2, "type": "linux_mem", "mono_ns": 81590199968, "mem_total_kb": 134696, "mem_available_kb": 88864, "anon_kb": 4620, "slab_kb": 16976, "cma_free_kb": 16128}
+{"v": 2, "type": "linux_thread", "mono_ns": 82780293344, "seq": 9, "pid": 150, "tid": 150, "comm": "camprof", "starttime": 7212, "runtime_ms": 1602.525, "delta_ms": 161.853, "cpu_pct": 13.6, "born": false}
+{"v": 2, "type": "linux_thread", "mono_ns": 82780293344, "seq": 9, "pid": 10, "tid": 10, "comm": "rcu_sched", "starttime": 14, "runtime_ms": 918.395, "delta_ms": 23.613, "cpu_pct": 1.984, "born": false}
+{"v": 2, "type": "linux_thread", "mono_ns": 82780293344, "seq": 9, "pid": 5, "tid": 5, "comm": "kworker/0:0-events", "starttime": 13, "runtime_ms": 540.054, "delta_ms": 0.894, "cpu_pct": 0.075, "born": false}
+{"v": 2, "type": "heartbeat", "mono_ns": 82780293344, "seq": 9, "linux_ok": true, "rtos_ok": false, "sample_lag_ms": 0, "dropped": 0, "coverage": 1.0, "unattributed_ms": 0.0}
+{"v": 2, "type": "linux_cpu", "mono_ns": 82780293344, "cpu": 0, "wall_ms": 1190.093, "user": 2, "nice": 0, "system": 15, "idle": 100, "iowait": 0, "irq": 0, "softirq": 0, "steal": 0, "busy_pct": 14.53}
+{"v": 2, "type": "linux_mem", "mono_ns": 82780293344, "mem_total_kb": 134696, "mem_available_kb": 88864, "anon_kb": 4620, "slab_kb": 16964, "cma_free_kb": 16128}
+{"v": 2, "type": "linux_thread", "mono_ns": 83962986736, "seq": 10, "pid": 150, "tid": 150, "comm": "camprof", "starttime": 7212, "runtime_ms": 1750.354, "delta_ms": 147.829, "cpu_pct": 12.499, "born": false}
+{"v": 2, "type": "linux_thread", "mono_ns": 83962986736, "seq": 10, "pid": 10, "tid": 10, "comm": "rcu_sched", "starttime": 14, "runtime_ms": 938.707, "delta_ms": 20.312, "cpu_pct": 1.717, "born": false}
+{"v": 2, "type": "linux_thread", "mono_ns": 83962986736, "seq": 10, "pid": 5, "tid": 5, "comm": "kworker/0:0-events", "starttime": 13, "runtime_ms": 540.683, "delta_ms": 0.628, "cpu_pct": 0.053, "born": false}
+{"v": 2, "type": "heartbeat", "mono_ns": 83962986736, "seq": 10, "linux_ok": true, "rtos_ok": false, "sample_lag_ms": 0, "dropped": 0, "coverage": 0.9355, "unattributed_ms": 11.641}
+{"v": 2, "type": "linux_cpu", "mono_ns": 83962986736, "cpu": 0, "wall_ms": 1182.693, "user": 2, "nice": 0, "system": 16, "idle": 100, "iowait": 0, "irq": 0, "softirq": 0, "steal": 0, "busy_pct": 15.254}
+{"v": 2, "type": "linux_mem", "mono_ns": 83962986736, "mem_total_kb": 134696, "mem_available_kb": 88864, "anon_kb": 4620, "slab_kb": 16964, "cma_free_kb": 16128}

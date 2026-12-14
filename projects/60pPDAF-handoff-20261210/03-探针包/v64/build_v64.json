@@ -1,0 +1,544 @@
+{
+ "version": "v6.4",
+ "name": "fill 未触发层级判别只读探针（L2 monitor/request[8] vs L3 门 B）",
+ "date": "2026-12-10",
+ "offline": true,
+ "note": "纯离线构建：只读 work/compress_pr_app.bin；未连相机/未碰 USB/未写任何固件或 NAND",
+ "question": "本轮录制 fill 未触发：L2（monitor 未被调用 / request[8] 值不适配）还是 L3（门 B 0x89D458 未通过）？",
+ "app": {
+  "path": "work/compress_pr_app.bin",
+  "size": 36160000,
+  "sha256": "75a4946f2b762f0bee32fcd501fcdac0ff7e00f4ba31ab46fa84e2b69eb3b333",
+  "va": "0x11ca36000",
+  "pa": "0x41ca36000",
+  "note": "file = VA - 0x1_1CA36000；PA = VA + 0x3_00000000"
+ },
+ "cave": {
+  "file": 8704,
+  "va": "0x11ca38200",
+  "pa": "0x41ca38200",
+  "len": 464,
+  "limit": "0x200",
+  "zone": [
+   "0x2200",
+   "0x2400"
+  ],
+  "sha256": "953f14597e36088668a61130246a2677b0facd43670e1055623484378ccbfe04",
+  "note": "4 段 stub 共享一个 desc；各段入口见 stubs",
+  "stubs": {
+   "M": {
+    "file": 8704,
+    "va": "0x11ca38200",
+    "insn": 28,
+    "len": 112,
+    "sha256": "e0c4907a3e737da269a5b3b24350f26431034680d749d5c47c9d27bdf7536a75",
+    "far_b": [
+     {
+      "pc": "0x11ca3826c",
+      "tag": "M",
+      "target": "0x11d2d20e4",
+      "word_hex": "0x1422679e",
+      "le": "9e672214"
+     }
+    ]
+   },
+   "R1": {
+    "file": 8816,
+    "va": "0x11ca38270",
+    "insn": 26,
+    "len": 104,
+    "sha256": "334c5d97389310acda2db01521ab6f5104209683adc970ee51b1c6b7418d89bf",
+    "far_b": [
+     {
+      "pc": "0x11ca382d4",
+      "tag": "R1",
+      "target": "0x11d2d59d0",
+      "word_hex": "0x142275bf",
+      "le": "bf752214"
+     }
+    ]
+   },
+   "R2": {
+    "file": 8920,
+    "va": "0x11ca382d8",
+    "insn": 23,
+    "len": 92,
+    "sha256": "79a559e20382ccaabdd9724f96dd58ecde18af991a1ceff6fd5216a34afb2347",
+    "far_b": [
+     {
+      "pc": "0x11ca38330",
+      "tag": "R2",
+      "target": "0x11d2d5d90",
+      "word_hex": "0x14227698",
+      "le": "98762214"
+     }
+    ]
+   },
+   "B": {
+    "file": 9012,
+    "va": "0x11ca38334",
+    "insn": 39,
+    "len": 156,
+    "sha256": "1534cf74f20d3b37240154cdf7c511f1098f1c3e343548edb53521dea9d9ccfa",
+    "far_b": [
+     {
+      "pc": "0x11ca383c8",
+      "tag": "B_target",
+      "target": "0x11d2d48bc",
+      "word_hex": "0x1422713d",
+      "le": "3d712214"
+     },
+     {
+      "pc": "0x11ca383cc",
+      "tag": "B",
+      "target": "0x11d2d345c",
+      "word_hex": "0x14226c24",
+      "le": "246c2214"
+     }
+    ]
+   }
+  }
+ },
+ "hooks": {
+  "M": {
+   "name": "monitor_entry",
+   "file": 9027808,
+   "site_va": "0x11d2d20e0",
+   "site_pa": "0x41d2d20e0",
+   "orig_word": "0xd282ca10",
+   "orig_le": "10ca82d2",
+   "orig_asm": "mov x16,#0x1650",
+   "new_word": "0x17dd9848",
+   "new_le": "4898dd17",
+   "new_asm": "b #0x11ca38200",
+   "target_va": "0x11ca38200",
+   "next_file": 9027812,
+   "next_va": "0x11d2d20e4",
+   "next_word": "0xcb3063ff",
+   "live_ok": [
+    "10ca82d2",
+    "4898dd17"
+   ],
+   "context": [
+    {
+     "file": "0x89c0e0",
+     "word": "0xd282ca10"
+    },
+    {
+     "file": "0x89c0e4",
+     "word": "0xcb3063ff"
+    },
+    {
+     "file": "0x89c0e8",
+     "word": "0xa90353f3"
+    },
+    {
+     "file": "0x89c0ec",
+     "word": "0xa9045bf5"
+    }
+   ]
+  },
+  "R1": {
+   "name": "req8_load",
+   "file": 9042380,
+   "site_va": "0x11d2d59cc",
+   "site_pa": "0x41d2d59cc",
+   "orig_word": "0xb9400b80",
+   "orig_le": "800b40b9",
+   "orig_asm": "ldr w0,[x28,#8]",
+   "new_word": "0x17dd8a29",
+   "new_le": "298add17",
+   "new_asm": "b #0x11ca38270",
+   "target_va": "0x11ca38270",
+   "next_file": 9042384,
+   "next_va": "0x11d2d59d0",
+   "next_word": "0x7101981f",
+   "live_ok": [
+    "800b40b9",
+    "298add17"
+   ],
+   "context": [
+    {
+     "file": "0x89f9c8",
+     "word": "0x94002252"
+    },
+    {
+     "file": "0x89f9cc",
+     "word": "0xb9400b80"
+    },
+    {
+     "file": "0x89f9d0",
+     "word": "0x7101981f"
+    },
+    {
+     "file": "0x89f9d4",
+     "word": "0x54004440"
+    }
+   ]
+  },
+  "R2": {
+   "name": "req8_cmp",
+   "file": 9043340,
+   "site_va": "0x11d2d5d8c",
+   "site_pa": "0x41d2d5d8c",
+   "orig_word": "0x7101901f",
+   "orig_le": "1f900171",
+   "orig_asm": "cmp w0,#0x64",
+   "new_word": "0x17dd8953",
+   "new_le": "5389dd17",
+   "new_asm": "b #0x11ca382d8",
+   "target_va": "0x11ca382d8",
+   "next_file": 9043344,
+   "next_va": "0x11d2d5d90",
+   "next_word": "0x54000a23",
+   "live_ok": [
+    "1f900171",
+    "5389dd17"
+   ],
+   "context": [
+    {
+     "file": "0x89fd84",
+     "word": "0x94001e6f"
+    },
+    {
+     "file": "0x89fd88",
+     "word": "0x17ffff09"
+    },
+    {
+     "file": "0x89fd8c",
+     "word": "0x7101901f"
+    },
+    {
+     "file": "0x89fd90",
+     "word": "0x54000a23"
+    }
+   ]
+  },
+  "B": {
+   "name": "gate_B",
+   "file": 9032792,
+   "site_va": "0x11d2d3458",
+   "site_pa": "0x41d2d3458",
+   "orig_word": "0x3500a321",
+   "orig_le": "21a30035",
+   "orig_asm": "cbnz w1,0x89E8BC",
+   "new_word": "0x17dd93b7",
+   "new_le": "b793dd17",
+   "new_asm": "b #0x11ca38334",
+   "target_va": "0x11d2d48bc",
+   "next_file": 9032796,
+   "next_va": "0x11d2d345c",
+   "next_word": "0x39410260",
+   "live_ok": [
+    "21a30035",
+    "b793dd17"
+   ],
+   "context": [
+    {
+     "file": "0x89d444",
+     "word": "0x384016c0"
+    },
+    {
+     "file": "0x89d448",
+     "word": "0x7100001f"
+    },
+    {
+     "file": "0x89d44c",
+     "word": "0x1a800021"
+    },
+    {
+     "file": "0x89d450",
+     "word": "0xeb0202df"
+    },
+    {
+     "file": "0x89d454",
+     "word": "0x54ffff81"
+    },
+    {
+     "file": "0x89d458",
+     "word": "0x3500a321"
+    },
+    {
+     "file": "0x89d45c",
+     "word": "0x39410260"
+    }
+   ],
+   "target_file": 9038012
+  }
+ },
+ "hole": {
+  "va": "0x11a000000",
+  "pa": "0x41a000000",
+  "layout": {
+   "M": {
+    "off": "0x1a00",
+    "magic": "0xdada",
+    "name": "monitor 入口 0x89C0E0",
+    "fields": [
+     [
+      "0x00",
+      4,
+      "magic",
+      56026
+     ],
+     [
+      "0x04",
+      4,
+      "count",
+      "monitor 调用次数"
+     ],
+     [
+      "0x08",
+      8,
+      "ctx",
+      "x0 = 捕获 ctx 指针"
+     ],
+     [
+      "0x10",
+      4,
+      "ctx30",
+      "ctx+0x30 = request[0]（进入 monitor 时）"
+     ],
+     [
+      "0x14",
+      4,
+      "ctx3C",
+      "ctx+0x3C..0x3F（E1/G2 后 pas 标志，进入 monitor 时）"
+     ],
+     [
+      "0x40",
+      32,
+      "ctx3C_ring[8]",
+      "最近 8 次 ctx3C（idx=count&7）"
+     ]
+    ]
+   },
+   "R1": {
+    "off": "0x1b00",
+    "magic": "0xdbdb",
+    "name": "request[8] 装载 0x89F9CC",
+    "fields": [
+     [
+      "0x00",
+      4,
+      "magic",
+      56283
+     ],
+     [
+      "0x04",
+      4,
+      "count",
+      "request[8] 装载次数"
+     ],
+     [
+      "0x08",
+      8,
+      "x28",
+      "request 结构指针"
+     ],
+     [
+      "0x10",
+      4,
+      "req8",
+      "u32[x28+8] 最新值"
+     ],
+     [
+      "0x40",
+      64,
+      "req8_ring[16]",
+      "最近 16 个 request[8]（idx=count&15）"
+     ]
+    ]
+   },
+   "R2": {
+    "off": "0x1c00",
+    "magic": "0xdcdc",
+    "name": "request[8] 比较 0x89FD8C",
+    "fields": [
+     [
+      "0x00",
+      4,
+      "magic",
+      56540
+     ],
+     [
+      "0x04",
+      4,
+      "count",
+      "cmp 执行次数（request[8]<0x66 路径）"
+     ],
+     [
+      "0x08",
+      4,
+      "w0",
+      "w0 最新值"
+     ],
+     [
+      "0x40",
+      64,
+      "w0_ring[16]",
+      "最近 16 个 w0（idx=count&15）"
+     ]
+    ]
+   },
+   "B": {
+    "off": "0x1d00",
+    "magic": "0xdddd",
+    "name": "门 B 0x89D458",
+    "fields": [
+     [
+      "0x00",
+      4,
+      "magic",
+      56797
+     ],
+     [
+      "0x04",
+      4,
+      "count",
+      "走到门 B 次数"
+     ],
+     [
+      "0x08",
+      4,
+      "w1",
+      "w1 最新值（=OR(ctx+0x3C..0x3F)）"
+     ],
+     [
+      "0x0C",
+      4,
+      "pass_count",
+      "w1 != 0 的次数（门 B 通过）"
+     ],
+     [
+      "0x10",
+      8,
+      "x19",
+      "ctx"
+     ],
+     [
+      "0x18",
+      8,
+      "x20",
+      "x20 指针"
+     ],
+     [
+      "0x20",
+      4,
+      "ctx30",
+      "ctx+0x30"
+     ],
+     [
+      "0x24",
+      4,
+      "ctx3C",
+      "ctx+0x3C..0x3F"
+     ],
+     [
+      "0x40",
+      64,
+      "ring[8]",
+      "最近 8 项 u64 = (ctx3C<<32)|w1（idx=count&7）"
+     ]
+    ]
+   }
+  }
+ },
+ "stage": {
+  "ndesc": 5,
+  "new_total": 480,
+  "flags": 1,
+  "win0": [
+   "0x410000000",
+   "0x430000000"
+  ],
+  "win1": [
+   "0x41a000000",
+   "0x41a002000"
+  ],
+  "descs": [
+   {
+    "i": 0,
+    "name": "cave_v64",
+    "kind": "cave_all",
+    "file": 8704,
+    "va": "0x11ca38200",
+    "pa": "0x41ca38200",
+    "len": 464,
+    "src_off": 0,
+    "stock_zero": true,
+    "note": "4 段只读采样 cave（M/R1/R2/B），stock 零区 0x2200..0x2400"
+   },
+   {
+    "i": 1,
+    "name": "hook_M",
+    "kind": "hook_M",
+    "file": 9027808,
+    "va": "0x11d2d20e0",
+    "pa": "0x41d2d20e0",
+    "len": 4,
+    "src_off": 464,
+    "stock_zero": false,
+    "note": "M mov x16,#0x1650 → b cave_v64[M]"
+   },
+   {
+    "i": 2,
+    "name": "hook_R1",
+    "kind": "hook_R1",
+    "file": 9042380,
+    "va": "0x11d2d59cc",
+    "pa": "0x41d2d59cc",
+    "len": 4,
+    "src_off": 468,
+    "stock_zero": false,
+    "note": "R1 ldr w0,[x28,#8] → b cave_v64[R1]"
+   },
+   {
+    "i": 3,
+    "name": "hook_R2",
+    "kind": "hook_R2",
+    "file": 9043340,
+    "va": "0x11d2d5d8c",
+    "pa": "0x41d2d5d8c",
+    "len": 4,
+    "src_off": 472,
+    "stock_zero": false,
+    "note": "R2 cmp w0,#0x64 → b cave_v64[R2]"
+   },
+   {
+    "i": 4,
+    "name": "hook_B",
+    "kind": "hook_B",
+    "file": 9032792,
+    "va": "0x11d2d3458",
+    "pa": "0x41d2d3458",
+    "len": 4,
+    "src_off": 476,
+    "stock_zero": false,
+    "note": "B cbnz w1,0x89E8BC → b cave_v64[B]"
+   }
+  ],
+  "desc_hex": "0082a31c04000000d001000000000000e0202d1d0400000004000000d0010000cc592d1d0400000004000000d40100008c5d2d1d0400000004000000d801000058342d1d0400000004000000dc010000",
+  "new_sha256": "b2311a7e74517d601392496e4a12e69b7319425afa97babbcfe4a0b27eec993a",
+  "gate_note": "stage_v64.py：默认 EXP=live（cave 允许 stock 全零/本包；hook 允许 stock/本包）；--min cave 假设全零、只读 4 个 hook 现场"
+ },
+ "judge": {
+  "codes": [
+   "MONITOR_NOT_CALLED",
+   "MONITOR_CALLED",
+   "REQ8_VALUES",
+   "GATE_B_PASS_RATIO"
+  ],
+  "primary": [
+   "MONITOR_NOT_CALLED = 洞 0x1A00 magic=0xDADA 且 count==0（monitor 本轮 0 次调用）",
+   "MONITOR_CALLED = M count>0（monitor 被调用）",
+   "REQ8_VALUES = 0x1B00 req8_ring 的值分布（0x64/0x66/0x67/0x68 才是 monitor 分派阶段）",
+   "GATE_B_PASS_RATIO = 洞 0x1D00 pass_count / count（w1!=0 比例）"
+  ],
+  "conclusion": "若 M=0 ⇒ L2（monitor 未被调用）；若 M>0 且 B=0 ⇒ 链未到门 B（monitor 内早退，L2 调用路径）；若 B>0 且通过率=0 ⇒ L3（门 B 未通过，w1=0 即 ctx+0x3C..0x3F 全 0）；若门 B 通过率>0 ⇒ 不在 L2/L3 门 B，看 fill 下游（L3 数据门/memcpy）"
+ },
+ "selftest": {
+  "pass_count": 68,
+  "fail_count": 0
+ }
+}

@@ -1,0 +1,77 @@
+{
+  "schema": 1,
+  "caller_id": "0x000200FF",
+  "transports": {
+    "icc": {
+      "module": "transport_icc",
+      "class": "IccClient",
+      "endpoint": "IccEndpoint",
+      "params": {}
+    },
+    "icsm": {
+      "module": "transport_icsm",
+      "class": "IcsmClient",
+      "endpoint": "IcsmEndpoint",
+      "params": {}
+    },
+    "exmem": {
+      "module": "transport_exmem",
+      "class": "ExmemClient",
+      "endpoint": "ExmemEndpoint",
+      "parser": "parse_record",
+      "params": {
+        "mode": 0
+      }
+    }
+  },
+  "devices": [
+    {
+      "name": "icc.nwa",
+      "kind": "icc",
+      "endpoint_id": "0x00020011",
+      "qos": "realtime",
+      "role": "control",
+      "caps": [0, 1],
+      "mtu": 256,
+      "params": {"unit": 1},
+      "settings": {"msg_type": 32769, "timeout_ms": 200}
+    },
+    {
+      "name": "icsm.shared",
+      "kind": "icsm",
+      "endpoint_id": "0x00020012",
+      "qos": "realtime",
+      "role": "status",
+      "caps": [0, 1],
+      "mtu": 64,
+      "params": {},
+      "settings": {}
+    },
+    {
+      "name": "exmem.liveview",
+      "kind": "exmem",
+      "endpoint_id": "0x00020013",
+      "qos": "realtime",
+      "role": "liveview",
+      "caps": [0, 1],
+      "mtu": 2048,
+      "params": {},
+      "settings": {
+        "ring_info": {"unknown": 0, "size": 4128, "pa": "0x40123440"}
+      }
+    },
+    {
+      "name": "exmem.evf",
+      "kind": "exmem",
+      "endpoint_id": "0x00020014",
+      "qos": "realtime",
+      "role": "viewfinder",
+      "caps": [0, 1],
+      "mtu": 2048,
+      "params": {},
+      "settings": {
+        "ring_info": {"unknown": 0, "size": 688, "pa": "0x40130020"}
+      }
+    }
+  ]
+}

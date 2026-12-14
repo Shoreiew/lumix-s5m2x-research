@@ -1,0 +1,233 @@
+{
+ "version": "v6.5",
+ "name": "G2 调用点现场采样只读探针（desc[0..3]/数值门/ctx pas 标志）",
+ "date": "2026-12-10",
+ "offline": true,
+ "note": "纯离线构建：只读 work/compress_pr_app.bin；未连相机/未碰 USB/未写任何固件或 NAND",
+ "question": "monitor 在 0x89C438 调 G2(0x89B050) 前：desc[0..3] 是什么？数值门 desc[8]/[0x10]/[0x18]/[0x20] 是什么？ctx+0x3C pas 标志是什么？⇒ 判 G2 为何清 pas（DESC_ZERO / DESC_NUM_GATE / DESC_OK / CTX_FLAGS）",
+ "app": {
+  "path": "work/compress_pr_app.bin",
+  "size": 36160000,
+  "sha256": "75a4946f2b762f0bee32fcd501fcdac0ff7e00f4ba31ab46fa84e2b69eb3b333",
+  "va": "0x11ca36000",
+  "pa": "0x41ca36000",
+  "note": "file = VA - 0x1_1CA36000；PA = VA + 0x3_00000000"
+ },
+ "site": {
+  "file": "0x89c438",
+  "va": "0x11d2d2438",
+  "pa": "0x41d2d2438",
+  "stock_word": "0x97fffb06",
+  "stock_le": "06fbff97",
+  "stock_asm": "bl 0x89B050（G2）",
+  "next_file": "0x89c43c",
+  "next_va": "0x11d2d243c",
+  "new_word": "0x17dd9732",
+  "new_le": "3297dd17",
+  "target_va": "0x11ca38100",
+  "live_ok": [
+   "06fbff97",
+   "3297dd17"
+  ],
+  "g2": {
+   "file": "0x89b050",
+   "va": "0x11d2d1050",
+   "stock_word": "0xd2800002",
+   "stock_asm": "mov x2,#0"
+  },
+  "context": [
+   {
+    "file": "0x89c430",
+    "word": "0xaa1303e1"
+   },
+   {
+    "file": "0x89c434",
+    "word": "0x910d63e0"
+   },
+   {
+    "file": "0x89c438",
+    "word": "0x97fffb06"
+   },
+   {
+    "file": "0x89c43c",
+    "word": "0xf0000000"
+   },
+   {
+    "file": "0x89c440",
+    "word": "0xf940ec00"
+   },
+   {
+    "file": "0x89b050",
+    "word": "0xd2800002"
+   }
+  ]
+ },
+ "cave": {
+  "file": 8448,
+  "va": "0x11ca38100",
+  "pa": "0x41ca38100",
+  "len": 256,
+  "limit": "0x100",
+  "zone": [
+   "0x2100",
+   "0x2200"
+  ],
+  "sha256": "809062447b84069597bfc01b775b18be2f5d1c43a7b570bfe8fa9ed62a8d244c",
+  "insn": 64,
+  "far_b": [
+   {
+    "idx": 59,
+    "pc": "0x11ca381ec",
+    "tag": "G2",
+    "target": "0x11d2d1050",
+    "word_hex": "0x94226399",
+    "le": "99632294"
+   },
+   {
+    "idx": 63,
+    "pc": "0x11ca381fc",
+    "tag": "NEXT",
+    "target": "0x11d2d243c",
+    "word_hex": "0x14226890",
+    "le": "90682214"
+   }
+  ],
+  "note": "64 条=256B 恰好占满 0x2100..0x2200；只读采样 + 重放 bl G2 + b next"
+ },
+ "hole": {
+  "va": "0x11a000000",
+  "pa": "0x41a000000",
+  "off": "0x1e00",
+  "magic": "0xdede",
+  "name": "G2 调用点 0x89C438（desc=x0/ctx=x1）",
+  "layout": [
+   {
+    "off": "0x000",
+    "size": 4,
+    "name": "magic",
+    "value": "0xdede"
+   },
+   {
+    "off": "0x004",
+    "size": 4,
+    "name": "count",
+    "note": "G2 调用点执行次数（先 ++ 再取 idx）"
+   },
+   {
+    "off": "0x008",
+    "size": 4,
+    "name": "idx",
+    "note": "count & 7"
+   },
+   {
+    "off": "0x040+idx*8",
+    "size": 8,
+    "name": "x0",
+    "note": "desc 指针（=sp+0x358）"
+   },
+   {
+    "off": "0x080+idx*8",
+    "size": 8,
+    "name": "x1",
+    "note": "ctx 指针（=x19）"
+   },
+   {
+    "off": "0x0C0+idx*4",
+    "size": 4,
+    "name": "desc0_3",
+    "note": "u32[x0]：byte0..3 = desc[0..3]（desc[0] 在该 4B 记录最低字节）"
+   },
+   {
+    "off": "0x0E0",
+    "size": 4,
+    "name": "desc8",
+    "note": "u32[desc+8]（最新一组）"
+   },
+   {
+    "off": "0x0E4",
+    "size": 4,
+    "name": "desc10",
+    "note": "u32[desc+0x10]（最新一组）"
+   },
+   {
+    "off": "0x0E8",
+    "size": 4,
+    "name": "desc18",
+    "note": "u32[desc+0x18]（最新一组）"
+   },
+   {
+    "off": "0x0EC",
+    "size": 4,
+    "name": "desc20",
+    "note": "u32[desc+0x20]（最新一组）"
+   },
+   {
+    "off": "0x100+idx*4",
+    "size": 4,
+    "name": "ctx3C",
+    "note": "u32[ctx+0x3C] pas 标志"
+   }
+  ]
+ },
+ "stage": {
+  "ndesc": 2,
+  "new_total": 260,
+  "flags": 1,
+  "win0": [
+   "0x410000000",
+   "0x430000000"
+  ],
+  "win1": [
+   "0x41a000000",
+   "0x41a002000"
+  ],
+  "descs": [
+   {
+    "i": 0,
+    "name": "cave_v65",
+    "kind": "cave_all",
+    "file": 8448,
+    "va": "0x11ca38100",
+    "pa": "0x41ca38100",
+    "len": 256,
+    "src_off": 0,
+    "stock_zero": true,
+    "note": "G2 调用点只读采样 cave（64 条，stock 零区 0x2100..0x2200 恰好占满）"
+   },
+   {
+    "i": 1,
+    "name": "hook_H",
+    "kind": "hook_H",
+    "file": 9028664,
+    "va": "0x11d2d2438",
+    "pa": "0x41d2d2438",
+    "len": 4,
+    "src_off": 256,
+    "stock_zero": false,
+    "note": "0x89C438 bl 0x89B050（G2 调用点）→ b cave_v65"
+   }
+  ],
+  "desc_hex": "0081a31c04000000000100000000000038242d1d040000000400000000010000",
+  "new_sha256": "2c7ee306e5226e04364887d0cfc25c46022dbede95390a9d84b70e221e1370c3",
+  "gate_note": "stage_v65.py：默认 EXP=live（cave 允许 stock 全零/本包；hook 允许 stock 原字/本包 b）；--min cave 假设全零、只读 hook 现场（仅首次安装/新电源周期）"
+ },
+ "judge": {
+  "codes": [
+   "DESC_ZERO",
+   "DESC_NUM_GATE",
+   "DESC_OK",
+   "CTX_FLAGS"
+  ],
+  "primary": [
+   "DESC_ZERO = 最新样本 desc[0..3] 全 0（G2 会按位清 ctx+0x3C..0x3F）",
+   "DESC_NUM_GATE = 最新样本 desc[0..3]≠0 但 desc[8]/[0x10]/[0x18]/[0x20] 有 0（/≤0x3F）",
+   "DESC_OK = 最新样本 desc[0..3] 全非 0 且四个数值门全非 0（/>0x3F）",
+   "CTX_FLAGS = ctx+0x3C 8 组样本分布：zero/nonzero 计数与 top 值"
+  ],
+  "conclusion": "desc 字节非 0 而 ctx+0x3C=0 ⇒ G2 之前已被清/未置位（非 G2）；desc 字节全 0 ⇒ G2 会清 ⇒ 根因在 desc 构建 0x89B560/0x7F26F0（+0x8E/几何门）；desc 字节非 0 且 ctx+0x3C 非 0 ⇒ G2 不会清 ⇒ 另有清理者/下游"
+ },
+ "selftest": {
+  "pass_count": 36,
+  "fail_count": 0
+ }
+}

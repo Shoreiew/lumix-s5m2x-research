@@ -1,0 +1,4 @@
+{"v": 2, "type": "event", "mono_ns": 264013348794445, "scenario": "af_trigger", "source": "host", "note": "scenario_start"}
+{"v": 2, "type": "event", "mono_ns": 264014408024311, "scenario": "af_trigger", "source": "host", "note": "half_shutter down"}
+{"v": 2, "type": "event", "mono_ns": 264017361589745, "scenario": "af_trigger", "source": "host", "note": "half_shutter up"}
+{"v": 2, "type": "event", "mono_ns": 264025884423835, "scenario": "af_trigger", "source": "host", "note": "scenario_end"}

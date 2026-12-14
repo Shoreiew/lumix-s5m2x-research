@@ -1,0 +1,395 @@
+{
+  "schema": "lumix-test-denylist/v1",
+  "updated": "2026-12-10",
+  "description": "LUMIX 真机/模拟器测试的『不得再试』清单。lumix_test_gate 用 keywords 对计划的可执行字段（goal / hypothesis / observation / single_variable / rollback / machine_target）做大小写不敏感的子串匹配：命中任一条 = FAIL（redlines 命中同样 FAIL，原因标为安全红线）。历史清单（docs_checked、prior_attempts_reviewed）与 static_analysis 不参与扫描（它们本来就要提到被禁方法）；紧邻否定词（不写/禁止/避免…）或带『无效/已证伪』回顾语境的提及也不判命中。『有重大发现证明那不是错』时，必须先用证据修改本文件（删除该关键词/条目，或把 status 改成 retired），再重新过门；不允许在计划里临时豁免。",
+  "sources": [
+    "work/s9port/port/ROADMAP.md",
+    "analysis/531-60pPDAF已试方法全景复盘-20261210.md",
+    "HANDOVER/TASK-PREFLIGHT.md"
+  ],
+  "entries": [
+    {
+      "id": "hard-set-f-flag",
+      "method": "硬置 F 标志（写 F+0x6F0 / F+0x706 试图打开 PD）",
+      "keywords": [
+        "硬置 F",
+        "硬写 F",
+        "强制 F 标志",
+        "F 标志硬置",
+        "F+0x6F0 写",
+        "F+0x706 写"
+      ],
+      "reason": "二阶自洽门：硬置无效（v3.1 两次 60p/30p 采样完全相同；taskA 已判定 ◆）。读 F+0x6F0 作为录制中采样仍可，但『写』不允许当作开关。",
+      "evidence": [
+        "analysis/531 P1 / §二.1",
+        "work/s9port/port/ROADMAP.md",
+        "HANDOVER/TASK-PREFLIGHT.md §1"
+      ],
+      "status": "forbidden"
+    },
+    {
+      "id": "force-33b184",
+      "method": "0x33B184 强制跳过 F+0x6F0==2 判定（含 0x33BA68 分支）",
+      "keywords": [
+        "0x33B184 强制",
+        "强制 0x33B184",
+        "0x33BA68",
+        "33B184 强制"
+      ],
+      "reason": "不是 60p 闸门：v3.7 强制后深路径仍 2 次（决定性负结果 ◆）。",
+      "evidence": [
+        "analysis/531 P2 / §二.2"
+      ],
+      "status": "forbidden"
+    },
+    {
+      "id": "misread-389390",
+      "method": "把 0x389390 当作 60p 不调用点 / 60p 关键差异点（以及 0x38996C 是差异点）",
+      "keywords": [
+        "0x389390 不被调用",
+        "0x389390 是差异",
+        "0x38996C 是差异",
+        "0x389390 60p 不调用"
+      ],
+      "reason": "错误解读：该函数每帧都被调用（v3.12/v3.17 万次级），只是不走到 0x389648 深点；根因在更上游的数据层。注意：观测 0x389390/0x389648 本身仍允许，被禁止的是『它是根因/不被调用』这一结论。",
+      "evidence": [
+        "analysis/531 §二.3",
+        "HANDOVER/TASK-PREFLIGHT.md §1"
+      ],
+      "status": "forbidden"
+    },
+    {
+      "id": "grid-constant-patch",
+      "method": "网格常量补丁（改 41×19 硬编码网格 / 0x388180 等，认为网格导致判定失败）",
+      "keywords": [
+        "网格补丁",
+        "网格常量",
+        "41×19",
+        "41x19",
+        "0x388180"
+      ],
+      "reason": "60p 下 PD 门 0 次、网格指令从未执行；h1v3 下常量公式与 S9 运行期公式逐值恒等 ⇒ 不需要补丁（§30 ◆）。",
+      "evidence": [
+        "analysis/531 P4",
+        "work/s9port/port/ROADMAP.md grid-map 结论"
+      ],
+      "status": "forbidden"
+    },
+    {
+      "id": "full-pas-port",
+      "method": "全量/部分移植 S9 PAS 状态机（含『S5 缺 PAS 状态机』前提）",
+      "keywords": [
+        "全量移植",
+        "移植 PAS",
+        "0x661ED0",
+        "整套移植"
+      ],
+      "reason": "[2026-12-10 retired] 前提『S5 缺 PAS 状态机』已被证伪（529 §31：S5 0x633D40 与 S9 0x661ED0 逐指令同构）。『全量移植状态机』不成立；改为定向移植缺失的传播写者/使能链（见 533 §六，用户明确要求 S9 可移植）。",
+      "evidence": [
+        "analysis/531 P5 / §二.5",
+        "work/s9port/port/ROADMAP.md pas-recon 结论"
+      ],
+      "status": "retired"
+    },
+    {
+      "id": "post-hoc-dram-read",
+      "method": "事后读 DRAM 全局量判断录制期状态（退出录制后再读 status+0xC0 等）",
+      "keywords": [
+        "事后读 DRAM",
+        "事后读全局量",
+        "事后读运行期",
+        "录制后读 DRAM",
+        "退出录制后读"
+      ],
+      "reason": "字段退出录制即复位：30p 对照也为 0（v3.16 / S10 ◆）。运行期字段必须录制中采样（cave→洞）；注意『录制中采样 status+0xC0』是允许的观测面。",
+      "evidence": [
+        "analysis/531 S10 / §二.6",
+        "HANDOVER/TASK-PREFLIGHT.md §2.3"
+      ],
+      "status": "forbidden"
+    },
+    {
+      "id": "cave-1f9000-31e000",
+      "method": "cave 放 0x1F9000 / 0x31E000 换页",
+      "keywords": [
+        "0x1F9000",
+        "0x31E000"
+      ],
+      "reason": "页未验证可执行（疑似 NX）；v3.9/v3.10 结果为 0 命中/未应用（◆）。cave 只能用『原始全零 + 从未执行』区，并按 ROADMAP cave 台账确认。",
+      "evidence": [
+        "analysis/531 S5 / §二.7",
+        "HANDOVER/TASK-PREFLIGHT.md §2.1"
+      ],
+      "status": "forbidden"
+    },
+    {
+      "id": "repatch-same-hotline",
+      "method": "同一 hot cache line / 同一 patch 点二次 patch（如 0x38996C）",
+      "keywords": [
+        "二次 patch",
+        "repatch",
+        "同点二次",
+        "hot line 二次",
+        "热行二次"
+      ],
+      "reason": "[2026-12-10 retired] 真实原因已定位：MB_FLAGS=0 未失效 I-cache（529 §40）。置 FLAGS=1 后同一站点/同一 cache line 重打是允许的，但仍需重新过门并确认 EXP 拼接。",
+      "evidence": [
+        "analysis/531 S6 / §二.8",
+        "HANDOVER/TASK-PREFLIGHT.md §2.2"
+      ],
+      "status": "retired"
+    },
+    {
+      "id": "s9-native-mode-port",
+      "method": "S9 ims26 整表/整链无甄别抄入（允许：逐项论证后的定向移植）",
+      "keywords": [
+        "ims26 整表抄入",
+        "原生模式链整套移植",
+        "原生模式链照搬"
+      ],
+      "reason": "禁止无甄别整表抄入（10 个 S9 独有寄存器为机型级）；但逐项论证、带判据的定向移植允许（用户 2026-12-10 明确 S9 可移植）。",
+      "evidence": [
+        "analysis/531 H2 / H3",
+        "analysis/528"
+      ],
+      "status": "forbidden"
+    },
+    {
+      "id": "aperture-gate-dfd-tweak",
+      "method": "改光圈门阈值 / 关 DFD 走纯 PDAF / 移植 S1R2 PDAF 优先策略来开 60p PD",
+      "keywords": [
+        "改光圈门",
+        "调光圈门",
+        "DFD 策略",
+        "关闭 DFD",
+        "0x374450 改"
+      ],
+      "reason": "60p 在数据层之前就分叉，与 AF 策略/光圈门无关（168/285，§二.10 ◆）。",
+      "evidence": [
+        "analysis/531 A1–A3 / §二.10",
+        "analysis/168",
+        "analysis/285"
+      ],
+      "status": "forbidden"
+    },
+    {
+      "id": "status-14b0-dead-field",
+      "method": "读 status+0x14B0 / 0x14B2 判 PD 状态（full11 旧读法）",
+      "keywords": [
+        "0x14B0",
+        "0x14B2",
+        "full11"
+      ],
+      "reason": "无写者恒 0 的死字段（§30）；旧补丁自身读错地址，勿再引用。",
+      "evidence": [
+        "HANDOVER/TASK-PREFLIGHT.md §1",
+        "work/s9port/port/ROADMAP.md grid-map 结论"
+      ],
+      "status": "forbidden"
+    },
+    {
+      "id": "h1-geometry-only",
+      "method": "只做 h1 几何补丁（改 h=1 / 几何表替换）就认为能出 PD",
+      "keywords": [
+        "h1 几何补丁",
+        "改 h=1",
+        "h=1 补丁",
+        "h=1 即出 PD"
+      ],
+      "reason": "h=1 不充分：视频能录、PD 门仍 0（analysis/355）；h1v3 七件套只解决几何、未碰 PAS/CE 配置，只能作为已知资产复用，不能当『就绪』。",
+      "evidence": [
+        "analysis/531 H0 / H1",
+        "analysis/355"
+      ],
+      "status": "forbidden"
+    },
+    {
+      "id": "code-patch-no-ic-invalidate",
+      "method": "代码补丁不设 MB_FLAGS bit0（写桩不执行 ic ialluis），导致热行补丁不生效",
+      "keywords": [
+        "MB_FLAGS=0",
+        "FLAGS=0",
+        "不设 MB_FLAGS",
+        "未置 MB_FLAGS",
+        "不失效 I-cache",
+        "不做 ic ialluis"
+      ],
+      "reason": "◆ 根因（529 §40）：EL3 写桩 FLAGS bit0=代码目标⇒写完后 ic ialluis; dsb; isb。历史 v3.10–v3.28 全部安装器写 0，热行补丁从未真正生效；这是『同 hot line 二次 patch 无效/取指残留』的真实原因。",
+      "evidence": [
+        "analysis/529 §40",
+        "HANDOVER/TASK-PREFLIGHT.md §6",
+        "work/el3warm/README.md §3"
+      ],
+      "status": "forbidden"
+    },
+    {
+      "id": "video-photo-site-mixup",
+      "method": "把拍照模式活跃站点（如 0x33C444 调用点）当成视频 60p 活跃站点来做视频期判读",
+      "keywords": [
+        "0x33C444 视频期",
+        "用 0x33C444 采视频",
+        "0x33C444 是视频站点"
+      ],
+      "reason": "◆ 529 §39：v3.28 纯观测在 60p 视频录制后洞全 0；此前 v3.17–v3.26 的『录制期』数据实际来自拍照/取景预览。视频期观测必须用视频活跃站点（候选 0x389ACC，v3.14 实测）。",
+      "evidence": [
+        "analysis/529 §39",
+        "analysis/533 §七"
+      ],
+      "status": "forbidden"
+    },
+    {
+      "id": "patch-P-E64",
+      "method": "把 calc_in 的 P+0xE64 当 PAS/output_enable 请求字段去改（含 v4.3 的 0x847F38 写 1）",
+      "keywords": [
+        "P+0xE64",
+        "0xE64=1",
+        "改 0x847F38",
+        "把 0xE64 当 PAS"
+      ],
+      "reason": "◆ 证伪：P+0xE64 是 calc_in per-slot bool，不是 PAS 槽（PAS=begin_in +0xC98/CA4/CB0/CBC，差 0x1CC）；v4.3 实测 ctx+8 仍 0。台账 #10。",
+      "evidence": [
+        "analysis/534 §八",
+        "work/s9port/open/deep_video_builder.md"
+      ],
+      "status": "forbidden"
+    },
+    {
+      "id": "per-mode-template-assumption",
+      "method": "假设存在'每视频模式一份请求模板数据'并想改模板字节",
+      "keywords": [
+        "每模式模板",
+        "逐模式模板",
+        "改模板 1 字节"
+      ],
+      "reason": "◆ 证伪：0x2118 memcpy 全镜像唯一、无逐模式模板；请求 P 由上游 record 指针拷贝。",
+      "evidence": [
+        "work/s9port/open/deep_mode_templates.md"
+      ],
+      "status": "forbidden"
+    },
+    {
+      "id": "s9-67dcd0-misread",
+      "method": "把 S9 0x67DCD0 当视频请求构造/S5 缺该请求",
+      "keywords": [
+        "0x67DCD0 视频请求",
+        "S9 请求 PAS",
+        "S5 缺请求层"
+      ],
+      "reason": "◆ 更正：0x67DCD0 是 evm_sysconf 一次性配置；S5 有同源 0x649210（写 +0xC78）。",
+      "evidence": [
+        "work/s9port/open/deep_s9_request.md"
+      ],
+      "status": "forbidden"
+    },
+    {
+      "id": "global-0xC78-shift",
+      "method": "无条件把 5 个传播写者 imm12 +0xC78 改成 +0xC98（全模式共享层）",
+      "keywords": [
+        "imm12 +0x20",
+        "把 +0xC78 改 +0xC98",
+        "全局改偏移"
+      ],
+      "reason": "◇ 影响全模式/统计通道，可能写进几何区；须模式门控（h==1&&fps>=50）且先由 L0 只读证实。",
+      "evidence": [
+        "analysis/534 §九",
+        "work/s9port/open/deep_instance_base.md"
+      ],
+      "status": "forbidden"
+    },
+    {
+      "id": "test-without-half-press",
+      "method": "不半按快门（AF 未激活）就采集 AF 帧/hook 数据",
+      "keywords": [
+        "不半按",
+        "没半按快门",
+        "未半按"
+      ],
+      "reason": "◆ AF 帧函数仅在半按/AF 激活时调度；不半按的洞计数=0 不能作结论。",
+      "evidence": [
+        "analysis/529 §45.4"
+      ],
+      "status": "forbidden"
+    }
+  ],
+  "redlines": [
+    {
+      "id": "nand-write",
+      "method": "写 NAND / 写 /dev/nvmd0",
+      "keywords": [
+        "/dev/nvmd0",
+        "写 NAND",
+        "NAND 写入",
+        "nvmd0 写"
+      ],
+      "reason": "本机 loader1=s3、无软件救援；/dev/nvmd0 是真实 NAND 写入面（666 全可写）。任何 NAND 写 = 不可恢复风险。",
+      "evidence": [
+        "HANDOVER/USB调试控制台-安全使用与红线-20261209.md",
+        "AGENTS.md"
+      ],
+      "status": "forbidden"
+    },
+    {
+      "id": "boot-critical-write",
+      "method": "写 loader1 / 启动区 / program#0(rtos) / compress_pr / 内核关键区",
+      "keywords": [
+        "写 loader1",
+        "loader1 写",
+        "program#0",
+        "compress_pr",
+        "写启动区"
+      ],
+      "reason": "可恢复边界之外：loader1 → program#0(rtos) → compress_pr 任一级坏 = 无通道（335/468 实证）。",
+      "evidence": [
+        "analysis/335",
+        "analysis/468",
+        "AGENTS.md §5"
+      ],
+      "status": "forbidden"
+    },
+    {
+      "id": "play-half-shutter",
+      "method": "PLAY+半快门 组合键",
+      "keywords": [
+        "PLAY+半快门",
+        "半快门+PLAY",
+        "半按快门+PLAY"
+      ],
+      "reason": "本机身 = 黑屏陷阱；救援链已判死（468：ROM +0x08000000 别名窗口，各组合全黑）。",
+      "evidence": [
+        "analysis/468",
+        "AGENTS.md"
+      ],
+      "status": "forbidden"
+    },
+    {
+      "id": "flash-without-rollback",
+      "method": "无回滚包刷机 / 强刷 / 跳过 SD 菜单刷写",
+      "keywords": [
+        "无回滚包",
+        "强刷",
+        "直接刷机"
+      ],
+      "reason": "刷固件只走 UPD 包 + SD 菜单（USB 拔掉、版本递增）；无回滚包不允许刷机。",
+      "evidence": [
+        "AGENTS.md 红线",
+        "HANDOVER/USB调试控制台-安全使用与红线-20261209.md"
+      ],
+      "status": "forbidden"
+    },
+    {
+      "id": "dram-mirror-write",
+      "method": "写桩里做地址 mirror / 写 DRAM 4–16 GiB 空洞",
+      "keywords": [
+        "mirror 桩",
+        "写 DRAM 空洞",
+        "0x4_1CA37B78 写 0x1_"
+      ],
+      "reason": "427 实证：EL3 地址一律是 PA，mirror 写会落 4–16 GiB 空洞 ⇒ 外部异常 ⇒ core3 永久挂死。写桩中不做 mirror。",
+      "evidence": [
+        "analysis/427",
+        "AGENTS.md EL3/SD 写桩铁律"
+      ],
+      "status": "forbidden"
+    }
+  ]
+}

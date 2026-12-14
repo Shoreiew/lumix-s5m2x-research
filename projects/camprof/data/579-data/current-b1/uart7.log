@@ -1,0 +1,228 @@
+ 
+sh-3.2# echo @@S1@@
+@@S1@@
+sh-3.2# cat /proc/uptime
+69.76 57.84
+sh-3.2# /bin/busybox head -n 1 /proc/stat
+cpu  240 0 966 5766 0 0 0 0 0 0
+sh-3.2# cat /proc/meminfo
+MemTotal:         134696 kB
+MemFree:           66668 kB
+MemAvailable:      89704 kB
+Buffers:            7112 kB
+Cached:            14436 kB
+SwapCached:            0 kB
+Active:            15156 kB
+Inactive:          10972 kB
+Active(anon):       4588 kB
+Inactive(anon):      124 kB
+Active(file):      10568 kB
+Inactive(file):    10848 kB
+Unevictable:           0 kB
+Mlocked:               0 kB
+SwapTotal:             0 kB
+SwapFree:              0 kB
+Dirty:                 0 kB
+Writeback:             0 kB
+AnonPages:          4628 kB
+Mapped:             7432 kB
+Shmem:               128 kB
+Slab:              16644 kB
+SReclaimable:       7060 kB
+SUnreclaim:         9584 kB
+KernelStack:         960 kB
+PageTables:          456 kB
+NFS_Unstable:          0 kB
+Bounce:                0 kB
+WritebackTmp:          0 kB
+CommitLimit:       67348 kB
+Committed_AS:     106964 kB
+VmallocTotal:   263061440 kB
+VmallocUsed:           0 kB
+VmallocChunk:          0 kB
+Percpu:              160 kB
+CmaTotal:          16384 kB
+CmaFree:           16128 kB
+sh-3.2# for p in /proc/[0-9]*; do
+>   for t in $p/task/[0-9]*; do
+>     c=$(cat $t/comm 2>/dev/null)
+>     r=$(/bin/busybox grep 'se.sum_exec_runtime' $t/sched 2>/dev/null | /bin/bu 
+sybox awk '{print $3}')
+>     [ -n "$r" ] && echo "SR $p ${t##*/} $c $r"
+>   done
+> done
+SR /proc/1 1 init 2425.803856
+SR /proc/10 10 rcu_sched 713.396368
+SR /proc/108 108 cfg80211 0.220720
+SR /proc/11 11 rcu_bh 0.125536
+SR /proc/114 114 net 106.037120
+SR /proc/116 116 picm 160.668080
+SR /proc/116 136 picm 2.085808
+SR /proc/117 117 link 226.425040
+SR /proc/118 118 psm 538.143280
+SR /proc/119 119 lvdp 233.048688
+SR /proc/12 12 migration/0 6.214640
+SR /proc/121 121 nws 65.586448
+SR /proc/122 122 bt 277.491840
+SR /proc/123 123 rtmp 206.924480
+SR /proc/124 124 rtp 83.642528
+SR /proc/124 130 rtp 2.318240
+SR /proc/124 131 rtp 2.343184
+SR /proc/124 132 rtp 3.897536
+SR /proc/125 125 rtsp 55.072208
+SR /proc/126 126 linuxutil 113.979728
+SR /proc/127 127 frameio 552.314128
+SR /proc/127 142 frameio 3.188832
+SR /proc/13 13 cpuhp/0 7.928720
+SR /proc/137 137 usbd 70.000208
+SR /proc/137 141 usbd 0.957552
+SR /proc/14 14 kdevtmpfs 63.941520
+SR /proc/145 145 uha 59.330192
+SR /proc/145 147 uha 0.804336
+SR /proc/15 15 netns 0.178064
+SR /proc/16 16 rcu_tasks_kthre 2.933296
+SR /proc/17 17 kworker/0:1-events 498.632096
+SR /proc/18 18 oom_reaper 0.748880
+SR /proc/19 19 writeback 0.175536
+SR /proc/2 2 kthreadd 44.776704
+SR /proc/20 20 crypto 0.164768
+SR /proc/21 21 kblockd 0.167536
+SR /proc/22 22 watchdogd 1.099584
+SR /proc/23 23 kworker/u2:1-events_power_efficient 21.193152
+SR /proc/24 24 kswapd0 2.681872
+SR /proc/25 25 cifsiod 0.177344
+SR /proc/26 26 cifsoplockd 0.134256
+SR /proc/27 27 ipcufs_recv 0.357456
+SR /proc/3 3 rcu_gp 3.302576
+SR /proc/4 4 rcu_par_gp 0.378192
+SR /proc/5 5 kworker/0:0-mm_percpu_wq 5.964576
+SR /proc/6 6 kworker/0:0H-kblockd 1.024560
+SR /proc/61 61 uas 0.310352
+SR /proc/62 62 ipv6_addrconf 0.299808
+SR /proc/67 67 kworker/0:1H-kblockd 74.645552
+SR /proc/7 7 kworker/u2:0-events_power_efficient 1.945440
+SR /proc/70 70 sh 1732.930416
+SR /proc/8 8 mm_percpu_wq 0.367776
+SR /proc/88 88 nwa 128.409776
+SR /proc/88 89 nwa 67.674320
+SR /proc/9 9 ksoftirqd/0 19.116704
+SR /proc/94 94 dfs 127.895936
+SR /proc/94 95 dfs 5.341904
+SR /proc/94 96 dfs 0.948832
+SR /proc/94 97 dfs 0.666560
+sh-3.2# echo @@S1E@@
+@@S1E@@
+sh-3.2# /bin/busybox sleep 20
+sh-3.2# echo @@S2@@
+@@S2@@
+sh-3.2# cat /proc/uptime
+102.99 77.84
+sh-3.2# /bin/busybox head -n 1 /proc/stat
+cpu  525 0 1994 7766 0 0 0 0 0 0
+sh-3.2# cat /proc/meminfo
+MemTotal:         134696 kB
+MemFree:           66416 kB
+MemAvailable:      89696 kB
+Buffers:            7112 kB
+Cached:            14432 kB
+SwapCached:            0 kB
+Active:            15680 kB
+Inactive:          10472 kB
+Active(anon):       4612 kB
+Inactive(anon):      124 kB
+Active(file):      11068 kB
+Inactive(file):    10348 kB
+Unevictable:           0 kB
+Mlocked:               0 kB
+SwapTotal:             0 kB
+SwapFree:              0 kB
+Dirty:                 0 kB
+Writeback:             0 kB
+AnonPages:          4652 kB
+Mapped:             7428 kB
+Shmem:               128 kB
+Slab:              16876 kB
+SReclaimable:       7304 kB
+SUnreclaim:         9572 kB
+KernelStack:         960 kB
+PageTables:          456 kB
+NFS_Unstable:          0 kB
+Bounce:                0 kB
+WritebackTmp:          0 kB
+CommitLimit:       67348 kB
+Committed_AS:     106988 kB
+VmallocTotal:   263061440 kB
+VmallocUsed:           0 kB
+VmallocChunk:          0 kB
+Percpu:              160 kB
+CmaTotal:          16384 kB
+CmaFree:           16128 kB
+sh-3.2# for p in /proc/[0-9]*; do
+>   for t in $p/task/[0-9]*; do
+>     c=$(cat $t/comm 2>/dev/null)
+>     r=$(/bin/busybox grep 'se.sum_exec_runtime' $t/sched 2>/dev/null | /bin/bu 
+sybox awk '{print $3}')
+>     [ -n "$r" ] && echo "SR $p ${t##*/} $c $r"
+>   done
+> done
+SR /proc/1 1 init 2425.803856
+SR /proc/10 10 rcu_sched 1696.629712
+SR /proc/108 108 cfg80211 0.220720
+SR /proc/11 11 rcu_bh 0.125536
+SR /proc/114 114 net 106.037120
+SR /proc/116 116 picm 160.668080
+SR /proc/116 136 picm 2.085808
+SR /proc/117 117 link 226.425040
+SR /proc/118 118 psm 538.143280
+SR /proc/119 119 lvdp 233.048688
+SR /proc/12 12 migration/0 6.214640
+SR /proc/121 121 nws 65.586448
+SR /proc/122 122 bt 277.491840
+SR /proc/123 123 rtmp 206.924480
+SR /proc/124 124 rtp 83.642528
+SR /proc/124 130 rtp 2.318240
+SR /proc/124 131 rtp 2.343184
+SR /proc/124 132 rtp 7.009584
+SR /proc/125 125 rtsp 55.072208
+SR /proc/126 126 linuxutil 113.979728
+SR /proc/127 127 frameio 552.314128
+SR /proc/127 142 frameio 3.188832
+SR /proc/13 13 cpuhp/0 7.928720
+SR /proc/137 137 usbd 70.397984
+SR /proc/137 141 usbd 0.957552
+SR /proc/14 14 kdevtmpfs 63.941520
+SR /proc/145 145 uha 59.330192
+SR /proc/145 147 uha 0.804336
+SR /proc/15 15 netns 0.178064
+SR /proc/16 16 rcu_tasks_kthre 2.933296
+SR /proc/17 17 kworker/0:1-events 525.703584
+SR /proc/18 18 oom_reaper 0.748880
+SR /proc/19 19 writeback 0.175536
+SR /proc/2 2 kthreadd 44.776704
+SR /proc/20 20 crypto 0.164768
+SR /proc/21 21 kblockd 0.167536
+SR /proc/22 22 watchdogd 1.099584
+SR /proc/23 23 kworker/u2:1-events_power_efficient 21.271600
+SR /proc/24 24 kswapd0 2.681872
+SR /proc/25 25 cifsiod 0.177344
+SR /proc/26 26 cifsoplockd 0.134256
+SR /proc/27 27 ipcufs_recv 0.357456
+SR /proc/3 3 rcu_gp 3.302576
+SR /proc/4 4 rcu_par_gp 0.378192
+SR /proc/5 5 kworker/0:0-mm_percpu_wq 5.964576
+SR /proc/6 6 kworker/0:0H-kblockd 1.024560
+SR /proc/61 61 uas 0.310352
+SR /proc/62 62 ipv6_addrconf 0.299808
+SR /proc/67 67 kworker/0:1H-kblockd 74.645552
+SR /proc/7 7 kworker/u2:0-events_power_efficient 2.709136
+SR /proc/70 70 sh 3339.257232
+SR /proc/8 8 mm_percpu_wq 0.367776
+SR /proc/88 88 nwa 128.409776
+SR /proc/88 89 nwa 67.674320
+SR /proc/9 9 ksoftirqd/0 26.930576
+SR /proc/94 94 dfs 127.895936
+SR /proc/94 95 dfs 5.341904
+SR /proc/94 96 dfs 0.948832
+SR /proc/94 97 dfs 0.666560
+sh-3.2# echo @@S2E@@
+@@S2E@@

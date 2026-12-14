@@ -1,0 +1,10 @@
+S5M2X windows service-mode READ-ONLY test package
+================================================
+
+1. Read README_HANDOFF.md first.
+2. Enter camera service mode 04DA:2370.
+3. Bind WinUSB via Zadig (recommended) or driver/install-driver.ps1.
+4. Run:
+   python win_service_probe.py --read 0x80000000 --len 64
+
+This package is READ-ONLY. It contains no write tool, no firmware, no private key.

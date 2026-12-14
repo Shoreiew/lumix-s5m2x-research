@@ -1,0 +1,12 @@
+{"v":1,"type":"meta","session":"20261212-1045-menu","wall":"2026-12-12T10:45:00+08:00","mono_ns":1000000000,"camera":"DC-S5M2X","fw":"2.7.4","boot_id":"demo","kernel":"4.19.124","rtos":"T-Kernel 1.00.01 SMP","sample_hz":200,"mode":"camera","agent":"camprof-linux 0.1"}
+{"v":1,"type":"linux_cpu","mono_ns":2000000000,"seq":1,"cpu":0,"user":174,"nice":0,"system":667,"idle":6093,"iowait":0,"irq":0,"softirq":2,"steal":0,"busy_pct":0.79}
+{"v":1,"type":"linux_mem","mono_ns":2000000000,"seq":1,"mem_total_kb":134696,"mem_available_kb":67200,"anon_kb":4700,"slab_kb":16800,"cma_free_kb":256}
+{"v":1,"type":"linux_proc","mono_ns":2000000000,"seq":1,"pid":118,"comm":"psm","threads":1,"cpu_pct":0.19,"rss_kb":1796}
+{"v":1,"type":"linux_thread","mono_ns":2000000000,"seq":1,"pid":118,"tid":118,"comm":"psm","runtime_ms":387.682368,"nr_switches":307,"nr_voluntary":264,"nr_involuntary":43,"migrations":0,"prio":120,"policy":0,"cpu_pct_exact":0.19}
+{"v":1,"type":"rtos_core","mono_ns":2000000000,"seq":1,"core":0,"method":"task_sample","samples":200,"idle":36,"busy":164,"unknown":0,"busy_pct":82.0,"switches":12,"top":[{"tid":171,"name":"TSK1042","samples":113},{"tid":148,"name":"TSK1019","samples":67}]}
+{"v":1,"type":"rtos_core","mono_ns":2000000000,"seq":1,"core":1,"method":"task_sample","samples":200,"idle":145,"busy":55,"unknown":0,"busy_pct":27.5,"switches":8,"top":[{"tid":132,"name":"TSK2003","samples":145},{"tid":184,"name":"TSK2055","samples":42}]}
+{"v":1,"type":"rtos_core","mono_ns":2000000000,"seq":1,"core":2,"method":"task_sample","samples":200,"idle":167,"busy":33,"unknown":0,"busy_pct":16.5,"switches":5,"top":[{"tid":133,"name":"TSK4004","samples":167},{"tid":467,"name":"PERTI02","samples":17}]}
+{"v":1,"type":"rtos_task","mono_ns":2000000000,"seq":1,"tid":171,"name":"TSK1042","pri":17,"core":0,"mask":1,"cpu_pct_est":56.5,"stack_used_max":8192,"stack_size":16384,"state":"ready"}
+{"v":1,"type":"rtos_mem","mono_ns":2000000000,"seq":1,"stack_total_kb":18064,"stack_used_kb":380,"stack_high_water_kb":380,"heap_free_kb":null,"video_ring_used_kb":null}
+{"v":1,"type":"event","mono_ns":2200000000,"scenario":"record_start","source":"host","note":"4K60 10bit"}
+{"v":1,"type":"heartbeat","mono_ns":2000000000,"seq":1,"linux_ok":true,"rtos_ok":true,"sample_lag_ms":0,"dropped":0}

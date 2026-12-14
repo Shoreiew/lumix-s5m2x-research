@@ -1,0 +1,190 @@
+=== v7.1 SELFTEST 2026-12-10T13:13:30Z（离线：未连相机/USB、未写 NAND） ===
+主机: macOS（.venv-mac python Python 3.13.7）；app SHA256 断言 = build_v71.json.app.sha256
+
+--- build_v71.py ---
+=== v7.1 build OK ===
+  cave file 0x2000 VA 0x11ca38000 代码 980B + pad 4 + nonce 8B = payload 992B <= 0x500
+  statpas_entry  file 0xceee80: ff0318d1 -> 604ccc17  (cave+0x000 256B, adrp=4)
+  gate_after     file 0xcef004: 23b741f9 -> 3f4ccc17  (cave+0x100 120B, adrp=1)
+  ce_write       file 0xcf0570: f081f797 -> 0247cc17  (cave+0x178 108B, adrp=1)
+  af_pd          file 0x389acc: f4ecff34 -> c6e1f117  (cave+0x1e4 200B, adrp=3)
+  mode_ident     file 0x8ae478: 814a4079 -> 8d4fdd17  (cave+0x2ac 180B, adrp=2)
+  fill_lr        file 0x8cb1b0: 78021214 -> 6cdcdc17  (cave+0x360 56B, adrp=1)
+  g2_lr          file 0x89b050: 020080d2 -> d29cdd17  (cave+0x398 60B, adrp=1)
+  NEW=1020B descs=8  probe_hash=ffdc461d950338a8
+  PD_CTX 绝对地址: 帧号 0x415c0c1e8 / key 0x415c0c24c / 主数据 0x415c1708c（禁止 STATS_CTX+8=0x417cda700）
+  DESC=0080a31c04000000e003000000000000804e721d0400000004000000e00300000450721d0400000004000000e40300007065721d0400000004000000e8030000ccfadb1c0400000004000000ec03000078442e1d0400000004000000f0030000b011301d0400000004000000f403000050102d1d0400000004000000f8030000
+  WIN0 0x4_10000000..0x4_30000000 / WIN1 0x4_1A000000..0x4_1A004000 / MB_FLAGS=1
+
+--- unicorn_test.py（Unicorn + 语义，93 断言；交错=单线程） ---
+=== A) 包级断言 ===
+  [PASS] A1 desc 数 = 8（=引擎上限：1 cave + 7 hook）
+  [PASS] A2 NEW <= 0x400
+  [PASS] A3 MB_FLAGS = 1
+  [PASS] A4 cave payload = 代码 + pad + boot nonce，nonce 在尾部
+  [PASS] A5 cave 选址 stock 全零（file 0x2000..0x2500）
+  [PASS] A6 7 个 hook 原字 = 镜像；新字 = b cave 段
+  [PASS] A7 7 个 hook 新字互异且都落在 cave 代码区内
+  [PASS] A8 每段 cave 都以其 hook 的 next 目标/分支目标为尾 b
+  [PASS] A9 H1/H2/H4/H5/H6/H7 尾 b 目标 = 原 next（H4 另有 cbz 目标）
+  [PASS] A10 PD_CTX 绝对地址：帧号 0x4_15C0C1E8 / key 0x4_15C0C24C / 数据 0x4_15C1708C
+  [PASS] A11 PD 帧号地址 != STATS_CTX+8（0x4_17CDA700）
+  [PASS] A12 洞区间两两不重叠且不共享 64B cache line
+  [PASS] A13 boot nonce 不在任何洞区间
+  [PASS] A14 cave payload sha 与 json 一致
+  [PASS] A15 probe_hash 存在且 = json
+  [PASS] A16 每 cave 段 aff 4B 对齐
+  [PASS] A17 cave 段都在同一 4KB 页（0x11ca38000）
+  [PASS] A18 无 x18 使用（平台寄存器禁用，审计 §4.3 重放框架）
+  [PASS] A19 H4 cbz 目标 = 0x389868 / next = 0x389AD0
+  [PASS] A20 H3 CE 写点 = bl AD0D30（0x1_1D506D30）
+  [PASS] A21 read 读窗覆盖全部区间
+  [PASS] A22 每段 adrp 页 ∈ {洞页, PD_CTX 页, 事件页, pdobj 页}
+  [PASS] A23 JSON 含 semantic.denylist（P+0xE64 / T0 指针 / 入口推 CE）
+  [PASS] A25 H1 段 adrp 含 PD_CTX 页 0x15C0C000（PD 数据用绝对地址）
+  [PASS] A26 H4 段 adrp 含 PD_CTX 页 + pdobj 页 0x15C89000
+  [PASS] A27 cave 静态扫描：无 [x0/x25+0xAEAC] 形式 deref（禁止 STATS_CTX+0xAEAC）
+  [PASS] A24 7 hook 覆盖审计 §4.3 五站点 + 视频 LR 双卫星
+  [PASS] A28 hole.slots 结构化布局 = asm 实际（H2 0x2208/0x10 防脏元数据）
+  [PASS] A29 每站点 dc civac 行数 ≥ 本区 64B 行数（H2 0x2200/0x2240）
+=== B) 机械执行（7 cave）===
+  [PASS] B1 H1 PC → 原 next 0xCEEE84
+  [PASS] B2 H1 重放 sub sp,#0x600（SP = SP0-0x600）
+  [PASS] B3 H1 x0(STATS_CTX)/x1/x30 保持
+  [PASS] B4 H1 单字头 magic=0x1001 / count=1
+  [PASS] B5 H1 槽1 STATS_CTX/RECORD
+  [PASS] B6 H1 槽1 record +0xC98/CA4/CB0/CBC/+B64 = 1
+  [PASS] B7 H1 槽1 PD_CTX 绝对三字段（帧号/key/数据；且 != STATS_CTX+8/+0xAEAC 诱饵）
+  [PASS] B8 H1 槽1 事件 A6658 + pdobj+0x98/0xC0/0x9C
+  [PASS] B9 H1 连跑 2 次 count=2 / 槽2
+  [PASS] B10 H1 连跑 9 次 count=9（槽轮转 idx=9&3=1）
+  [PASS] B11 H1 坏 x0 不 fault 且不 deref（rec/PD 字段保持 0）
+  [PASS] B12 H1 只写 H1 区（H2..H7 头仍 0）
+  [PASS] B13 H2 PC → 原 next 0xCEF008
+  [PASS] B14 H2 重放 ldr x3,[x25,#0x368]（x3 == DESC_PTR）
+  [PASS] B15 H2 x0/x25 保持
+  [PASS] B16 H2 槽1 desc/strip/busy
+  [PASS] B17 H2 count=1 / 只写 H2 区
+  [PASS] B18 H3 PC → 原 next 0xCF0574
+  [PASS] B19 H3 重放 bl AD0D30 命中（假实现置 x16=0xABCD）
+  [PASS] B20 H3 x0/x1 参数保持（CE 下装参数不被 cave 破坏）
+  [PASS] B21 H3 槽1 pd_pixel=1 / strip_idx=3
+  [PASS] B22 H3 count=1 / 只写 H3 区
+  [PASS] B23 H4 w20==0 ⇒ PC 到 cbz 目标 0x389868
+  [PASS] B24 H4 x0..x8/x11..x30 全部保持（含 x15/x30）
+  [PASS] B25 H4 NZCV 保持（0xC0000000）
+  [PASS] B26 H4 槽1 w20=0 / PD_CTX 三字段 / pdobj 三字段
+  [PASS] B27 H4 w20!=0 ⇒ PC 到原 next 0x389AD0
+  [PASS] B28 H4 槽2 w20=1 / count=2
+  [PASS] B29 H5 PC → 原 next 0x8AE47C
+  [PASS] B30 H5 重放 ldrh w1,[x20,#0x24]（w1=1）
+  [PASS] B31 H5 x0/x20/x22 保持
+  [PASS] B32 H5 槽1 SDM指针/h=1/v=3/[x22+4]=46/eSM=46
+  [PASS] B33 H5 count=1 / 只写 H5 区
+  [PASS] B34 H6 PC → fill 实现 0xD4BB90
+  [PASS] B35 H6 ring[1] = 视频 fill LR(0x89E930)
+  [PASS] B36 H7 PC → 原 next / 重放 mov x2,#0 / ring 记视频 G2 LR
+  [PASS] B37 H6/H7 只写各自区（H1..H5 头仍 0）
+=== C) 7 cave 交错执行（单线程写面隔离；不覆盖真跨核并发）===
+  [PASS] C1 交错 9 轮后 7 个 count 全 = 9
+  [PASS] C2 7 个 magic 全部正确
+  [PASS] C3 各区间内被写、区间外（含区间间空洞）全零
+  [PASS] C4 nonce 区未被 cave 触碰（全零）
+  [PASS] C5 H6/H7 LR ring 分类 = 视频
+  [PASS] C6 交错数据可被 read_v71 decode（7 站点 count=9）
+=== D) 语义断言（read_v71 判读矩阵 / 审计 §4.2C）===
+  [PASS] D1 pd_seq_addr == 0x4_15C0C1E8（PD_CTX+8）
+  [PASS] D1b pd_seq_addr != stats ctx+8（0x4_17CDA700）
+  [PASS] D1c H1 cave 每槽都从 PD_CTX 绝对页读（adrp 页 = 0x15C0C000）
+  [PASS] D2 AEAC 只与明确哨兵比较（0xFFFF0000 在哨兵集合）
+  [PASS] D3 CE 计数=0 ⇒ verdict 不含 CE_WRITES/B4（STATPAS_GATE_CE_BLOCKED）
+  [PASS] D4 静照/其它 LR 计数>0 不得使视频判据为真（VIDEO_PATH_UNCONFIRMED）
+  [PASS] D5 入口>0/门后=0/record 使能=0 ⇒ STATPAS_EARLY_RETURN（STATPAS_EARLY_RETURN）
+  [PASS] D6 正对照未活 ⇒ INCONCLUSIVE（INCONCLUSIVE）
+  [PASS] D7 JSON 含 raw/boot_nonce/probe_hash/mode/patch_state
+  [PASS] D7b boot_nonce 长度 = nonce_len*2
+  [PASS] D8 --out 路径（含子目录）可写可读
+  [PASS] D9 --compare probe_hash 不一致拒比
+  [PASS] D10 CE>0 且 PD+8 不增/AEAC 停哨兵 ⇒ B4_CE_WRITES_NO_PD_DATA（B4_CE_WRITES_NO_PD_DATA）
+  [PASS] D11 PD 帧号非零但恒定 ⇒ 不算递增
+  [PASS] D12 默认合成数据模式 = SDM10/h1/v3（x20 指针表映射）
+  [PASS] D12b v=2 ⇒ MODE_MISMATCH
+  [PASS] D13 环 key 匹配但 pdobj+0xC0 NULL ⇒ RING_KEY_AF_LIFECYCLE（RING_KEY_AF_LIFECYCLE）
+  [PASS] D14 环不可读 ⇒ INCONCLUSIVE_RING_UNREADABLE（INCONCLUSIVE_RING_UNREADABLE）
+  [PASS] D15a --compare 目标模式非 v3 拒比
+  [PASS] D15b --compare 同 boot nonce 拒比
+  [PASS] D16 H2 count=3 解码 slot1/2/3 且 strip/busy 正确
+
+=== unicorn/semantic test 汇总：PASS 93 / FAIL 0 ===
+
+--- read_v71.py --self-test（44 断言） ---
+=== read_v71 self-test（离线；覆盖审计 §4.2C 语义验收）===
+  [PASS] 1 pd_seq_addr == 0x4_15C0C1E8（PD_CTX+8）
+  [PASS] 1b pd_seq_addr != STATS_CTX+8（0x4_17CDA700）
+  [PASS] 1c pd_key/pd_data == 0x4_15C0C24C / 0x4_15C1708C
+  [PASS] 1d 洞内 H1 采样的 PD 绝对字段确实是 PD_CTX 页（0x15C0C000/0x15C17000）
+  [PASS] 2 CE 计数=0 ⇒ verdict 不含 CE_WRITES/B4（得 STATPAS_GATE_CE_BLOCKED）
+  [PASS] 2b CE 计数=0 且门后>0 ⇒ STATPAS_GATE_CE_BLOCKED
+  [PASS] 3 静照/其它 LR 计数>0 且 StatPas>0 ⇒ 不得判视频（得 VIDEO_PATH_UNCONFIRMED）
+  [PASS] 3b 视频 LR 分类只看 0x89E930/0x89C43C（fill_video=0/g2_video=0）
+  [PASS] 4 入口>0/门后=0/record 使能=0 ⇒ STATPAS_EARLY_RETURN（得 STATPAS_EARLY_RETURN）
+  [PASS] 5 正对照未活 ⇒ INCONCLUSIVE（得 INCONCLUSIVE）
+  [PASS] 6 JSON 含 raw
+  [PASS] 6 JSON 含 boot_nonce
+  [PASS] 6 JSON 含 probe_hash
+  [PASS] 6 JSON 含 mode
+  [PASS] 6 JSON 含 patch_state
+  [PASS] 6b raw 为完整洞 hex（长度 6272）
+  [PASS] 7 --out 路径可写可读（json roundtrip）
+  [PASS] 8 AEAC 全在哨兵集合内 ⇒ aeac_left_sentinel=False（不得当 PD 数据）
+  [PASS] 8b AEAC=0x11223344（非哨兵）⇒ aeac_left_sentinel=True
+  [PASS] 9 PD 帧号 4 槽按写序递增 ⇒ pd_seq_advance=True
+  [PASS] 9b PD 帧号非零但恒定 ⇒ pd_seq_advance=False（不得当递增）
+  [PASS] 10 CE>0 且 PD 不增/AEAC 停哨兵 ⇒ B4_CE_WRITES_NO_PD_DATA（得 B4_CE_WRITES_NO_PD_DATA）
+  [PASS] 11 SDM10/h1/v2（非 v3）⇒ MODE_MISMATCH（得 MODE_MISMATCH）
+  [PASS] 12 APS-C 1080p59.94（SDM13/h1）+ StatPas 入口/门后>0 ⇒ CONTROL_ALIVE
+  [PASS] 13 对照不用 fill 命中作存活条件（fill=0 仍 CONTROL_ALIVE）
+  [PASS] 14 --compare 校验 probe_hash（不一致拒比）
+  [PASS] 14b --compare 校验 role（B 必须 target）
+  [PASS] 14c --compare 校验 patch_state（目标轮不得 stock）
+  [PASS] 14d --compare 校验正对照模式（必须 SDM13/h1）
+  [PASS] 14e --compare 校验目标模式（必须 SDM10/h1/v3）
+  [PASS] 14f --compare 校验 A/B boot nonce 不同（同 boot 拒比）
+  [PASS] 15 PD 递增但环无 key 匹配 ⇒ PD_SEQ_ADVANCE_RING_INVALID（得 PD_SEQ_ADVANCE_RING_INVALID）
+  [PASS] 15b 环匹配但 pdobj+0xC0=NULL ⇒ RING_KEY_AF_LIFECYCLE（得 RING_KEY_AF_LIFECYCLE）
+  [PASS] 16 洞区间两两不重叠且不共享任何 64B cache line
+  [PASS] 16b 读窗覆盖全部 H1..H7 区间（0x2000..0x2c40）
+  [PASS] 17 desc=8 / NEW<=0x400 / FLAGS=1
+  [PASS] 17b probe_hash 与 cave sha 稳定（build_v71.json 自洽）
+  [PASS] 17c boot nonce 位于 cave payload 尾部且不在洞区间
+  [PASS] 17d 每个 hook 原字与镜像一致（离线复核）
+  [PASS] 18 环不可读 ⇒ INCONCLUSIVE_RING_UNREADABLE（不得判环无效；得 INCONCLUSIVE_RING_UNREADABLE）
+  [PASS] 19 hole.slots 结构化布局 = asm 实际（H2 0x2208/0x10 等）
+  [PASS] 19b 每站点 4 槽不越出本区间
+  [PASS] 20 H2 count=3 解码覆盖 slot1/2/3 且 strip/busy 正确
+  [PASS] 21 每站点 dc civac 行数 ≥ 本区 64B 行数（H2 0x2200/0x2240）
+
+=== self-test：PASS 44 / FAIL 0 ===
+
+--- stage_v71.py --plan-only（--boot-nonce 固定；含 0x9C 分块/会话重开说明） ---
+=== v7.1 staging 计划（8 desc / FLAGS=1 / 回读后 ARM）===
+  boot_nonce = 00112233445566aa（写在 cave payload 尾部 +0x3d8；read 回读并计入 JSON）
+  [0] cave_merged        dst PA 0x41ca38000 len  992 src_off    0  live[:980] ∈ {stock 全零, 本包 cave}；nonce 在尾部 8B
+  [1] statpas_entry      dst PA 0x41d724e80 len    4 src_off  992  live ∈ {stock ff0318d1, 本包 b 604ccc17}
+  [2] gate_after         dst PA 0x41d725004 len    4 src_off  996  live ∈ {stock 23b741f9, 本包 b 3f4ccc17}
+  [3] ce_write           dst PA 0x41d726570 len    4 src_off 1000  live ∈ {stock f081f797, 本包 b 0247cc17}
+  [4] af_pd              dst PA 0x41cdbfacc len    4 src_off 1004  live ∈ {stock f4ecff34, 本包 b c6e1f117}
+  [5] mode_ident         dst PA 0x41d2e4478 len    4 src_off 1008  live ∈ {stock 814a4079, 本包 b 8d4fdd17}
+  [6] fill_lr            dst PA 0x41d3011b0 len    4 src_off 1012  live ∈ {stock 78021214, 本包 b 6cdcdc17}
+  [7] g2_lr              dst PA 0x41d2d1050 len    4 src_off 1016  live ∈ {stock 020080d2, 本包 b d29cdd17}
+  NEW=1020B  DESC=0080a31c04000000e003000000000000804e721d0400000004000000e00300000450721d0400000004000000e40300007065721d0400000004000000e8030000ccfadb1c0400000004000000ec03000078442e1d0400000004000000f0030000b011301d0400000004000000f403000050102d1d0400000004000000f8030000
+  窗0 0x410000000..0x430000000；窗1(洞) 0x41a000000..0x41a004000；MB_FLAGS=1
+  洞区间（每站点独立 64B 行，互不共享）：
+    statpas_entry  0x2000..0x2180
+    gate_after     0x2200..0x2280
+    ce_write       0x2400..0x2480
+    af_pd          0x2600..0x26c0
+    mode_ident     0x2800..0x28c0
+    fill_lr        0x2a00..0x2a40
+    g2_lr          0x2c00..0x2c40
+（--plan-only：未连接相机，零写入）

@@ -66,7 +66,8 @@
 | 其中本地 | **20 份** | 159 / 186 / 203 / 206 / 214 / 217 / 232 / 233 / 262b / 263 / 264 / 266 / 267 / 270 / 273 / 276 / 277 / 280 / 283 / 284 |
 | af-research 子系列 | **6 份** | `docs/af-research/` 000–004b，已发布（另计，不占 126–286 编号） |
 | 公开 Markdown 合计 | **585 份** | 主系列 579 + af-research 6 |
-| 可视化页面 | **7 个** | pdaf（更正版单页）/ memory-8g（15 幕）/ ai-af-dataflow / vlog-cnr / sd-card / system / s1r2-vs-s5m2x |
+| 可视化页面 | **7 个 + 1 GIF** | pdaf（更正版单页）/ memory-8g（15 幕）/ ai-af-dataflow / vlog-cnr / sd-card / system / s1r2-vs-s5m2x；2026-12-14 新增 `h1_h2_oversampling.gif` |
+| 项目资料 | **9 个 / 约 33 MB** | `projects/`：60pPDAF 交接包、arrilogc3、handover、oh-l2、openharmony、camprof、win-service-handoff、v5-package-docs、misc-learning（总索引 `projects/README.md`） |
 | 图 | **16 张** | 166 截图 + 181 / 198 / 218 各一组 SVG/PNG + 202 图 + 219 两张对照图 + sd-card 预览图 + 256 菜单截图 + 第十三批 4 张（521 首屏 / 537 对比 2 张 / 577 任务绑核图） |
 | 报告总大小 | **约 12.4 MB + 0.21 MB** | 主系列 579 份 Markdown ≈ 12.4 MB；af-research 6 份 ≈ 0.21 MB（2026-12-14 第十三批同步后重新统计） |
 | 第一次提交 | 36 个文件、26,585 行新增 | 见 159 |
@@ -82,6 +83,7 @@
 | 第十一次提交 | **7 份新报告（372–379，跳过 374）+ 两份 README + 本索引 + `docs/README`** | HJ Shell / 文件式调试台 / 取景左半 / console tee / RTOS 注入 / 色彩 / 对焦测光 AI；内容提交 `3f85c74f65c1d11085d5d2af710acfa71db04ad5` |
 | 第十二批提交 | **15 份（442–454 + ram-patch-tutorial）+ 443 交付包 + af-research / AI 识别全集（4 次内容提交）** | 见 README 更新日志；`3605d4f` / `a42fdf8` / `99f7ad7` / `a62fb45` |
 | 第十三批提交 | **407 份新报告 + 3 份更新（236-b / 236-d / 248）+ 4 张图 + 两份 README + 本索引 + `docs/README`** | 455–808；内容提交 `0fac2c9` |
+| 第十四批提交 | **443 交付包全量换代（500 文件 / 约 47 MB）+ `projects/` 9 个项目（约 33 MB）+ 1 个 GIF** | 2026-12-14；内容提交 `PENDING` |
 
 **状态图例**：✅ 已发布　⏸ 暂缓（不公开）　📄 本地（未发布）
 
@@ -678,8 +680,8 @@ visual/      pdaf-explained.html、memory-8g-explained.html、
 > 15 份（442–453 各 1 份 + 444 正篇 + 454 + ram-patch-tutorial）。
 > 443 是 15k 行全库寄存器/字节级拆解；446/453 收口 280 条一致性修正与全库勘误；
 > 449 审计 17 条工作流的链路完整性；454 用 741 条 ADRP 实证 loader1 内 0 处 USB。
-> 交付包：[`../delivery/443-S5M2X_V27-20261207/`](../delivery/443-S5M2X_V27-20261207/)（238 文件 / 约 30 MB；
-> 443 完整版 4.8 万行、总表 xlsx、17 工作流图谱、QA/审计表、真机寄存器页 dump）。
+> 交付包：[`../delivery/443-S5M2X_V27-20261214/`](../delivery/443-S5M2X_V27-20261214/)（**500 文件 / 约 47 MB**，2026-12-14 全量更新；
+> 443 完整版 4.8 万行含第 117/118 章、总表 + 深挖增补 xlsx、17+ 工作流图谱、QA/审计表、真机寄存器页 dump、36_全面深挖20261213/）。
 
 | # | 报告 | 一句话 | 状态 |
 |---:|---|---|---|
@@ -1176,6 +1178,27 @@ visual/      pdaf-explained.html、memory-8g-explained.html、
 | 806 | [机内追焦N1B框内夹取与上机包](806-机内追焦N1B框内夹取与上机包-20261214.md) | testn11.py 现在对 原厂 / N1 / N1-O / N1-B 四版本同时差分，每帧都用真实原厂指令跑完"选格 → 中心 → 历史 → 判分 → 返回"。 | ✅ |
 | 807 | [模拟器A12W实测-WallA通过](807-模拟器A12W实测-WallA通过-20261214.md) | 未连真机、未写 NAND（模拟器 -snapshot）、未碰相机。 | ✅ |
 | 808 | [用443补模拟器-STAT_AF模型与CE_PD计划](808-用443补模拟器-STAT_AF模型与CE_PD计划-20261214.md) | 443 给出了 AF/PD 硬件面的完整骨架（见 §1），可以据此补模型。 2. 定位到模型的第一个真实缺口：STAT.AF（0x16022000 / 0x16024000）在模型里根本没映射—— 固件对 AF 统计块的… | ✅ |
+
+## 16. 项目资料（projects/，2026-12-14）
+
+> 工作区项目级资料整理为公开副本，共 **9 个项目 / 约 33 MB**。文本统一脱敏；固件本体、EEPROM dump、
+> 已打补丁固件包、第三方工具本体不发布（各目录 `PUBLISH-NOTES.md` 列明）。总索引：
+> [`../projects/README.md`](../projects/README.md)。
+
+| 目录 | 内容 | 文件 | 大小 |
+|---|---|---:|---:|
+| [60pPDAF-handoff-20261210](../projects/60pPDAF-handoff-20261210/) | 60p(h1v3) PDAF 交接包（报告/deep 逆向/探针/台账/mode7 补丁表） | ≈500 | 7.3 MB |
+| [arrilogc3](../projects/arrilogc3/) | 原生 ARRI LogC3 / S1M2E 色彩链路（591–634 + DCTL + 脚本） | 85 | 1.0 MB |
+| [handover](../projects/handover/) | 项目交接文档（全项目 / H1/H2/H3 / 60pPDAF 技术档案 / 真机 SOP） | 193 | 4.2 MB |
+| [oh-l2](../projects/oh-l2/) | OpenHarmony L2 显示/服务层移植研究（不含 compress_pr 二进制） | 82 | 1.4 MB |
+| [openharmony](../projects/openharmony/) | OpenHarmony 协议栈/总线原型与验收 | 33 | 0.5 MB |
+| [camprof](../projects/camprof/) | camprof CPU/内存采样数据（577–583-data） | 166 | 18 MB |
+| [win-service-handoff](../projects/win-service-handoff/) | Windows 服务模式只读工具链交接（不含 zadig.exe 与密钥材料） | 16 | 0.1 MB |
+| [v5-package-docs](../projects/v5-package-docs/) | S5M2 V5 打包分发文档（不含 2 个 179 MB 固件包） | 5 | 0.4 MB |
+| [misc-learning](../projects/misc-learning/) | 额外学习文档（录制规格/救砖/ARRI/Wi-Fi 协议） | 6 | 0.2 MB |
+
+> 另：`delivery/443-S5M2X_V27-20261214/` 全量换代（500 文件 / 约 47 MB；见 §13 交付包说明）；
+> `visual/h1_h2_oversampling.gif` 为 2026-12-14 新增可视化。
 
 ---
 

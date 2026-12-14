@@ -1,0 +1,14 @@
+{
+ "tag": "phase1-demo2",
+ "qemu": 2162134,
+ "t1_ns": 255850567076918,
+ "t2_ns": 255897625666089,
+ "wall_s": 33.510000000000005,
+ "host_window_s": 47.058589171,
+ "linux_threads": 59,
+ "qemu_sha": "6da54c30c20d72b576801b97f3f831e02e704dd999a8f9a3ca8281f41878f7e2",
+ "method": {
+  "linux": "sched_sum_exec_runtime",
+  "rtos": "tcg_plugin_insn_share"
+ }
+}

@@ -1,0 +1,9 @@
+{"v": 2, "type": "event", "mono_ns": 267103382998264, "scenario": "lv_lcd", "source": "host", "note": "wizard_timezone_open"}
+{"v": 2, "type": "event", "mono_ns": 267104385395034, "scenario": "lv_lcd", "source": "host", "note": "wizard_timezone_select"}
+{"v": 2, "type": "event", "mono_ns": 267105387935482, "scenario": "lv_lcd", "source": "host", "note": "wizard_clock_open"}
+{"v": 2, "type": "event", "mono_ns": 267106390548063, "scenario": "lv_lcd", "source": "host", "note": "wizard_clock_change_hour"}
+{"v": 2, "type": "event", "mono_ns": 267107393070008, "scenario": "lv_lcd", "source": "host", "note": "wizard_clock_set"}
+{"v": 2, "type": "event", "mono_ns": 267109395625871, "scenario": "lv_lcd", "source": "host", "note": "wizard_clock_confirm"}
+{"v": 2, "type": "event", "mono_ns": 267111398223641, "scenario": "lv_lcd", "source": "host", "note": "wizard_lens_no"}
+{"v": 2, "type": "event", "mono_ns": 267114410818806, "scenario": "lv_lcd", "source": "host", "note": "scenario_start"}
+{"v": 2, "type": "event", "mono_ns": 267127055504524, "scenario": "lv_lcd", "source": "host", "note": "scenario_end"}

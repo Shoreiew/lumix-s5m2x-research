@@ -1,0 +1,25 @@
+set -e
+BASE=~/oh-emu/ohos-r8/ohos-arm64-desktop
+D=~/oh-emu/anim-demo
+mkdir -p "$D/frames"
+# 复制启动脚本，把 QMP socket 参数插进 qemu_args 数组末尾（-serial 之前）
+python3 - <<'PY'
+from pathlib import Path
+src = Path.home()/"oh-emu/ohos-r8/ohos-arm64-desktop/run-linux-arm64-tcg.sh"
+dst = Path.home()/"oh-emu/anim-demo/run-qmp.sh"
+s = src.read_text()
+# 在 qemu_args 数组的 -display 行前插入 QMP
+needle = '    -display "${display}"'
+assert needle in s, "display line not found"
+s = s.replace(needle, '    -qmp "unix:/tmp/oh-anim.qmp,server,nowait"\n' + needle, 1)
+# 强制 display=none（headless 服务器无 GTK）
+s = s.replace('display=${OHOS_QEMU_DISPLAY:-gtk,gl=off,show-cursor=on}',
+              'display=${OHOS_QEMU_DISPLAY:-none}')
+dst.write_text(s)
+dst.chmod(0o755)
+print("run-qmp.sh created")
+PY
+echo "=== QMP 参数确认 ==="
+grep -nE 'qmp|display=' "$D/run-qmp.sh" | head -10
+echo "=== dry-run 验证命令行 ==="
+cd "$BASE" && bash "$D/run-qmp.sh" --dry-run 2>&1 | grep -oE '\-qmp[^ ]* unix:[^ ]*|\-display[^ ]* [^ ]*' | head -4

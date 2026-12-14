@@ -1,0 +1,293 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1330" viewBox="0 0 1800 1330">
+<defs>
+<marker id="arrowGray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#607d8b"/></marker>
+<marker id="arrowRed" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#c62828"/></marker>
+<marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#1565c0"/></marker>
+<marker id="arrowGreen" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#2e7d32"/></marker>
+<marker id="arrowPurple" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#6a1b9a"/></marker>
+<marker id="arrowMagenta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#ad1457"/></marker>
+<marker id="arrowTeal" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#00695c"/></marker>
+<marker id="arrowOrange" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#ef6c00"/></marker>
+</defs>
+<rect x="0" y="0" width="1800" height="1330" rx="0" fill="#f5f7fa" stroke="none" stroke-width="1.3" opacity="1"/>
+<text x="40" y="44" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="29" fill="#1f2933" font-weight="bold" text-anchor="start" opacity="1">S5M2X 固件：具体任务 / 功能在哪颗 CPU 上跑</text>
+<text x="40" y="72" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="12.5" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">物理 CPU0/1/2 = RTOS 三核，CPU3 = Linux。QEMU 编号相反。任务名与核掩码来自 TCB +0x148（本次实测）。</text>
+<text x="40" y="89" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="13" fill="#5b6770" font-weight="bold" text-anchor="start" opacity="1">主影像流水线（从左到右；颜色 = 所在核）</text>
+<rect x="40" y="96" width="198" height="68" rx="10" fill="#ffffff" stroke="#607d8b" stroke-width="1.3" opacity="1"/>
+<g transform="translate(48,114)" stroke="#607d8b" fill="none" stroke-width="2"><rect x="3" y="7" width="26" height="18" rx="4"/><circle cx="16" cy="16" r="6"/><circle cx="16" cy="16" r="2" fill="#607d8b"/></g>
+<text x="82" y="124" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="12.5" fill="#607d8b" font-weight="bold" text-anchor="start" opacity="1">IMX410 传感器</text>
+<text x="82" y="146" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">—</text>
+<line x1="239" y1="130" x2="247" y2="130" stroke="#90a4ae" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrowGray)"/>
+<rect x="248" y="96" width="198" height="68" rx="10" fill="#ffffff" stroke="#2e7d32" stroke-width="1.3" opacity="1"/>
+<g transform="translate(256,114)" stroke="#2e7d32" fill="none" stroke-width="2"><rect x="3" y="7" width="26" height="18" rx="4"/><circle cx="16" cy="16" r="6"/><circle cx="16" cy="16" r="2" fill="#2e7d32"/></g>
+<text x="290" y="124" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="12.5" fill="#2e7d32" font-weight="bold" text-anchor="start" opacity="1">SEN / SRO 读出</text>
+<text x="290" y="146" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">CPU2</text>
+<line x1="447" y1="130" x2="455" y2="130" stroke="#90a4ae" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrowGray)"/>
+<rect x="456" y="96" width="198" height="68" rx="10" fill="#ffffff" stroke="#2e7d32" stroke-width="1.3" opacity="1"/>
+<g transform="translate(464,114)" stroke="#2e7d32" fill="none" stroke-width="2"><rect x="3" y="3" width="26" height="26" rx="3"/><path d="M12 3v26M22 3v26M3 12h26M3 22h26"/></g>
+<text x="498" y="124" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="12.5" fill="#2e7d32" font-weight="bold" text-anchor="start" opacity="1">B2B / B2R</text>
+<text x="498" y="146" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">CPU2</text>
+<line x1="655" y1="130" x2="663" y2="130" stroke="#90a4ae" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrowGray)"/>
+<rect x="664" y="96" width="198" height="68" rx="10" fill="#ffffff" stroke="#1565c0" stroke-width="1.3" opacity="1"/>
+<g transform="translate(672,114)" stroke="#1565c0" fill="none" stroke-width="2"><circle cx="16" cy="16" r="12"/><path d="M16 4a12 12 0 0 1 0 24z" fill="#1565c0" opacity="0.35"/><circle cx="16" cy="16" r="4"/></g>
+<text x="706" y="124" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="12.5" fill="#1565c0" font-weight="bold" text-anchor="start" opacity="1">R2Y / CNOFL / CNOTF</text>
+<text x="706" y="146" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">CPU1</text>
+<line x1="863" y1="130" x2="871" y2="130" stroke="#90a4ae" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrowGray)"/>
+<rect x="872" y="96" width="198" height="68" rx="10" fill="#ffffff" stroke="#1565c0" stroke-width="1.3" opacity="1"/>
+<g transform="translate(880,114)" stroke="#1565c0" fill="none" stroke-width="2"><rect x="3" y="3" width="12" height="12" rx="2"/><rect x="17" y="9" width="12" height="18" rx="2"/><path d="M17 21h12"/></g>
+<text x="914" y="124" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="12.5" fill="#1565c0" font-weight="bold" text-anchor="start" opacity="1">IPU / RSZ</text>
+<text x="914" y="146" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">CPU1</text>
+<line x1="1071" y1="130" x2="1079" y2="130" stroke="#90a4ae" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrowGray)"/>
+<rect x="1080" y="96" width="198" height="68" rx="10" fill="#ffffff" stroke="#1565c0" stroke-width="1.3" opacity="1"/>
+<g transform="translate(1088,114)" stroke="#1565c0" fill="none" stroke-width="2"><rect x="3" y="5" width="26" height="18" rx="3"/><path d="M11 27h10M16 23v4"/></g>
+<text x="1122" y="124" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="12.5" fill="#1565c0" font-weight="bold" text-anchor="start" opacity="1">VIFPV* 取景层</text>
+<text x="1122" y="146" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">CPU1/2</text>
+<line x1="1279" y1="130" x2="1287" y2="130" stroke="#90a4ae" stroke-width="1.8" stroke-linecap="round" marker-end="url(#arrowGray)"/>
+<rect x="1288" y="96" width="198" height="68" rx="10" fill="#ffffff" stroke="#5c6bc0" stroke-width="1.3" opacity="1"/>
+<g transform="translate(1296,114)" stroke="#5c6bc0" fill="none" stroke-width="2"><rect x="3" y="5" width="26" height="18" rx="3"/><path d="M11 27h10M16 23v4"/></g>
+<text x="1330" y="124" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="12.5" fill="#5c6bc0" font-weight="bold" text-anchor="start" opacity="1">DISP → 面板</text>
+<text x="1330" y="146" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">硬件</text>
+<rect x="1510" y="96" width="250" height="68" rx="10" fill="#ffffff" stroke="#cfd8dc" stroke-width="1" opacity="1"/>
+<text x="1520" y="114" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="12" fill="#1f2933" font-weight="bold" text-anchor="start" opacity="1">图例</text>
+<text x="1520" y="132" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#c62828" font-weight="normal" text-anchor="start" opacity="1">红=AF  蓝=EVF/显示</text>
+<text x="1520" y="149" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#6a1b9a" font-weight="normal" text-anchor="start" opacity="1">紫=直方图  品红=AI</text>
+<rect x="40" y="230" width="410" height="92" rx="12" fill="#ef6c00" stroke="none" stroke-width="1.3" opacity="0.93"/>
+<text x="56" y="256" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="19" fill="#ffffff" font-weight="bold" text-anchor="start" opacity="1">RTOS CPU0</text>
+<text x="56" y="277" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="11.2" fill="#ffffff" font-weight="normal" text-anchor="start" opacity="0.95">控制 / IPC / AF 执行</text>
+<text x="438" y="256" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.2" fill="#ffffff" font-weight="normal" text-anchor="end" opacity="0.95">242 任务（86+156）</text>
+<rect x="56" y="293" width="378" height="10" rx="5" fill="#ffffff" stroke="none" stroke-width="1.3" opacity="0.28"/>
+<rect x="56" y="293" width="309.96" height="10" rx="5" fill="#ffffff" stroke="none" stroke-width="1.3" opacity="0.92"/>
+<text x="434" y="302" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="9.5" fill="#ffffff" font-weight="normal" text-anchor="end" opacity="0.95">模拟器 busy 82%</text>
+<rect x="40" y="322" width="410" height="780" rx="12" fill="#fff8ef" stroke="#ef6c00" stroke-width="1" stroke-dasharray="4 4" opacity="0.5"/>
+<rect x="470" y="230" width="410" height="92" rx="12" fill="#1565c0" stroke="none" stroke-width="1.3" opacity="0.93"/>
+<text x="486" y="256" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="19" fill="#ffffff" font-weight="bold" text-anchor="start" opacity="1">RTOS CPU1</text>
+<text x="486" y="277" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="11.2" fill="#ffffff" font-weight="normal" text-anchor="start" opacity="0.95">ISP 前端 / 显示层 0 / AI</text>
+<text x="868" y="256" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.2" fill="#ffffff" font-weight="normal" text-anchor="end" opacity="0.95">141 任务（45+96）</text>
+<rect x="486" y="293" width="378" height="10" rx="5" fill="#ffffff" stroke="none" stroke-width="1.3" opacity="0.28"/>
+<rect x="486" y="293" width="105.84" height="10" rx="5" fill="#ffffff" stroke="none" stroke-width="1.3" opacity="0.92"/>
+<text x="864" y="302" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="9.5" fill="#ffffff" font-weight="normal" text-anchor="end" opacity="0.95">模拟器 busy 28%</text>
+<rect x="470" y="322" width="410" height="780" rx="12" fill="#eef6fd" stroke="#1565c0" stroke-width="1" stroke-dasharray="4 4" opacity="0.5"/>
+<rect x="900" y="230" width="410" height="92" rx="12" fill="#2e7d32" stroke="none" stroke-width="1.3" opacity="0.93"/>
+<text x="916" y="256" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="19" fill="#ffffff" font-weight="bold" text-anchor="start" opacity="1">RTOS CPU2</text>
+<text x="916" y="277" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="11.2" fill="#ffffff" font-weight="normal" text-anchor="start" opacity="0.95">传感器 / ISP 主流水线 / 显示层 1</text>
+<text x="1298" y="256" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.2" fill="#ffffff" font-weight="normal" text-anchor="end" opacity="0.95">120 任务（62+58）</text>
+<rect x="916" y="293" width="378" height="10" rx="5" fill="#ffffff" stroke="none" stroke-width="1.3" opacity="0.28"/>
+<rect x="916" y="293" width="64.26" height="10" rx="5" fill="#ffffff" stroke="none" stroke-width="1.3" opacity="0.92"/>
+<text x="1294" y="302" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="9.5" fill="#ffffff" font-weight="normal" text-anchor="end" opacity="0.95">模拟器 busy 17%</text>
+<rect x="900" y="322" width="410" height="780" rx="12" fill="#f1f8f2" stroke="#2e7d32" stroke-width="1" stroke-dasharray="4 4" opacity="0.5"/>
+<rect x="1330" y="230" width="430" height="92" rx="12" fill="#455a64" stroke="none" stroke-width="1.3" opacity="0.93"/>
+<text x="1346" y="256" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="19" fill="#ffffff" font-weight="bold" text-anchor="start" opacity="1">Linux CPU3</text>
+<text x="1346" y="277" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="11.2" fill="#ffffff" font-weight="normal" text-anchor="start" opacity="0.95">网络 / 存储 / 文件服务</text>
+<text x="1748" y="256" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.2" fill="#ffffff" font-weight="normal" text-anchor="end" opacity="0.95">59 线程 / 48 task</text>
+<rect x="1346" y="293" width="398" height="10" rx="5" fill="#ffffff" stroke="none" stroke-width="1.3" opacity="0.28"/>
+<rect x="1346" y="293" width="4" height="10" rx="5" fill="#ffffff" stroke="none" stroke-width="1.3" opacity="0.92"/>
+<text x="1744" y="302" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="9.5" fill="#ffffff" font-weight="normal" text-anchor="end" opacity="0.95">模拟器 busy 1%</text>
+<rect x="1330" y="322" width="430" height="780" rx="12" fill="#f4f6f7" stroke="#455a64" stroke-width="1" stroke-dasharray="4 4" opacity="0.5"/>
+<rect x="40" y="340" width="410" height="118" rx="12" fill="#ffffff" stroke="#c62828" stroke-width="2.4" opacity="1"/>
+<rect x="37" y="337" width="416" height="124" rx="14" fill="none" stroke="#c62828" stroke-width="1" stroke-dasharray="4 4" opacity="0.55"/>
+<g transform="translate(54,352)" stroke="#c62828" fill="none" stroke-width="2"><circle cx="16" cy="16" r="10" stroke-dasharray="3 3"/><path d="M16 2v28M2 16h28"/><circle cx="16" cy="16" r="2" fill="#c62828"/></g>
+<text x="92" y="368" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="15.5" fill="#c62828" font-weight="bold" text-anchor="start" opacity="1">AF 决策 / 执行（主链）</text>
+<text x="92" y="390" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">0x38DEF0 执行器 · 0x374450 光圈门</text>
+<text x="92" y="408" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">0x75920 DFD 每帧服务</text>
+<text x="92" y="426" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">上下文：TSK1042 / 1043 / 1019（匿名）</text>
+<text x="92" y="450" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#c62828" font-weight="bold" text-anchor="start" opacity="1">← CPU2/CPU1 统计   → L 卡口镜头</text>
+<rect x="400" y="349" width="40" height="22" rx="11" fill="#c62828" stroke="none" stroke-width="1.3" opacity="0.12"/>
+<text x="420.0" y="364" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#c62828" font-weight="bold" text-anchor="middle" opacity="1">CPU0</text>
+<rect x="40" y="466" width="410" height="118" rx="12" fill="#ffffff" stroke="#ef6c00" stroke-width="1.3" opacity="1"/>
+<g transform="translate(54,478)" stroke="#ef6c00" fill="none" stroke-width="2"><path d="M4 12h20l-5-5M28 20H8l5 5"/><rect x="2" y="6" width="28" height="20" rx="4" opacity="0.25"/></g>
+<text x="92" y="494" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="15.5" fill="#ef6c00" font-weight="bold" text-anchor="start" opacity="1">IPC / 控制面</text>
+<text x="92" y="516" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">IPCUS0–23 + IPCUR0–23 = 48</text>
+<text x="92" y="534" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">Linux↔RTOS：SET_CONFIG / PTP / 文件</text>
+<text x="92" y="552" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">所有 48 个邮箱任务都只许 CPU0</text>
+<text x="92" y="576" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#ef6c00" font-weight="bold" text-anchor="start" opacity="1">↔ Linux psm（IPCU / ICC）</text>
+<rect x="400" y="475" width="40" height="22" rx="11" fill="#ef6c00" stroke="none" stroke-width="1.3" opacity="0.12"/>
+<text x="420.0" y="490" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#ef6c00" font-weight="bold" text-anchor="middle" opacity="1">48</text>
+<rect x="40" y="592" width="410" height="118" rx="12" fill="#ffffff" stroke="#5d4037" stroke-width="1.3" opacity="1"/>
+<g transform="translate(54,604)" stroke="#5d4037" fill="none" stroke-width="2"><rect x="3" y="5" width="26" height="22" rx="3"/><circle cx="10" cy="12" r="2" fill="#5d4037"/><path d="M5 24l7-8 5 5 4-4 5 7"/></g>
+<text x="92" y="620" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="15.5" fill="#5d4037" font-weight="bold" text-anchor="start" opacity="1">JPEG / 拍照编码</text>
+<text x="92" y="642" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">JPEG（照片 / 缩略图）</text>
+<text x="92" y="660" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">CPU0 上的独立编码任务</text>
+<text x="92" y="678" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">拍照链的 JPEG 头/EXIF 也在 RTOS</text>
+<text x="92" y="702" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5d4037" font-weight="bold" text-anchor="start" opacity="1">→ Linux dfs 落盘</text>
+<rect x="400" y="601" width="40" height="22" rx="11" fill="#5d4037" stroke="none" stroke-width="1.3" opacity="0.12"/>
+<text x="420.0" y="616" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#5d4037" font-weight="bold" text-anchor="middle" opacity="1">1</text>
+<rect x="40" y="718" width="410" height="118" rx="12" fill="#ffffff" stroke="#616161" stroke-width="1.3" opacity="1"/>
+<g transform="translate(54,730)" stroke="#616161" fill="none" stroke-width="2"><path d="M2 16h4l2-6 3 12 3-16 3 20 3-14 2 4h8"/></g>
+<text x="92" y="746" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="15.5" fill="#616161" font-weight="bold" text-anchor="start" opacity="1">UART / 按键 / PER*</text>
+<text x="92" y="768" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">UART_RX · KEY · PER* 28</text>
+<text x="92" y="786" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">外设/中断类（PER* 含未启动占位）</text>
+<text x="92" y="804" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">UART_RX 处理调试/副 MCU 串口</text>
+<rect x="400" y="727" width="40" height="22" rx="11" fill="#616161" stroke="none" stroke-width="1.3" opacity="0.12"/>
+<text x="420.0" y="742" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#616161" font-weight="bold" text-anchor="middle" opacity="1">30</text>
+<rect x="470" y="340" width="410" height="118" rx="12" fill="#ffffff" stroke="#1565c0" stroke-width="1.3" opacity="1"/>
+<g transform="translate(484,352)" stroke="#1565c0" fill="none" stroke-width="2"><circle cx="16" cy="16" r="12"/><path d="M16 4a12 12 0 0 1 0 24z" fill="#1565c0" opacity="0.35"/><circle cx="16" cy="16" r="4"/></g>
+<text x="522" y="368" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="15.5" fill="#1565c0" font-weight="bold" text-anchor="start" opacity="1">R2Y / CNOFL / CNOTF</text>
+<text x="522" y="390" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">R2Y×6 · CNOFL×8 · CNOTF×2 = 16</text>
+<text x="522" y="408" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">色彩 / LUT / 降噪 / YC 转换</text>
+<text x="522" y="426" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">R2Y 是 ISP 前端到后端的中间站</text>
+<text x="522" y="450" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#1565c0" font-weight="bold" text-anchor="start" opacity="1">← CPU2 B2B/B2R</text>
+<rect x="830" y="349" width="40" height="22" rx="11" fill="#1565c0" stroke="none" stroke-width="1.3" opacity="0.12"/>
+<text x="850.0" y="364" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#1565c0" font-weight="bold" text-anchor="middle" opacity="1">16</text>
+<rect x="470" y="466" width="410" height="118" rx="12" fill="#ffffff" stroke="#1565c0" stroke-width="1.3" opacity="1"/>
+<g transform="translate(484,478)" stroke="#1565c0" fill="none" stroke-width="2"><rect x="3" y="3" width="12" height="12" rx="2"/><rect x="17" y="9" width="12" height="18" rx="2"/><path d="M17 21h12"/></g>
+<text x="522" y="494" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="15.5" fill="#1565c0" font-weight="bold" text-anchor="start" opacity="1">IPU / RSZ 缩放</text>
+<text x="522" y="516" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">IPU×8 · RSZ×5 = 13</text>
+<text x="522" y="534" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">取景 / 录制尺寸缩放</text>
+<text x="522" y="552" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">IPU 也是 AF/AE 统计的旁路源</text>
+<text x="522" y="576" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#1565c0" font-weight="bold" text-anchor="start" opacity="1">→ CPU0 JPEG / 显示层</text>
+<rect x="830" y="475" width="40" height="22" rx="11" fill="#1565c0" stroke="none" stroke-width="1.3" opacity="0.12"/>
+<text x="850.0" y="490" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#1565c0" font-weight="bold" text-anchor="middle" opacity="1">13</text>
+<rect x="470" y="592" width="410" height="132" rx="12" fill="#ffffff" stroke="#1565c0" stroke-width="2.4" opacity="1"/>
+<rect x="467" y="589" width="416" height="138" rx="14" fill="none" stroke="#1565c0" stroke-width="1" stroke-dasharray="4 4" opacity="0.55"/>
+<g transform="translate(484,604)" stroke="#1565c0" fill="none" stroke-width="2"><rect x="3" y="5" width="26" height="18" rx="3"/><path d="M11 27h10M16 23v4"/></g>
+<text x="522" y="620" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="15.5" fill="#1565c0" font-weight="bold" text-anchor="start" opacity="1">显示层 0：LCD / EVF / TV / Y</text>
+<text x="522" y="642" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">VIFPVL0 · VIFPVE0 · VIFPVT0 · VIFPVY0</text>
+<text x="522" y="660" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">VIFPVE0 = 本次活跃 EVF（id=1）</text>
+<text x="522" y="678" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">入口同一份代码，0/1 是两个显示实例</text>
+<text x="522" y="716" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#1565c0" font-weight="bold" text-anchor="start" opacity="1">→ DISP / LCD / EVF</text>
+<rect x="830" y="601" width="40" height="22" rx="11" fill="#1565c0" stroke="none" stroke-width="1.3" opacity="0.12"/>
+<text x="850.0" y="616" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#1565c0" font-weight="bold" text-anchor="middle" opacity="1">4</text>
+<rect x="470" y="732" width="410" height="118" rx="12" fill="#ffffff" stroke="#6a1b9a" stroke-width="1.3" opacity="1"/>
+<g transform="translate(484,744)" stroke="#6a1b9a" fill="none" stroke-width="2"><path d="M4 27V16h5v11M11 27V9h5v18M18 27V13h5v14M25 27V6h5v21"/></g>
+<text x="522" y="760" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="15.5" fill="#6a1b9a" font-weight="bold" text-anchor="start" opacity="1">ISP 统计 / 直方图参数</text>
+<text x="522" y="782" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">ISPSTAT · ISPBCAL · ISPBM/BS/BHST</text>
+<text x="522" y="800" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">R2Y hist：readjust / calc_hsize</text>
+<text x="522" y="818" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">STAT.HIST 0x16026600+ch*0x100</text>
+<text x="522" y="842" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#6a1b9a" font-weight="bold" text-anchor="start" opacity="1">→ OSD 直方图（消费者未单独抓 PC）</text>
+<rect x="830" y="741" width="40" height="22" rx="11" fill="#6a1b9a" stroke="none" stroke-width="1.3" opacity="0.12"/>
+<text x="850.0" y="756" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#6a1b9a" font-weight="bold" text-anchor="middle" opacity="1">10</text>
+<rect x="470" y="858" width="410" height="118" rx="12" fill="#ffffff" stroke="#ad1457" stroke-width="1.3" opacity="1"/>
+<g transform="translate(484,870)" stroke="#ad1457" fill="none" stroke-width="2"><rect x="7" y="7" width="18" height="18" rx="4"/><path d="M11 2v5M16 2v5M21 2v5M11 25v5M16 25v5M21 25v5M2 11h5M2 16h5M2 21h5M25 11h5M25 16h5M25 21h5"/><circle cx="16" cy="16" r="3" fill="#ad1457"/></g>
+<text x="522" y="886" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="15.5" fill="#ad1457" font-weight="bold" text-anchor="start" opacity="1">AI 对象检测 worker</text>
+<text x="522" y="908" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">IAOPTSK（VIP/CNN 请求）</text>
+<text x="522" y="926" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">掩码 0x2；AI 结果回 AF 主链</text>
+<text x="522" y="944" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">人体/对象检测不是独立任务，是 VIP 硬件</text>
+<text x="522" y="968" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#ad1457" font-weight="bold" text-anchor="start" opacity="1">→ CPU0 AF 执行</text>
+<rect x="830" y="867" width="40" height="22" rx="11" fill="#ad1457" stroke="none" stroke-width="1.3" opacity="0.12"/>
+<text x="850.0" y="882" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#ad1457" font-weight="bold" text-anchor="middle" opacity="1">1</text>
+<rect x="900" y="340" width="410" height="118" rx="12" fill="#ffffff" stroke="#2e7d32" stroke-width="1.3" opacity="1"/>
+<g transform="translate(914,352)" stroke="#2e7d32" fill="none" stroke-width="2"><rect x="3" y="7" width="26" height="18" rx="4"/><circle cx="16" cy="16" r="6"/><circle cx="16" cy="16" r="2" fill="#2e7d32"/></g>
+<text x="952" y="368" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="15.5" fill="#2e7d32" font-weight="bold" text-anchor="start" opacity="1">传感器读出</text>
+<text x="952" y="390" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">SEN_M/TOP/VD/HD ×4</text>
+<text x="952" y="408" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">SRO0/1 × M/I/VD/HD = 8</text>
+<text x="952" y="426" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">帧起点 / 读出时序（SEN 187 中断）</text>
+<text x="952" y="450" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#2e7d32" font-weight="bold" text-anchor="start" opacity="1">→ B2B/B2R · 全程主流水线</text>
+<rect x="1260" y="349" width="40" height="22" rx="11" fill="#2e7d32" stroke="none" stroke-width="1.3" opacity="0.12"/>
+<text x="1280.0" y="364" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#2e7d32" font-weight="bold" text-anchor="middle" opacity="1">12</text>
+<rect x="900" y="466" width="410" height="118" rx="12" fill="#ffffff" stroke="#2e7d32" stroke-width="1.3" opacity="1"/>
+<g transform="translate(914,478)" stroke="#2e7d32" fill="none" stroke-width="2"><rect x="3" y="3" width="26" height="26" rx="3"/><path d="M12 3v26M22 3v26M3 12h26M3 22h26"/></g>
+<text x="952" y="494" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="15.5" fill="#2e7d32" font-weight="bold" text-anchor="start" opacity="1">B2B / B2R 去马赛克 / 坏点</text>
+<text x="952" y="516" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">B2B0/1 × M/I/VD/HD = 8</text>
+<text x="952" y="534" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">B2R0/1 × M/I = 4</text>
+<text x="952" y="552" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">B2B 也喂 AF 的 PDAF/DFD 统计</text>
+<text x="952" y="576" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#2e7d32" font-weight="bold" text-anchor="start" opacity="1">→ CPU1 R2Y · → CPU0 AF</text>
+<rect x="1260" y="475" width="40" height="22" rx="11" fill="#2e7d32" stroke="none" stroke-width="1.3" opacity="0.12"/>
+<text x="1280.0" y="490" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#2e7d32" font-weight="bold" text-anchor="middle" opacity="1">12</text>
+<rect x="900" y="592" width="410" height="118" rx="12" fill="#ffffff" stroke="#2e7d32" stroke-width="1.3" opacity="1"/>
+<g transform="translate(914,604)" stroke="#2e7d32" fill="none" stroke-width="2"><circle cx="16" cy="16" r="7"/><path d="M16 2v5M16 25v5M2 16h5M25 16h5M6 6l4 4M22 22l4 4M26 6l-4 4M10 22l-4 4"/></g>
+<text x="952" y="620" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="15.5" fill="#2e7d32" font-weight="bold" text-anchor="start" opacity="1">HDR / LTM / TDNR</text>
+<text x="952" y="642" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">HDR×2 · LTM×12 · TDNR×4 · IMTOP</text>
+<text x="952" y="660" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">高动态 / 局部色调 / 时域降噪</text>
+<text x="952" y="678" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">LTM 内部有直方图/曲线（MAP 块）</text>
+<text x="952" y="702" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#2e7d32" font-weight="bold" text-anchor="start" opacity="1">→ 显示 / 编码</text>
+<rect x="1260" y="601" width="40" height="22" rx="11" fill="#2e7d32" stroke="none" stroke-width="1.3" opacity="0.12"/>
+<text x="1280.0" y="616" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#2e7d32" font-weight="bold" text-anchor="middle" opacity="1">19</text>
+<rect x="900" y="718" width="410" height="132" rx="12" fill="#ffffff" stroke="#2e7d32" stroke-width="1.3" opacity="1"/>
+<g transform="translate(914,730)" stroke="#2e7d32" fill="none" stroke-width="2"><rect x="3" y="5" width="26" height="18" rx="3"/><path d="M11 27h10M16 23v4"/></g>
+<text x="952" y="746" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="15.5" fill="#2e7d32" font-weight="bold" text-anchor="start" opacity="1">显示层 1 + 帧定时 / HDMI / CEC</text>
+<text x="952" y="768" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">VIFPVL1 · VIFPVE1 · VIFPVT1 · VIFPVY1</text>
+<text x="952" y="786" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">VIF_VFT · VIF_HDM · VIF_CEC</text>
+<text x="952" y="804" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">层 1 与层 0 是同一入口的两个实例</text>
+<text x="952" y="842" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#2e7d32" font-weight="bold" text-anchor="start" opacity="1">→ DISP / LCD / EVF / HDMI</text>
+<rect x="1260" y="727" width="40" height="22" rx="11" fill="#2e7d32" stroke="none" stroke-width="1.3" opacity="0.12"/>
+<text x="1280.0" y="742" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#2e7d32" font-weight="bold" text-anchor="middle" opacity="1">11</text>
+<rect x="900" y="858" width="410" height="118" rx="12" fill="#ffffff" stroke="#00695c" stroke-width="1.3" opacity="1"/>
+<g transform="translate(914,870)" stroke="#00695c" fill="none" stroke-width="2"><path d="M4 13h6l8-7v20l-8-7H4z"/><path d="M22 10c3 3 3 9 0 12M26 7c4 5 4 13 0 18"/></g>
+<text x="952" y="886" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="15.5" fill="#00695c" font-weight="bold" text-anchor="start" opacity="1">音频</text>
+<text x="952" y="908" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">AUD_IN · AUD_OUT</text>
+<text x="952" y="926" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">PCM 采集/输出 → DSP/AAC</text>
+<text x="952" y="944" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">掩码 0x4，严格 CPU2</text>
+<text x="952" y="968" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#00695c" font-weight="bold" text-anchor="start" opacity="1">→ DSP / AAC</text>
+<rect x="1260" y="867" width="40" height="22" rx="11" fill="#00695c" stroke="none" stroke-width="1.3" opacity="0.12"/>
+<text x="1280.0" y="882" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#00695c" font-weight="bold" text-anchor="middle" opacity="1">2</text>
+<rect x="900" y="984" width="410" height="118" rx="12" fill="#ffffff" stroke="#c62828" stroke-width="1.3" opacity="1"/>
+<g transform="translate(914,996)" stroke="#c62828" fill="none" stroke-width="2"><circle cx="16" cy="16" r="10" stroke-dasharray="3 3"/><path d="M16 2v28M2 16h28"/><circle cx="16" cy="16" r="2" fill="#c62828"/></g>
+<text x="952" y="1012" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="15.5" fill="#c62828" font-weight="bold" text-anchor="start" opacity="1">AF 回调 / 场景判定</text>
+<text x="952" y="1034" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">IAFPTSK（AF 邮箱 worker，常阻塞）</text>
+<text x="952" y="1052" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">SCOJTSK（场景/被摄体判定）</text>
+<text x="952" y="1070" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">IAFPTSK 正常取景/半按不投消息</text>
+<text x="952" y="1094" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#c62828" font-weight="bold" text-anchor="start" opacity="1">→ CPU0 AF 主链</text>
+<rect x="1260" y="993" width="40" height="22" rx="11" fill="#c62828" stroke="none" stroke-width="1.3" opacity="0.12"/>
+<text x="1280.0" y="1008" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#c62828" font-weight="bold" text-anchor="middle" opacity="1">2</text>
+<rect x="1330" y="340" width="430" height="118" rx="12" fill="#ffffff" stroke="#455a64" stroke-width="1.3" opacity="1"/>
+<g transform="translate(1344,352)" stroke="#455a64" fill="none" stroke-width="2"><rect x="3" y="5" width="26" height="20" rx="3"/><path d="M8 12l3 3-3 3M14 18h8"/></g>
+<text x="1382" y="368" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="15.5" fill="#455a64" font-weight="bold" text-anchor="start" opacity="1">psm</text>
+<text x="1382" y="390" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">相机控制后端 / 菜单 / PTP / HTTP</text>
+<text x="1382" y="408" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">LiveView 共享内存取帧（MJPEG/PTP）</text>
+<text x="1382" y="426" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">16 个守护进程里最重的一个（0.19%）</text>
+<text x="1382" y="450" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#455a64" font-weight="bold" text-anchor="start" opacity="1">↔ CPU0 IPCUS/IPCUR</text>
+<rect x="1710" y="349" width="40" height="22" rx="11" fill="#455a64" stroke="none" stroke-width="1.3" opacity="0.12"/>
+<text x="1730.0" y="364" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#455a64" font-weight="bold" text-anchor="middle" opacity="1">1</text>
+<rect x="1330" y="466" width="430" height="118" rx="12" fill="#ffffff" stroke="#455a64" stroke-width="1.3" opacity="1"/>
+<g transform="translate(1344,478)" stroke="#455a64" fill="none" stroke-width="2"><rect x="3" y="3" width="26" height="26" rx="3"/><path d="M12 3v26M22 3v26M3 12h26M3 22h26"/></g>
+<text x="1382" y="494" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="15.5" fill="#455a64" font-weight="bold" text-anchor="start" opacity="1">dfs</text>
+<text x="1382" y="516" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">媒体 / 文件系统 · SD 挂载</text>
+<text x="1382" y="534" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">sdd 扇区服务 / exFAT</text>
+<text x="1382" y="552" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">写卡/写 SSD 全在 Linux</text>
+<text x="1382" y="576" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#455a64" font-weight="bold" text-anchor="start" opacity="1">← CPU0 JPEG / 文件</text>
+<rect x="1710" y="475" width="40" height="22" rx="11" fill="#455a64" stroke="none" stroke-width="1.3" opacity="0.12"/>
+<text x="1730.0" y="490" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#455a64" font-weight="bold" text-anchor="middle" opacity="1">4</text>
+<rect x="1330" y="592" width="430" height="118" rx="12" fill="#ffffff" stroke="#455a64" stroke-width="1.3" opacity="1"/>
+<g transform="translate(1344,604)" stroke="#455a64" fill="none" stroke-width="2"><path d="M4 12h20l-5-5M28 20H8l5 5"/><rect x="2" y="6" width="28" height="20" rx="4" opacity="0.25"/></g>
+<text x="1382" y="620" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="15.5" fill="#455a64" font-weight="bold" text-anchor="start" opacity="1">net / link / rtp / rtsp / rtmp / nwa</text>
+<text x="1382" y="642" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">Wi-Fi / USB 网络 / 流媒体</text>
+<text x="1382" y="660" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">RTSP 554 · HTTP 80 · PTP/IP 15740</text>
+<text x="1382" y="678" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">网络协议栈全在 Linux</text>
+<rect x="1710" y="601" width="40" height="22" rx="11" fill="#455a64" stroke="none" stroke-width="1.3" opacity="0.12"/>
+<text x="1730.0" y="616" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#455a64" font-weight="bold" text-anchor="middle" opacity="1">12</text>
+<rect x="1330" y="718" width="430" height="118" rx="12" fill="#ffffff" stroke="#455a64" stroke-width="1.3" opacity="1"/>
+<g transform="translate(1344,730)" stroke="#455a64" fill="none" stroke-width="2"><rect x="3" y="5" width="26" height="22" rx="3"/><circle cx="10" cy="12" r="2" fill="#455a64"/><path d="M5 24l7-8 5 5 4-4 5 7"/></g>
+<text x="1382" y="746" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="15.5" fill="#455a64" font-weight="bold" text-anchor="start" opacity="1">usbd / uha</text>
+<text x="1382" y="768" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">USB device（PTP/存储）</text>
+<text x="1382" y="786" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">USB host（读卡器 / U 盘）</text>
+<text x="1382" y="804" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">和 RTOS 的 USB 控制面通过 IPCU</text>
+<rect x="1710" y="727" width="40" height="22" rx="11" fill="#455a64" stroke="none" stroke-width="1.3" opacity="0.12"/>
+<text x="1730.0" y="742" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#455a64" font-weight="bold" text-anchor="middle" opacity="1">4</text>
+<rect x="1330" y="844" width="430" height="118" rx="12" fill="#ffffff" stroke="#455a64" stroke-width="1.3" opacity="1"/>
+<g transform="translate(1344,856)" stroke="#455a64" fill="none" stroke-width="2"><rect x="3" y="5" width="26" height="18" rx="3"/><path d="M11 27h10M16 23v4"/></g>
+<text x="1382" y="872" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="15.5" fill="#455a64" font-weight="bold" text-anchor="start" opacity="1">picm / lvdp / frameio</text>
+<text x="1382" y="894" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">图片管理 / 取景分发 / 云上传</text>
+<text x="1382" y="912" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">lvdp 消费 RTOS 写的 video 共享区</text>
+<text x="1382" y="930" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">外部 PTP liveview 也走 psm/lvdp</text>
+<text x="1382" y="954" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#455a64" font-weight="bold" text-anchor="start" opacity="1">← 180 MiB video 共享区</text>
+<rect x="1710" y="853" width="40" height="22" rx="11" fill="#455a64" stroke="none" stroke-width="1.3" opacity="0.12"/>
+<text x="1730.0" y="868" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#455a64" font-weight="bold" text-anchor="middle" opacity="1">6</text>
+<rect x="1330" y="970" width="430" height="118" rx="12" fill="#ffffff" stroke="#455a64" stroke-width="1.3" opacity="1"/>
+<g transform="translate(1344,982)" stroke="#455a64" fill="none" stroke-width="2"><rect x="3" y="5" width="26" height="20" rx="3"/><path d="M8 12l3 3-3 3M14 18h8"/></g>
+<text x="1382" y="998" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="15.5" fill="#455a64" font-weight="bold" text-anchor="start" opacity="1">内核线程</text>
+<text x="1382" y="1020" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">kworker / ksoftirqd / rcu / kswapd</text>
+<text x="1382" y="1038" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">约 31 个；全部 Cpus_allowed_list=0</text>
+<text x="1382" y="1056" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">单核 Linux，所有线程只能 CPU3</text>
+<rect x="1710" y="979" width="40" height="22" rx="11" fill="#455a64" stroke="none" stroke-width="1.3" opacity="0.12"/>
+<text x="1730.0" y="994" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#455a64" font-weight="bold" text-anchor="middle" opacity="1">31</text>
+<rect x="40" y="1120" width="1240" height="88" rx="12" fill="#faf0fb" stroke="#6a1b9a" stroke-width="1.6" opacity="1"/>
+<g transform="translate(54,1134)" stroke="#6a1b9a" fill="none" stroke-width="2"><rect x="4" y="8" width="24" height="16" rx="3"/><path d="M8 8V4M14 8V4M20 8V4M8 24v4M14 24v4M20 24v4"/><circle cx="16" cy="16" r="3" fill="#6a1b9a"/></g>
+<text x="94" y="1148" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="15.5" fill="#6a1b9a" font-weight="bold" text-anchor="start" opacity="1">任意 RTOS 核（mask 7）：GPU / OSD 图形层</text>
+<text x="94" y="1170" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="11.5" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">GPUS000/001 · GPUU000/001/002；直方图、菜单、对焦框等 OSD 图层由它们合成</text>
+<text x="94" y="1190" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">GPU 任务可在三颗 RTOS 核中的任意一颗运行（掩码 0x7）；本图不把它们固定到某一核</text>
+<rect x="1330" y="1120" width="430" height="88" rx="12" fill="#ffffff" stroke="#546e7a" stroke-width="1.3" opacity="1"/>
+<g transform="translate(1344,1016)" stroke="#546e7a" fill="none" stroke-width="2"><rect x="3" y="3" width="26" height="26" rx="3"/><path d="M12 3v26M22 3v26M3 12h26M3 22h26"/></g>
+<text x="1384" y="1128" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="14.5" fill="#37474f" font-weight="bold" text-anchor="start" opacity="1">DDR 帧环 / 共享区</text>
+<text x="1384" y="1150" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">180 MiB video 环 + IPC/audio 共享区</text>
+<text x="1384" y="1168" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.8" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">RTOS 写 → Linux psm/lvdp 零拷贝取帧</text>
+<line x1="880" y1="760" x2="890" y2="760" stroke="#6a1b9a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="6 4"/>
+<line x1="890" y1="760" x2="890" y2="1118" stroke="#6a1b9a" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="6 4"/>
+<line x1="890" y1="1118" x2="890" y2="1120" stroke="#6a1b9a" stroke-width="2.2" stroke-linecap="round" marker-end="url(#arrowPurple)"/>
+<rect x="826.76" y="972.8" width="126.48" height="16.2" rx="3" fill="#f5f7fa" stroke="none" stroke-width="1.3" opacity="0.95"/>
+<text x="890" y="985" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.2" fill="#6a1b9a" font-weight="bold" text-anchor="middle" opacity="1">STAT.HIST / R2Y hist</text>
+<line x1="1280" y1="1164" x2="1330" y2="1164" stroke="#6a1b9a" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 4" marker-end="url(#arrowPurple)"/>
+<rect x="1290.275" y="1142.5" width="29.45" height="15.5" rx="3" fill="#f5f7fa" stroke="none" stroke-width="1.3" opacity="0.95"/>
+<text x="1305" y="1154" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="9.5" fill="#6a1b9a" font-weight="bold" text-anchor="middle" opacity="1">OSD 帧</text>
+<text x="40" y="1240" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">注：① 卡片右上角数字是 508 个 RTOS 任务中的数量；310 个 TSK#### 匿名任务未逐个命名。② “模拟器 busy”是无 sensor 模拟器的当前任务采样代理值，不是真机 perf。</text>
+<text x="40" y="1262" font-family="PingFang SC, Hiragino Sans GB, Noto Sans CJK SC, Arial, sans-serif" font-size="10.5" fill="#5b6770" font-weight="normal" text-anchor="start" opacity="1">③ EVF 活跃实例、AF 主链 CPU 归属来自本次 QMP PC/当前任务采样；直方图显示消费者未单独抓 PC，图中为“统计→OSD”功能路径。④ AF 任务 IAFPTSK 常阻塞在 IAFMQMB，不是主 AF 线程。</text>
+</svg>

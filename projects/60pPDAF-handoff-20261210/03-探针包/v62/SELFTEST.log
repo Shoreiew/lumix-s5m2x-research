@@ -1,0 +1,111 @@
+=== v6.2 SELFTEST 2026-12-10T09:50:26Z（纯离线）===
+
+--- build_v62.py ---
+=== v6.2 build OK ===
+  app sha256 75a4946f2b762f0b… (asserted)
+  H8 fill-post file 0xd4bcd0  orig 014084d2 (mov x1, #0x2200)  new 4cdcca17 -> b 0x11ca38e00
+  H9 begin-pre file 0xd3b514  orig e00317aa (mov x0, x23)  new 5c1ecb17 -> b 0x11ca38e84
+  cave file 0x2e00 len 256B sha 5a70ce6ae5d9cd3e…  H8@0(132B) H9@132(124B)
+  descs=3 NEW=264B DESC=008ea31c040000000001000000000000d01c781d0400000004000000000100001415771d040000000400000004010000
+  窗0 0x410000000..0x430000000；窗1(洞) 0x41a000000..0x41a002000；FLAGS=1
+  洞：H8 0x1800 / H9 0x1900；复用 v6.1 H6 0x1500（End file 0xD40758）
+  audit H8: 33 insn / dc×5 dsb×2 / guard '(ptr>>32)&0xF == 1（app VA 0x1_xxxxxxxx 模式）' / deref ['0x1c68', '0x1c6c', '0xc98'] / tail b 0x11d781cd4
+  audit H9: 31 insn / dc×4 dsb×2 / guard '(ptr>>32)&0xF == 1（app VA 0x1_xxxxxxxx 模式）' / deref ['0x1c6c', '0xc98'] / tail b 0x11d771518
+
+--- unicorn_test.py ---
+=== v6.2 unicorn 离线行为验收（cave 256B，3 desc，NEW=264B）===
+== A) 包级 ==
+  [PASS] cave 长度 = 256B  (0x100)
+  [PASS] 3 desc / NEW<=0x400  (ndesc=3 NEW=264)
+  [PASS] NEW = cave + 2 hook = 264B
+  [PASS] FLAGS=1 / 窗0 / 窗1 洞 0x4_1A000000..0x4_1A002000
+  [PASS] cave stock 零区 0x2E00..0x2FF0
+  [PASS] H8@0 132B / H9@0x84 124B
+  [PASS] cave sha256(json) 与文件一致
+  [PASS] 两 hook 原字 = 镜像断言值（H8 014084d2 / H9 e00317aa）
+  [PASS] 新字 b 目标 = cave split（H8/H9）
+  [PASS] cave 尾部重放原字 + 尾 b = 原 next（H8/H9）
+  [PASS] desc[0] = cave PA/256/0
+  [PASS] desc[1] = H8 hook PA/4/256 与 desc[2] = H9 hook PA/4/260
+  [PASS] desc[0] PA = APP_PA+0x2E00  (0x41ca38e00)
+  [PASS] H8 审计：insn=33 / dc×5 / dsb×2 / guard
+  [PASS] H8 审计：deref 偏移 = json 记录
+  [PASS] H9 审计：insn=31 / dc×4 / dsb×2 / guard
+  [PASS] H9 审计：deref 偏移 = json 记录
+  [PASS] H8 洞布局 0x1800/0x1804/0x1808/0x1840/0x1880/0x18A0/0x18C0
+  [PASS] H9 洞布局 0x1900/0x1940/0x1980/0x19A0
+  [PASS] v6.1 H6 End 洞交叉核对（0x1510/0x1550/0x1570/0x1590）
+== B) H8 fill-post ==
+  [PASS] H8 无 fault 且 PC=原 next  (ok 0x11d781cd4)
+  [PASS] H8 magic=0xD8D8 / count=1 / idx=1
+  [PASS] H8 x22[1] = 目标记录  (0x117b74398)
+  [PASS] H8 u32[+0x1C68]=0x55667788 / u32[+0x1C6C]=0x20450291 / u32[+0xC98]=0x1
+  [PASS] H8 重放 x1 = 0x2200（原指令语义）  (0x2200)
+  [PASS] H8 调用者寄存器保持（x2-x9/x18-x30，除重放 x1）  (被改动 [])
+  [PASS] H8 x22（输入指针）只读不变
+  [PASS] H8 SP 保持
+  [PASS] H8 只写 0x1800..0x18DF（0x18E0 之后全零）
+  [PASS] H8 不写 H6 End 区 0x1500..0x15FF
+  [PASS] H8 不写 H9 区 0x1900..0x19FF
+== C) H8 范围守卫 ==
+  [PASS] H8 守卫 x22=0 ⇒ 不 deref/不 fault、magic+count+x22 仍落盘  (ok 0x11d781cd4)
+  [PASS] H8 守卫 x22=0 ⇒ 采样槽保持 0
+  [PASS] H8 守卫 x22=~(0) ⇒ 不 deref/不 fault、magic+count+x22 仍落盘  (ok 0x11d781cd4)
+  [PASS] H8 守卫 x22=~(0) ⇒ 采样槽保持 0
+  [PASS] H8 守卫 x22=0x2_17B74398（high-nibble!=1） ⇒ 不 deref/不 fault、magic+count+x22 仍落盘  (ok 0x11d781cd4)
+  [PASS] H8 守卫 x22=0x2_17B74398（high-nibble!=1） ⇒ 采样槽保持 0
+== D) H9 begin-pre ==
+  [PASS] H9 无 fault 且 PC=原 next  (ok 0x11d771518)
+  [PASS] H9 magic=0xD9D9 / count=1 / idx=1
+  [PASS] H9 x23[1] = Begin record  (0x117b78908)
+  [PASS] H9 u32[+0x1C6C]=0x20450292（memset 前门值） / u32[+0xC98]=0
+  [PASS] H9 重放 x0 = x23（原指令语义）  (0x117b78908)
+  [PASS] H9 调用者寄存器保持（x2-x9/x18-x30，除重放 x0）  (被改动 [])
+  [PASS] H9 x23（输入指针）只读不变
+  [PASS] H9 SP 保持
+  [PASS] H9 只写 0x1900..0x19BF（0x19C0 之后全零）
+  [PASS] H9 不写 H8 区 0x1800..0x18FF
+  [PASS] H9 不写 H6 End 区 0x1500..0x15FF
+== E) H9 范围守卫 ==
+  [PASS] H9 守卫 x23=0 ⇒ 不 deref/不 fault、magic+count+x23 仍落盘  (ok 0x11d771518)
+  [PASS] H9 守卫 x23=0 ⇒ 采样槽保持 0
+  [PASS] H9 守卫 x23=~(0) ⇒ 不 deref/不 fault、magic+count+x23 仍落盘  (ok 0x11d771518)
+  [PASS] H9 守卫 x23=~(0) ⇒ 采样槽保持 0
+== F) 轮转 / 集成 ==
+  [PASS] H8 9 次：count=9，覆盖 8 槽
+  [PASS] H8 先 ++ 再取槽：第 9 次写槽 1（count=9 → idx=1）
+  [PASS] 集成：同内存连跑 H8/H9 均 ok
+  [PASS] 集成：两 hook magic/count 独立（都=1）
+  [PASS] 集成：H8/H9 记录各自落盘、互不覆盖
+  [PASS] 集成：H6 End 区仍全零（v6.1 洞不被本包写）
+
+=== PASS 58 / FAIL 0（共 58 断言）===
+
+--- read_v62.py --self-test ---
+=== read_v62 离线自测（合成洞数据，不连相机）===
+  [PASS] case1: verdict=FILL_NOT_RUN（want FILL_NOT_RUN）
+  [PASS] case2: verdict=END_NOT_SEEN（want END_NOT_SEEN）
+  [PASS] case3: verdict=BEGIN_NOT_RUN（want BEGIN_NOT_RUN）
+  [PASS] case4: verdict=DIFFERENT_RECORDS（want DIFFERENT_RECORDS）
+  [PASS] case5: verdict=WIPE_CONFIRMED（want WIPE_CONFIRMED）
+  [PASS] case6: verdict=FILL_GATE_NOT_OPEN（want FILL_GATE_NOT_OPEN）
+  [PASS] case7: verdict=BEGIN_GATE_CLOSED（want BEGIN_GATE_CLOSED）
+  [PASS] case8: verdict=WIPE_NOT_CONFIRMED（want WIPE_NOT_CONFIRMED）
+  [PASS] WIPE 细节：overlap/wipe_records/gate 统计
+  [PASS] DIFFERENT_RECORDS 细节：三段记录集各自独立
+  [PASS] 槽映射：H8 count=9 → 覆盖 8 槽
+  [PASS] H9 字段解码：1C6C/C98 原样、1C68 无该采样点
+  [PASS] 洞布局常量与 build_v62.json 一致
+=== 自测 PASS（0 失败）===
+
+--- stage_v62.py --plan-only ---
+=== v6.2 staging 计划（3 desc / NEW=264B / FLAGS=1 / ARM）===
+  [0] cave_v62   dst PA 0x41ca38e00 len  256 src_off    0  live ∈ {stock 全零, 本包 cave_v62}
+  [1] hook_h8    dst PA 0x41d781cd0 len    4 src_off  256  live ∈ {stock 014084d2, 本包 b}
+  [2] hook_h9    dst PA 0x41d771514 len    4 src_off  260  live ∈ {stock e00317aa, 本包 b}
+  DESC=008ea31c040000000001000000000000d01c781d0400000004000000000100001415771d040000000400000004010000
+  窗0 0x410000000..0x430000000；窗1(洞) 0x41a000000..0x41a002000；MB_FLAGS=1
+  站点：H8 fill-post file 0xD4BCD0 / H9 begin-pre file 0xD3B514；H6 End(file 0xD40758) 由已装 v6.1 提供
+  上机：装桩 PASS → stage+ARM → 同 boot 触发一次拍照/录 10s → 读 DONE
+        → 电源周期 → 正常模式录 60p ≥30s → 电源周期 → 服务模式 read_v62.py
+（--plan-only：未连接相机，零写入）

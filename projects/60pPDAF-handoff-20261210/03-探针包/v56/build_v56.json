@@ -1,0 +1,1265 @@
+{
+  "version": "v5.6",
+  "name": "PAS 描述符填充链探针（thunk 执行 + 门 A + 门 B）",
+  "generated_by": "work/s9port/probe/v56/build_v56.py",
+  "app": {
+    "path": "work/compress_pr_app.bin",
+    "size": 36160000,
+    "sha256": "75a4946f2b762f0bee32fcd501fcdac0ff7e00f4ba31ab46fa84e2b69eb3b333",
+    "va_base": "0x1_1CA36000",
+    "pa_base": "0x4_1CA36000",
+    "file_rule": "file = VA - 0x1_1CA36000"
+  },
+  "hole": {
+    "va": "0x1_1A000000",
+    "pa": "0x4_1A000000",
+    "write_range": [
+      1280,
+      2112
+    ],
+    "fields": [
+      {
+        "off": 1280,
+        "size": 4,
+        "name": "fill_magic",
+        "meaning": "0xBABA = 填充 thunk(0x8CB1B0) 执行过"
+      },
+      {
+        "off": 1284,
+        "size": 4,
+        "name": "fill_count",
+        "meaning": "hook A 命中次数（idx=count&7）"
+      },
+      {
+        "off": 1344,
+        "size": 8,
+        "name": "fill_LR[0]",
+        "meaning": "x30 入口值 = 调用点返回地址（0x89E930=视频 capture monitor）"
+      },
+      {
+        "off": 1352,
+        "size": 8,
+        "name": "fill_LR[1]",
+        "meaning": "x30 入口值 = 调用点返回地址（0x89E930=视频 capture monitor）"
+      },
+      {
+        "off": 1360,
+        "size": 8,
+        "name": "fill_LR[2]",
+        "meaning": "x30 入口值 = 调用点返回地址（0x89E930=视频 capture monitor）"
+      },
+      {
+        "off": 1368,
+        "size": 8,
+        "name": "fill_LR[3]",
+        "meaning": "x30 入口值 = 调用点返回地址（0x89E930=视频 capture monitor）"
+      },
+      {
+        "off": 1376,
+        "size": 8,
+        "name": "fill_LR[4]",
+        "meaning": "x30 入口值 = 调用点返回地址（0x89E930=视频 capture monitor）"
+      },
+      {
+        "off": 1384,
+        "size": 8,
+        "name": "fill_LR[5]",
+        "meaning": "x30 入口值 = 调用点返回地址（0x89E930=视频 capture monitor）"
+      },
+      {
+        "off": 1392,
+        "size": 8,
+        "name": "fill_LR[6]",
+        "meaning": "x30 入口值 = 调用点返回地址（0x89E930=视频 capture monitor）"
+      },
+      {
+        "off": 1400,
+        "size": 8,
+        "name": "fill_LR[7]",
+        "meaning": "x30 入口值 = 调用点返回地址（0x89E930=视频 capture monitor）"
+      },
+      {
+        "off": 1408,
+        "size": 8,
+        "name": "fill_x0[0]",
+        "meaning": "x0 = msg 指针（应 = [ctx+0x1F0]+0x5E8 = 全局 ctx+0x5E8）"
+      },
+      {
+        "off": 1416,
+        "size": 8,
+        "name": "fill_x0[1]",
+        "meaning": "x0 = msg 指针（应 = [ctx+0x1F0]+0x5E8 = 全局 ctx+0x5E8）"
+      },
+      {
+        "off": 1424,
+        "size": 8,
+        "name": "fill_x0[2]",
+        "meaning": "x0 = msg 指针（应 = [ctx+0x1F0]+0x5E8 = 全局 ctx+0x5E8）"
+      },
+      {
+        "off": 1432,
+        "size": 8,
+        "name": "fill_x0[3]",
+        "meaning": "x0 = msg 指针（应 = [ctx+0x1F0]+0x5E8 = 全局 ctx+0x5E8）"
+      },
+      {
+        "off": 1440,
+        "size": 8,
+        "name": "fill_x0[4]",
+        "meaning": "x0 = msg 指针（应 = [ctx+0x1F0]+0x5E8 = 全局 ctx+0x5E8）"
+      },
+      {
+        "off": 1448,
+        "size": 8,
+        "name": "fill_x0[5]",
+        "meaning": "x0 = msg 指针（应 = [ctx+0x1F0]+0x5E8 = 全局 ctx+0x5E8）"
+      },
+      {
+        "off": 1456,
+        "size": 8,
+        "name": "fill_x0[6]",
+        "meaning": "x0 = msg 指针（应 = [ctx+0x1F0]+0x5E8 = 全局 ctx+0x5E8）"
+      },
+      {
+        "off": 1464,
+        "size": 8,
+        "name": "fill_x0[7]",
+        "meaning": "x0 = msg 指针（应 = [ctx+0x1F0]+0x5E8 = 全局 ctx+0x5E8）"
+      },
+      {
+        "off": 1472,
+        "size": 8,
+        "name": "fill_x1[0]",
+        "meaning": "x1 = 调用点 [sp+0xB0]+0x190"
+      },
+      {
+        "off": 1480,
+        "size": 8,
+        "name": "fill_x1[1]",
+        "meaning": "x1 = 调用点 [sp+0xB0]+0x190"
+      },
+      {
+        "off": 1488,
+        "size": 8,
+        "name": "fill_x1[2]",
+        "meaning": "x1 = 调用点 [sp+0xB0]+0x190"
+      },
+      {
+        "off": 1496,
+        "size": 8,
+        "name": "fill_x1[3]",
+        "meaning": "x1 = 调用点 [sp+0xB0]+0x190"
+      },
+      {
+        "off": 1504,
+        "size": 8,
+        "name": "fill_x1[4]",
+        "meaning": "x1 = 调用点 [sp+0xB0]+0x190"
+      },
+      {
+        "off": 1512,
+        "size": 8,
+        "name": "fill_x1[5]",
+        "meaning": "x1 = 调用点 [sp+0xB0]+0x190"
+      },
+      {
+        "off": 1520,
+        "size": 8,
+        "name": "fill_x1[6]",
+        "meaning": "x1 = 调用点 [sp+0xB0]+0x190"
+      },
+      {
+        "off": 1528,
+        "size": 8,
+        "name": "fill_x1[7]",
+        "meaning": "x1 = 调用点 [sp+0xB0]+0x190"
+      },
+      {
+        "off": 1536,
+        "size": 4,
+        "name": "fill_msg0[0]",
+        "meaning": "u32[msg+0] = req[0]（builder 首字段）"
+      },
+      {
+        "off": 1540,
+        "size": 4,
+        "name": "fill_msg0[1]",
+        "meaning": "u32[msg+0] = req[0]（builder 首字段）"
+      },
+      {
+        "off": 1544,
+        "size": 4,
+        "name": "fill_msg0[2]",
+        "meaning": "u32[msg+0] = req[0]（builder 首字段）"
+      },
+      {
+        "off": 1548,
+        "size": 4,
+        "name": "fill_msg0[3]",
+        "meaning": "u32[msg+0] = req[0]（builder 首字段）"
+      },
+      {
+        "off": 1552,
+        "size": 4,
+        "name": "fill_msg0[4]",
+        "meaning": "u32[msg+0] = req[0]（builder 首字段）"
+      },
+      {
+        "off": 1556,
+        "size": 4,
+        "name": "fill_msg0[5]",
+        "meaning": "u32[msg+0] = req[0]（builder 首字段）"
+      },
+      {
+        "off": 1560,
+        "size": 4,
+        "name": "fill_msg0[6]",
+        "meaning": "u32[msg+0] = req[0]（builder 首字段）"
+      },
+      {
+        "off": 1564,
+        "size": 4,
+        "name": "fill_msg0[7]",
+        "meaning": "u32[msg+0] = req[0]（builder 首字段）"
+      },
+      {
+        "off": 1568,
+        "size": 4,
+        "name": "fill_msg4[0]",
+        "meaning": "u32[msg+4] = req[4]（type/idx/status 打包字；写者 0xD4BBE4 门：==0 提前返回）"
+      },
+      {
+        "off": 1572,
+        "size": 4,
+        "name": "fill_msg4[1]",
+        "meaning": "u32[msg+4] = req[4]（type/idx/status 打包字；写者 0xD4BBE4 门：==0 提前返回）"
+      },
+      {
+        "off": 1576,
+        "size": 4,
+        "name": "fill_msg4[2]",
+        "meaning": "u32[msg+4] = req[4]（type/idx/status 打包字；写者 0xD4BBE4 门：==0 提前返回）"
+      },
+      {
+        "off": 1580,
+        "size": 4,
+        "name": "fill_msg4[3]",
+        "meaning": "u32[msg+4] = req[4]（type/idx/status 打包字；写者 0xD4BBE4 门：==0 提前返回）"
+      },
+      {
+        "off": 1584,
+        "size": 4,
+        "name": "fill_msg4[4]",
+        "meaning": "u32[msg+4] = req[4]（type/idx/status 打包字；写者 0xD4BBE4 门：==0 提前返回）"
+      },
+      {
+        "off": 1588,
+        "size": 4,
+        "name": "fill_msg4[5]",
+        "meaning": "u32[msg+4] = req[4]（type/idx/status 打包字；写者 0xD4BBE4 门：==0 提前返回）"
+      },
+      {
+        "off": 1592,
+        "size": 4,
+        "name": "fill_msg4[6]",
+        "meaning": "u32[msg+4] = req[4]（type/idx/status 打包字；写者 0xD4BBE4 门：==0 提前返回）"
+      },
+      {
+        "off": 1596,
+        "size": 4,
+        "name": "fill_msg4[7]",
+        "meaning": "u32[msg+4] = req[4]（type/idx/status 打包字；写者 0xD4BBE4 门：==0 提前返回）"
+      },
+      {
+        "off": 1600,
+        "size": 4,
+        "name": "fill_x1p4[0]",
+        "meaning": "u32[x1+4]"
+      },
+      {
+        "off": 1604,
+        "size": 4,
+        "name": "fill_x1p4[1]",
+        "meaning": "u32[x1+4]"
+      },
+      {
+        "off": 1608,
+        "size": 4,
+        "name": "fill_x1p4[2]",
+        "meaning": "u32[x1+4]"
+      },
+      {
+        "off": 1612,
+        "size": 4,
+        "name": "fill_x1p4[3]",
+        "meaning": "u32[x1+4]"
+      },
+      {
+        "off": 1616,
+        "size": 4,
+        "name": "fill_x1p4[4]",
+        "meaning": "u32[x1+4]"
+      },
+      {
+        "off": 1620,
+        "size": 4,
+        "name": "fill_x1p4[5]",
+        "meaning": "u32[x1+4]"
+      },
+      {
+        "off": 1624,
+        "size": 4,
+        "name": "fill_x1p4[6]",
+        "meaning": "u32[x1+4]"
+      },
+      {
+        "off": 1628,
+        "size": 4,
+        "name": "fill_x1p4[7]",
+        "meaning": "u32[x1+4]"
+      },
+      {
+        "off": 1632,
+        "size": 4,
+        "name": "gateA_magic",
+        "meaning": "0xBBBB = 门 A 站点(0x89D408) 执行过"
+      },
+      {
+        "off": 1636,
+        "size": 4,
+        "name": "gateA_count",
+        "meaning": "hook B 命中次数"
+      },
+      {
+        "off": 1640,
+        "size": 4,
+        "name": "gateA_idx",
+        "meaning": "对应样本槽号（= count&7）"
+      },
+      {
+        "off": 1664,
+        "size": 8,
+        "name": "gateA_x20[0]",
+        "meaning": "x20（门 A 上下文结构指针）"
+      },
+      {
+        "off": 1672,
+        "size": 8,
+        "name": "gateA_x20[1]",
+        "meaning": "x20（门 A 上下文结构指针）"
+      },
+      {
+        "off": 1680,
+        "size": 8,
+        "name": "gateA_x20[2]",
+        "meaning": "x20（门 A 上下文结构指针）"
+      },
+      {
+        "off": 1688,
+        "size": 8,
+        "name": "gateA_x20[3]",
+        "meaning": "x20（门 A 上下文结构指针）"
+      },
+      {
+        "off": 1696,
+        "size": 8,
+        "name": "gateA_x20[4]",
+        "meaning": "x20（门 A 上下文结构指针）"
+      },
+      {
+        "off": 1704,
+        "size": 8,
+        "name": "gateA_x20[5]",
+        "meaning": "x20（门 A 上下文结构指针）"
+      },
+      {
+        "off": 1712,
+        "size": 8,
+        "name": "gateA_x20[6]",
+        "meaning": "x20（门 A 上下文结构指针）"
+      },
+      {
+        "off": 1720,
+        "size": 8,
+        "name": "gateA_x20[7]",
+        "meaning": "x20（门 A 上下文结构指针）"
+      },
+      {
+        "off": 1728,
+        "size": 8,
+        "name": "gateA_mid[0]",
+        "meaning": "[x20+0x198]（add 前 x0 值）"
+      },
+      {
+        "off": 1736,
+        "size": 8,
+        "name": "gateA_mid[1]",
+        "meaning": "[x20+0x198]（add 前 x0 值）"
+      },
+      {
+        "off": 1744,
+        "size": 8,
+        "name": "gateA_mid[2]",
+        "meaning": "[x20+0x198]（add 前 x0 值）"
+      },
+      {
+        "off": 1752,
+        "size": 8,
+        "name": "gateA_mid[3]",
+        "meaning": "[x20+0x198]（add 前 x0 值）"
+      },
+      {
+        "off": 1760,
+        "size": 8,
+        "name": "gateA_mid[4]",
+        "meaning": "[x20+0x198]（add 前 x0 值）"
+      },
+      {
+        "off": 1768,
+        "size": 8,
+        "name": "gateA_mid[5]",
+        "meaning": "[x20+0x198]（add 前 x0 值）"
+      },
+      {
+        "off": 1776,
+        "size": 8,
+        "name": "gateA_mid[6]",
+        "meaning": "[x20+0x198]（add 前 x0 值）"
+      },
+      {
+        "off": 1784,
+        "size": 8,
+        "name": "gateA_mid[7]",
+        "meaning": "[x20+0x198]（add 前 x0 值）"
+      },
+      {
+        "off": 1792,
+        "size": 4,
+        "name": "gateA_gate[0]",
+        "meaning": "门 A 值 = u16[[x20+0x198]+0x18000+0x854]；期望 1 或 2（0x89D410/0x89D418）"
+      },
+      {
+        "off": 1796,
+        "size": 4,
+        "name": "gateA_gate[1]",
+        "meaning": "门 A 值 = u16[[x20+0x198]+0x18000+0x854]；期望 1 或 2（0x89D410/0x89D418）"
+      },
+      {
+        "off": 1800,
+        "size": 4,
+        "name": "gateA_gate[2]",
+        "meaning": "门 A 值 = u16[[x20+0x198]+0x18000+0x854]；期望 1 或 2（0x89D410/0x89D418）"
+      },
+      {
+        "off": 1804,
+        "size": 4,
+        "name": "gateA_gate[3]",
+        "meaning": "门 A 值 = u16[[x20+0x198]+0x18000+0x854]；期望 1 或 2（0x89D410/0x89D418）"
+      },
+      {
+        "off": 1808,
+        "size": 4,
+        "name": "gateA_gate[4]",
+        "meaning": "门 A 值 = u16[[x20+0x198]+0x18000+0x854]；期望 1 或 2（0x89D410/0x89D418）"
+      },
+      {
+        "off": 1812,
+        "size": 4,
+        "name": "gateA_gate[5]",
+        "meaning": "门 A 值 = u16[[x20+0x198]+0x18000+0x854]；期望 1 或 2（0x89D410/0x89D418）"
+      },
+      {
+        "off": 1816,
+        "size": 4,
+        "name": "gateA_gate[6]",
+        "meaning": "门 A 值 = u16[[x20+0x198]+0x18000+0x854]；期望 1 或 2（0x89D410/0x89D418）"
+      },
+      {
+        "off": 1820,
+        "size": 4,
+        "name": "gateA_gate[7]",
+        "meaning": "门 A 值 = u16[[x20+0x198]+0x18000+0x854]；期望 1 或 2（0x89D410/0x89D418）"
+      },
+      {
+        "off": 1856,
+        "size": 4,
+        "name": "gateB_magic",
+        "meaning": "0xBCBC = 门 B 站点(0x89D458) 执行过"
+      },
+      {
+        "off": 1860,
+        "size": 4,
+        "name": "gateB_count",
+        "meaning": "hook C 命中次数"
+      },
+      {
+        "off": 1864,
+        "size": 4,
+        "name": "gateB_idx",
+        "meaning": "对应样本槽号（= count&7）"
+      },
+      {
+        "off": 1872,
+        "size": 4,
+        "name": "gateB_w1[0]",
+        "meaning": "w1 = 旗标数组扫描结果；!=0 ⇒ cbnz 取 ⇒ 进填充块 0x89E8BC"
+      },
+      {
+        "off": 1876,
+        "size": 4,
+        "name": "gateB_w1[1]",
+        "meaning": "w1 = 旗标数组扫描结果；!=0 ⇒ cbnz 取 ⇒ 进填充块 0x89E8BC"
+      },
+      {
+        "off": 1880,
+        "size": 4,
+        "name": "gateB_w1[2]",
+        "meaning": "w1 = 旗标数组扫描结果；!=0 ⇒ cbnz 取 ⇒ 进填充块 0x89E8BC"
+      },
+      {
+        "off": 1884,
+        "size": 4,
+        "name": "gateB_w1[3]",
+        "meaning": "w1 = 旗标数组扫描结果；!=0 ⇒ cbnz 取 ⇒ 进填充块 0x89E8BC"
+      },
+      {
+        "off": 1888,
+        "size": 4,
+        "name": "gateB_w1[4]",
+        "meaning": "w1 = 旗标数组扫描结果；!=0 ⇒ cbnz 取 ⇒ 进填充块 0x89E8BC"
+      },
+      {
+        "off": 1892,
+        "size": 4,
+        "name": "gateB_w1[5]",
+        "meaning": "w1 = 旗标数组扫描结果；!=0 ⇒ cbnz 取 ⇒ 进填充块 0x89E8BC"
+      },
+      {
+        "off": 1896,
+        "size": 4,
+        "name": "gateB_w1[6]",
+        "meaning": "w1 = 旗标数组扫描结果；!=0 ⇒ cbnz 取 ⇒ 进填充块 0x89E8BC"
+      },
+      {
+        "off": 1900,
+        "size": 4,
+        "name": "gateB_w1[7]",
+        "meaning": "w1 = 旗标数组扫描结果；!=0 ⇒ cbnz 取 ⇒ 进填充块 0x89E8BC"
+      },
+      {
+        "off": 1920,
+        "size": 8,
+        "name": "gateB_x20[0]",
+        "meaning": "x20（与门 A 同一结构）"
+      },
+      {
+        "off": 1928,
+        "size": 8,
+        "name": "gateB_x20[1]",
+        "meaning": "x20（与门 A 同一结构）"
+      },
+      {
+        "off": 1936,
+        "size": 8,
+        "name": "gateB_x20[2]",
+        "meaning": "x20（与门 A 同一结构）"
+      },
+      {
+        "off": 1944,
+        "size": 8,
+        "name": "gateB_x20[3]",
+        "meaning": "x20（与门 A 同一结构）"
+      },
+      {
+        "off": 1952,
+        "size": 8,
+        "name": "gateB_x20[4]",
+        "meaning": "x20（与门 A 同一结构）"
+      },
+      {
+        "off": 1960,
+        "size": 8,
+        "name": "gateB_x20[5]",
+        "meaning": "x20（与门 A 同一结构）"
+      },
+      {
+        "off": 1968,
+        "size": 8,
+        "name": "gateB_x20[6]",
+        "meaning": "x20（与门 A 同一结构）"
+      },
+      {
+        "off": 1976,
+        "size": 8,
+        "name": "gateB_x20[7]",
+        "meaning": "x20（与门 A 同一结构）"
+      },
+      {
+        "off": 1984,
+        "size": 8,
+        "name": "gateB_x22[0]",
+        "meaning": "x22 = 扫描游标（退出时 = [sp+0xB8]）"
+      },
+      {
+        "off": 1992,
+        "size": 8,
+        "name": "gateB_x22[1]",
+        "meaning": "x22 = 扫描游标（退出时 = [sp+0xB8]）"
+      },
+      {
+        "off": 2000,
+        "size": 8,
+        "name": "gateB_x22[2]",
+        "meaning": "x22 = 扫描游标（退出时 = [sp+0xB8]）"
+      },
+      {
+        "off": 2008,
+        "size": 8,
+        "name": "gateB_x22[3]",
+        "meaning": "x22 = 扫描游标（退出时 = [sp+0xB8]）"
+      },
+      {
+        "off": 2016,
+        "size": 8,
+        "name": "gateB_x22[4]",
+        "meaning": "x22 = 扫描游标（退出时 = [sp+0xB8]）"
+      },
+      {
+        "off": 2024,
+        "size": 8,
+        "name": "gateB_x22[5]",
+        "meaning": "x22 = 扫描游标（退出时 = [sp+0xB8]）"
+      },
+      {
+        "off": 2032,
+        "size": 8,
+        "name": "gateB_x22[6]",
+        "meaning": "x22 = 扫描游标（退出时 = [sp+0xB8]）"
+      },
+      {
+        "off": 2040,
+        "size": 8,
+        "name": "gateB_x22[7]",
+        "meaning": "x22 = 扫描游标（退出时 = [sp+0xB8]）"
+      }
+    ]
+  },
+  "caves": {
+    "fill": {
+      "file": 7040,
+      "va": 4775443328,
+      "pa": 17660345216,
+      "va_hex": "0x1_11CA37B80",
+      "pa_hex": "0x4_41CA37B80",
+      "len": 180,
+      "insn": 45,
+      "sha256": "4f6b3ab3a49f6fa6ced5a08902aa60154159ad67930b5fa4e02a982b3731c2b1",
+      "stock_zero_span": [
+        "0x1b80",
+        "0x1c34"
+      ]
+    },
+    "gateA": {
+      "file": 7232,
+      "va": 4775443520,
+      "pa": 17660345408,
+      "va_hex": "0x1_11CA37C40",
+      "pa_hex": "0x4_41CA37C40",
+      "len": 156,
+      "insn": 39,
+      "sha256": "8f14ac4d8d2806df98a9e99cd7b331daa2345623ca707b3adc7d4ef7defa159c",
+      "stock_zero_span": [
+        "0x1c40",
+        "0x1cdc"
+      ]
+    },
+    "gateB": {
+      "file": 7392,
+      "va": 4775443680,
+      "pa": 17660345568,
+      "va_hex": "0x1_11CA37CE0",
+      "pa_hex": "0x4_41CA37CE0",
+      "len": 124,
+      "insn": 31,
+      "sha256": "410371fa5d83f6d0c8e40280c93ef8531cd448930a63674d20e1e3bd95039f60",
+      "stock_zero_span": [
+        "0x1ce0",
+        "0x1d5c"
+      ]
+    }
+  },
+  "hooks": {
+    "fill": {
+      "name": "fill_thunk_entry",
+      "file": 9220528,
+      "orig_asm": "b #0xD4BB90",
+      "replay": "tail_b_orig_target",
+      "target_file": 13941648,
+      "next_file": 9220532,
+      "next_word_expect": 0,
+      "cave_key": "fill",
+      "orig_le": "78021214",
+      "site_va": 4784656816,
+      "site_pa": 17669558704,
+      "next_word": 0,
+      "next_va": 4784656820,
+      "target_va": 4789377936,
+      "new_word": 400349812,
+      "new_le": "74dadc17",
+      "new_asm": "b #0x11ca37b80"
+    },
+    "gateA": {
+      "name": "doorA_gate_a",
+      "file": 9032712,
+      "orig_asm": "add x0, x0, #0x18, lsl #12",
+      "replay": "replay_orig_then_next",
+      "next_file": 9032716,
+      "next_word_expect": 2035329024,
+      "cave_key": "gateA",
+      "orig_le": "00604091",
+      "site_va": 4784469000,
+      "site_pa": 17669370888,
+      "next_word": 2035329024,
+      "next_va": 4784469004,
+      "new_word": 400396814,
+      "new_le": "0e92dd17",
+      "new_asm": "b #0x11ca37c40"
+    },
+    "gateB": {
+      "name": "doorB_cbnz",
+      "file": 9032792,
+      "orig_asm": "cbnz w1, #0x89E8BC",
+      "replay": "reencode_cond",
+      "next_file": 9032796,
+      "next_word_expect": 960561760,
+      "taken_file": 9038012,
+      "cave_key": "gateB",
+      "orig_le": "21a30035",
+      "site_va": 4784469080,
+      "site_pa": 17669370968,
+      "next_word": 960561760,
+      "next_va": 4784469084,
+      "taken_va": 4784474300,
+      "new_word": 400396834,
+      "new_le": "2292dd17",
+      "new_asm": "b #0x11ca37ce0"
+    }
+  },
+  "hook_context": {
+    "fill": [
+      {
+        "file": 9220512,
+        "word": "0x1411FE90",
+        "note": "b #0xD4ABE0"
+      },
+      {
+        "file": 9220516,
+        "word": "0x00000000",
+        "note": "udf"
+      },
+      {
+        "file": 9220520,
+        "word": "0x00000000",
+        "note": "udf"
+      },
+      {
+        "file": 9220524,
+        "word": "0x00000000",
+        "note": "udf"
+      },
+      {
+        "file": 9220528,
+        "word": "0x14120278",
+        "note": "b #0xD4BB90  <- hook A 站点"
+      },
+      {
+        "file": 9220532,
+        "word": "0x00000000",
+        "note": "udf（原 next，不可达）"
+      },
+      {
+        "file": 9220536,
+        "word": "0x00000000",
+        "note": "udf"
+      },
+      {
+        "file": 9220544,
+        "word": "0x141203DC",
+        "note": "b #0xD4C130"
+      }
+    ],
+    "gateA": [
+      {
+        "file": 9032700,
+        "word": "0x3940EE60",
+        "note": "ldrb w0,[x19,#0x3b]"
+      },
+      {
+        "file": 9032704,
+        "word": "0x340001E0",
+        "note": "cbz w0,#0x89D43C"
+      },
+      {
+        "file": 9032708,
+        "word": "0xF940CE80",
+        "note": "ldr x0,[x20,#0x198]"
+      },
+      {
+        "file": 9032712,
+        "word": "0x91406000",
+        "note": "add x0,x0,#0x18,lsl#12  <- hook B 站点"
+      },
+      {
+        "file": 9032716,
+        "word": "0x7950A800",
+        "note": "ldrh w0,[x0,#0x854]"
+      },
+      {
+        "file": 9032720,
+        "word": "0x7100041F",
+        "note": "cmp w0,#1"
+      },
+      {
+        "file": 9032724,
+        "word": "0x540000E0",
+        "note": "b.eq #0x89D430"
+      },
+      {
+        "file": 9032728,
+        "word": "0x7100081F",
+        "note": "cmp w0,#2"
+      },
+      {
+        "file": 9032732,
+        "word": "0x54000100",
+        "note": "b.eq #0x89D43C"
+      }
+    ],
+    "gateB": [
+      {
+        "file": 9032764,
+        "word": "0x52800001",
+        "note": "mov w1,#0"
+      },
+      {
+        "file": 9032768,
+        "word": "0xF9405FE2",
+        "note": "ldr x2,[sp,#0xb8]"
+      },
+      {
+        "file": 9032772,
+        "word": "0x384016C0",
+        "note": "ldrb w0,[x22],#1"
+      },
+      {
+        "file": 9032776,
+        "word": "0x7100001F",
+        "note": "cmp w0,#0"
+      },
+      {
+        "file": 9032780,
+        "word": "0x1A800021",
+        "note": "csel w1,w1,w0,eq"
+      },
+      {
+        "file": 9032784,
+        "word": "0xEB0202DF",
+        "note": "cmp x22,x2"
+      },
+      {
+        "file": 9032788,
+        "word": "0x54FFFF81",
+        "note": "b.ne #0x89D444"
+      },
+      {
+        "file": 9032792,
+        "word": "0x3500A321",
+        "note": "cbnz w1,#0x89E8BC  <- hook C 站点"
+      },
+      {
+        "file": 9032796,
+        "word": "0x39410260",
+        "note": "ldrb w0,[x19,#0x40]"
+      }
+    ]
+  },
+  "audit": {
+    "fill": {
+      "insn": 45,
+      "code_len": 180,
+      "adrp_pages": [
+        "0x11a000000"
+      ],
+      "dc_civac": 2,
+      "dsb": 2,
+      "direct_hole_writes": [
+        [
+          2,
+          "0x500"
+        ],
+        [
+          5,
+          "0x504"
+        ]
+      ],
+      "slot_writes": [
+        "0xc",
+        "0xf",
+        "0x12",
+        "0x19",
+        "0x1d",
+        "0x24"
+      ],
+      "deref_reads": [
+        [
+          22,
+          "x0",
+          "0x0",
+          "ldr"
+        ],
+        [
+          26,
+          "x0",
+          "0x4",
+          "ldr"
+        ],
+        [
+          33,
+          "x1",
+          "0x4",
+          "ldr"
+        ]
+      ],
+      "cond_branches": [
+        [
+          21,
+          30,
+          "b.ne"
+        ],
+        [
+          32,
+          37,
+          "b.ne"
+        ],
+        [
+          42,
+          39,
+          "b.lo"
+        ]
+      ],
+      "replay_off": null,
+      "tail_b": "0x11d781b90",
+      "writes_regs": [
+        "w11",
+        "w12",
+        "w13",
+        "x10",
+        "x13",
+        "x14"
+      ]
+    },
+    "gateA": {
+      "insn": 39,
+      "code_len": 156,
+      "adrp_pages": [
+        "0x11a000000"
+      ],
+      "dc_civac": 2,
+      "dsb": 2,
+      "direct_hole_writes": [
+        [
+          2,
+          "0x660"
+        ],
+        [
+          5,
+          "0x664"
+        ]
+      ],
+      "slot_writes": [
+        "0xb",
+        "0xe",
+        "0x15",
+        "0x1d"
+      ],
+      "deref_reads": [
+        [
+          18,
+          "x20",
+          "0x198",
+          "ldr"
+        ],
+        [
+          26,
+          "x13",
+          "0x854",
+          "ldrh"
+        ]
+      ],
+      "cond_branches": [
+        [
+          17,
+          30,
+          "b.ne"
+        ],
+        [
+          24,
+          30,
+          "b.ne"
+        ],
+        [
+          35,
+          32,
+          "b.lo"
+        ]
+      ],
+      "replay_off": 148,
+      "tail_b": "0x11d2d340c",
+      "writes_regs": [
+        "w11",
+        "w12",
+        "w15",
+        "x0",
+        "x10",
+        "x13",
+        "x14"
+      ]
+    },
+    "gateB": {
+      "insn": 31,
+      "code_len": 124,
+      "adrp_pages": [
+        "0x11a000000"
+      ],
+      "dc_civac": 2,
+      "dsb": 2,
+      "direct_hole_writes": [
+        [
+          2,
+          "0x740"
+        ],
+        [
+          5,
+          "0x744"
+        ]
+      ],
+      "slot_writes": [
+        "0xb",
+        "0xe",
+        "0x11",
+        "0x14"
+      ],
+      "deref_reads": [],
+      "cond_branches": [
+        [
+          26,
+          23,
+          "b.lo"
+        ],
+        [
+          28,
+          30,
+          "cbnz"
+        ]
+      ],
+      "replay_off": 112,
+      "tail_b": "0x11d2d48bc",
+      "writes_regs": [
+        "w11",
+        "w12",
+        "x10",
+        "x13",
+        "x14"
+      ]
+    }
+  },
+  "cave_layout": {
+    "area": "file 0x1B80..0x1DC0（stock 零填充；0x19BC..0x1B78 为 veneer 表，禁止覆盖）",
+    "veneer_table": [
+      "0x19BC",
+      "0x1B78"
+    ],
+    "stock_zero_run": [
+      "0x1B78",
+      "0x3000"
+    ],
+    "avoids": {
+      "v54": [
+        "0x1DC0",
+        "0x1E84"
+      ],
+      "v55": [
+        "0x1E90",
+        "0x1F6C"
+      ]
+    },
+    "total_len": 460
+  },
+  "stage": {
+    "descs": [
+      {
+        "i": 0,
+        "src": "cave_fill.bin",
+        "kind": "fill",
+        "dst_pa": 17660345216,
+        "dst_va": 4775443328,
+        "file": 7040,
+        "len": 180,
+        "src_off": 0,
+        "new": "cave_fill.bin（本文件汇编，sha 4f6b3ab3a49f）",
+        "exp": null,
+        "exp_rule": "EXP=现场 live（cave 区可为任意）"
+      },
+      {
+        "i": 1,
+        "src": "cave_gateA.bin",
+        "kind": "gateA",
+        "dst_pa": 17660345408,
+        "dst_va": 4775443520,
+        "file": 7232,
+        "len": 156,
+        "src_off": 180,
+        "new": "cave_gateA.bin（本文件汇编，sha 8f14ac4d8d28）",
+        "exp": null,
+        "exp_rule": "EXP=现场 live（cave 区可为任意）"
+      },
+      {
+        "i": 2,
+        "src": "cave_gateB.bin",
+        "kind": "gateB",
+        "dst_pa": 17660345568,
+        "dst_va": 4775443680,
+        "file": 7392,
+        "len": 124,
+        "src_off": 336,
+        "new": "cave_gateB.bin（本文件汇编，sha 410371fa5d83）",
+        "exp": null,
+        "exp_rule": "EXP=现场 live（cave 区可为任意）"
+      },
+      {
+        "i": 3,
+        "src": "hook_fill",
+        "kind": "fill",
+        "dst_pa": 17669558704,
+        "dst_va": 4784656816,
+        "file": 9220528,
+        "len": 4,
+        "src_off": 460,
+        "new": "b #0x11ca37b80（本包）",
+        "exp": null,
+        "exp_rule": "EXP=现场 live，门禁 ∈ {stock,本包 b}"
+      },
+      {
+        "i": 4,
+        "src": "hook_gateA",
+        "kind": "gateA",
+        "dst_pa": 17669370888,
+        "dst_va": 4784469000,
+        "file": 9032712,
+        "len": 4,
+        "src_off": 464,
+        "new": "b #0x11ca37c40（本包）",
+        "exp": null,
+        "exp_rule": "EXP=现场 live，门禁 ∈ {stock,本包 b}"
+      },
+      {
+        "i": 5,
+        "src": "hook_gateB",
+        "kind": "gateB",
+        "dst_pa": 17669370968,
+        "dst_va": 4784469080,
+        "file": 9032792,
+        "len": 4,
+        "src_off": 468,
+        "new": "b #0x11ca37ce0（本包）",
+        "exp": null,
+        "exp_rule": "EXP=现场 live，门禁 ∈ {stock,本包 b}"
+      }
+    ],
+    "ndesc": 6,
+    "desc_bytes_hex": "807ba31c04000000b400000000000000407ca31c040000009c000000b4000000e07ca31c040000007c00000050010000b011301d0400000004000000cc01000008342d1d0400000004000000d001000058342d1d0400000004000000d4010000",
+    "new_total": 472,
+    "exp_total": 472,
+    "limit": "0x400",
+    "flags": 1,
+    "flags_note": "代码补丁必须 MB_FLAGS=1（ic ialluis）",
+    "win0": [
+      "0x410000000",
+      "0x430000000"
+    ],
+    "win1": [
+      "0x41a000000",
+      "0x41a001000"
+    ],
+    "gate_rule": {
+      "cave": "live 任意（EXP=live；stock 应为全零，允许旧包残留）",
+      "hook": "live ∈ {stock 原字, 本包 b 编码}",
+      "exp_note": "EXP = 现场 live 值（门禁校验通过后回填）；NEW = 本包字节"
+    }
+  },
+  "judge": {
+    "fill": {
+      "hook": "fill",
+      "station": "0x8CB1B0",
+      "expectation": "60p 录制中执行 ⇒ count>0；LR 应为 0x89E930（video monitor）",
+      "labels": [
+        "FILL_NOT_RUN",
+        "FILL_RUN_MSG4_0",
+        "FILL_RUN"
+      ]
+    },
+    "doorA": {
+      "hook": "gateA",
+      "station": "0x89D408",
+      "value_expr": "u16[[x20+0x198]+0x18000+0x854]",
+      "branches": {
+        "1": "0x89D430 预处理 → 0x89D43C 扫描",
+        "2": "0x89D43C 扫描（直通）",
+        "other": "0x89D420 旁路（bl 0x89AD70）→ 汇聚 0x89D43C 扫描"
+      },
+      "labels": [
+        "DOOR_A_PASS",
+        "DOOR_A_BLOCK"
+      ]
+    },
+    "doorB": {
+      "hook": "gateB",
+      "station": "0x89D458",
+      "value_expr": "w1 = 旗标数组扫描结果（csel 累加）",
+      "taken": "w1!=0 ⇒ 0x89E8BC 填充块入口",
+      "labels": [
+        "DOOR_B_PASS",
+        "DOOR_B_BLOCK"
+      ]
+    },
+    "decision_order": [
+      "HOOK_NOT_RUN",
+      "FILL_RUN_MSG4_0 / FILL_RUN",
+      "DOOR_B_BLOCK",
+      "DOOR_A_BLOCK",
+      "OTHER"
+    ],
+    "static_notes": [
+      "门 A 三个分支最终都汇聚到 0x89D43C 旗标扫描（0x89D430 只插一次 bl 0x34A770 预处理），因此门 A 值不直接阻断扫描；真正决定是否进填充块的是门 B 的 w1。",
+      "0x89D400 cbz w0 ⇒ 0x89D43C 会绕过 hook B（门 A 站点），故 caveB count 可小于 caveC。",
+      "0x89D3FC cbz w0 ⇒ 0x89D43C 同理是另一条绕过门 A 的路径。",
+      "caveC 的 w1 是扫描结果；caveC 命中而 w1 全 0 ⇒ 填充块因门 B 未进（DOOR_B_BLOCK）。",
+      "hook A 站点是尾 b thunk 入口，x30 = 调用点返回地址，用于区分视频/静照调用点。"
+    ]
+  },
+  "evidence_refs": {
+    "doc": "work/s9port/open/deep_s9_descriptor.md",
+    "format": "work/s9port/open/deep_desc_format.md",
+    "v54": "work/s9port/probe/v54/（Begin thunk 探针）",
+    "v55": "work/s9port/probe/v55/（End 探针）"
+  },
+  "sha256": {
+    "new": "1bb8cea922a5e549381086107daaa1ea6e5e72a57351bbdfb33dc3ba213d6aae",
+    "caves": {
+      "fill": "4f6b3ab3a49f6fa6ced5a08902aa60154159ad67930b5fa4e02a982b3731c2b1",
+      "gateA": "8f14ac4d8d2806df98a9e99cd7b331daa2345623ca707b3adc7d4ef7defa159c",
+      "gateB": "410371fa5d83f6d0c8e40280c93ef8531cd448930a63674d20e1e3bd95039f60"
+    },
+    "desc": "29426dd0a5b614ed477a3e8ce5a2aa8f1849d2613ea05b3f04175340ee09598d"
+  }
+}

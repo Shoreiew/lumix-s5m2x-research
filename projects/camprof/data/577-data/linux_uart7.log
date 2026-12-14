@@ -1,0 +1,363 @@
+ 
+sh-3.2# echo @@CFG@@
+@@CFG@@
+sh-3.2# cat /proc/cpuinfo
+processor	: 0
+BogoMIPS	: 125.00
+Features	: fp asimd evtstrm aes pmull sha1 sha2 crc32 cpuid
+CPU implementer	: 0x41
+CPU architecture: 8
+CPU variant	: 0x0
+CPU part	: 0xd03
+CPU revision	: 4
+
+sh-3.2# echo @@CPUON@@
+@@CPUON@@
+sh-3.2# cat /sys/devices/system/cpu/online
+0
+sh-3.2# echo @@CMDLINE@@
+@@CMDLINE@@
+sh-3.2# cat /proc/cmdline
+root=/dev/mtdblock0 slram=slram0,0x4012A0000,+0x00400000,slram1,0x4016A0000,+0x02060000 rootwait nr_cpu=1 nokaslr loglevel=7 console=ttyUSI0,115200n8 mem=160M rootdelay=30
+sh-3.2# echo @@PS@@
+@@PS@@
+sh-3.2# /bin/busybox ps
+  PID USER       VSZ STAT COMMAND
+    1 0         1808 S    init [5]
+    2 0            0 SW   [kthreadd]
+    3 0            0 IW<  [rcu_gp]
+    4 0            0 IW<  [rcu_par_gp]
+    5 0            0 IW   [kworker/0:0-mm_]
+    6 0            0 IW<  [kworker/0:0H-kb]
+    7 0            0 IW   [kworker/u2:0-ev]
+    8 0            0 IW<  [mm_percpu_wq]
+    9 0            0 SW   [ksoftirqd/0]
+   10 0            0 IW   [rcu_sched]
+   11 0            0 IW   [rcu_bh]
+   12 0            0 SW   [migration/0]
+   13 0            0 SW   [cpuhp/0]
+   14 0            0 SW   [kdevtmpfs]
+   15 0            0 IW<  [netns]
+   16 0            0 SW   [rcu_tasks_kthre]
+   17 0            0 IW   [kworker/0:1-mtd]
+   18 0            0 SW   [oom_reaper]
+   19 0            0 IW<  [writeback]
+   20 0            0 IW<  [crypto]
+   21 0            0 IW<  [kblockd]
+   22 0            0 SW   [watchdogd]
+   23 0            0 IW   [kworker/u2:1-ev]
+   24 0            0 SW   [kswapd0]
+   25 0            0 IW<  [cifsiod]
+   26 0            0 IW<  [cifsoplockd]
+   27 0            0 IW<  [ipcufs_recv]
+   61 0            0 IW<  [uas]
+   62 0            0 IW<  [ipv6_addrconf]
+   67 0            0 IW<  [kworker/0:1H-kb]
+   70 0         2808 S    /bin/sh
+   88 0        75964 S    ./nwa
+   94 0        27732 S    ./dfs
+  108 0            0 IW<  [cfg80211]
+  114 0         1780 S    ./net
+  116 0        13676 S    picm
+  117 0         4864 S    link
+  118 0         6716 S    psm
+  119 0         4492 S    lvdp
+  120 0         1968 S    nws
+  121 0         9028 S    bt
+  122 0        23104 S    rtmp
+  123 0        11076 S    rtp
+  124 0         2288 S    rtsp
+  125 0         4036 S    linuxutil
+  126 0        28240 S    frameio
+  138 0         2640 S    ./usbd
+  145 0        10320 S    ./uha
+  151 0         3072 R    /bin/busybox ps
+sh-3.2# echo @@CFGE@@
+@@CFGE@@
+
+echo @@I1@@
+cat /proc/uptime
+/bin/busybox head -n 1 /proc/stat
+/bin/busybox sleep 20
+echo @@I2@@
+cat /proc/uptime
+/bin/busybox head -n 1 /proc/stat
+echo @@I2E@@
+sh-3.2# echo @@I1@@
+@@I1@@
+sh-3.2# cat /proc/uptime
+69.33 61.79
+sh-3.2# /bin/busybox head -n 1 /proc/stat
+cpu  158 0 600 6169 0 0 0 0 0 0
+sh-3.2# /bin/busybox sleep 20
+sh-3.2# echo @@I2@@
+@@I2@@
+sh-3.2# cat /proc/uptime
+89.50 81.79
+sh-3.2# /bin/busybox head -n 1 /proc/stat
+cpu  161 0 613 8169 0 0 0 0 0 0
+sh-3.2# echo @@I2E@@
+
+@@I2E@@
+sh-3.2# echo @@T1@@
+@@T1@@
+sh-3.2# cat /proc/uptime
+89.62 81.79
+sh-3.2# /bin/busybox head -n 1 /proc/stat
+cpu  163 0 622 8169 0 0 2 0 0 0
+sh-3.2# for p in /proc/[0-9]*; do
+>   for t in $p/task/[0-9]*; do
+>     c=$(cat $t/comm 2>/dev/null)
+>     set -- $(cat $t/stat 2>/dev/null)
+>     echo "TH $p ${t##*/} $c ${14} ${15}"
+>   done
+> done
+TH /proc/1 1 init 8 147
+TH /proc/10 10 rcu_sched 0 43
+TH /proc/108 108 cfg80211 0 0
+TH /proc/11 11 rcu_bh 0 0
+TH /proc/114 114 net 1 5
+TH /proc/116 116 picm 1 8
+TH /proc/116 136 picm 0 0
+TH /proc/117 117 link 3 10
+TH /proc/118 118 psm 4 18
+TH /proc/119 119 lvdp 2 11
+TH /proc/12 12 migration/0 0 0
+TH /proc/120 120 nws 0 3
+TH /proc/121 121 bt 3 12
+TH /proc/122 122 rtmp 3 9
+TH /proc/123 123 rtp 1 4
+TH /proc/123 129 rtp 0 0
+TH /proc/123 130 rtp 0 0
+TH /proc/123 131 rtp 0 0
+TH /proc/124 124 rtsp 0 3
+TH /proc/125 125 linuxutil 1 6
+TH /proc/126 126 frameio 8 12
+TH /proc/126 141 frameio 0 0
+TH /proc/13 13 cpuhp/0 0 0
+TH /proc/138 138 usbd 2 0
+TH /proc/138 142 usbd 0 0
+TH /proc/14 14 kdevtmpfs 0 4
+TH /proc/145 145 uha 0 2
+TH /proc/145 147 uha 0 0
+TH /proc/15 15 netns 0 0
+TH /proc/16 16 rcu_tasks_kthre 0 0
+TH /proc/17 17 kworker/0:1-mm_percpu_wq 0 27
+TH /proc/18 18 oom_reaper 0 0
+TH /proc/19 19 writeback 0 0
+TH /proc/2 2 kthreadd 0 3
+TH /proc/20 20 crypto 0 0
+TH /proc/21 21 kblockd 0 0
+TH /proc/22 22 watchdogd 0 0
+TH /proc/23 23 kworker/u2:1-events_unbound 0 1
+TH /proc/24 24 kswapd0 0 0
+TH /proc/25 25 cifsiod 0 0
+TH /proc/26 26 cifsoplockd 0 0
+TH /proc/27 27 ipcufs_recv 0 0
+TH /proc/3 3 rcu_gp 0 0
+TH /proc/4 4 rcu_par_gp 0 0
+TH /proc/5 5 kworker/0:0-mm_percpu_wq 0 0
+TH /proc/6 6 kworker/0:0H-kblockd 0 0
+TH /proc/61 61 uas 0 0
+TH /proc/62 62 ipv6_addrconf 0 0
+TH /proc/67 67 kworker/0:1H-kblockd 0 5
+TH /proc/7 7 kworker/u2:0-events_power_efficient 0 0
+TH /proc/70 70 sh 49 108
+TH /proc/8 8 mm_percpu_wq 0 0
+TH /proc/88 88 nwa 4 4
+TH /proc/88 89 nwa 0 3
+TH /proc/9 9 ksoftirqd/0 1 0
+TH /proc/94 94 dfs 2 5
+TH /proc/94 95 dfs 0 0
+TH /proc/94 96 dfs 0 0
+TH /proc/94 97 dfs 0 0
+sh-3.2# echo @@T1E@@
+@@T1E@@
+sh-3.2# /bin/busybox sleep 20
+sh-3.2# echo @@T2@@
+@@T2@@
+sh-3.2# cat /proc/uptime
+116.65 101.79
+sh-3.2# /bin/busybox head -n 1 /proc/stat
+cpu  320 0 1166 10168 0 0 2 0 0 0
+sh-3.2# for p in /proc/[0-9]*; do
+>   for t in $p/task/[0-9]*; do
+>     c=$(cat $t/comm 2>/dev/null)
+>     set -- $(cat $t/stat 2>/dev/null)
+>     echo "TH $p ${t##*/} $c ${14} ${15}"
+>   done
+> done
+TH /proc/1 1 init 8 147
+TH /proc/10 10 rcu_sched 0 94
+TH /proc/108 108 cfg80211 0 0
+TH /proc/11 11 rcu_bh 0 0
+TH /proc/114 114 net 1 5
+TH /proc/116 116 picm 1 8
+TH /proc/116 136 picm 0 0
+TH /proc/117 117 link 3 10
+TH /proc/118 118 psm 4 18
+TH /proc/119 119 lvdp 2 11
+TH /proc/12 12 migration/0 0 0
+TH /proc/120 120 nws 0 3
+TH /proc/121 121 bt 3 12
+TH /proc/122 122 rtmp 3 9
+TH /proc/123 123 rtp 1 4
+TH /proc/123 129 rtp 0 0
+TH /proc/123 130 rtp 0 0
+TH /proc/123 131 rtp 0 0
+TH /proc/124 124 rtsp 0 3
+TH /proc/125 125 linuxutil 1 6
+TH /proc/126 126 frameio 8 12
+TH /proc/126 141 frameio 0 0
+TH /proc/13 13 cpuhp/0 0 0
+TH /proc/138 138 usbd 2 0
+TH /proc/138 142 usbd 0 0
+TH /proc/14 14 kdevtmpfs 0 4
+TH /proc/145 145 uha 0 2
+TH /proc/145 147 uha 0 0
+TH /proc/15 15 netns 0 0
+TH /proc/16 16 rcu_tasks_kthre 0 0
+TH /proc/17 17 kworker/0:1-events 0 28
+TH /proc/18 18 oom_reaper 0 0
+TH /proc/19 19 writeback 0 0
+TH /proc/2 2 kthreadd 0 3
+TH /proc/20 20 crypto 0 0
+TH /proc/21 21 kblockd 0 0
+TH /proc/22 22 watchdogd 0 0
+TH /proc/23 23 kworker/u2:1-events_power_efficient 0 1
+TH /proc/24 24 kswapd0 0 0
+TH /proc/25 25 cifsiod 0 0
+TH /proc/26 26 cifsoplockd 0 0
+TH /proc/27 27 ipcufs_recv 0 0
+TH /proc/3 3 rcu_gp 0 0
+TH /proc/4 4 rcu_par_gp 0 0
+TH /proc/5 5 kworker/0:0-mm_percpu_wq 0 0
+TH /proc/6 6 kworker/0:0H-kblockd 0 0
+TH /proc/61 61 uas 0 0
+TH /proc/62 62 ipv6_addrconf 0 0
+TH /proc/67 67 kworker/0:1H-kblockd 0 5
+TH /proc/7 7 kworker/u2:0-events_power_efficient 0 0
+TH /proc/70 70 sh 88 202
+TH /proc/8 8 mm_percpu_wq 0 0
+TH /proc/88 88 nwa 4 4
+TH /proc/88 89 nwa 0 3
+TH /proc/9 9 ksoftirqd/0 1 0
+TH /proc/94 94 dfs 2 5
+TH /proc/94 95 dfs 0 0
+TH /proc/94 96 dfs 0 0
+TH /proc/94 97 dfs 0 0
+sh-3.2# echo @@T2E@@
+@@T2E@@
+
+echo @@AF@@
+for p in /proc/[0-9]*; do
+  for t in $p/task/[0-9]*; do
+    a=$(/bin/busybox grep Cpus_allowed_list $t/status 2>/dev/null)
+    echo "AF ${t##*/} $a"
+  done
+done
+echo @@AFE@@
+sh-3.2# echo @@AF@@
+@@AF@@
+sh-3.2# for p in /proc/[0-9]*; do
+>   for t in $p/task/[0-9]*; do
+>     a=$(/bin/busybox grep Cpus_allowed_list $t/status 2>/dev/null)
+>     echo "AF ${t##*/} $a"
+>   done
+> done
+AF 1 Cpus_allowed_list:	0
+AF 10 Cpus_allowed_list:	0
+AF 108 Cpus_allowed_list:	0
+AF 11 Cpus_allowed_list:	0
+AF 114 Cpus_allowed_list:	0
+AF 116 Cpus_allowed_list:	0
+AF 136 Cpus_allowed_list:	0
+AF 117 Cpus_allowed_list:	0
+AF 118 Cpus_allowed_list:	0
+AF 119 Cpus_allowed_list:	0
+AF 12 Cpus_allowed_list:	0
+AF 120 Cpus_allowed_list:	0
+AF 121 Cpus_allowed_list:	0
+AF 122 Cpus_allowed_list:	0
+AF 123 Cpus_allowed_list:	0
+AF 129 Cpus_allowed_list:	0
+AF 130 Cpus_allowed_list:	0
+AF 131 Cpus_allowed_list:	0
+AF 124 Cpus_allowed_list:	0
+AF 125 Cpus_allowed_list:	0
+AF 126 Cpus_allowed_list:	0
+AF 141 Cpus_allowed_list:	0
+AF 13 Cpus_allowed_list:	0
+AF 138 Cpus_allowed_list:	0
+AF 142 Cpus_allowed_list:	0
+AF 14 Cpus_allowed_list:	0
+AF 145 Cpus_allowed_list:	0
+AF 147 Cpus_allowed_list:	0
+AF 15 Cpus_allowed_list:	0
+AF 16 Cpus_allowed_list:	0
+AF 17 Cpus_allowed_list:	0
+AF 18 Cpus_allowed_list:	0
+AF 19 Cpus_allowed_list:	0
+AF 2 Cpus_allowed_list:	0
+AF 20 Cpus_allowed_list:	0
+AF 21 Cpus_allowed_list:	0
+AF 22 Cpus_allowed_list:	0
+AF 23 Cpus_allowed_list:	0
+AF 24 Cpus_allowed_list:	0
+AF 25 Cpus_allowed_list:	0
+AF 26 Cpus_allowed_list:	0
+AF 27 Cpus_allowed_list:	0
+AF 3 Cpus_allowed_list:	0
+AF 4 Cpus_allowed_list:	0
+AF 5 Cpus_allowed_list:	0
+AF 6 Cpus_allowed_list:	0
+AF 61 Cpus_allowed_list:	0
+AF 62 Cpus_allowed_list:	0
+AF 67 Cpus_allowed_list:	0
+AF 7 Cpus_allowed_list:	0
+AF 70 Cpus_allowed_list:	0
+AF 8 Cpus_allowed_list:	0
+AF 88 Cpus_allowed_list:	0
+AF 89 Cpus_allowed_list:	0
+AF 9 Cpus_allowed_list:	0
+AF 94 Cpus_allowed_list:	0
+AF 95 Cpus_allowed_list:	0
+AF 96 Cpus_allowed_list:	0
+AF 97 Cpus_allowed_list:	0
+sh-3.2# echo @@AFE@@
+
+@@AFE@@
+sh-3.2# echo @@END@@
+@@END@@
+sh-3.2# cat /proc/stat
+cpu  574 0 1988 10168 0 0 2 0 0 0
+cpu0 574 0 1988 10168 0 0 2 0 0 0
+intr 7129 0 0 0 0 0 0 0 6557 0 0 0 4 562 3 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
+ctxt 13131
+btime 1672527562
+processes 752
+procs_running 2
+procs_blocked 0
+softirq 10886 0 6434 0 0 0 0 1 0 0 4451
+sh-3.2# cat /proc/loadavg
+0.35 0.14 0.05 1/60 753
+sh-3.2# cat /proc/interrupts
+           CPU0       
+  4:          3     GICv3  15 Edge      iccdrv interrupt
+  7:       6580     GICv3  30 Level     arch_timer
+ 10:          0     GICv3 338 Level     e700010.usio_uart
+ 11:          4     GICv3 347 Level     e700010.usio_uart
+ 12:        562     GICv3 344 Level     e700070.usio_uart
+ 13:          4     GICv3 353 Level     e700070.usio_uart
+IPI0:         0       Rescheduling interrupts
+IPI1:         0       Function call interrupts
+IPI2:         0       CPU stop interrupts
+IPI3:         0       CPU stop (for crash dump) interrupts
+IPI4:         0       Timer broadcast interrupts
+IPI5:         0       IRQ work interrupts
+IPI6:         0       CPU wake-up interrupts
+IPI7:         0       User RESERVE
+IPI8:         0       Receive SGI from RTOS
+Err:          0
+sh-3.2# echo @@ENDE@@
+@@ENDE@@

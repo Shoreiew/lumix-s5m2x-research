@@ -1,0 +1,27 @@
+set -e
+L=/tmp/oh-demo1.log
+echo "=== 归档 ==="
+cp "$L" ~/oh-l2/logs/oh-demo1.log
+echo "archived: $(wc -c < ~/oh-l2/logs/oh-demo1.log) bytes"
+echo
+echo "=== 1. hilog dump 窗口定位 ==="
+grep -an '=== HILOG' "$L" | head -20
+echo
+echo "=== 2. 死因关键词命中（全日志） ==="
+for k in "failed to add local abilitymanager" "no right profile" "ParseSaProfiles failed" "CheckSystemAbilityManagerReady failed" "JoinWorkThread stop" "AddSystemProcess" "SAFWK" "ReportSaMainExit" "waiting for samgr" "sa services path config error" "saId is invalid"; do
+  c=$(grep -ac "$k" "$L" 2>/dev/null || echo 0)
+  printf '%-48s %s\n' "$k" "$c"
+done
+echo
+echo "=== 3. composer / 显示 HDI 关键词 ==="
+for k in "composer" "COMPOSER" "HDI" "hdi" "Graphic" "graphic" "render" "Render" "OpenSo" "dlopen" "lib.*so" ; do
+  c=$(grep -ac "$k" "$L" 2>/dev/null || echo 0)
+  printf '%-24s %s\n' "$k" "$c"
+done
+echo
+echo "=== 4. 首个 dump 段落原文（330s，前 120 行） ==="
+awk '/=== HILOG DUMP t=330s/,/=== HILOG DUMP END t=330s/' "$L" | head -120
+echo
+echo "=== 5. 落盘 hilog 文件 ==="
+ls -l ~/oh-emu/sd/sd3.img >/dev/null 2>&1 || true
+echo "(demo-hilog.log 在 guest /data 里，需从 sd3.img p3 提取；先看串口输出是否足够)"

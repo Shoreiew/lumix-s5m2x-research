@@ -1,0 +1,4 @@
+{"v": 2, "type": "event", "mono_ns": 264194609973871, "scenario": "lv_lcd", "source": "host", "note": "scenario_start"}
+{"v": 2, "type": "event", "mono_ns": 264194609982931, "scenario": "lv_lcd", "source": "host", "note": "ensure_lv esc tap"}
+{"v": 2, "type": "event", "mono_ns": 264194611142312, "scenario": "lv_lcd", "source": "host", "note": "esc release"}
+{"v": 2, "type": "event", "mono_ns": 264207176263011, "scenario": "lv_lcd", "source": "host", "note": "scenario_end"}

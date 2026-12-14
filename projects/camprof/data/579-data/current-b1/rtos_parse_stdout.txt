@@ -1,0 +1,24 @@
+{
+ "rows": 94582,
+ "host_span_s": 46.22,
+ "cores": [
+  {
+   "core": 0,
+   "busy_pct": 96.26,
+   "total_insns": 750860281
+  },
+  {
+   "core": 1,
+   "busy_pct": 94.16,
+   "total_insns": 243706354
+  },
+  {
+   "core": 2,
+   "busy_pct": 95.66,
+   "total_insns": 237036764
+  }
+ ],
+ "tasks": 64,
+ "out": "/home/<user>/cpuaff/camprof-current-runs/current-b1/rtos"
+}
+

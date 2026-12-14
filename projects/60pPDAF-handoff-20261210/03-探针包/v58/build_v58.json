@@ -1,0 +1,1461 @@
+{
+  "version": "v5.8",
+  "name": "fill 函数前段门探针（P1 entry / P2 msg+4 / P3 类型分派前 / P4 早退A / P5 早退B）",
+  "generated_by": "work/s9port/probe/v58/build_v58.py",
+  "app": {
+    "path": "work/compress_pr_app.bin",
+    "size": 36160000,
+    "sha256": "75a4946f2b762f0bee32fcd501fcdac0ff7e00f4ba31ab46fa84e2b69eb3b333",
+    "va_base": "0x1_1CA36000",
+    "pa_base": "0x4_1CA36000",
+    "file_rule": "file = VA - 0x1_1CA36000"
+  },
+  "hole": {
+    "va": "0x1_1A000000",
+    "pa": "0x4_1A000000",
+    "write_range": [
+      2560,
+      3840
+    ],
+    "fields": [
+      {
+        "off": 2560,
+        "size": 4,
+        "name": "P1_magic",
+        "meaning": "0xC1C1 = 前段入口(0xD4BBC0) 执行过"
+      },
+      {
+        "off": 2564,
+        "size": 4,
+        "name": "P1_count",
+        "meaning": "P1 命中次数（idx=count&7）"
+      },
+      {
+        "off": 2624,
+        "size": 8,
+        "name": "P1_x19[0]",
+        "meaning": "x19 = msg（入口参数）"
+      },
+      {
+        "off": 2632,
+        "size": 8,
+        "name": "P1_x19[1]",
+        "meaning": "x19 = msg（入口参数）"
+      },
+      {
+        "off": 2640,
+        "size": 8,
+        "name": "P1_x19[2]",
+        "meaning": "x19 = msg（入口参数）"
+      },
+      {
+        "off": 2648,
+        "size": 8,
+        "name": "P1_x19[3]",
+        "meaning": "x19 = msg（入口参数）"
+      },
+      {
+        "off": 2656,
+        "size": 8,
+        "name": "P1_x19[4]",
+        "meaning": "x19 = msg（入口参数）"
+      },
+      {
+        "off": 2664,
+        "size": 8,
+        "name": "P1_x19[5]",
+        "meaning": "x19 = msg（入口参数）"
+      },
+      {
+        "off": 2672,
+        "size": 8,
+        "name": "P1_x19[6]",
+        "meaning": "x19 = msg（入口参数）"
+      },
+      {
+        "off": 2680,
+        "size": 8,
+        "name": "P1_x19[7]",
+        "meaning": "x19 = msg（入口参数）"
+      },
+      {
+        "off": 2688,
+        "size": 8,
+        "name": "P1_x20[0]",
+        "meaning": "x20 = 入口 x2"
+      },
+      {
+        "off": 2696,
+        "size": 8,
+        "name": "P1_x20[1]",
+        "meaning": "x20 = 入口 x2"
+      },
+      {
+        "off": 2704,
+        "size": 8,
+        "name": "P1_x20[2]",
+        "meaning": "x20 = 入口 x2"
+      },
+      {
+        "off": 2712,
+        "size": 8,
+        "name": "P1_x20[3]",
+        "meaning": "x20 = 入口 x2"
+      },
+      {
+        "off": 2720,
+        "size": 8,
+        "name": "P1_x20[4]",
+        "meaning": "x20 = 入口 x2"
+      },
+      {
+        "off": 2728,
+        "size": 8,
+        "name": "P1_x20[5]",
+        "meaning": "x20 = 入口 x2"
+      },
+      {
+        "off": 2736,
+        "size": 8,
+        "name": "P1_x20[6]",
+        "meaning": "x20 = 入口 x2"
+      },
+      {
+        "off": 2744,
+        "size": 8,
+        "name": "P1_x20[7]",
+        "meaning": "x20 = 入口 x2"
+      },
+      {
+        "off": 2752,
+        "size": 8,
+        "name": "P1_x21[0]",
+        "meaning": "x21 = 入口 x1"
+      },
+      {
+        "off": 2760,
+        "size": 8,
+        "name": "P1_x21[1]",
+        "meaning": "x21 = 入口 x1"
+      },
+      {
+        "off": 2768,
+        "size": 8,
+        "name": "P1_x21[2]",
+        "meaning": "x21 = 入口 x1"
+      },
+      {
+        "off": 2776,
+        "size": 8,
+        "name": "P1_x21[3]",
+        "meaning": "x21 = 入口 x1"
+      },
+      {
+        "off": 2784,
+        "size": 8,
+        "name": "P1_x21[4]",
+        "meaning": "x21 = 入口 x1"
+      },
+      {
+        "off": 2792,
+        "size": 8,
+        "name": "P1_x21[5]",
+        "meaning": "x21 = 入口 x1"
+      },
+      {
+        "off": 2800,
+        "size": 8,
+        "name": "P1_x21[6]",
+        "meaning": "x21 = 入口 x1"
+      },
+      {
+        "off": 2808,
+        "size": 8,
+        "name": "P1_x21[7]",
+        "meaning": "x21 = 入口 x1"
+      },
+      {
+        "off": 2816,
+        "size": 4,
+        "name": "P2_magic",
+        "meaning": "0xC2C2 = msg+4 现场(0xD4BBE4) 执行过"
+      },
+      {
+        "off": 2820,
+        "size": 4,
+        "name": "P2_count",
+        "meaning": "P2 命中次数"
+      },
+      {
+        "off": 2880,
+        "size": 4,
+        "name": "P2_msg4[0]",
+        "meaning": "u32[msg+4]（cbz w5 门值）"
+      },
+      {
+        "off": 2884,
+        "size": 4,
+        "name": "P2_msg4[1]",
+        "meaning": "u32[msg+4]（cbz w5 门值）"
+      },
+      {
+        "off": 2888,
+        "size": 4,
+        "name": "P2_msg4[2]",
+        "meaning": "u32[msg+4]（cbz w5 门值）"
+      },
+      {
+        "off": 2892,
+        "size": 4,
+        "name": "P2_msg4[3]",
+        "meaning": "u32[msg+4]（cbz w5 门值）"
+      },
+      {
+        "off": 2896,
+        "size": 4,
+        "name": "P2_msg4[4]",
+        "meaning": "u32[msg+4]（cbz w5 门值）"
+      },
+      {
+        "off": 2900,
+        "size": 4,
+        "name": "P2_msg4[5]",
+        "meaning": "u32[msg+4]（cbz w5 门值）"
+      },
+      {
+        "off": 2904,
+        "size": 4,
+        "name": "P2_msg4[6]",
+        "meaning": "u32[msg+4]（cbz w5 门值）"
+      },
+      {
+        "off": 2908,
+        "size": 4,
+        "name": "P2_msg4[7]",
+        "meaning": "u32[msg+4]（cbz w5 门值）"
+      },
+      {
+        "off": 3072,
+        "size": 4,
+        "name": "P3_magic",
+        "meaning": "0xC3C3 = 类型分派前(0xD4BC7C) 执行过"
+      },
+      {
+        "off": 3076,
+        "size": 4,
+        "name": "P3_count",
+        "meaning": "P3 命中次数"
+      },
+      {
+        "off": 3136,
+        "size": 4,
+        "name": "p3_u4[0]",
+        "meaning": "u32[msg+4]"
+      },
+      {
+        "off": 3140,
+        "size": 4,
+        "name": "p3_u4[1]",
+        "meaning": "u32[msg+4]"
+      },
+      {
+        "off": 3144,
+        "size": 4,
+        "name": "p3_u4[2]",
+        "meaning": "u32[msg+4]"
+      },
+      {
+        "off": 3148,
+        "size": 4,
+        "name": "p3_u4[3]",
+        "meaning": "u32[msg+4]"
+      },
+      {
+        "off": 3152,
+        "size": 4,
+        "name": "p3_u4[4]",
+        "meaning": "u32[msg+4]"
+      },
+      {
+        "off": 3156,
+        "size": 4,
+        "name": "p3_u4[5]",
+        "meaning": "u32[msg+4]"
+      },
+      {
+        "off": 3160,
+        "size": 4,
+        "name": "p3_u4[6]",
+        "meaning": "u32[msg+4]"
+      },
+      {
+        "off": 3164,
+        "size": 4,
+        "name": "p3_u4[7]",
+        "meaning": "u32[msg+4]"
+      },
+      {
+        "off": 3168,
+        "size": 4,
+        "name": "p3_uC[0]",
+        "meaning": "u32[msg+0xC]"
+      },
+      {
+        "off": 3172,
+        "size": 4,
+        "name": "p3_uC[1]",
+        "meaning": "u32[msg+0xC]"
+      },
+      {
+        "off": 3176,
+        "size": 4,
+        "name": "p3_uC[2]",
+        "meaning": "u32[msg+0xC]"
+      },
+      {
+        "off": 3180,
+        "size": 4,
+        "name": "p3_uC[3]",
+        "meaning": "u32[msg+0xC]"
+      },
+      {
+        "off": 3184,
+        "size": 4,
+        "name": "p3_uC[4]",
+        "meaning": "u32[msg+0xC]"
+      },
+      {
+        "off": 3188,
+        "size": 4,
+        "name": "p3_uC[5]",
+        "meaning": "u32[msg+0xC]"
+      },
+      {
+        "off": 3192,
+        "size": 4,
+        "name": "p3_uC[6]",
+        "meaning": "u32[msg+0xC]"
+      },
+      {
+        "off": 3196,
+        "size": 4,
+        "name": "p3_uC[7]",
+        "meaning": "u32[msg+0xC]"
+      },
+      {
+        "off": 3200,
+        "size": 4,
+        "name": "p3_u28[0]",
+        "meaning": "u32[msg+0x28]"
+      },
+      {
+        "off": 3204,
+        "size": 4,
+        "name": "p3_u28[1]",
+        "meaning": "u32[msg+0x28]"
+      },
+      {
+        "off": 3208,
+        "size": 4,
+        "name": "p3_u28[2]",
+        "meaning": "u32[msg+0x28]"
+      },
+      {
+        "off": 3212,
+        "size": 4,
+        "name": "p3_u28[3]",
+        "meaning": "u32[msg+0x28]"
+      },
+      {
+        "off": 3216,
+        "size": 4,
+        "name": "p3_u28[4]",
+        "meaning": "u32[msg+0x28]"
+      },
+      {
+        "off": 3220,
+        "size": 4,
+        "name": "p3_u28[5]",
+        "meaning": "u32[msg+0x28]"
+      },
+      {
+        "off": 3224,
+        "size": 4,
+        "name": "p3_u28[6]",
+        "meaning": "u32[msg+0x28]"
+      },
+      {
+        "off": 3228,
+        "size": 4,
+        "name": "p3_u28[7]",
+        "meaning": "u32[msg+0x28]"
+      },
+      {
+        "off": 3232,
+        "size": 4,
+        "name": "p3_u40[0]",
+        "meaning": "u32[msg+0x40]"
+      },
+      {
+        "off": 3236,
+        "size": 4,
+        "name": "p3_u40[1]",
+        "meaning": "u32[msg+0x40]"
+      },
+      {
+        "off": 3240,
+        "size": 4,
+        "name": "p3_u40[2]",
+        "meaning": "u32[msg+0x40]"
+      },
+      {
+        "off": 3244,
+        "size": 4,
+        "name": "p3_u40[3]",
+        "meaning": "u32[msg+0x40]"
+      },
+      {
+        "off": 3248,
+        "size": 4,
+        "name": "p3_u40[4]",
+        "meaning": "u32[msg+0x40]"
+      },
+      {
+        "off": 3252,
+        "size": 4,
+        "name": "p3_u40[5]",
+        "meaning": "u32[msg+0x40]"
+      },
+      {
+        "off": 3256,
+        "size": 4,
+        "name": "p3_u40[6]",
+        "meaning": "u32[msg+0x40]"
+      },
+      {
+        "off": 3260,
+        "size": 4,
+        "name": "p3_u40[7]",
+        "meaning": "u32[msg+0x40]"
+      },
+      {
+        "off": 3328,
+        "size": 4,
+        "name": "P4_magic",
+        "meaning": "0xC4C4 = 早退路径 A(0xD4BD00, 返回 4) 执行过"
+      },
+      {
+        "off": 3332,
+        "size": 4,
+        "name": "P4_count",
+        "meaning": "P4 命中次数"
+      },
+      {
+        "off": 3392,
+        "size": 8,
+        "name": "P4_x30[0]",
+        "meaning": "x30（本函数内恒=0xD4BBAC）"
+      },
+      {
+        "off": 3400,
+        "size": 8,
+        "name": "P4_x30[1]",
+        "meaning": "x30（本函数内恒=0xD4BBAC）"
+      },
+      {
+        "off": 3408,
+        "size": 8,
+        "name": "P4_x30[2]",
+        "meaning": "x30（本函数内恒=0xD4BBAC）"
+      },
+      {
+        "off": 3416,
+        "size": 8,
+        "name": "P4_x30[3]",
+        "meaning": "x30（本函数内恒=0xD4BBAC）"
+      },
+      {
+        "off": 3424,
+        "size": 8,
+        "name": "P4_x30[4]",
+        "meaning": "x30（本函数内恒=0xD4BBAC）"
+      },
+      {
+        "off": 3432,
+        "size": 8,
+        "name": "P4_x30[5]",
+        "meaning": "x30（本函数内恒=0xD4BBAC）"
+      },
+      {
+        "off": 3440,
+        "size": 8,
+        "name": "P4_x30[6]",
+        "meaning": "x30（本函数内恒=0xD4BBAC）"
+      },
+      {
+        "off": 3448,
+        "size": 8,
+        "name": "P4_x30[7]",
+        "meaning": "x30（本函数内恒=0xD4BBAC）"
+      },
+      {
+        "off": 3456,
+        "size": 8,
+        "name": "P4_x0[0]",
+        "meaning": "x0（仅当在范围才写；否则保持 0）"
+      },
+      {
+        "off": 3464,
+        "size": 8,
+        "name": "P4_x0[1]",
+        "meaning": "x0（仅当在范围才写；否则保持 0）"
+      },
+      {
+        "off": 3472,
+        "size": 8,
+        "name": "P4_x0[2]",
+        "meaning": "x0（仅当在范围才写；否则保持 0）"
+      },
+      {
+        "off": 3480,
+        "size": 8,
+        "name": "P4_x0[3]",
+        "meaning": "x0（仅当在范围才写；否则保持 0）"
+      },
+      {
+        "off": 3488,
+        "size": 8,
+        "name": "P4_x0[4]",
+        "meaning": "x0（仅当在范围才写；否则保持 0）"
+      },
+      {
+        "off": 3496,
+        "size": 8,
+        "name": "P4_x0[5]",
+        "meaning": "x0（仅当在范围才写；否则保持 0）"
+      },
+      {
+        "off": 3504,
+        "size": 8,
+        "name": "P4_x0[6]",
+        "meaning": "x0（仅当在范围才写；否则保持 0）"
+      },
+      {
+        "off": 3512,
+        "size": 8,
+        "name": "P4_x0[7]",
+        "meaning": "x0（仅当在范围才写；否则保持 0）"
+      },
+      {
+        "off": 3520,
+        "size": 4,
+        "name": "P4_w0[0]",
+        "meaning": "w0 当前值：0=0xD4BBD8 分支到达（bit12 清）；0x1000=0xD4BBE0 分支到达（x1=0）"
+      },
+      {
+        "off": 3524,
+        "size": 4,
+        "name": "P4_w0[1]",
+        "meaning": "w0 当前值：0=0xD4BBD8 分支到达（bit12 清）；0x1000=0xD4BBE0 分支到达（x1=0）"
+      },
+      {
+        "off": 3528,
+        "size": 4,
+        "name": "P4_w0[2]",
+        "meaning": "w0 当前值：0=0xD4BBD8 分支到达（bit12 清）；0x1000=0xD4BBE0 分支到达（x1=0）"
+      },
+      {
+        "off": 3532,
+        "size": 4,
+        "name": "P4_w0[3]",
+        "meaning": "w0 当前值：0=0xD4BBD8 分支到达（bit12 清）；0x1000=0xD4BBE0 分支到达（x1=0）"
+      },
+      {
+        "off": 3536,
+        "size": 4,
+        "name": "P4_w0[4]",
+        "meaning": "w0 当前值：0=0xD4BBD8 分支到达（bit12 清）；0x1000=0xD4BBE0 分支到达（x1=0）"
+      },
+      {
+        "off": 3540,
+        "size": 4,
+        "name": "P4_w0[5]",
+        "meaning": "w0 当前值：0=0xD4BBD8 分支到达（bit12 清）；0x1000=0xD4BBE0 分支到达（x1=0）"
+      },
+      {
+        "off": 3544,
+        "size": 4,
+        "name": "P4_w0[6]",
+        "meaning": "w0 当前值：0=0xD4BBD8 分支到达（bit12 清）；0x1000=0xD4BBE0 分支到达（x1=0）"
+      },
+      {
+        "off": 3548,
+        "size": 4,
+        "name": "P4_w0[7]",
+        "meaning": "w0 当前值：0=0xD4BBD8 分支到达（bit12 清）；0x1000=0xD4BBE0 分支到达（x1=0）"
+      },
+      {
+        "off": 3584,
+        "size": 4,
+        "name": "P5_magic",
+        "meaning": "0xC5C5 = 早退路径 B(0xD4BD80, 返回 2) 执行过"
+      },
+      {
+        "off": 3588,
+        "size": 4,
+        "name": "P5_count",
+        "meaning": "P5 命中次数"
+      },
+      {
+        "off": 3648,
+        "size": 8,
+        "name": "P5_x30[0]",
+        "meaning": "x30（本函数内恒=0xD4BBAC）"
+      },
+      {
+        "off": 3656,
+        "size": 8,
+        "name": "P5_x30[1]",
+        "meaning": "x30（本函数内恒=0xD4BBAC）"
+      },
+      {
+        "off": 3664,
+        "size": 8,
+        "name": "P5_x30[2]",
+        "meaning": "x30（本函数内恒=0xD4BBAC）"
+      },
+      {
+        "off": 3672,
+        "size": 8,
+        "name": "P5_x30[3]",
+        "meaning": "x30（本函数内恒=0xD4BBAC）"
+      },
+      {
+        "off": 3680,
+        "size": 8,
+        "name": "P5_x30[4]",
+        "meaning": "x30（本函数内恒=0xD4BBAC）"
+      },
+      {
+        "off": 3688,
+        "size": 8,
+        "name": "P5_x30[5]",
+        "meaning": "x30（本函数内恒=0xD4BBAC）"
+      },
+      {
+        "off": 3696,
+        "size": 8,
+        "name": "P5_x30[6]",
+        "meaning": "x30（本函数内恒=0xD4BBAC）"
+      },
+      {
+        "off": 3704,
+        "size": 8,
+        "name": "P5_x30[7]",
+        "meaning": "x30（本函数内恒=0xD4BBAC）"
+      }
+    ]
+  },
+  "caves": {
+    "p1": {
+      "file": 8448,
+      "va": 4775444736,
+      "pa": 17660346624,
+      "va_hex": "0x1_11CA38100",
+      "pa_hex": "0x4_41CA38100",
+      "len": 88,
+      "insn": 22,
+      "off_in_merged": 0,
+      "sha256": "fa95facc1d7688a1d06a9a221f8d0d030beaacb73c56dab04305bb6ba891314f",
+      "stock_zero_span": [
+        "0x2100",
+        "0x2158"
+      ],
+      "adrp_pages": [
+        "0x11a000000"
+      ],
+      "guard": null,
+      "replay_mode": "raw"
+    },
+    "p2": {
+      "file": 8576,
+      "va": 4775444864,
+      "pa": 17660346752,
+      "va_hex": "0x1_11CA38180",
+      "pa_hex": "0x4_41CA38180",
+      "len": 100,
+      "insn": 25,
+      "off_in_merged": 128,
+      "sha256": "581d05c570faa6d4a4ec442073ed8171453ff6dcf3ebfd321197695278a31259",
+      "stock_zero_span": [
+        "0x2180",
+        "0x21e4"
+      ],
+      "adrp_pages": [
+        "0x11a000000"
+      ],
+      "guard": "x19",
+      "replay_mode": "raw"
+    },
+    "p3": {
+      "file": 8704,
+      "va": 4775444992,
+      "pa": 17660346880,
+      "va_hex": "0x1_11CA38200",
+      "pa_hex": "0x4_41CA38200",
+      "len": 124,
+      "insn": 31,
+      "off_in_merged": 256,
+      "sha256": "08334e4a3cd611f7a3379d01a8334ff1f626304a07014dd088c6959b0826f907",
+      "stock_zero_span": [
+        "0x2200",
+        "0x227c"
+      ],
+      "adrp_pages": [
+        "0x11a000000"
+      ],
+      "guard": "x19",
+      "replay_mode": "raw"
+    },
+    "p4": {
+      "file": 8832,
+      "va": 4775445120,
+      "pa": 17660347008,
+      "va_hex": "0x1_11CA38280",
+      "pa_hex": "0x4_41CA38280",
+      "len": 112,
+      "insn": 28,
+      "off_in_merged": 384,
+      "sha256": "b52cd2e02a8d8415770c89b7590ab6c1f86a574367408d3e47c70a85297c6bcb",
+      "stock_zero_span": [
+        "0x2280",
+        "0x22f0"
+      ],
+      "adrp_pages": [
+        "0x11a000000",
+        "0x11d782000"
+      ],
+      "guard": "x0",
+      "replay_mode": "adrp"
+    },
+    "p5": {
+      "file": 8960,
+      "va": 4775445248,
+      "pa": 17660347136,
+      "va_hex": "0x1_11CA38300",
+      "pa_hex": "0x4_41CA38300",
+      "len": 80,
+      "insn": 20,
+      "off_in_merged": 512,
+      "sha256": "941ec1ff85615ee3d4a8df095c963de563a019042c83e6518f81654d66112334",
+      "stock_zero_span": [
+        "0x2300",
+        "0x2350"
+      ],
+      "adrp_pages": [
+        "0x11a000000",
+        "0x11d782000"
+      ],
+      "guard": null,
+      "replay_mode": "adrp"
+    }
+  },
+  "cave_merged": {
+    "file": 8448,
+    "end": 9040,
+    "len": 592,
+    "va": 4775444736,
+    "pa": 17660346624,
+    "va_hex": "0x1_11CA38100",
+    "pa_hex": "0x4_41CA38100",
+    "sha256": "d062b6e32bedda2b0bf20a5e7f1626562acac0500607b2658391c0aa3ecc0937",
+    "layout": "5 cave 连续、每个 64B 对齐；空洞全零",
+    "order": [
+      "p1",
+      "p2",
+      "p3",
+      "p4",
+      "p5"
+    ]
+  },
+  "hooks": {
+    "p1": {
+      "name": "fill_front_entry",
+      "file": 13941696,
+      "orig_expect": 4043309759,
+      "orig_asm": "cmp x21, #0",
+      "replay_mode": "raw",
+      "replay_expect": 4043309759,
+      "next_file": 13941700,
+      "cave_hole_off": 2560,
+      "magic": 49601,
+      "orig_le": "bf0200f1",
+      "site_va": 4789377984,
+      "site_pa": 17674279872,
+      "next_word": 4198505092,
+      "next_va": 4789377988,
+      "new_word": 399169872,
+      "new_le": "50d9ca17",
+      "new_asm": "b #0x11ca38100",
+      "target_va": 4775444736
+    },
+    "p2": {
+      "name": "msg4_现场",
+      "file": 13941732,
+      "orig_expect": 3107980901,
+      "orig_asm": "ldr w5, [x19, #4]",
+      "replay_mode": "raw",
+      "replay_expect": 3107980901,
+      "next_file": 13941736,
+      "cave_hole_off": 2816,
+      "magic": 49858,
+      "orig_le": "650640b9",
+      "site_va": 4789378020,
+      "site_pa": 17674279908,
+      "next_word": 872418501,
+      "next_va": 4789378024,
+      "new_word": 399169895,
+      "new_le": "67d9ca17",
+      "new_asm": "b #0x11ca38180",
+      "target_va": 4775444864
+    },
+    "p3": {
+      "name": "before_type_dispatch",
+      "file": 13941884,
+      "orig_expect": 3107980896,
+      "orig_asm": "ldr w0, [x19, #4]",
+      "replay_mode": "raw",
+      "replay_expect": 3107980896,
+      "next_file": 13941888,
+      "cave_hole_off": 3072,
+      "magic": 50115,
+      "orig_le": "600640b9",
+      "site_va": 4789378172,
+      "site_pa": 17674280060,
+      "next_word": 3545254913,
+      "next_va": 4789378176,
+      "new_word": 399169889,
+      "new_le": "61d9ca17",
+      "new_asm": "b #0x11ca38200",
+      "target_va": 4775444992
+    },
+    "p4": {
+      "name": "early_return_A_ret4",
+      "file": 13942016,
+      "orig_expect": 2952790035,
+      "orig_asm": "adrp x19, #0x11d782000",
+      "replay_mode": "adrp",
+      "replay_reg": 19,
+      "replay_page": 4789379072,
+      "next_file": 13942020,
+      "cave_hole_off": 3328,
+      "magic": 50372,
+      "orig_le": "130000b0",
+      "site_va": 4789378304,
+      "site_pa": 17674280192,
+      "next_word": 872415616,
+      "next_va": 4789378308,
+      "new_word": 399169888,
+      "new_le": "60d9ca17",
+      "new_asm": "b #0x11ca38280",
+      "target_va": 4775445120
+    },
+    "p5": {
+      "name": "early_return_B_ret2",
+      "file": 13942144,
+      "orig_expect": 2952790036,
+      "orig_asm": "adrp x20, #0x11d782000",
+      "replay_mode": "adrp",
+      "replay_reg": 20,
+      "replay_page": 4789379072,
+      "next_file": 13942148,
+      "cave_hole_off": 3584,
+      "magic": 50629,
+      "orig_le": "140000b0",
+      "site_va": 4789378432,
+      "site_pa": 17674280320,
+      "next_word": 872415648,
+      "next_va": 4789378436,
+      "new_word": 399169888,
+      "new_le": "60d9ca17",
+      "new_asm": "b #0x11ca38300",
+      "target_va": 4775445248
+    }
+  },
+  "hook_context": {
+    "p1": [
+      {
+        "file": 13941652,
+        "word": "0xAA0003F3",
+        "note": "mov x19,x0（msg）"
+      },
+      {
+        "file": 13941656,
+        "word": "0xAA0203F4",
+        "note": "mov x20,x2"
+      },
+      {
+        "file": 13941668,
+        "word": "0xAA0103F5",
+        "note": "mov x21,x1"
+      },
+      {
+        "file": 13941684,
+        "word": "0xA901DFF6",
+        "note": "stp x22,x23,[sp,#0x18]"
+      },
+      {
+        "file": 13941688,
+        "word": "0xB0000016",
+        "note": "adrp x22,#0x1_1D782000"
+      },
+      {
+        "file": 13941692,
+        "word": "0xF9403ED7",
+        "note": "ldr x23,[x22,#0x78]"
+      },
+      {
+        "file": 13941700,
+        "word": "0xFA401A84",
+        "note": "ccmp x20,#0,#4,ne（P1 原 next）"
+      },
+      {
+        "file": 13941704,
+        "word": "0xFA401A64",
+        "note": "ccmp x19,#0,#4,ne"
+      },
+      {
+        "file": 13941708,
+        "word": "0xF94002E0",
+        "note": "ldr x0,[x23]"
+      }
+    ],
+    "p2": [
+      {
+        "file": 13941716,
+        "word": "0x12140000",
+        "note": "and w0,w0,#0x1000"
+      },
+      {
+        "file": 13941720,
+        "word": "0x54000940",
+        "note": "b.eq 0xD4BD00（bit12 清 ⇒ P4）"
+      },
+      {
+        "file": 13941724,
+        "word": "0xF9400681",
+        "note": "ldr x1,[x20,#8]"
+      },
+      {
+        "file": 13941728,
+        "word": "0xB4000901",
+        "note": "cbz x1,0xD4BD00（⇒ P4）"
+      },
+      {
+        "file": 13941736,
+        "word": "0x34000CC5",
+        "note": "cbz w5,0xD4BD80（⇒ P5，P2 原 next）"
+      },
+      {
+        "file": 13941740,
+        "word": "0xB9400E61",
+        "note": "ldr w1,[x19,#0xc]"
+      }
+    ],
+    "p3": [
+      {
+        "file": 13941872,
+        "word": "0x52800001",
+        "note": "mov w1,#0"
+      },
+      {
+        "file": 13941876,
+        "word": "0xAA1303E0",
+        "note": "mov x0,x19"
+      },
+      {
+        "file": 13941880,
+        "word": "0x97FF8076",
+        "note": "bl 0x11D761E50"
+      },
+      {
+        "file": 13941888,
+        "word": "0xD3504C01",
+        "note": "ubfx x1,w0,#0x10,#4（P3 原 next）"
+      },
+      {
+        "file": 13941892,
+        "word": "0xD3546C00",
+        "note": "ubfx x0,w0,#0x14,#8"
+      },
+      {
+        "file": 13941896,
+        "word": "0x7100101F",
+        "note": "cmp w0,#4"
+      }
+    ],
+    "p4": [
+      {
+        "file": 13941720,
+        "word": "0x54000940",
+        "note": "b.eq 0xD4BD00（w0=0 到达 P4）"
+      },
+      {
+        "file": 13941728,
+        "word": "0xB4000901",
+        "note": "cbz x1,0xD4BD00（w0=0x1000 到达 P4）"
+      },
+      {
+        "file": 13942020,
+        "word": "0x34000180",
+        "note": "cbz w0,0xD4BD34（P4 原 next）"
+      },
+      {
+        "file": 13942068,
+        "word": "0xF9404664",
+        "note": "ldr x4,[x19,#0x88]"
+      },
+      {
+        "file": 13942100,
+        "word": "0x52800080",
+        "note": "mov w0,#4（P4 路径返回 4）"
+      },
+      {
+        "file": 13942120,
+        "word": "0xD65F03C0",
+        "note": "ret"
+      }
+    ],
+    "p5": [
+      {
+        "file": 13941736,
+        "word": "0x34000CC5",
+        "note": "cbz w5,0xD4BD80（msg+4==0 到达 P5）"
+      },
+      {
+        "file": 13942148,
+        "word": "0x340001A0",
+        "note": "cbz w0,0xD4BDB8（P5 原 next）"
+      },
+      {
+        "file": 13942232,
+        "word": "0x52800040",
+        "note": "mov w0,#2（P5 路径返回 2）"
+      },
+      {
+        "file": 13942240,
+        "word": "0x17FFFFDF",
+        "note": "b 0xD4BD5C（→ ret）"
+      }
+    ]
+  },
+  "audit": {
+    "p1": {
+      "insn": 22,
+      "code_len": 88,
+      "adrp_pages": [
+        "0x11a000000"
+      ],
+      "dc_civac": 2,
+      "dsb": 2,
+      "guard": null,
+      "deref": [],
+      "stores": [
+        [
+          "x14",
+          "0x0"
+        ],
+        [
+          "x11",
+          "0x0"
+        ],
+        [
+          "x11",
+          "0x40"
+        ],
+        [
+          "x11",
+          "0x80"
+        ]
+      ],
+      "replay": "0xf10002bf",
+      "replay_mode": "raw",
+      "tail_b": "0x11d781bc4"
+    },
+    "p2": {
+      "insn": 25,
+      "code_len": 100,
+      "adrp_pages": [
+        "0x11a000000"
+      ],
+      "dc_civac": 2,
+      "dsb": 2,
+      "guard": "x19",
+      "deref": [
+        [
+          "x19",
+          "0x4"
+        ]
+      ],
+      "stores": [
+        [
+          "x14",
+          "0x0"
+        ],
+        [
+          "x12",
+          "0x0"
+        ]
+      ],
+      "replay": "0xb9400665",
+      "replay_mode": "raw",
+      "tail_b": "0x11d781be8"
+    },
+    "p3": {
+      "insn": 31,
+      "code_len": 124,
+      "adrp_pages": [
+        "0x11a000000"
+      ],
+      "dc_civac": 2,
+      "dsb": 2,
+      "guard": "x19",
+      "deref": [
+        [
+          "x19",
+          "0x4"
+        ],
+        [
+          "x19",
+          "0xc"
+        ],
+        [
+          "x19",
+          "0x28"
+        ],
+        [
+          "x19",
+          "0x40"
+        ]
+      ],
+      "stores": [
+        [
+          "x14",
+          "0x0"
+        ],
+        [
+          "x12",
+          "0x0"
+        ],
+        [
+          "x12",
+          "0x20"
+        ],
+        [
+          "x12",
+          "0x40"
+        ],
+        [
+          "x12",
+          "0x60"
+        ]
+      ],
+      "replay": "0xb9400660",
+      "replay_mode": "raw",
+      "tail_b": "0x11d781c80"
+    },
+    "p4": {
+      "insn": 28,
+      "code_len": 112,
+      "adrp_pages": [
+        "0x11a000000",
+        "0x11d782000"
+      ],
+      "dc_civac": 2,
+      "dsb": 2,
+      "guard": "x0",
+      "deref": [],
+      "stores": [
+        [
+          "x14",
+          "0x0"
+        ],
+        [
+          "x11",
+          "0x0"
+        ],
+        [
+          "x11",
+          "0x40"
+        ],
+        [
+          "x12",
+          "0x0"
+        ]
+      ],
+      "replay": "0xd0006a53",
+      "replay_mode": "adrp",
+      "tail_b": "0x11d781d04"
+    },
+    "p5": {
+      "insn": 20,
+      "code_len": 80,
+      "adrp_pages": [
+        "0x11a000000",
+        "0x11d782000"
+      ],
+      "dc_civac": 2,
+      "dsb": 2,
+      "guard": null,
+      "deref": [],
+      "stores": [
+        [
+          "x14",
+          "0x0"
+        ],
+        [
+          "x11",
+          "0x0"
+        ]
+      ],
+      "replay": "0xd0006a54",
+      "replay_mode": "adrp",
+      "tail_b": "0x11d781d84"
+    }
+  },
+  "cave_layout": {
+    "zone": [
+      "0x2000",
+      "0x2f00"
+    ],
+    "stock_zero_zone": true,
+    "start": "0x2100",
+    "avoids": {
+      "v5.4": [
+        "0x1dc0",
+        "0x1e84"
+      ],
+      "v5.5": [
+        "0x1e90",
+        "0x1f6c"
+      ],
+      "v5.6": [
+        [
+          "0x1b80",
+          "0x1c34"
+        ],
+        [
+          "0x1c40",
+          "0x1cdc"
+        ],
+        [
+          "0x1ce0",
+          "0x1d5c"
+        ]
+      ],
+      "v5.7": [
+        [
+          "0x1f80",
+          "0x2018"
+        ],
+        [
+          "0x2040",
+          "0x20c0"
+        ]
+      ]
+    },
+    "merged": {
+      "file": [
+        "0x2100",
+        "0x2350"
+      ],
+      "len": 592
+    },
+    "total_cave_len": 504,
+    "task_note": "5 cave 连续合并进一个 desc 以保持 NDESC=6 ≤ 8（引擎上限）；对齐空洞全零仍受同一 desc 覆盖（写入零到 stock 零，语义无变化）。"
+  },
+  "stage": {
+    "descs": [
+      {
+        "i": 0,
+        "src": "cave_merged.bin",
+        "kind": "merged",
+        "dst_pa": 17660346624,
+        "dst_va": 4775444736,
+        "file": 8448,
+        "len": 592,
+        "src_off": 0,
+        "new": "cave_merged.bin（5 cave 连续 + 64B 对齐空洞，sha d062b6e32bed）",
+        "exp": null,
+        "exp_rule": "EXP=现场 live（门禁：stock 全零或 == 本包合并区）"
+      },
+      {
+        "i": 1,
+        "src": "hook_p1",
+        "kind": "p1",
+        "dst_pa": 17674279872,
+        "dst_va": 4789377984,
+        "file": 13941696,
+        "len": 4,
+        "src_off": 592,
+        "new": "b #0x11ca38100（本包）",
+        "exp": null,
+        "exp_rule": "EXP=现场 live，门禁 ∈ {stock 原字, 本包 b}"
+      },
+      {
+        "i": 2,
+        "src": "hook_p2",
+        "kind": "p2",
+        "dst_pa": 17674279908,
+        "dst_va": 4789378020,
+        "file": 13941732,
+        "len": 4,
+        "src_off": 596,
+        "new": "b #0x11ca38180（本包）",
+        "exp": null,
+        "exp_rule": "EXP=现场 live，门禁 ∈ {stock 原字, 本包 b}"
+      },
+      {
+        "i": 3,
+        "src": "hook_p3",
+        "kind": "p3",
+        "dst_pa": 17674280060,
+        "dst_va": 4789378172,
+        "file": 13941884,
+        "len": 4,
+        "src_off": 600,
+        "new": "b #0x11ca38200（本包）",
+        "exp": null,
+        "exp_rule": "EXP=现场 live，门禁 ∈ {stock 原字, 本包 b}"
+      },
+      {
+        "i": 4,
+        "src": "hook_p4",
+        "kind": "p4",
+        "dst_pa": 17674280192,
+        "dst_va": 4789378304,
+        "file": 13942016,
+        "len": 4,
+        "src_off": 604,
+        "new": "b #0x11ca38280（本包）",
+        "exp": null,
+        "exp_rule": "EXP=现场 live，门禁 ∈ {stock 原字, 本包 b}"
+      },
+      {
+        "i": 5,
+        "src": "hook_p5",
+        "kind": "p5",
+        "dst_pa": 17674280320,
+        "dst_va": 4789378432,
+        "file": 13942144,
+        "len": 4,
+        "src_off": 608,
+        "new": "b #0x11ca38300（本包）",
+        "exp": null,
+        "exp_rule": "EXP=现场 live，门禁 ∈ {stock 原字, 本包 b}"
+      }
+    ],
+    "ndesc": 6,
+    "desc_bytes_hex": "0081a31c040000005002000000000000c01b781d040000000400000050020000e41b781d0400000004000000540200007c1c781d040000000400000058020000001d781d04000000040000005c020000801d781d040000000400000060020000",
+    "new_total": 612,
+    "exp_total": 612,
+    "limit": "0x400",
+    "flags": 1,
+    "flags_note": "代码补丁必须 MB_FLAGS=1（ic ialluis）",
+    "win0": [
+      "0x410000000",
+      "0x430000000"
+    ],
+    "win1": [
+      "0x41a000000",
+      "0x41a001000"
+    ],
+    "gate_rule": {
+      "cave": "live 合并区 ∈ {stock 全零, 本包 cave_merged.bin}（旧残留/脏值 ⇒ abort）",
+      "hook": "live ∈ {stock 原字, 本包 b 编码}",
+      "exp_note": "EXP = 现场 live 值（门禁校验通过后回填）；NEW = 本包字节"
+    }
+  },
+  "judge": {
+    "hole": {
+      "begin": "0xa00",
+      "end": "0xf00",
+      "read_segments": [
+        [
+          "0xa00",
+          "0xb00"
+        ],
+        [
+          "0xb00",
+          "0xb60"
+        ],
+        [
+          "0xc00",
+          "0xcc0"
+        ],
+        [
+          "0xd00",
+          "0xde0"
+        ],
+        [
+          "0xe00",
+          "0xe60"
+        ]
+      ]
+    },
+    "magics": {
+      "p1": 49601,
+      "p2": 49858,
+      "p3": 50115,
+      "p4": 50372,
+      "p5": 50629
+    },
+    "chain": {
+      "fn": "fill 函数 file 0xD4BB90；thunk file 0x8CB1B0 `b 0xD4BB90`（v5.6 21 次/30s）",
+      "front_gate_0": "0xD4BBAC tst w0,#0xff; 0xD4BBB0 b.eq 0xD4BD6C（→ ret 1）—— 本包未埋点，P1=0 时提示早退在此",
+      "p1": "0xD4BBC0 cmp x21,#0：入口三参存活",
+      "p2": "0xD4BBE4 ldr w5,[x19,#4]：msg+4 被读出（0xD4BBE8 cbz w5→P5）",
+      "p3": "0xD4BC7C ldr w0,[x19,#4]：到达类型分派（ubfx type/idx 之前）",
+      "p4": "0xD4BD00 adrp x19：早退 A（0xD4BD54 mov w0,#4 / ret）；w0∈{0,0x1000} 区分来路",
+      "p5": "0xD4BD80 adrp x20：早退 B（0xD4BDD8 mov w0,#2 / ret）",
+      "dispatch": "0xD4BC80 ubfx x1,w0,#0x10,#4; 0xD4BC84 ubfx x0,w0,#0x14,#8; 0xD4BC88 cmp w0,#4 ...",
+      "memcpy": "0xD4BCBC..0xD4BCCC 描述符 memcpy（v5.7 D hook 0xD4BCD0 实测 count=0）"
+    },
+    "labels": [
+      "P1_NOT_RUN",
+      "INCONSISTENT_COUNTERS",
+      "EARLY_RETURN_BEFORE_DISPATCH",
+      "REACHED_TYPE_DISPATCH"
+    ],
+    "decision_order": [
+      "P1=0 且其它全 0 ⇒ P1_NOT_RUN（thunk 未执行/未录制/未装，或早退在 0xD4BBB0 门之前）",
+      "P1>0 且 P3=0 ⇒ EARLY_RETURN_BEFORE_DISPATCH：在 0xD4BBC0..0xD4BC7C 之间提前返回；看 P2/P4/P5 次数定位：P2>0⇒已过 msg+4 读；P4>0⇒经 0xD4BD00（返回 4，w0 区分 bit12/x1）；P5>0⇒经 0xD4BD80（返回 2，msg+4==0 门）；P2/P4/P5 全 0 且 P3=0⇒早退在 P2 之前且非 P4/P5（0xD4BBD8 之前不可能，故查 0xD4BBB0 之后的其它路径/采样缺失）",
+      "P1>0 且 P3>0 ⇒ REACHED_TYPE_DISPATCH：前段门全过，若 v5.7 D hook 仍 0 ⇒ 看 P3 样本 msg+0x28/msg+0x40/msg+4 与类型分派后分支（0xD4BC88 cmp w0,#4 等）",
+      "P2..P5 有命中但 P1=0 ⇒ INCONSISTENT_COUNTERS（旧残留/采样缺失，按各 site magic 判读）"
+    ],
+    "static_notes": [
+      "P1 站点在 0xD4BBAC/0xD4BBB0 门（tst w0,#0xff）之后：P1=0 但 thunk 有命中 ⇒ 早退在前置门（返回 1），本包不覆盖该门。",
+      "P4 的 w0：0xD4BBD8 b.eq（and w0,w0,#0x1000==0）到达时 w0=0；0xD4BBE0 cbz x1（x1=[x20+8]==0，bit12 已置）到达时 w0=0x1000。",
+      "P4/P5 的 x30 在本函数内被 0xD4BBA8 bl 覆盖为 0xD4BBAC，只作现场自洽校验。",
+      "P2/P3 cave 的 deref 有范围守卫 [0x1_0F000000,0x1_40000000)；P4 的 x0 落槽也做范围守卫。"
+    ]
+  },
+  "evidence_refs": {
+    "v54": "work/s9port/probe/v54/（Begin thunk 探针）",
+    "v55": "work/s9port/probe/v55/（End record 探针）",
+    "v56": "work/s9port/probe/v56/（填充链探针：thunk 21 次/30s、msg+4 非 0）",
+    "v57": "work/s9port/probe/v57/（memcpy 后 D hook 0xD4BCD0 实测 count=0）"
+  },
+  "sha256": {
+    "new": "6f7e5bf9fdcd2df96c9d4e0f46a0115c5727cfc7f6e228876c8e70d0043870a9",
+    "merged": "d062b6e32bedda2b0bf20a5e7f1626562acac0500607b2658391c0aa3ecc0937",
+    "caves": {
+      "p1": "fa95facc1d7688a1d06a9a221f8d0d030beaacb73c56dab04305bb6ba891314f",
+      "p2": "581d05c570faa6d4a4ec442073ed8171453ff6dcf3ebfd321197695278a31259",
+      "p3": "08334e4a3cd611f7a3379d01a8334ff1f626304a07014dd088c6959b0826f907",
+      "p4": "b52cd2e02a8d8415770c89b7590ab6c1f86a574367408d3e47c70a85297c6bcb",
+      "p5": "941ec1ff85615ee3d4a8df095c963de563a019042c83e6518f81654d66112334"
+    },
+    "desc": "e438dcba856bc2d9a86aa7af17548cf256ab755d5a59bf095ef6b5d8070c3413"
+  }
+}

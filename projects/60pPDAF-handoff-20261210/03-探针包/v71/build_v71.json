@@ -1,0 +1,1226 @@
+{
+ "version": "v7.1",
+ "name": "修正版只读探针（PD_CTX 绝对地址 + CE 写点 + 视频 LR 判据）",
+ "date": "2026-12-10",
+ "offline": true,
+ "question": "S3(h1v3+E1+E2) 与 APS-C 1080p59.94 正对照：StatPas 入口/门后/CE 写点/AF-PD/模式身份/视频 LR 的同轮只读事实；判读只走审计 §4.4 矩阵",
+ "note": "纯离线构建：只读 work/compress_pr_app.bin；未连相机/USB/未跑 gate；所有 hook 均 b→cave，cave 只写 DRAM 洞 0x4_1A000000+0x2000..0x2C40；零语义写入",
+ "app": {
+  "path": "work/compress_pr_app.bin",
+  "size": 36160000,
+  "sha256": "75a4946f2b762f0bee32fcd501fcdac0ff7e00f4ba31ab46fa84e2b69eb3b333",
+  "va": "0x11ca36000",
+  "pa": "0x41ca36000",
+  "file_rule": "file = VA - APP_VA; PA = VA + 0x3_00000000"
+ },
+ "probe_hash": "ffdc461d950338a8e73433269d15aa7ccb13767466d36e954febc345d6952b11",
+ "cave_sha256": "5fc41ca13fb81b7863fbeb58b10fbbdc5794f6df027f01ab692806d7d89ad7ea",
+ "objects": {
+  "PD_CTX": {
+   "va": "0x115c0c1e0",
+   "pa": "0x415c0c1e0"
+  },
+  "pd_seq": {
+   "name": "PD 帧序号",
+   "va": "0x115c0c1e8",
+   "pa": "0x415c0c1e8",
+   "note": "强制 PD_CTX+0x08 绝对地址；禁止 STATS_CTX+8"
+  },
+  "pd_key": {
+   "name": "PD 环 key",
+   "va": "0x115c0c24c",
+   "pa": "0x415c0c24c"
+  },
+  "pd_data": {
+   "name": "PD 主数据",
+   "va": "0x115c1708c",
+   "pa": "0x415c1708c"
+  },
+  "stats_ctx0": {
+   "va": "0x117cda6f8",
+   "pa": "0x417cda6f8",
+   "stride": "0xa18",
+   "forbidden_as": "PD 帧号/PD 主数据"
+  },
+  "stats_ctx0_plus8_pa": "0x417cda700",
+  "pd_ring": {
+   "va": "0x10fd61e18",
+   "pa": "0x40fd61e18",
+   "stride": "0x96b8",
+   "slots": 16,
+   "valid_rule": "u8[slot+0]==1 && u32[slot+4]==u32[PD_CTX+0x6C]"
+  },
+  "pdobj": {
+   "va": "0x115c893d8",
+   "pa": "0x415c893d8"
+  },
+  "event_a6658": {
+   "va": "0x1160b6658",
+   "pa": "0x4160b6658"
+  },
+  "esm_ctx": {
+   "va": "0x116e602c0",
+   "pa": "0x416e602c0",
+   "note": "eSensorMode Request/Next/Current @+0/+4/+8；H5 cave 采 Request"
+  },
+  "last_sdm": {
+   "pa": "0x40fa66970",
+   "note": "辅助模式指示（服务模式只读取）"
+  },
+  "geom_pub": {
+   "pa": "0x417053f00",
+   "note": "+0x18 Hact*h、+0x1C Vact*v、+0x20/+0x24 疑 h/v（辅助）"
+  }
+ },
+ "sem": {
+  "pd_seq_addr": {
+   "current": "0x415c0c1e8",
+   "forbidden_alt": "0x417cda700",
+   "assert_": "pd_seq_addr == 0x4_15C0C1E8 且 != STATS_CTX0+8(0x4_17CDA700)"
+  },
+  "ce_write_rule": "verdict 含 CE_WRITES/B4 仅在 ce_write count>0 时允许",
+  "video_lr_rule": "视频判据只用 fill LR==0x89E930 / G2 LR==0x89C43C 的计数；静照/其它 LR 不得为真",
+  "statpas_gate_rule": "StatPas 入口>0 且 门后=0 且 record +0xC98/+0xCA4=0 ⇒ STATPAS_EARLY_RETURN（不得判 B4）",
+  "control_rule": "正对照=APS-C 1080p59.94（SDM13/h=1）；fill 命中不是对照存活条件；对照不活 ⇒ INCONCLUSIVE",
+  "aeac_rule": "AEAC 只与明确哨兵比较（['0x0', '0xffffffff', '0xffff0000', '0xffff', '0xdeadbeef']），禁止只判 !=0",
+  "pd_seq_rule": "PD 序号必须验证同对象递增（≥2 个采样槽出现递增），不得只用非零",
+  "denylist": [
+   "patch-P-E64",
+   "T0/全局 SDM 指针改动",
+   "入口计数推导 CE 已配置"
+  ]
+ },
+ "hooks": {
+  "statpas_entry": {
+   "file": "0xceee80",
+   "site_va": "0x11d724e80",
+   "site_pa": "0x41d724e80",
+   "role": "Isp_common_StatPas 入口；x0=STATS_CTX、x30=调用者 LR",
+   "orig_word": "0xd11803ff",
+   "orig_le": "ff0318d1",
+   "orig_asm": "sub sp,sp,#0x600",
+   "new_word": "0x17cc4c60",
+   "new_le": "604ccc17",
+   "target_va": "0x11ca38000",
+   "next_file": "0xceee84",
+   "next_va": "0x11d724e84",
+   "cave": {
+    "off": 0,
+    "va": "0x11ca38000",
+    "len": 256,
+    "adrp": 4
+   },
+   "audit": {
+    "name": "statpas_entry",
+    "insn": 64,
+    "code_len": 256,
+    "adrp_pages": [
+     "0x11a000000",
+     "0x115c0c000",
+     "0x1160b6000",
+     "0x115c89000"
+    ],
+    "adrp_rd": [
+     16,
+     17,
+     17,
+     17
+    ],
+    "dc_civac": 6,
+    "dsb": 1,
+    "tail_b": [
+     "0x11d724e84"
+    ],
+    "mem_bases": [
+     "x0",
+     "x13",
+     "x14",
+     "x15",
+     "x16",
+     "x17"
+    ],
+    "text": [
+     "adrp x16, #0x11a000000",
+     "ldr w11, [x16, #0x2000]",
+     "cbnz w11, #0x11ca38010",
+     "mov w11, #0x10010000",
+     "add w11, w11, #1",
+     "str w11, [x16, #0x2000]",
+     "and w12, w11, #3",
+     "add x13, x16, #2, lsl #12",
+     "add x13, x13, #0x20",
+     "add x14, x12, x12, lsl #2",
+     "add x13, x13, x14, lsl #4",
+     "str x0, [x13]",
+     "str x30, [x13, #8]",
+     "lsr x14, x0, #0x20",
+     "cmp x14, #1",
+     "b.ne #0x11ca3807c",
+     "ldr x14, [x0, #0x318]",
+     "str x14, [x13, #0x10]",
+     "lsr x15, x14, #0x20",
+     "cmp x15, #1",
+     "b.ne #0x11ca3807c",
+     "ldr w15, [x14, #0xc98]",
+     "str w15, [x13, #0x18]",
+     "ldr w15, [x14, #0xca4]",
+     "str w15, [x13, #0x1c]",
+     "ldr w15, [x14, #0xcb0]",
+     "str w15, [x13, #0x20]",
+     "ldr w15, [x14, #0xcbc]",
+     "str w15, [x13, #0x24]",
+     "ldrb w15, [x14, #0xb64]",
+     "str w15, [x13, #0x28]",
+     "adrp x17, #0x115c0c000",
+     "ldr w15, [x17, #0x1e8]",
+     "str w15, [x13, #0x2c]",
+     "ldr w15, [x17, #0x24c]",
+     "str w15, [x13, #0x30]",
+     "add x15, x17, #0xb, lsl #12",
+     "ldr w15, [x15, #0x8c]",
+     "str w15, [x13, #0x34]",
+     "adrp x17, #0x1160b6000",
+     "ldr w15, [x17, #0x658]",
+     "str w15, [x13, #0x38]",
+     "adrp x17, #0x115c89000",
+     "ldr w15, [x17, #0x470]",
+     "str w15, [x13, #0x3c]",
+     "ldr x15, [x17, #0x498]",
+     "str x15, [x13, #0x40]",
+     "ldr w15, [x17, #0x474]",
+     "str w15, [x13, #0x48]",
+     "add x14, x16, #2, lsl #12",
+     "dc civac, x14",
+     "add x14, x14, #0x40",
+     "dc civac, x14",
+     "add x14, x14, #0x40",
+     "dc civac, x14",
+     "add x14, x14, #0x40",
+     "dc civac, x14",
+     "add x14, x14, #0x40",
+     "dc civac, x14",
+     "add x14, x14, #0x40",
+     "dc civac, x14",
+     "dsb ish",
+     "sub sp, sp, #0x600",
+     "b #0x11d724e84"
+    ]
+   }
+  },
+  "gate_after": {
+   "file": "0xcef004",
+   "site_va": "0x11d725004",
+   "site_pa": "0x41d725004",
+   "role": "StatPas 入口门后（已过 record +0xC98/+0xCA4 门）；x25=STATS_CTX、x0=begin_in",
+   "orig_word": "0xf941b723",
+   "orig_le": "23b741f9",
+   "orig_asm": "ldr x3,[x25,#0x368]",
+   "new_word": "0x17cc4c3f",
+   "new_le": "3f4ccc17",
+   "target_va": "0x11ca38100",
+   "next_file": "0xcef008",
+   "next_va": "0x11d725008",
+   "cave": {
+    "off": 256,
+    "va": "0x11ca38100",
+    "len": 120,
+    "adrp": 1
+   },
+   "audit": {
+    "name": "gate_after",
+    "insn": 30,
+    "code_len": 120,
+    "adrp_pages": [
+     "0x11a000000"
+    ],
+    "adrp_rd": [
+     16
+    ],
+    "dc_civac": 2,
+    "dsb": 1,
+    "tail_b": [
+     "0x11d725008"
+    ],
+    "mem_bases": [
+     "x13",
+     "x14",
+     "x16",
+     "x25"
+    ],
+    "text": [
+     "adrp x16, #0x11a000000",
+     "ldr w11, [x16, #0x2200]",
+     "cbnz w11, #0x11ca38110",
+     "mov w11, #0x10020000",
+     "add w11, w11, #1",
+     "str w11, [x16, #0x2200]",
+     "and w12, w11, #3",
+     "add x13, x16, #2, lsl #12",
+     "add x13, x13, #0x208",
+     "add x13, x13, x12, lsl #4",
+     "lsr x14, x25, #0x20",
+     "cmp x14, #1",
+     "b.ne #0x11ca38158",
+     "ldr x14, [x25, #0x368]",
+     "str x14, [x13]",
+     "lsr x15, x14, #0x20",
+     "cmp x15, #1",
+     "b.ne #0x11ca38158",
+     "ldr w15, [x14, #0xc]",
+     "str w15, [x13, #8]",
+     "ldr w15, [x14, #0x114]",
+     "str w15, [x13, #0xc]",
+     "add x14, x16, #2, lsl #12",
+     "add x14, x14, #0x200",
+     "dc civac, x14",
+     "add x14, x14, #0x40",
+     "dc civac, x14",
+     "dsb ish",
+     "ldr x3, [x25, #0x368]",
+     "b #0x11d725008"
+    ]
+   }
+  },
+  "ce_write": {
+   "file": "0xcf0570",
+   "site_va": "0x11d726570",
+   "site_pa": "0x41d726570",
+   "role": "CE 写点：CE_STAT_PAS_TOP_Ctrl 下装（pd_pixel/mode/pgain_mode）唯一调用点",
+   "orig_word": "0x97f781f0",
+   "orig_le": "f081f797",
+   "orig_asm": "bl #0x1_1D506D30 (AD0D30=CE_STAT_PAS_TOP_Ctrl)",
+   "new_word": "0x17cc4702",
+   "new_le": "0247cc17",
+   "target_va": "0x11ca38178",
+   "next_file": "0xcf0574",
+   "next_va": "0x11d726574",
+   "cave": {
+    "off": 376,
+    "va": "0x11ca38178",
+    "len": 108,
+    "adrp": 1
+   },
+   "audit": {
+    "name": "ce_write",
+    "insn": 27,
+    "code_len": 108,
+    "adrp_pages": [
+     "0x11a000000"
+    ],
+    "adrp_rd": [
+     16
+    ],
+    "dc_civac": 2,
+    "dsb": 1,
+    "tail_b": [
+     "0x11d726574"
+    ],
+    "mem_bases": [
+     "x1",
+     "x13",
+     "x16"
+    ],
+    "text": [
+     "adrp x16, #0x11a000000",
+     "ldr w11, [x16, #0x2400]",
+     "cbnz w11, #0x11ca38188",
+     "mov w11, #0x10030000",
+     "add w11, w11, #1",
+     "str w11, [x16, #0x2400]",
+     "and w12, w11, #3",
+     "add x13, x16, #2, lsl #12",
+     "add x13, x13, #0x408",
+     "add x14, x12, x12, lsl #1",
+     "add x13, x13, x14, lsl #3",
+     "str x30, [x13]",
+     "str x1, [x13, #8]",
+     "lsr x14, x1, #0x20",
+     "cmp x14, #1",
+     "b.ne #0x11ca381c0",
+     "ldr w15, [x1]",
+     "str w15, [x13, #0x10]",
+     "str w0, [x13, #0x14]",
+     "add x14, x16, #2, lsl #12",
+     "add x14, x14, #0x400",
+     "dc civac, x14",
+     "add x14, x14, #0x40",
+     "dc civac, x14",
+     "dsb ish",
+     "bl #0x11d506d30",
+     "b #0x11d726574"
+    ]
+   }
+  },
+  "af_pd": {
+   "file": "0x389acc",
+   "site_va": "0x11cdbfacc",
+   "site_pa": "0x41cdbfacc",
+   "role": "AF/PD 活跃站点（视频期 v3.30 已验证）：cbz w20 不成立则跳过 PD 尝试",
+   "orig_word": "0x34ffecf4",
+   "orig_le": "f4ecff34",
+   "orig_asm": "cbz w20,#0x389868",
+   "new_word": "0x17f1e1c6",
+   "new_le": "c6e1f117",
+   "target_va": "0x11ca381e4",
+   "next_file": "0x389ad0",
+   "next_va": "0x11cdbfad0",
+   "cave": {
+    "off": 484,
+    "va": "0x11ca381e4",
+    "len": 200,
+    "adrp": 3
+   },
+   "audit": {
+    "name": "af_pd",
+    "insn": 50,
+    "code_len": 200,
+    "adrp_pages": [
+     "0x11a000000",
+     "0x115c0c000",
+     "0x115c89000"
+    ],
+    "adrp_rd": [
+     9,
+     11,
+     11
+    ],
+    "dc_civac": 3,
+    "dsb": 1,
+    "tail_b": [
+     "0x11cdbfad0"
+    ],
+    "mem_bases": [
+     "sp",
+     "x11",
+     "x13",
+     "x14",
+     "x9"
+    ],
+    "text": [
+     "stp x9, x11, [sp, #-0x40]!",
+     "stp x12, x13, [sp, #0x10]",
+     "stp x14, x15, [sp, #0x20]",
+     "str x30, [sp, #0x30]",
+     "mrs x12, nzcv",
+     "str x12, [sp, #0x38]",
+     "adrp x9, #0x11a000000",
+     "ldr w11, [x9, #0x2600]",
+     "cbnz w11, #0x11ca3820c",
+     "mov w11, #0x10040000",
+     "add w11, w11, #1",
+     "str w11, [x9, #0x2600]",
+     "and w12, w11, #3",
+     "add x13, x9, #2, lsl #12",
+     "add x13, x13, #0x608",
+     "add x14, x12, x12, lsl #2",
+     "add x13, x13, x14, lsl #3",
+     "str w20, [x13]",
+     "adrp x11, #0x115c0c000",
+     "ldr w15, [x11, #0x1e8]",
+     "str w15, [x13, #8]",
+     "ldr w15, [x11, #0x24c]",
+     "str w15, [x13, #0xc]",
+     "add x14, x11, #0xb, lsl #12",
+     "ldr w15, [x14, #0x8c]",
+     "str w15, [x13, #0x10]",
+     "adrp x11, #0x115c89000",
+     "ldr w15, [x11, #0x470]",
+     "str w15, [x13, #0x14]",
+     "ldr x15, [x11, #0x498]",
+     "str x15, [x13, #0x18]",
+     "ldr w15, [x11, #0x474]",
+     "str w15, [x13, #0x20]",
+     "add x14, x9, #2, lsl #12",
+     "add x14, x14, #0x600",
+     "dc civac, x14",
+     "add x14, x14, #0x40",
+     "dc civac, x14",
+     "add x14, x14, #0x40",
+     "dc civac, x14",
+     "dsb ish",
+     "ldr x12, [sp, #0x38]",
+     "msr nzcv, x12",
+     "ldr x30, [sp, #0x30]",
+     "ldp x14, x15, [sp, #0x20]",
+     "ldp x12, x13, [sp, #0x10]",
+     "ldp x9, x11, [sp], #0x40",
+     "cbnz w20, #0x11ca382a8",
+     "b #0x11cdbf868",
+     "b #0x11cdbfad0"
+    ]
+   }
+  },
+  "mode_ident": {
+   "file": "0x8ae478",
+   "site_va": "0x11d2e4478",
+   "site_pa": "0x41d2e4478",
+   "role": "模式身份点（SDM 结构 x20；h=+0x24, v=+0x26, Hact=+0x3E, Vact=+0x40）",
+   "orig_word": "0x79404a81",
+   "orig_le": "814a4079",
+   "orig_asm": "ldrh w1,[x20,#0x24]",
+   "new_word": "0x17dd4f8d",
+   "new_le": "8d4fdd17",
+   "target_va": "0x11ca382ac",
+   "next_file": "0x8ae47c",
+   "next_va": "0x11d2e447c",
+   "cave": {
+    "off": 684,
+    "va": "0x11ca382ac",
+    "len": 180,
+    "adrp": 2
+   },
+   "audit": {
+    "name": "mode_ident",
+    "insn": 45,
+    "code_len": 180,
+    "adrp_pages": [
+     "0x11a000000",
+     "0x116e60000"
+    ],
+    "adrp_rd": [
+     9,
+     11
+    ],
+    "dc_civac": 3,
+    "dsb": 1,
+    "tail_b": [
+     "0x11d2e447c"
+    ],
+    "mem_bases": [
+     "sp",
+     "x11",
+     "x13",
+     "x20",
+     "x22",
+     "x9"
+    ],
+    "text": [
+     "stp x9, x11, [sp, #-0x30]!",
+     "stp x12, x13, [sp, #0x10]",
+     "stp x14, x15, [sp, #0x20]",
+     "adrp x9, #0x11a000000",
+     "ldr w11, [x9, #0x2800]",
+     "cbnz w11, #0x11ca382c8",
+     "mov w11, #0x10050000",
+     "add w11, w11, #1",
+     "str w11, [x9, #0x2800]",
+     "and w12, w11, #3",
+     "add x13, x9, #2, lsl #12",
+     "add x13, x13, #0x808",
+     "add x14, x12, x12, lsl #2",
+     "add x13, x13, x14, lsl #3",
+     "str w20, [x13]",
+     "lsr x14, x20, #0x20",
+     "cmp x14, #1",
+     "b.ne #0x11ca38308",
+     "str x20, [x13, #8]",
+     "ldrh w15, [x20, #0x24]",
+     "str w15, [x13, #0x10]",
+     "ldrh w15, [x20, #0x26]",
+     "str w15, [x13, #0x14]",
+     "lsr x14, x22, #0x20",
+     "cmp x14, #1",
+     "b.ne #0x11ca38320",
+     "str x22, [x13, #0x18]",
+     "ldr w15, [x22, #4]",
+     "str w15, [x13, #0x20]",
+     "adrp x11, #0x116e60000",
+     "ldr w15, [x11, #0x2c0]",
+     "str w15, [x13, #0x24]",
+     "add x14, x9, #2, lsl #12",
+     "add x14, x14, #0x800",
+     "dc civac, x14",
+     "add x14, x14, #0x40",
+     "dc civac, x14",
+     "add x14, x14, #0x40",
+     "dc civac, x14",
+     "dsb ish",
+     "ldp x14, x15, [sp, #0x20]",
+     "ldp x12, x13, [sp, #0x10]",
+     "ldp x9, x11, [sp], #0x30",
+     "ldrh w1, [x20, #0x24]",
+     "b #0x11d2e447c"
+    ]
+   }
+  },
+  "fill_lr": {
+   "file": "0x8cb1b0",
+   "site_va": "0x11d3011b0",
+   "site_pa": "0x41d3011b0",
+   "role": "视频 LR 身份卫星：fill thunk（LR 0x89E930 视频 / 0x8B4984 静照）",
+   "orig_word": "0x14120278",
+   "orig_le": "78021214",
+   "orig_asm": "b #0xD4BB90",
+   "new_word": "0x17dcdc6c",
+   "new_le": "6cdcdc17",
+   "target_va": "0x11ca38360",
+   "next_file": "0xd4bb90",
+   "next_va": "0x11d781b90",
+   "cave": {
+    "off": 864,
+    "va": "0x11ca38360",
+    "len": 56,
+    "adrp": 1
+   },
+   "audit": {
+    "name": "fill_lr",
+    "insn": 14,
+    "code_len": 56,
+    "adrp_pages": [
+     "0x11a000000"
+    ],
+    "adrp_rd": [
+     16
+    ],
+    "dc_civac": 1,
+    "dsb": 1,
+    "tail_b": [
+     "0x11d781b90"
+    ],
+    "mem_bases": [
+     "x13",
+     "x16"
+    ],
+    "text": [
+     "adrp x16, #0x11a000000",
+     "ldr w11, [x16, #0x2a00]",
+     "cbnz w11, #0x11ca38370",
+     "mov w11, #0x10060000",
+     "add w11, w11, #1",
+     "str w11, [x16, #0x2a00]",
+     "and w12, w11, #3",
+     "add x13, x16, #2, lsl #12",
+     "add x13, x13, #0xa08",
+     "add x13, x13, x12, lsl #3",
+     "str x30, [x13]",
+     "dc civac, x13",
+     "dsb ish",
+     "b #0x11d781b90"
+    ]
+   }
+  },
+  "g2_lr": {
+   "file": "0x89b050",
+   "site_va": "0x11d2d1050",
+   "site_pa": "0x41d2d1050",
+   "role": "视频 LR 身份卫星：G2 入口（LR 0x89C43C 视频 / 0x8ABECC 其它）",
+   "orig_word": "0xd2800002",
+   "orig_le": "020080d2",
+   "orig_asm": "mov x2,#0",
+   "new_word": "0x17dd9cd2",
+   "new_le": "d29cdd17",
+   "target_va": "0x11ca38398",
+   "next_file": "0x89b054",
+   "next_va": "0x11d2d1054",
+   "cave": {
+    "off": 920,
+    "va": "0x11ca38398",
+    "len": 60,
+    "adrp": 1
+   },
+   "audit": {
+    "name": "g2_lr",
+    "insn": 15,
+    "code_len": 60,
+    "adrp_pages": [
+     "0x11a000000"
+    ],
+    "adrp_rd": [
+     16
+    ],
+    "dc_civac": 1,
+    "dsb": 1,
+    "tail_b": [
+     "0x11d2d1054"
+    ],
+    "mem_bases": [
+     "x13",
+     "x16"
+    ],
+    "text": [
+     "adrp x16, #0x11a000000",
+     "ldr w11, [x16, #0x2c00]",
+     "cbnz w11, #0x11ca383a8",
+     "mov w11, #0x10070000",
+     "add w11, w11, #1",
+     "str w11, [x16, #0x2c00]",
+     "and w12, w11, #3",
+     "add x13, x16, #2, lsl #12",
+     "add x13, x13, #0xc08",
+     "add x13, x13, x12, lsl #3",
+     "str x30, [x13]",
+     "dc civac, x13",
+     "dsb ish",
+     "mov x2, #0",
+     "b #0x11d2d1054"
+    ]
+   }
+  }
+ },
+ "addresses": {
+  "lr_statpas_callers": [
+   "0xdd0110",
+   "0xddf8f4"
+  ],
+  "lr_fill_video": "0x89e930",
+  "lr_fill_still": "0x8b4984",
+  "lr_g2_video": "0x89c43c",
+  "lr_g2_other": "0x8abecc",
+  "ce_write_target_file": "0xad0d30",
+  "ce_write_target_va": "0x11d506d30",
+  "sdm_ptr_table_file": "0x20c4320",
+  "sdm_struct_step": "0xc0",
+  "expect_sdm": {
+   "control": 13,
+   "target": 10
+  },
+  "aeac_sentinels": [
+   "0x0",
+   "0xffffffff",
+   "0xffff0000",
+   "0xffff",
+   "0xdeadbeef"
+  ]
+ },
+ "caves": {
+  "merged": {
+   "file": 8192,
+   "va": "0x11ca38000",
+   "pa": "0x41ca38000",
+   "len": 992,
+   "code_len": 980,
+   "pad": 4,
+   "nonce_off": 984,
+   "nonce_len": 8,
+   "limit": "0x500",
+   "sha256": "5fc41ca13fb81b7863fbeb58b10fbbdc5794f6df027f01ab692806d7d89ad7ea",
+   "stock_zero_span": [
+    "0x2000",
+    "0x2500"
+   ],
+   "split": {
+    "statpas_entry": {
+     "off": 0,
+     "len": 256,
+     "va": 4775444480,
+     "adrp": 4,
+     "branches": 1,
+     "bl": 0
+    },
+    "gate_after": {
+     "off": 256,
+     "len": 120,
+     "va": 4775444736,
+     "adrp": 1,
+     "branches": 1,
+     "bl": 0
+    },
+    "ce_write": {
+     "off": 376,
+     "len": 108,
+     "va": 4775444856,
+     "adrp": 1,
+     "branches": 1,
+     "bl": 1
+    },
+    "af_pd": {
+     "off": 484,
+     "len": 200,
+     "va": 4775444964,
+     "adrp": 3,
+     "branches": 2,
+     "bl": 0
+    },
+    "mode_ident": {
+     "off": 684,
+     "len": 180,
+     "va": 4775445164,
+     "adrp": 2,
+     "branches": 1,
+     "bl": 0
+    },
+    "fill_lr": {
+     "off": 864,
+     "len": 56,
+     "va": 4775445344,
+     "adrp": 1,
+     "branches": 1,
+     "bl": 0
+    },
+    "g2_lr": {
+     "off": 920,
+     "len": 60,
+     "va": 4775445400,
+     "adrp": 1,
+     "branches": 1,
+     "bl": 0
+    }
+   }
+  }
+ },
+ "hole": {
+  "va": "0x11a000000",
+  "pa": "0x41a000000",
+  "read_range": [
+   8192,
+   11328
+  ],
+  "per_hook_regions": {
+   "statpas_entry": [
+    "0x2000",
+    "0x2180"
+   ],
+   "gate_after": [
+    "0x2200",
+    "0x2280"
+   ],
+   "ce_write": [
+    "0x2400",
+    "0x2480"
+   ],
+   "af_pd": [
+    "0x2600",
+    "0x26c0"
+   ],
+   "mode_ident": [
+    "0x2800",
+    "0x28c0"
+   ],
+   "fill_lr": [
+    "0x2a00",
+    "0x2a40"
+   ],
+   "g2_lr": [
+    "0x2c00",
+    "0x2c40"
+   ]
+  },
+  "slots": {
+   "statpas_entry": {
+    "magic": "0x2000",
+    "slot0": "0x2020",
+    "slot_size": "0x50",
+    "fields": [
+     {
+      "name": "x0",
+      "off": "0x0",
+      "width": 8
+     },
+     {
+      "name": "lr",
+      "off": "0x8",
+      "width": 8
+     },
+     {
+      "name": "rec",
+      "off": "0x10",
+      "width": 8
+     },
+     {
+      "name": "c98",
+      "off": "0x18",
+      "width": 4
+     },
+     {
+      "name": "ca4",
+      "off": "0x1c",
+      "width": 4
+     },
+     {
+      "name": "cb0",
+      "off": "0x20",
+      "width": 4
+     },
+     {
+      "name": "cbc",
+      "off": "0x24",
+      "width": 4
+     },
+     {
+      "name": "b64",
+      "off": "0x28",
+      "width": 4
+     },
+     {
+      "name": "pd_seq",
+      "off": "0x2c",
+      "width": 4
+     },
+     {
+      "name": "pd_key",
+      "off": "0x30",
+      "width": 4
+     },
+     {
+      "name": "pd_aeac",
+      "off": "0x34",
+      "width": 4
+     },
+     {
+      "name": "event",
+      "off": "0x38",
+      "width": 4
+     },
+     {
+      "name": "pdobj98",
+      "off": "0x3c",
+      "width": 4
+     },
+     {
+      "name": "pdobj_c0",
+      "off": "0x40",
+      "width": 8
+     },
+     {
+      "name": "pdobj9c",
+      "off": "0x48",
+      "width": 4
+     }
+    ]
+   },
+   "gate_after": {
+    "magic": "0x2200",
+    "slot0": "0x2208",
+    "slot_size": "0x10",
+    "fields": [
+     {
+      "name": "desc",
+      "off": "0x0",
+      "width": 8
+     },
+     {
+      "name": "strip",
+      "off": "0x8",
+      "width": 4
+     },
+     {
+      "name": "busy",
+      "off": "0xc",
+      "width": 4
+     }
+    ]
+   },
+   "ce_write": {
+    "magic": "0x2400",
+    "slot0": "0x2408",
+    "slot_size": "0x18",
+    "fields": [
+     {
+      "name": "lr",
+      "off": "0x0",
+      "width": 8
+     },
+     {
+      "name": "x1",
+      "off": "0x8",
+      "width": 8
+     },
+     {
+      "name": "pd_pixel",
+      "off": "0x10",
+      "width": 4
+     },
+     {
+      "name": "idx",
+      "off": "0x14",
+      "width": 4
+     }
+    ]
+   },
+   "af_pd": {
+    "magic": "0x2600",
+    "slot0": "0x2608",
+    "slot_size": "0x28",
+    "fields": [
+     {
+      "name": "w20",
+      "off": "0x0",
+      "width": 4
+     },
+     {
+      "name": "pd_seq",
+      "off": "0x8",
+      "width": 4
+     },
+     {
+      "name": "pd_key",
+      "off": "0xc",
+      "width": 4
+     },
+     {
+      "name": "pd_aeac",
+      "off": "0x10",
+      "width": 4
+     },
+     {
+      "name": "pdobj98",
+      "off": "0x14",
+      "width": 4
+     },
+     {
+      "name": "pdobj_c0",
+      "off": "0x18",
+      "width": 8
+     },
+     {
+      "name": "pdobj9c",
+      "off": "0x20",
+      "width": 4
+     }
+    ]
+   },
+   "mode_ident": {
+    "magic": "0x2800",
+    "slot0": "0x2808",
+    "slot_size": "0x28",
+    "fields": [
+     {
+      "name": "w20",
+      "off": "0x0",
+      "width": 4
+     },
+     {
+      "name": "sdm_ptr",
+      "off": "0x8",
+      "width": 8
+     },
+     {
+      "name": "h",
+      "off": "0x10",
+      "width": 4
+     },
+     {
+      "name": "v",
+      "off": "0x14",
+      "width": 4
+     },
+     {
+      "name": "x22",
+      "off": "0x18",
+      "width": 8
+     },
+     {
+      "name": "x22_4",
+      "off": "0x20",
+      "width": 4
+     },
+     {
+      "name": "esm",
+      "off": "0x24",
+      "width": 4
+     }
+    ]
+   },
+   "fill_lr": {
+    "magic": "0x2a00",
+    "ring": "0x2a08",
+    "ring_len": 4,
+    "fields": [
+     {
+      "name": "lr",
+      "off": "0x0",
+      "width": 8
+     }
+    ]
+   },
+   "g2_lr": {
+    "magic": "0x2c00",
+    "ring": "0x2c08",
+    "ring_len": 4,
+    "fields": [
+     {
+      "name": "lr",
+      "off": "0x0",
+      "width": 8
+     }
+    ]
+   }
+  },
+  "layout": [
+   {
+    "off": "0x2000",
+    "writer": "statpas_entry",
+    "field": "magic 0x1001 / count / idx / x0@0x0 lr@0x8 rec@0x10 c98@0x18 ca4@0x1c cb0@0x20 cbc@0x24 b64@0x28 pd_seq@0x2c pd_key@0x30 pd_aeac@0x34 event@0x38 pdobj98@0x3c pdobj_c0@0x40 pdobj9c@0x48，槽 4×0x50 @0x2020"
+   },
+   {
+    "off": "0x2200",
+    "writer": "gate_after",
+    "field": "magic 0x1002 / count / idx / desc@0x0 strip@0x8 busy@0xc，槽 4×0x10 @0x2208"
+   },
+   {
+    "off": "0x2400",
+    "writer": "ce_write",
+    "field": "magic 0x1003 / count / idx / lr@0x0 x1@0x8 pd_pixel@0x10 idx@0x14，槽 4×0x18 @0x2408"
+   },
+   {
+    "off": "0x2600",
+    "writer": "af_pd",
+    "field": "magic 0x1004 / count / idx / w20@0x0 pd_seq@0x8 pd_key@0xc pd_aeac@0x10 pdobj98@0x14 pdobj_c0@0x18 pdobj9c@0x20，槽 4×0x28 @0x2608"
+   },
+   {
+    "off": "0x2800",
+    "writer": "mode_ident",
+    "field": "magic 0x1005 / count / idx / w20@0x0 sdm_ptr@0x8 h@0x10 v@0x14 x22@0x18 x22_4@0x20 esm@0x24，槽 4×0x28 @0x2808"
+   },
+   {
+    "off": "0x2a00",
+    "writer": "fill_lr",
+    "field": "magic 0x1006 / count / idx / LR ring[4] @0x2a08"
+   },
+   {
+    "off": "0x2c00",
+    "writer": "g2_lr",
+    "field": "magic 0x1007 / count / idx / LR ring[4] @0x2c08"
+   }
+  ]
+ },
+ "stage": {
+  "ndesc": 8,
+  "new_total": 1020,
+  "flags": 1,
+  "win0": [
+   "0x410000000",
+   "0x430000000"
+  ],
+  "win1": [
+   "0x41a000000",
+   "0x41a004000"
+  ],
+  "descs": [
+   {
+    "i": 0,
+    "name": "cave_merged",
+    "kind": "cave_merged",
+    "file": 8192,
+    "va": 4775444480,
+    "pa": 17660346368,
+    "len": 992,
+    "src_off": 0,
+    "stock_zero": true,
+    "prev_live_le": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "exp_gate": "live[:980] ∈ {stock 全零, 本包 cave}；nonce 在尾部 8B",
+    "note": "cave 代码 980B + pad 4 + boot nonce 8B"
+   },
+   {
+    "i": 1,
+    "name": "statpas_entry",
+    "kind": "hook_statpas_entry",
+    "file": 13561472,
+    "va": 4788997760,
+    "pa": 17673899648,
+    "len": 4,
+    "src_off": 992,
+    "stock_zero": false,
+    "prev_live_le": "ff0318d1",
+    "exp_gate": "live ∈ {stock ff0318d1, 本包 b 604ccc17}",
+    "note": "sub sp,sp,#0x600 → b cave@0x11ca38000（Isp_common_StatPas 入口；x0=STATS_CTX、x30=调用者 LR）"
+   },
+   {
+    "i": 2,
+    "name": "gate_after",
+    "kind": "hook_gate_after",
+    "file": 13561860,
+    "va": 4788998148,
+    "pa": 17673900036,
+    "len": 4,
+    "src_off": 996,
+    "stock_zero": false,
+    "prev_live_le": "23b741f9",
+    "exp_gate": "live ∈ {stock 23b741f9, 本包 b 3f4ccc17}",
+    "note": "ldr x3,[x25,#0x368] → b cave@0x11ca38100（StatPas 入口门后（已过 record +0xC98/+0xCA4 门）；x25=STATS_CTX、x0=begin_in）"
+   },
+   {
+    "i": 3,
+    "name": "ce_write",
+    "kind": "hook_ce_write",
+    "file": 13567344,
+    "va": 4789003632,
+    "pa": 17673905520,
+    "len": 4,
+    "src_off": 1000,
+    "stock_zero": false,
+    "prev_live_le": "f081f797",
+    "exp_gate": "live ∈ {stock f081f797, 本包 b 0247cc17}",
+    "note": "bl #0x1_1D506D30 (AD0D30=CE_STAT_PAS_TOP_Ctrl) → b cave@0x11ca38178（CE 写点：CE_STAT_PAS_TOP_Ctrl 下装（pd_pixel/mode/pgain_mode）唯一调用点）"
+   },
+   {
+    "i": 4,
+    "name": "af_pd",
+    "kind": "hook_af_pd",
+    "file": 3709644,
+    "va": 4779145932,
+    "pa": 17664047820,
+    "len": 4,
+    "src_off": 1004,
+    "stock_zero": false,
+    "prev_live_le": "f4ecff34",
+    "exp_gate": "live ∈ {stock f4ecff34, 本包 b c6e1f117}",
+    "note": "cbz w20,#0x389868 → b cave@0x11ca381e4（AF/PD 活跃站点（视频期 v3.30 已验证）：cbz w20 不成立则跳过 PD 尝试）"
+   },
+   {
+    "i": 5,
+    "name": "mode_ident",
+    "kind": "hook_mode_ident",
+    "file": 9102456,
+    "va": 4784538744,
+    "pa": 17669440632,
+    "len": 4,
+    "src_off": 1008,
+    "stock_zero": false,
+    "prev_live_le": "814a4079",
+    "exp_gate": "live ∈ {stock 814a4079, 本包 b 8d4fdd17}",
+    "note": "ldrh w1,[x20,#0x24] → b cave@0x11ca382ac（模式身份点（SDM 结构 x20；h=+0x24, v=+0x26, Hact=+0x3E, Vact=+0x40））"
+   },
+   {
+    "i": 6,
+    "name": "fill_lr",
+    "kind": "hook_fill_lr",
+    "file": 9220528,
+    "va": 4784656816,
+    "pa": 17669558704,
+    "len": 4,
+    "src_off": 1012,
+    "stock_zero": false,
+    "prev_live_le": "78021214",
+    "exp_gate": "live ∈ {stock 78021214, 本包 b 6cdcdc17}",
+    "note": "b #0xD4BB90 → b cave@0x11ca38360（视频 LR 身份卫星：fill thunk（LR 0x89E930 视频 / 0x8B4984 静照））"
+   },
+   {
+    "i": 7,
+    "name": "g2_lr",
+    "kind": "hook_g2_lr",
+    "file": 9023568,
+    "va": 4784459856,
+    "pa": 17669361744,
+    "len": 4,
+    "src_off": 1016,
+    "stock_zero": false,
+    "prev_live_le": "020080d2",
+    "exp_gate": "live ∈ {stock 020080d2, 本包 b d29cdd17}",
+    "note": "mov x2,#0 → b cave@0x11ca38398（视频 LR 身份卫星：G2 入口（LR 0x89C43C 视频 / 0x8ABECC 其它））"
+   }
+  ],
+  "desc_hex": "0080a31c04000000e003000000000000804e721d0400000004000000e00300000450721d0400000004000000e40300007065721d0400000004000000e8030000ccfadb1c0400000004000000ec03000078442e1d0400000004000000f0030000b011301d0400000004000000f403000050102d1d0400000004000000f8030000",
+  "new_sha256": "5dcbae8d96a9112cd3ee0f7f97463f380279a74e53c4a2c696854d0daa1d08bd",
+  "cave_payload_sha256": "c2f89c6e5f33ecc47a0568d98b2cf7299537afb38d267471a765f181fda2ba09",
+  "nonce_off": 984,
+  "nonce_len": 8,
+  "gate_note": "stage_v71.py：hook live ∈ {stock,本包 b}；cave live[:code_len] ∈ {零,本包}；回读 NEW/EXP/DESC 一致后 ARM；--min 跳过 cave 现场读；--out/--raw/--boot-nonce"
+ },
+ "judge": {
+  "matrix": [
+   "PROBE_BLIND：magic/count 不一致或 live 门禁失败 ⇒ 本份作废",
+   "VIDEO_PATH_UNCONFIRMED：视频 LR 计数（fill 0x89E930 / G2 0x89C43C）=0 ⇒ 观测链/模式下无视频路径，INCONCLUSIVE",
+   "MODE_MISMATCH：目标角色下 SDM/h/v != 期望（target SDM10/h1/v3；control SDM13/h1）⇒ h1v3/对照口径未成立",
+   "STATPAS_ENTRY_ZERO：视频确认后 StatPas 入口（有效 LR ∈ {0xdd0110, 0xddf8f4}）计数=0",
+   "STATPAS_EARLY_RETURN：入口>0、门后=0、record +0xC98/+0xCA4=0 ⇒ StatPas 早退（不得判 B4）",
+   "STATPAS_GATE_CE_BLOCKED：门后>0 但 CE 写点(0xCF0570)=0 ⇒ StatPas 中间门/描述符问题",
+   "CE_WRITES_NO_PD_DATA(B4)：CE 写点>0 且 PD_CTX+8 不递增、AEAC 停在哨兵 ⇒ CE 数据面不产数",
+   "PD_SEQ_ADVANCE_RING_INVALID：PD_CTX+8 递增但环无 valid/key 匹配槽 ⇒ 事件/回调/入环问题",
+   "RING_KEY_AF_LIFECYCLE：环有 key 匹配槽但 pdobj+0xC0 NULL ⇒ 环查找/key/生命周期",
+   "AF_CONSUME_PRECONDITION：pdobj+0xC0 非 NULL 但 AF 站点 w20!=0 计数=0 ⇒ AF 消费前提"
+  ],
+  "control": "正对照 = APS-C 1080p59.94（SDM13/h=1）；fill 命中不是对照存活条件；对照不活 ⇒ 目标结果只能 INCONCLUSIVE",
+  "compare": "--compare 校验 probe_hash/role/mode/patch_state 元数据，不一致拒比；单份 60p 不得单独下结论（审计 §5.3）"
+ }
+}

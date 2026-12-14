@@ -1,0 +1,206 @@
+=== SELFTEST v6.4 2026-12-10 18:32:15 ===
+
+### 1) build_v64.py
+  [PASS] 镜像大小 = 36,160,000B  (36160000)
+  [PASS] 镜像 sha256 == json 常量（75a4946f…）  (75a4946f2b762f0b)
+  [PASS] 站点上下文 M file 0x89c0e0 == 0xd282ca10（镜像）  (0xd282ca10)
+  [PASS] 站点上下文 M file 0x89c0e4 == 0xcb3063ff（镜像）  (0xcb3063ff)
+  [PASS] 站点上下文 M file 0x89c0e8 == 0xa90353f3（镜像）  (0xa90353f3)
+  [PASS] 站点上下文 M file 0x89c0ec == 0xa9045bf5（镜像）  (0xa9045bf5)
+  [PASS] M 站点原字 == 0xd282ca10  (0xd282ca10)
+  [PASS] M next 原字非 0（site 后 1 条为真实指令）  (0xcb3063ff)
+  [PASS] 站点上下文 R1 file 0x89f9c8 == 0x94002252（镜像）  (0x94002252)
+  [PASS] 站点上下文 R1 file 0x89f9cc == 0xb9400b80（镜像）  (0xb9400b80)
+  [PASS] 站点上下文 R1 file 0x89f9d0 == 0x7101981f（镜像）  (0x7101981f)
+  [PASS] 站点上下文 R1 file 0x89f9d4 == 0x54004440（镜像）  (0x54004440)
+  [PASS] R1 站点原字 == 0xb9400b80  (0xb9400b80)
+  [PASS] R1 next 原字非 0（site 后 1 条为真实指令）  (0x7101981f)
+  [PASS] 站点上下文 R2 file 0x89fd84 == 0x94001e6f（镜像）  (0x94001e6f)
+  [PASS] 站点上下文 R2 file 0x89fd88 == 0x17ffff09（镜像）  (0x17ffff09)
+  [PASS] 站点上下文 R2 file 0x89fd8c == 0x7101901f（镜像）  (0x7101901f)
+  [PASS] 站点上下文 R2 file 0x89fd90 == 0x54000a23（镜像）  (0x54000a23)
+  [PASS] R2 站点原字 == 0x7101901f  (0x7101901f)
+  [PASS] R2 next 原字非 0（site 后 1 条为真实指令）  (0x54000a23)
+  [PASS] 站点上下文 B file 0x89d444 == 0x384016c0（镜像）  (0x384016c0)
+  [PASS] 站点上下文 B file 0x89d448 == 0x7100001f（镜像）  (0x7100001f)
+  [PASS] 站点上下文 B file 0x89d44c == 0x1a800021（镜像）  (0x1a800021)
+  [PASS] 站点上下文 B file 0x89d450 == 0xeb0202df（镜像）  (0xeb0202df)
+  [PASS] 站点上下文 B file 0x89d454 == 0x54ffff81（镜像）  (0x54ffff81)
+  [PASS] 站点上下文 B file 0x89d458 == 0x3500a321（镜像）  (0x3500a321)
+  [PASS] 站点上下文 B file 0x89d45c == 0x39410260（镜像）  (0x39410260)
+  [PASS] B 站点原字 == 0x3500a321  (0x3500a321)
+  [PASS] B next 原字非 0（site 后 1 条为真实指令）  (0x39410260)
+  [PASS] B 站点 cbnz 解码目标 == fill 块 file 0x89E8BC  (0x11d2d48bc)
+  [PASS] cave 落点 file 0x2200..0x2400 stock 全零  (zone=0x2200..0x2400)
+  [PASS] cave 落点 0x1B78..0x3168 大零区之内
+  [PASS] cave[M] 长度 = 4B×28
+  [PASS] cave[R1] 长度 = 4B×26
+  [PASS] cave[R2] 长度 = 4B×23
+  [PASS] cave[B] 长度 = 4B×39
+  [PASS] cave 总长 464B <= 0x200  (464)
+  [PASS] cave 尾部 0x23d0 < 0x2400（不碰 v6.3 cave）  (0x23d0)
+  [PASS] cave[M] 反汇编 28 条完整  (28)
+  [PASS] cave[M] 无 adrp（洞基址用 movz/movk 构造）
+  [PASS] cave[M] dc civac ×2 + dsb ×1
+  [PASS] cave[M] 栈帧 stp/ldp 成对（x9-x12 保存恢复）
+  [PASS] cave[M] 尾部最后一条 = b 0x11d2d20e4  (0x1422679e)
+  [PASS] cave[R1] 反汇编 26 条完整  (26)
+  [PASS] cave[R1] 无 adrp（洞基址用 movz/movk 构造）
+  [PASS] cave[R1] dc civac ×2 + dsb ×1
+  [PASS] cave[R1] 栈帧 stp/ldp 成对（x9-x12 保存恢复）
+  [PASS] cave[R1] 尾部最后一条 = b 0x11d2d59d0  (0x142275bf)
+  [PASS] cave[R2] 反汇编 23 条完整  (23)
+  [PASS] cave[R2] 无 adrp（洞基址用 movz/movk 构造）
+  [PASS] cave[R2] dc civac ×2 + dsb ×1
+  [PASS] cave[R2] 栈帧 stp/ldp 成对（x9-x12 保存恢复）
+  [PASS] cave[R2] 尾部最后一条 = b 0x11d2d5d90  (0x14227698)
+  [PASS] cave[B] 反汇编 39 条完整  (39)
+  [PASS] cave[B] 无 adrp（洞基址用 movz/movk 构造）
+  [PASS] cave[B] dc civac ×2 + dsb ×1
+  [PASS] cave[B] 栈帧 stp/ldp 成对（x9-x12 保存恢复）
+  [PASS] cave[B] 尾部最后一条 = b site+4/target  (0x14226c24)
+  [PASS] cave[B] 通过路径 b 目标 == fill 块 0x1_1D2D48BC  (0x1422713d)
+  [PASS] hook[M] stock 0xd282ca10 -> 4898dd17 b（目标 cave 0x11ca38200）
+  [PASS] hook[R1] stock 0xb9400b80 -> 298add17 b（目标 cave 0x11ca38270）
+  [PASS] hook[R2] stock 0x7101901f -> 5389dd17 b（目标 cave 0x11ca382d8）
+  [PASS] hook[B] stock 0x3500a321 -> b793dd17 b（目标 cave 0x11ca38334）
+  [PASS] desc 数 = 5（1 cave + 4 hook，<=6）  (5)
+  [PASS] NEW = 480B <= 0x400  (480)
+  [PASS] desc src_off 连续覆盖 NEW
+  [PASS] 所有 dst PA = VA + 0x3_00000000 且在窗0 0x4_10000000..0x4_30000000
+  [PASS] 洞全部在窗1 0x4_1A000000..0x4_1A002000（4 个 magic 地址）
+
+=== v6.4 build OK ===
+  cave file 0x2200 len 464B  4 段: M@0x2200(112B) / R1@0x2270(104B) / R2@0x22d8(92B) / B@0x2334(156B)
+  NEW=480B descs=5 NEW sha=b2311a7e74517d60
+  DESC=0082a31c04000000d001000000000000e0202d1d0400000004000000d0010000cc592d1d0400000004000000d40100008c5d2d1d0400000004000000d801000058342d1d0400000004000000dc010000
+  hook_M file 0x89c0e0: 10ca82d2 -> 4898dd17
+  hook_R1 file 0x89f9cc: 800b40b9 -> 298add17
+  hook_R2 file 0x89fd8c: 1f900171 -> 5389dd17
+  hook_B file 0x89d458: 21a30035 -> b793dd17
+  WIN0 0x4_10000000..0x4_30000000 / WIN1 0x4_1A000000..0x4_1A002000 / FLAGS=1
+  ！离线断言 PASS 68 / FAIL 0
+
+### 2) unicorn_test.py
+=== v6.4 unicorn_test（只读探针 4 hook；Unicorn 2.1.4）===
+
+=== A) 包级 ===
+  [PASS] A1 desc 数 = 5（1 cave + 4 hook，<=6）  (5)
+  [PASS] A2 NEW = 480B <= 0x400 且 = cave+16B  (480)
+  [PASS] A3 MB_FLAGS = 1（代码补丁强制）
+  [PASS] A4 窗0 = 0x4_10000000..0x4_30000000
+  [PASS] A5 窗1 = 洞 0x4_1A000000..0x4_1A002000
+  [PASS] A6 desc 顺序 = cave_v64 / hook_M / hook_R1 / hook_R2 / hook_B
+  [PASS] A7 desc src_off 连续覆盖 NEW
+  [PASS] A8 所有 dst PA = VA + 0x3_00000000 且在窗0
+  [PASS] A9 cave 落 file 0x2200（stock 零区 0x2200..0x2400；避开 v6.1 0x2600/v6.2 0x2E00/v6.3 0x1B80,0x2400）
+  [PASS] A10 镜像 sha256 == json
+  [PASS] A11.M 站点原字 == 镜像 10ca82d2
+  [PASS] A11.R1 站点原字 == 镜像 800b40b9
+  [PASS] A11.R2 站点原字 == 镜像 1f900171
+  [PASS] A11.B 站点原字 == 镜像 21a30035
+  [PASS] A12 4 个 hook 新字 ≠ stock（4 个 b 均已改写）
+  [PASS] A13 4 段 cave 入口 = json 且紧邻不重叠
+  [PASS] A14 4 个洞 magic 唯一（DADA/DBDB/DCDC/DDDD）
+  [PASS] A15 4 个洞都在窗1 内
+  [PASS] A16 4 段 cave 的 insn×4 = 总长（json 与二进制一致）
+
+=== B) M：monitor 入口 0x89C0E0（洞 0x1A00 / 0xDADA）===
+  [PASS] B1 PC = site+4（0x89C0E4，原指令 mov x16,#0x1650 已重放）  (0x11d2d20e4)
+  [PASS] B2 x16 = 0x1650（重放原指令语义）  (0x1650)
+  [PASS] B3 洞 magic=0xDADA / count=1  (0xdada/1)
+  [PASS] B4 x0(ctx) 落盘 = 0x1_16000000  (0x116000000)
+  [PASS] B5 ctx+0x30(request[0])=0x11 / ctx+0x3C=0x01010101 采样正确
+  [PASS] B6 首个样本写 ring[1]（count=1 ⇒ idx=1）= ctx+0x3C
+  [PASS] B7 x9-x12 全部还原 / SP 回入口值 / x30 原文
+  [PASS] B8 x0 保持 = CTX（不破坏函数参数）  (0x116000000)
+  [PASS] B9 连跑 9 次 count=9 / ring idx=1 最新值  (count=9 ring1=0x1010109)
+  [PASS] B10 只写本洞 0x1A00..0x1A5F：其余本洞段/邻洞全零
+  [PASS] B11 ctx=NULL 不 fault、仍计数、ring 不写
+
+=== C) R1：request[8] 装载 0x89F9CC（洞 0x1B00 / 0xDBDB）===
+  [PASS] C1 PC = site+4（0x89F9D0）  (0x11d2d59d0)
+  [PASS] C2 洞 magic=0xDBDB / count=1
+  [PASS] C3 x28 落盘 / req8 = 0x66
+  [PASS] C4 首个样本写 ring[1]（count=1 ⇒ idx=1）= req8 = 0x66
+  [PASS] C5 重放 ldr：w0 = u32[x28+8] = 0x66  (0x66)
+  [PASS] C6 x9-x12 / x28 / SP 保持
+  [PASS] C7 连跑 17 次 count=17 / ring idx=1 最新值 0x10F / ring 全槽非零  (count=17 ring1=0x10f)
+  [PASS] C8 x28=NULL 不 fault（重放 ldr 读映射的 0 页）、计数、req8/ring 不写
+  [PASS] C9 邻洞 0x1C00/0x1A00 未被 R1 写
+
+=== D) R2：request[8] 比较 0x89FD8C（洞 0x1C00 / 0xDCDC）===
+  [PASS] D1 PC = site+4（0x89FD90，cmp 已重放）  (0x11d2d5d90)
+  [PASS] D2 洞 magic=0xDCDC / count=1
+  [PASS] D3 w0 落盘 = 0x64 / 首个样本 ring[1] = 0x64
+  [PASS] D4 重放 cmp 的 NZCV：0x64-0x64 ⇒ Z=1,C=1 (0x60000000)  (0x60000000)
+  [PASS] D5 x0/x9-x12/SP 保持
+  [PASS] D6 重放 cmp 的 NZCV：0x63-0x64 ⇒ N=1 (0x80000000)  (0x80000000)
+  [PASS] D7 连跑 17 次 count=17 / ring 16 槽全非零  (count=17)
+  [PASS] D8 邻洞 0x1B00/0x1D00 未被 R2 写
+
+=== E) B：门 B 0x89D458（洞 0x1D00 / 0xDDDD）===
+  [PASS] E1 w1=0：PC = site+4（0x89D45C，cbnz 不跳）  (0x11d2d345c)
+  [PASS] E2 洞 magic=0xDDDD / count=1 / w1=0 / pass_count=0
+  [PASS] E3 x19/x20 落盘
+  [PASS] E4 ctx+0x30 / ctx+0x3C 落盘
+  [PASS] E5 首个样本写 ring[1] = (ctx3C<<32)|w1 = 0x01010101_00000000  (0x101010100000000)
+  [PASS] E6 x9-x12/x19/x20/x1/SP 保持
+  [PASS] E7 w1=0x2A：PC = fill 块入口 0x89E8BC（门 B 通过）  (0x11d2d48bc)
+  [PASS] E8 pass_count=1 / w1 落盘 0x2A
+  [PASS] E9 通过时 ring[1] = (0x01010101<<32)|0x2A  (0x10101010000002a)
+  [PASS] E10 x19 越界（0x2_00000000）不 deref 不 fault / count 仍 +1
+  [PASS] E11 6 次混合：count=6 / pass_count=3 / ring 按 count&7 轮转
+  [PASS] E12 邻洞 0x1C00/0x1A00 未被 B 写
+
+=== F) 集成（4 洞独立 / 计数互不影响）===
+  [PASS] F1 4 洞 magic 全部正确
+  [PASS] F2 4 洞 count 全部 = 1
+  [PASS] F3 再跑 M 一次：M count=2，其余仍 1
+  [PASS] F4 洞区间互不重叠
+  [PASS] F5 cave 只写 4 洞区间（0x1A00..0x1D80），0x1000/0x1400/0x1500 v6.x 历史洞保持零
+  [PASS] F6 4 段 cave 首条均为 stp x9,x10,[sp,#-0x20]!（统一栈帧）  (<CsInsn 0x11ca38200 [e92bbea9]: stp x9, x10, [sp, #-0x20]!>)
+
+=== 结果：PASS 65 / FAIL 0 ===
+
+### 3) read_v64.py --self-test
+=== read_v64.py 自测（离线）===
+  [PASS] 解码 M magic/count
+  [PASS] 解码 R1 req8 最新 0x67
+  [PASS] 解码 R2 count=2
+  [PASS] 解码 B pass_count=2
+  [PASS] MONITOR_NOT_CALLED：M count=0
+  [PASS] 层级 = L2  (L2)
+  [PASS] 结论句含 L2
+  [PASS] M>0 且 B=0 ⇒ 介于 L2/L3（monitor 内早退）  (L2→L3 之间（monitor 内早退）)
+  [PASS] 门 B 全失败 ⇒ L3  (L3)
+  [PASS] GATE_B_PASS_RATIO = 0.0
+  [PASS] REQ8_VALUES 含 0x64
+  [PASS] 门 B 通过率 100% ⇒ 结论非 L2/L3 门 B  (门 B 已过 ⇒ 下游（非 L2/L3 门）)
+  [PASS] GATE_B_PASS_RATIO = 1.0
+  [PASS] REQ8 命中分派值标记 = True
+  [PASS] 探针未安装 ⇒ PROBE_NOT_INSTALLED
+  [PASS] M>0 但 R1=0/B=0 ⇒ 仍判 monitor 内早退
+  [PASS] E1 未装 + 门 B 全失败 ⇒ 结论提示 L0/恢复 E1
+  [PASS] 分派阶段常量 = (0x64,0x66,0x67,0x68)
+  [PASS] 4 洞 magic 常量正确
+  [PASS] live 允许集合：hook 含 stock 与本包
+  [PASS] E1 原字/补丁字
+=== 结果：PASS 21 / FAIL 0 ===
+
+### 4) stage_v64.py --plan-only
+=== v6.4 staging 计划（5 desc / NEW=480B / FLAGS=1 / 窗1 洞）===
+  [0] cave_v64   PA 0x41ca38200 len 464 src_off   0 file 0x02200
+  [1] hook_M     PA 0x41d2d20e0 len   4 src_off 464 file 0x89c0e0
+  [2] hook_R1    PA 0x41d2d59cc len   4 src_off 468 file 0x89f9cc
+  [3] hook_R2    PA 0x41d2d5d8c len   4 src_off 472 file 0x89fd8c
+  [4] hook_B     PA 0x41d2d3458 len   4 src_off 476 file 0x89d458
+  DESC=0082a31c04000000d001000000000000e0202d1d0400000004000000d0010000cc592d1d0400000004000000d40100008c5d2d1d0400000004000000d801000058342d1d0400000004000000dc010000
+  窗0 0x410000000..0x430000000；窗1(洞) 0x41a000000..0x41a002000；MB_FLAGS=1；NEW sha=b2311a7e74517d60
+  hook_M  file 0x89c0e0: stock 10ca82d2 → 4898dd17（b cave）
+  hook_R1 file 0x89f9cc: stock 800b40b9 → 298add17（b cave）
+  hook_R2 file 0x89fd8c: stock 1f900171 → 5389dd17（b cave）
+  hook_B  file 0x89d458: stock 21a30035 → b793dd17（b cave）
+  上机顺序：装桩 PASS → stage+ARM → 同 boot 正常模式录 60p（≥30s）→ 电源周期
+            → 服务模式 read_v64.py（判 L2/L3 层级）
+（--plan-only：未连接相机，零写入）

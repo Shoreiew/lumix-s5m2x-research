@@ -1,0 +1,663 @@
+{
+ "version": "v6.6",
+ "name": "60p 录制 drive 描述符指针现场采样只读探针（SDM10 判定 + G2 门输入字节）",
+ "date": "2026-12-10",
+ "offline": true,
+ "note": "纯离线构建：只读 work/compress_pr_app.bin 与 work/mode7/m7_payload.bin；未连相机/未碰 USB/未写任何固件或 NAND",
+ "question": "60p 录制时 0x89B560 desc 构建链上 [ctx+0x1B0]→0x9782C0 实际拿到的是不是 SDM10（VA 0x1_1EAF9F60 / PA 0x4_1EAF9F60）？它此刻的 +0x8E/+0xA2/+0xB0/+0x8A..+0x8D（G2 desc[0..3] 与两道几何门的全部输入）是什么？缺哪些字节？",
+ "chain": "0x89C0E0 monitor → 0x89C438 bl G2 0x89B050（G2 清 ctx+0x3C..）; desc 构建 0x89B560 @0x89B73C x25=[ctx+0x1B0] → 0x89B744 bl 0x9782C0（存根 b 0x983630：desc+0x8A..+0x8E → sp+0x7C..0x80）→ 0x7F26F0 判 +0x8E/几何门",
+ "app": {
+  "path": "work/compress_pr_app.bin",
+  "size": 36160000,
+  "sha256": "75a4946f2b762f0bee32fcd501fcdac0ff7e00f4ba31ab46fa84e2b69eb3b333",
+  "va": "0x11ca36000",
+  "pa": "0x41ca36000",
+  "note": "file = VA - 0x1_1CA36000；PA = VA + 0x3_00000000"
+ },
+ "site": {
+  "kind": "thunk_0x9782C0",
+  "file": "0x9782c0",
+  "va": "0x11d3ae2c0",
+  "pa": "0x41d3ae2c0",
+  "stock_word": "0x14002cdc",
+  "stock_le": "dc2c0014",
+  "stock_asm": "b 0x983630（尾调用的 drive desc 5B 拷贝存根）",
+  "tail_udf": [
+   "0x9782c4",
+   "0x9782c8",
+   "0x9782cc"
+  ],
+  "next_semantic": {
+   "file": "0x983630",
+   "va": "0x11d3b9630",
+   "note": "原指令 `b` 的目标 = 语义 next（无 fall-through）"
+  },
+  "new_word": "0x17da2770",
+  "new_le": "7027da17",
+  "target_va": "0x11ca38080",
+  "live_ok": [
+   "dc2c0014",
+   "7027da17"
+  ],
+  "copy": {
+   "file": "0x983630",
+   "va": "0x11d3b9630",
+   "head_word": "0xf100001f",
+   "head_asm": "cmp x0,#0",
+   "field_offsets": {
+    "f8a": "0x8a",
+    "f8b": "0x8b",
+    "f8c": "0x8c",
+    "f8d": "0x8d",
+    "f8e": "0x8e"
+   },
+   "impl": "0x983630 是 c-ABI 函数；0x9782C0 是 `b` 尾调用存根"
+  },
+  "g2_chain_caller": {
+   "site_file": "0x89b744",
+   "ret_va": "0x11d2d1748",
+   "note": "x30==0x1_1D2D1748 的样本 = G2 desc 构建链"
+  },
+  "xref_bl": [
+   "0x34d88c",
+   "0x7f1bb0",
+   "0x896e4c",
+   "0x89b744",
+   "0x8af4c8",
+   "0x981524"
+  ],
+  "xref_note": "x30(LR) = 调用点+4；6 个调用点 ⇒ 用 LR 过滤 G2 链样本"
+ },
+ "cave": {
+  "file": 8320,
+  "va": "0x11ca38080",
+  "pa": "0x41ca38080",
+  "len": 308,
+  "limit": "0x180",
+  "zone": [
+   "0x2080",
+   "0x2200"
+  ],
+  "sha256": "79e92d3e07aa16690471e62c55e952c57ebe09c87adc90232d0700d7b6f1911f",
+  "insn": 77,
+  "far_b": [
+   {
+    "idx": 76,
+    "pc": "0x11ca381b0",
+    "tag": "COPY",
+    "target": "0x11d3b9630",
+    "word_hex": "0x14260520",
+    "le": "20052614"
+   }
+  ],
+  "replay_note": "站点头是 b（尾调用）⇒ cave 尾部重放 `b 0x983630` 即恢复控制流；0x9782C4 起 3 条 udf 证明无 fall-through",
+  "regs_note": "只碰 x9-x14（caller-saved），重放前全部恢复；NZCV 保存/恢复；x0/x1/x30 原样（x30 不被写 ⇒ 0x983630 返回 0x89B748）",
+  "clobber_list": [
+   "x9",
+   "x10",
+   "x11",
+   "x12",
+   "x13",
+   "x14",
+   "x16",
+   "nzcv"
+  ],
+  "probe_location_note": "lead 建议 cave 0x2080..0x2100（0x80B=32 条）放不下本采样（77 条/308B）；故仍从 0x2080 起、上限 0x180B（结束 0x21b4 < 0x2200）。与 v6.5 cave 0x2100..0x2200 部分重叠 → 仅同 boot 残留旧包时冲突，stage_v66.py 门禁会 abort（零写入）"
+ },
+ "hole": {
+  "va": "0x11a000000",
+  "pa": "0x41a000000",
+  "off": "0x1e80",
+  "magic": "0xdfdf",
+  "name": "drive 描述符指针 0x9782C0 入口（x0=desc,x1=out）",
+  "len": "0x130",
+  "write_max_pa": "0x41a001fb0",
+  "layout_note": "lead 建议的 0x1F80(x0)/0x1FC0(x1) 区只有 0x80B（16 qword），放不下 8 组 ×(x0,x1,LR)+几何+分类（本布局需 0x130B）⇒ 前推到 0x1E80；全在洞窗 0x4_1A000000..0x4_1A002000 内（写面 0x1E80..0x1FB0）",
+  "layout": [
+   {
+    "off": "0x1E80",
+    "size": 4,
+    "name": "magic",
+    "value": "0xdfdf"
+   },
+   {
+    "off": "0x1E84",
+    "size": 4,
+    "name": "count",
+    "note": "0x9782C0 入口执行次数（先 ++ 再取 idx）"
+   },
+   {
+    "off": "0x1E88",
+    "size": 4,
+    "name": "idx",
+    "note": "count & 7"
+   },
+   {
+    "off": "0x1E90+idx*8",
+    "size": 8,
+    "name": "x0",
+    "note": "drive 描述符指针（[ctx+0x1B0]）"
+   },
+   {
+    "off": "0x1ED0+idx*8",
+    "size": 8,
+    "name": "x1",
+    "note": "输出缓冲（G2 链 = sp+0x7C）"
+   },
+   {
+    "off": "0x1F10+idx*8",
+    "size": 8,
+    "name": "x30_lr",
+    "note": "LR=调用点+4；0x1_1D2D1748 = G2 desc 构建链"
+   },
+   {
+    "off": "0x1F50+idx*8",
+    "size": 4,
+    "name": "geom_lo",
+    "note": "+8E | +8A<<8 | +8B<<16 | +8C<<24（u32）"
+   },
+   {
+    "off": "0x1F54+idx*8",
+    "size": 4,
+    "name": "geom_hi",
+    "note": "+8D | +A2<<8 | +B0<<16 | +A0<<24（u32；A2/B0 取低字节）"
+   },
+   {
+    "off": "0x1F90+idx*4",
+    "size": 4,
+    "name": "class",
+    "note": "1=x0==SDM10 VA；2=x0 落 0x1_1EAF0000..0x1_EB0000 页；0=其它"
+   }
+  ]
+ },
+ "sdm": {
+  "table_file": "0x20c4320",
+  "table_va": "0x11eafa320",
+  "page": [
+   "0x11eaf0000",
+   "0x11eb00000"
+  ],
+  "sdm10": {
+   "slot": 10,
+   "id": 10,
+   "file": "0x20c3f60",
+   "va": "0x11eaf9f60",
+   "pa": "0x41eaf9f60",
+   "patched_file_offsets": {
+    "f8e": "0x20c3fee",
+    "a2": "0x20c4002",
+    "b0": "0x20c4010"
+   }
+  },
+  "entries": [
+   {
+    "slot": 0,
+    "id": 0,
+    "va": "0x11eaf9120",
+    "pa": "0x41eaf9120",
+    "file": "0x20c3120",
+    "f8a": 0,
+    "f8b": 0,
+    "f8c": 1,
+    "f8d": 1,
+    "f8e": 0,
+    "a2": 0,
+    "b0": 0,
+    "a0": 0,
+    "desc_va_ok": true
+   },
+   {
+    "slot": 1,
+    "id": 1,
+    "va": "0x11eaf91e0",
+    "pa": "0x41eaf91e0",
+    "file": "0x20c31e0",
+    "f8a": 0,
+    "f8b": 0,
+    "f8c": 1,
+    "f8d": 1,
+    "f8e": 1,
+    "a2": 4,
+    "b0": 4,
+    "a0": 81,
+    "desc_va_ok": true
+   },
+   {
+    "slot": 2,
+    "id": 2,
+    "va": "0x11eaf92a0",
+    "pa": "0x41eaf92a0",
+    "file": "0x20c32a0",
+    "f8a": 0,
+    "f8b": 0,
+    "f8c": 0,
+    "f8d": 0,
+    "f8e": 0,
+    "a2": 0,
+    "b0": 0,
+    "a0": 0,
+    "desc_va_ok": true
+   },
+   {
+    "slot": 3,
+    "id": 3,
+    "va": "0x11eaf9360",
+    "pa": "0x41eaf9360",
+    "file": "0x20c3360",
+    "f8a": 0,
+    "f8b": 0,
+    "f8c": 0,
+    "f8d": 0,
+    "f8e": 0,
+    "a2": 0,
+    "b0": 0,
+    "a0": 0,
+    "desc_va_ok": true
+   },
+   {
+    "slot": 4,
+    "id": 4,
+    "va": "0x11eaf94e0",
+    "pa": "0x41eaf94e0",
+    "file": "0x20c34e0",
+    "f8a": 0,
+    "f8b": 0,
+    "f8c": 0,
+    "f8d": 1,
+    "f8e": 0,
+    "a2": 0,
+    "b0": 0,
+    "a0": 0,
+    "desc_va_ok": true
+   },
+   {
+    "slot": 5,
+    "id": 5,
+    "va": "0x11eaf97e0",
+    "pa": "0x41eaf97e0",
+    "file": "0x20c37e0",
+    "f8a": 0,
+    "f8b": 0,
+    "f8c": 0,
+    "f8d": 1,
+    "f8e": 0,
+    "a2": 0,
+    "b0": 0,
+    "a0": 0,
+    "desc_va_ok": true
+   },
+   {
+    "slot": 6,
+    "id": 6,
+    "va": "0x11eaf98a0",
+    "pa": "0x41eaf98a0",
+    "file": "0x20c38a0",
+    "f8a": 0,
+    "f8b": 0,
+    "f8c": 0,
+    "f8d": 0,
+    "f8e": 0,
+    "a2": 0,
+    "b0": 0,
+    "a0": 0,
+    "desc_va_ok": true
+   },
+   {
+    "slot": 7,
+    "id": 7,
+    "va": "0x11eaf9a20",
+    "pa": "0x41eaf9a20",
+    "file": "0x20c3a20",
+    "f8a": 0,
+    "f8b": 0,
+    "f8c": 1,
+    "f8d": 1,
+    "f8e": 0,
+    "a2": 0,
+    "b0": 0,
+    "a0": 0,
+    "desc_va_ok": true
+   },
+   {
+    "slot": 8,
+    "id": 8,
+    "va": "0x11eaf9de0",
+    "pa": "0x41eaf9de0",
+    "file": "0x20c3de0",
+    "f8a": 0,
+    "f8b": 0,
+    "f8c": 1,
+    "f8d": 1,
+    "f8e": 0,
+    "a2": 0,
+    "b0": 0,
+    "a0": 0,
+    "desc_va_ok": true
+   },
+   {
+    "slot": 9,
+    "id": 9,
+    "va": "0x11eaf9ea0",
+    "pa": "0x41eaf9ea0",
+    "file": "0x20c3ea0",
+    "f8a": 0,
+    "f8b": 0,
+    "f8c": 0,
+    "f8d": 0,
+    "f8e": 0,
+    "a2": 0,
+    "b0": 0,
+    "a0": 0,
+    "desc_va_ok": true
+   },
+   {
+    "slot": 10,
+    "id": 10,
+    "va": "0x11eaf9f60",
+    "pa": "0x41eaf9f60",
+    "file": "0x20c3f60",
+    "f8a": 0,
+    "f8b": 0,
+    "f8c": 0,
+    "f8d": 0,
+    "f8e": 0,
+    "a2": 0,
+    "b0": 0,
+    "a0": 0,
+    "desc_va_ok": true
+   },
+   {
+    "slot": 11,
+    "id": 11,
+    "va": "0x11eafa020",
+    "pa": "0x41eafa020",
+    "file": "0x20c4020",
+    "f8a": 0,
+    "f8b": 0,
+    "f8c": 1,
+    "f8d": 1,
+    "f8e": 0,
+    "a2": 0,
+    "b0": 0,
+    "a0": 0,
+    "desc_va_ok": true
+   },
+   {
+    "slot": 12,
+    "id": 12,
+    "va": "0x11eafa0e0",
+    "pa": "0x41eafa0e0",
+    "file": "0x20c40e0",
+    "f8a": 0,
+    "f8b": 0,
+    "f8c": 1,
+    "f8d": 1,
+    "f8e": 1,
+    "a2": 4,
+    "b0": 4,
+    "a0": 83,
+    "desc_va_ok": true
+   },
+   {
+    "slot": 13,
+    "id": 13,
+    "va": "0x11eafa1a0",
+    "pa": "0x41eafa1a0",
+    "file": "0x20c41a0",
+    "f8a": 0,
+    "f8b": 0,
+    "f8c": 1,
+    "f8d": 1,
+    "f8e": 1,
+    "a2": 4,
+    "b0": 4,
+    "a0": 85,
+    "desc_va_ok": true
+   },
+   {
+    "slot": 14,
+    "id": 14,
+    "va": "0x11eafa260",
+    "pa": "0x41eafa260",
+    "file": "0x20c4260",
+    "f8a": 0,
+    "f8b": 0,
+    "f8c": 0,
+    "f8d": 0,
+    "f8e": 0,
+    "a2": 0,
+    "b0": 0,
+    "a0": 0,
+    "desc_va_ok": true
+   },
+   {
+    "slot": 15,
+    "id": 15,
+    "va": "0x11eaf95a0",
+    "pa": "0x41eaf95a0",
+    "file": "0x20c35a0",
+    "f8a": 0,
+    "f8b": 0,
+    "f8c": 0,
+    "f8d": 1,
+    "f8e": 0,
+    "a2": 0,
+    "b0": 0,
+    "a0": 0,
+    "desc_va_ok": true
+   },
+   {
+    "slot": 16,
+    "id": 16,
+    "va": "0x11eaf9660",
+    "pa": "0x41eaf9660",
+    "file": "0x20c3660",
+    "f8a": 0,
+    "f8b": 0,
+    "f8c": 0,
+    "f8d": 1,
+    "f8e": 0,
+    "a2": 0,
+    "b0": 0,
+    "a0": 0,
+    "desc_va_ok": true
+   },
+   {
+    "slot": 17,
+    "id": 17,
+    "va": "0x11eaf9720",
+    "pa": "0x41eaf9720",
+    "file": "0x20c3720",
+    "f8a": 0,
+    "f8b": 0,
+    "f8c": 0,
+    "f8d": 0,
+    "f8e": 0,
+    "a2": 0,
+    "b0": 0,
+    "a0": 0,
+    "desc_va_ok": true
+   },
+   {
+    "slot": 18,
+    "id": 18,
+    "va": "0x11eaf9960",
+    "pa": "0x41eaf9960",
+    "file": "0x20c3960",
+    "f8a": 0,
+    "f8b": 0,
+    "f8c": 1,
+    "f8d": 1,
+    "f8e": 0,
+    "a2": 0,
+    "b0": 0,
+    "a0": 0,
+    "desc_va_ok": true
+   },
+   {
+    "slot": 19,
+    "id": 19,
+    "va": "0x11eaf9ae0",
+    "pa": "0x41eaf9ae0",
+    "file": "0x20c3ae0",
+    "f8a": 0,
+    "f8b": 0,
+    "f8c": 1,
+    "f8d": 1,
+    "f8e": 0,
+    "a2": 0,
+    "b0": 0,
+    "a0": 0,
+    "desc_va_ok": true
+   },
+   {
+    "slot": 20,
+    "id": 20,
+    "va": "0x11eaf9ba0",
+    "pa": "0x41eaf9ba0",
+    "file": "0x20c3ba0",
+    "f8a": 0,
+    "f8b": 0,
+    "f8c": 1,
+    "f8d": 1,
+    "f8e": 0,
+    "a2": 0,
+    "b0": 0,
+    "a0": 0,
+    "desc_va_ok": true
+   },
+   {
+    "slot": 21,
+    "id": 21,
+    "va": "0x11eaf9c60",
+    "pa": "0x41eaf9c60",
+    "file": "0x20c3c60",
+    "f8a": 0,
+    "f8b": 0,
+    "f8c": 0,
+    "f8d": 0,
+    "f8e": 0,
+    "a2": 0,
+    "b0": 0,
+    "a0": 0,
+    "desc_va_ok": true
+   },
+   {
+    "slot": 22,
+    "id": 22,
+    "va": "0x11eaf9d20",
+    "pa": "0x41eaf9d20",
+    "file": "0x20c3d20",
+    "f8a": 0,
+    "f8b": 0,
+    "f8c": 1,
+    "f8d": 1,
+    "f8e": 0,
+    "a2": 0,
+    "b0": 0,
+    "a0": 0,
+    "desc_va_ok": true
+   },
+   {
+    "slot": 23,
+    "id": 23,
+    "va": "0x11eaf9420",
+    "pa": "0x41eaf9420",
+    "file": "0x20c3420",
+    "f8a": 0,
+    "f8b": 0,
+    "f8c": 1,
+    "f8d": 0,
+    "f8e": 1,
+    "a2": 4,
+    "b0": 4,
+    "a0": 37,
+    "desc_va_ok": true
+   }
+  ],
+  "stock": {
+   "f8a": 0,
+   "f8b": 0,
+   "f8c": 0,
+   "f8d": 0,
+   "f8e": 0,
+   "a2": 0,
+   "b0": 0,
+   "a0": 0
+  },
+  "h1v3": {
+   "f8a": 1,
+   "f8b": 0,
+   "f8c": 0,
+   "f8d": 1,
+   "f8e": 1,
+   "a2": 8,
+   "b0": 13,
+   "a0": 15
+  },
+  "h1v3_source": "work/mode7/m7_payload.bin[0:192]",
+  "minimal_patch_note": "G2 判据最小数据补丁（deep_g2_desc_source §六 P2）：file 0x20C3FEE 00→01（+8E）、0x20C4002 00 00→08 00（+A2）、0x20C4010 00 00→0D 00（+B0）"
+ },
+ "stage": {
+  "ndesc": 2,
+  "new_total": 312,
+  "flags": 1,
+  "win0": [
+   "0x410000000",
+   "0x430000000"
+  ],
+  "win1": [
+   "0x41a000000",
+   "0x41a002000"
+  ],
+  "descs": [
+   {
+    "i": 0,
+    "name": "cave_v66",
+    "kind": "cave_all",
+    "file": 8320,
+    "va": "0x11ca38080",
+    "pa": "0x41ca38080",
+    "len": 308,
+    "src_off": 0,
+    "stock_zero": true,
+    "note": "drive 描述符指针采样 cave（77 条，stock 零区 0x2080..0x2200 内，结束 0x21b4）"
+   },
+   {
+    "i": 1,
+    "name": "hook_H",
+    "kind": "hook_H",
+    "file": 9929408,
+    "va": "0x11d3ae2c0",
+    "pa": "0x41d3ae2c0",
+    "len": 4,
+    "src_off": 308,
+    "stock_zero": false,
+    "note": "0x9782C0 b 0x983630（drive desc 拷贝存根）→ b cave_v66"
+   }
+  ],
+  "desc_hex": "8080a31c040000003401000000000000c0e23a1d040000000400000034010000",
+  "new_sha256": "99ee38068a0860b3b66e439f74e5716737701ab4f7f14d8ca8ff1d374ba1167e",
+  "gate_note": "stage_v66.py：cave 允许 stock 全零/本包；hook 允许 stock 原字/本包 b；--min：cave EXP=全零（新电源周期首次安装）、hook 现场只读"
+ },
+ "judge": {
+  "codes": [
+   "DRIVE_DESC_IS_SDM10",
+   "OTHER_SDM_SLOT",
+   "GEOM_FIELDS",
+   "PROBE_NOT_INSTALLED",
+   "PROBE_NOT_TRIGGERED"
+  ],
+  "primary": [
+   "DRIVE_DESC_IS_SDM10 = 存在 LR==0x89B748 且 x0==0x1_1EAF9F60 的样本（G2 desc 构建实际使用的就是 SDM10）",
+   "OTHER_SDM_SLOT = 存在 LR==0x89B748 且 x0 命中 24 项 SDM 表其它 23 项之一（报告 id/slot/file；说明 T0[46] 未改到 10 / 走了别的 id）",
+   "GEOM_FIELDS = 每个样本的 +8E/+A2/+B0/+8A..+8D/+A0 与原值对照，并给 G2 两道门结论（+8E==0 ⇒ 全清；+A2==0 或 +B0==0 ⇒ 几何 udiv 除 0 ⇒ 仍全清；两者非 0 ⇒ desc[0..3]=1111）"
+  ],
+  "missing_bytes": "若 DRIVE_DESC_IS_SDM10 且 GEOM=stock（全 0）⇒ 缺的正是 file 0x20C3FEE(+8E)/0x20C4002(+A2 u16)/0x20C4010(+B0 u16)（最小 5B 补丁）；若 +A0 仍 0 ⇒ 192B canonical 整块也未打",
+  "conclusion": "① IS_SDM10 且 GEOM 已 h1v3 ⇒ 数据补丁运行期已生效，G2 仍清则看几何值/其它；② IS_SDM10 且 GEOM=stock ⇒ 60p 确实消费我们改的 SDM10，但 +8E/+A2/+B0 未生效（h1v3 payload 未在录制前同 boot 生效 / 只写了字段级未含这 5B）；③ OTHER_SDM_SLOT/id7 ⇒ [ctx+0x1B0] 根本没指向 SDM10（T0[46] 未=10 或回退描述符）；④ LR 里完全没有 0x89B748 样本 ⇒ G2 desc 构建链本轮未执行/未采样"
+ },
+ "selftest": {
+  "pass_count": 42,
+  "fail_count": 0
+ }
+}

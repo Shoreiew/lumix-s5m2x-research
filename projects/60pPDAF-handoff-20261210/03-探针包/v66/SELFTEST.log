@@ -1,0 +1,150 @@
+########## build_v66.py ##########
+  [PASS] 镜像大小 = 36,160,000B  (36160000)
+  [PASS] 镜像 sha256 == 常量（75a4946f…）  (75a4946f2b762f0b)
+  [PASS] 站点原字 file 0x9782C0 == 0x14002CDC（b 0x983630，LE dc2c0014）  (0x14002cdc)
+  [PASS] 站点 b 解码目标 == 0x983630（VA 0x11D3B9630）  (0x11d3b9630)
+  [PASS] 站点头是 b（尾调用；bits31:26==0x05）
+  [PASS] 站点后 3 条 = udf（0x9782C4..0x9782CC 非指令流，镜像断言）  (['0x0', '0x0', '0x0'])
+  [PASS] 被尾调用函数 0x983630 首条 = cmp x0,#0（0xF100001F）
+  [PASS] 0x983630 内 +0x8A..+0x8E 五个 ldrb（拷贝源）就在其体内 0x98363C..0x98365C  (ldrb [x0,#imm])
+  [PASS] G2 链调用点 file 0x89B744 原字 = bl 0x9782C0 的编码  (0x940372df)
+  [PASS] G2 链 LR 常量 = 0x89B748（caller bl 的返回地址）
+  [PASS] 镜像 xref 到 0x9782C0 的 bl = 6 处（含 0x89B744 G2 链）  (['0x34d88c', '0x7f1bb0', '0x896e4c', '0x89b744', '0x8af4c8', '0x981524'])
+  [PASS] G2 链调用点 0x89B744 在 xref 内
+  [PASS] SDM 表 24 项全部 descVA 落 0x1_1EAF0000..0x1_EB0000 页  ([])
+  [PASS] SDM10 = 表 slot10 / id10 / VA 0x11EAF9F60 / file 0x20c3f60
+  [PASS] SDM10 PA == 0x41EAF9F60（lead 判据 PA）
+  [PASS] SDM10 stock +8E=0 / +A2=0 / +B0=0（◆ 镜像）  (8A..8E=0000000000 A2=0 B0=0)
+  [PASS] h1v3 canonical m7_payload[0:192] 字段 = 8E=1/A2=8/B0=13/8A..8D=01000001/9E=00/A0=0f（◆）  (8A..8E=0100000101 A2=8 B0=13 A0=0f)
+  [PASS] canonical 字段常量与代码内 SDM10_H1V3 一致  ({'f8a': 1, 'f8b': 0, 'f8c': 0, 'f8d': 1, 'f8e': 1, 'a2': 8, 'b0': 13, 'a0': 15})
+  [PASS] cave 落点 file 0x2080..0x2200 stock 全零  (zone=0x2080..0x2200)
+  [PASS] cave 落点在 stock 大零区 0x1B78..0x3168 内
+  [PASS] cave = 77 条 / 308B ≤ limit 0x180（file 0x2080..0x21b4）  (308)
+  [PASS] cave 尾部重放 b 0x983630（尾调用，无独立 b next）
+  [PASS] cave 无 x30 写入（必须保持 caller bl 的 LR=0x89B748）
+  [PASS] cave 不写 x0/x1（输入原样交给 0x983630）
+  [PASS] cave 只把 x0/x1/x30 存进洞 ring（str，不改寄存器）
+  [PASS] cave 反汇编 77 条完整（4B×77）  (77)
+  [PASS] cave 无 adrp/adr（洞基址用 movz/movk）
+  [PASS] dc civac ×6（早 1 + 终 5）+ dsb ×2
+  [PASS] NZCV 保存/恢复成对（mrs nzcv + msr nzcv）
+  [PASS] 栈帧 stp/ldp 成对（x9-x14 压 3 对、弹 3 对）
+  [PASS] 范围检查（lsr x0,#28 + cmp #0x11 + b.ne）
+  [PASS] SDM10 判等常量 0x1_1EAF9F60 构造 = movz/movk/movk
+  [PASS] 分类常量 0x1_1EAF 构造存在（窗口判据）  (['movk x11, #0x1eaf, lsl #16', 'mov x14, #0x1eaf'])
+  [PASS] 最后一条 = b 0x983630（重放）
+  [PASS] desc 数 = 2（1 cave + 1 hook）  (2)
+  [PASS] NEW = 312B ≤ 0x400  (312)
+  [PASS] desc src_off 连续覆盖 NEW
+  [PASS] 所有 dst PA = VA + 0x3_00000000 且在窗0 0x4_10000000..0x4_30000000
+  [PASS] 洞所有写点在窗1 0x4_1A000000..0x4_1A002000  (max_pa=0x41a001fb0)
+  [PASS] cave 尾部 = %#x < 0x2200（不碰 v6.4 cave 0x2200..）  (0x21b4)
+  [PASS] hook stock 0x14002CDC → b cave（7027da17，目标 0x11CA38080）
+  [PASS] hook b 距离在 ±128MB 内
+
+=== v6.6 build OK ===
+  cave file 0x2080 len 308B (77 条)  VA 0x11ca38080  PA 0x41ca38080  [0x2080..0x21b4]
+  NEW=312B descs=2 NEW sha=99ee38068a0860b3
+  DESC=8080a31c040000003401000000000000c0e23a1d040000000400000034010000
+  hook file 0x9782c0: dc2c0014 -> 7027da17（b cave）
+  cave 尾部重放：0x14260520（b 0x983630）
+  hole PA 0x41a000000 off 0x41a001e80..0x41a001fb0  magic 0xdfdf
+  WIN0 0x4_10000000..0x4_30000000 / WIN1 0x4_1A000000..0x4_1A002000 / FLAGS=1
+  ！离线断言 PASS 42 / FAIL 0
+
+########## unicorn_test.py ##########
+=== A) 包级 ===
+  [PASS] desc 数 = 2（1 cave + 1 hook）
+  [PASS] NEW = 312B ≤ 0x400
+  [PASS] NEW = cave + 4B hook
+  [PASS] FLAGS=1
+  [PASS] 窗0=0x4_10000000..0x4_30000000 / 窗1(洞)=0x4_1A000000..0x4_1A002000
+  [PASS] 所有 desc PA = VA + 0x3_00000000 且在窗0
+  [PASS] desc src_off 连续 [0, len(cave)]
+  [PASS] cave file 0x2080..0x21b4 stock 全零（镜像）
+  [PASS] 站点原字 file 0x9782C0 == 0x14002CDC（镜像）
+  [PASS] hook live 允许集合含 stock 原字与本包 b
+  [PASS] hook 新 b 解码目标 = cave VA（0x11ca38080）
+=== B) 静态审计（反汇编）===
+  [PASS] cave 反汇编 77 条完整
+  [PASS] 无 adrp/adr
+  [PASS] dc civac ×6 + dsb ×2
+  [PASS] 早 flush（dc+dsb）在首个 ldrb deref 之前  (ldrb_idx=29)
+  [PASS] NZCV 保存/恢复成对
+  [PASS] 栈帧 stp×3 / ldp×3 成对
+  [PASS] 范围检查 lsr x0,#28 + cmp #0x11 + b.ne
+  [PASS] 无 x30 写入（mov/movk/movz x30 0 处；只有 str x30 进洞）
+  [PASS] 尾条 = b 0x983630（dec 目标 = 0x11d3b9630）
+=== C) 主路径（x0=SDM10 stock）===
+  [PASS] PC 停在 0x983630（0x11d3b9630）
+  [PASS] x0/x1 原样（交给 0x983630 的入参不变）
+  [PASS] x30 仍 = G2 链返回地址 0x89B748  (0x11d2d1748)
+  [PASS] SP 恢复
+  [PASS] NZCV 恢复（入口 0xF0000000）  (0xf0000000)
+  [PASS] x9-x14 恢复
+  [PASS] magic=0xDFDF / count=1 / idx=1
+  [PASS] x0 ring[1] = SDM10  (0x11eaf9f60)
+  [PASS] x1 ring[1] = 输出缓冲  (0x116001200)
+  [PASS] LR ring[1] = 0x1_1D2D1748（G2 链）  (0x11d2d1748)
+  [PASS] geom[1] = (0,0)（SDM10 stock 全 0）  ((0, 0))
+  [PASS] class[1] = 1（x0==SDM10）  (1)
+=== D) SDM10 + h1v3 canonical 字段 ===
+  [PASS] geom lo = 0x00000101（+8E|+8A<<8）  (0x101)
+  [PASS] geom hi = 0x0f0d0801（+8D|+A2<<8|+B0<<16|+A0<<24）  (0xf0d0801)
+  [PASS] class[1] = 1
+=== E) 其它 SDM 槽（id7/slot7）===
+  [PASS] class[1] = 2（SDM 描述符页但非 SDM10）  (2)
+  [PASS] x0 ring[1] = id7 VA
+=== F) 非 SDM 指针 ===
+  [PASS] class[1] = 0（非 SDM）
+  [PASS] geom[1] = (0,0)（无 SDM 字段语义，全 0）
+=== G) 非法指针 x0=0（高 4bit≠0x11）===
+  [PASS] 不 deref：class[1]=0 / geom=0 / 仍计数
+  [PASS] x0 ring[1] = 0（非法指针照样记录）
+=== H) 返回路径：0x983630 ret → x30 ===
+  [PASS] 0x983630 的 ret 回到 x30=0x1_1D2D1748（G2 链）  (0x11d2d1748)
+=== I) ring 绕环：9 次 ===
+  [PASS] count=9 / idx=1  ((9, 1))
+  [PASS] slot0 = 第 8 次（+8E=8）  (8)
+  [PASS] slot1 = 第 9 次（+8E=9，最新）  (9)
+=== J) 洞写面 ===
+  [PASS] 写面 0x1E80..0x1FB0 内非零
+  [PASS] 洞 0x1E80 之前全零
+  [PASS] 洞 0x1FB0 之后全零
+  [PASS] 写面长度 = 0x130（304）
+
+=== 结果：PASS 49 / FAIL 0 ===
+
+########## read_v66.py --self-test ##########
+=== read_v66.py 自测（离线）===
+  [PASS] 解码 magic=0xDFDF / count=3 / idx=3
+  [PASS] 解码 x0 ring 槽1=SDM10、最新槽3=SDM10
+  [PASS] 解码 geom 槽3 lo=0x00000101 hi=0x0F0D0801
+  [PASS] 解码 class 槽3=1
+  [PASS] used_slots(3)=[(1,1),(2,2),(3,3)]
+  [PASS] used_slots(9) 覆盖 8 槽
+  [PASS] IS_SDM10：level=DRIVE_DESC_IS_SDM10
+  [PASS] IS_SDM10：GEOM_FIELDS 存在且 GEOM_H1V3=True（无缺字节）
+  [PASS] IS_SDM10 结论含「数据补丁运行期已生效」
+  [PASS] GEOM gate=PASS_DATA（A2/B0 非 0）
+  [PASS] SDM10+stock：缺字节含 +0x8E/+0xA2/+0xB0  (['+0x8A', '+0x8D', '+0x8E', '+0xA2(u16 low)', '+0xB0(u16 low)', '+0xA0'])
+  [PASS] SDM10+stock：缺 6 项（8A/8D/8E/A2/B0/A0）  (6)
+  [PASS] SDM10+stock：gate=CLEAR_ALL（+8E=0）
+  [PASS] SDM10+stock：结论含「就是 SDM10」+「缺」
+  [PASS] 只补 +8E：gate=CLEAR_ALL_GATE（几何 udiv 除 0 仍清）
+  [PASS] OTHER_SDM_SLOT：命中 id7/slot7
+  [PASS] OTHER_SDM_SLOT：结论含 T0[46]
+  [PASS] OTHRE_PTR：非 SDM 表指针 ⇒ OTHER_PTR
+  [PASS] 无 G2 链样本：level 仍判 IS_SDM10（旁证）且 reasons 含提示
+  [PASS] HAS_G2_SAMPLES=False
+  [PASS] count=0 ⇒ PROBE_NOT_TRIGGERED
+  [PASS] magic 错 ⇒ PROBE_NOT_INSTALLED
+  [PASS] hook 门禁失败 ⇒ PROBE_NOT_INSTALLED
+  [PASS] SDM10 常量：VA/PA/file = 0x1_1EAF9F60/0x4_1EAF9F60/0x20C3F60
+  [PASS] G2 链 LR 常量 = 0x89B748
+  [PASS] 0x983630 首条镜像常量 = cmp x0,#0
+  [PASS] 洞布局偏移 = spec 紧凑布局（0x10/0x50/0x90/0xD0/0x110）
+  [PASS] SDM 表 24 项 / SDM10 为 slot10
+  [PASS] live 允许集合：hook 含 stock 与 本包 b
+  [PASS] interval_of：SDM10 / id7 / 其它 0x1_ / NULL
+=== 结果：PASS 30 / FAIL 0 ===

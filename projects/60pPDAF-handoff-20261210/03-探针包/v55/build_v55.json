@@ -1,0 +1,709 @@
+{
+  "package": "v5.5 End 侧 record 描述符探针包（2 desc：cave2 + hook2）",
+  "date": "2026-12-10",
+  "offline": true,
+  "note": "纯离线构建：不连相机、不碰 USB、不调用 lumix_test_gate；上机另走 SOP/六道门",
+  "image": {
+    "path": "work/compress_pr_app.bin",
+    "sha256": "75a4946f2b762f0bee32fcd501fcdac0ff7e00f4ba31ab46fa84e2b69eb3b333",
+    "size": "0x227c200"
+  },
+  "app": {
+    "va": "0x11ca36000",
+    "pa": "0x41ca36000"
+  },
+  "address_note": "file→VA = APP_VA + file；hook 站点 VA=0x11d776758（任务行文 0x1_1D3075C 为笔误，由 file 0xD4075C 计算应为 0x1_1D77675C），cave VA=0x11ca37e90",
+  "hook": {
+    "name": "end_pas_desc_gate",
+    "site_file": "0xd40758",
+    "site_va": "0x11d776758",
+    "site_pa": "0x41d776758",
+    "orig_word": "0xd2838d09",
+    "orig_le": "098d83d2",
+    "new_word": "0x17cb05ce",
+    "new_le": "ce05cb17",
+    "target_va": "0x11ca37e90",
+    "next_file": "0xd4075c",
+    "next_va": "0x11d77675c",
+    "next_word": "0x8b090300",
+    "context": [
+      {
+        "file": "0xd40754",
+        "le": "204400f9",
+        "word": "0xf9004420"
+      },
+      {
+        "file": "0xd40758",
+        "le": "098d83d2",
+        "word": "0xd2838d09"
+      },
+      {
+        "file": "0xd4075c",
+        "le": "0003098b",
+        "word": "0x8b090300"
+      },
+      {
+        "file": "0xd40760",
+        "le": "026f5cb9",
+        "word": "0xb95c6f02"
+      },
+      {
+        "file": "0xd40764",
+        "le": "5f000071",
+        "word": "0x7100005f"
+      },
+      {
+        "file": "0xd40768",
+        "le": "00109f9a",
+        "word": "0x9a9f1000"
+      },
+      {
+        "file": "0xd4076c",
+        "le": "204800f9",
+        "word": "0xf9004820"
+      }
+    ],
+    "role": "End 函数（file 0xD3F920）PAS 描述符判定现场：x24=record 指针",
+    "orig_bytes_note": "原 4B 098d83d2 = mov x9,#0x1c68；替换后由 cave 末尾重放同一条"
+  },
+  "cave": {
+    "file0": "0x1e90",
+    "va": "0x11ca37e90",
+    "pa": "0x41ca37e90",
+    "len": 220,
+    "code_len": 220,
+    "limit": "0x100",
+    "area_end": "0x2000",
+    "v54_cave": {
+      "start": "0x1dc0",
+      "end": "0x1e84"
+    },
+    "insns": 55,
+    "replay_off": 212,
+    "replay_word": "098d83d2",
+    "tail_b": "0x11d77675c",
+    "scratch": "x10-x17（stp 保存/恢复，SP 帧 0x40）；x0-x8/x10-x17/x20-x24/x30/SP 保持；x9=0x1C68",
+    "nzcv": "不保存：安全——返回点 0xD4075C add / 0xD40760 ldr 不读标志，0xD40764 cmp 重新置标志后 0xD40768 csel 才使用",
+    "layout": [
+      {
+        "stage": "0",
+        "what": "stp x10..x17,[sp,#-0x40]! 保存 scratch（4 条）"
+      },
+      {
+        "stage": "1",
+        "what": "0x300 magic=0xB9B9 + 0x304 count++；magic 行 dc civac + dsb ish（最先落盘）"
+      },
+      {
+        "stage": "2",
+        "what": "idx=count&7；0x340+idx*8=x24（record 指针，无条件）"
+      },
+      {
+        "stage": "3",
+        "what": "x24 ∈ [0x1_0F000000,0x1_40000000) 才 deref：0x380/0x3A0/0x3C0/0x3E0/0x400 +idx*4 = rec+0x1C68/+0x1C6C/+0xC98/+0xCA4/+0x22B0"
+      },
+      {
+        "stage": "4",
+        "what": "0x420+idx*4 = u32[VA 0x1_160B6658]（事件 A6658，无条件）"
+      },
+      {
+        "stage": "5",
+        "what": "flush 洞 0x300..0x43F（5 行 dc civac 循环）+ dsb ish"
+      },
+      {
+        "stage": "6",
+        "what": "恢复 x10-x17/SP → mov x9,#0x1c68（原指令语义）→ b 0x11d77675c"
+      }
+    ],
+    "audit": {
+      "insn": 55,
+      "code_len": 220,
+      "adrp_pages": [
+        "0x11a000000",
+        "0x1160b6000"
+      ],
+      "dc_civac": 2,
+      "dsb": 2,
+      "cond_branches": [
+        [
+          19,
+          38
+        ],
+        [
+          21,
+          38
+        ],
+        [
+          23,
+          27
+        ],
+        [
+          26,
+          38
+        ],
+        [
+          47,
+          44
+        ]
+      ],
+      "hole_writes": [
+        [
+          6,
+          "0x300"
+        ],
+        [
+          9,
+          "0x304"
+        ],
+        [
+          29,
+          "0x380"
+        ],
+        [
+          31,
+          "0x3a0"
+        ],
+        [
+          33,
+          "0x3c0"
+        ],
+        [
+          35,
+          "0x3e0"
+        ],
+        [
+          37,
+          "0x400"
+        ],
+        [
+          41,
+          "0x420"
+        ]
+      ],
+      "record_reads": [
+        [
+          28,
+          "0x1c68"
+        ],
+        [
+          30,
+          "0x1c6c"
+        ],
+        [
+          32,
+          "0xc98"
+        ],
+        [
+          34,
+          "0xca4"
+        ],
+        [
+          36,
+          "0x22b0"
+        ]
+      ],
+      "sp_frame": [
+        [
+          0,
+          "stp",
+          -64
+        ],
+        [
+          1,
+          "stp",
+          16
+        ],
+        [
+          2,
+          "stp",
+          32
+        ],
+        [
+          3,
+          "stp",
+          48
+        ],
+        [
+          49,
+          "ldp",
+          48
+        ],
+        [
+          50,
+          "ldp",
+          32
+        ],
+        [
+          51,
+          "ldp",
+          16
+        ],
+        [
+          52,
+          "ldp",
+          0
+        ]
+      ],
+      "event_reads": [
+        [
+          39,
+          "0x658"
+        ]
+      ],
+      "first_hole_write": 6,
+      "early_dc": 12,
+      "replay_off": 212,
+      "tail_b": "0x11d77675c",
+      "magic_word": "0x5297372b"
+    }
+  },
+  "hole": {
+    "va": "0x11a000000",
+    "pa": "0x41a000000",
+    "read_off": "0x300",
+    "read_len": "0x140",
+    "ids": {
+      "magic": "0x300",
+      "count": "0x304",
+      "record_base": "0x340",
+      "rec1C68_base": "0x380",
+      "rec1C6C_base": "0x3a0",
+      "recC98_base": "0x3c0",
+      "recCA4_base": "0x3e0",
+      "rec22B0_base": "0x400",
+      "event_base": "0x420"
+    },
+    "idx_formula": "idx = count & 7（先 count++ 再取；首次写组 1，8 组环形，第 9 次覆盖组 1）",
+    "flush": [
+      "0x300",
+      "0x440"
+    ],
+    "fields": [
+      {
+        "off": 768,
+        "size": 4,
+        "name": "magic",
+        "meaning": "0xB9B9 = v5.5 cave 执行过"
+      },
+      {
+        "off": 772,
+        "size": 4,
+        "name": "count",
+        "meaning": "End 站点命中次数（idx=count&7）"
+      },
+      {
+        "off": 832,
+        "size": 8,
+        "name": "record[0]",
+        "meaning": "x24 = record 指针（池记录 0x22B8B，Begin memcpy 目标）"
+      },
+      {
+        "off": 840,
+        "size": 8,
+        "name": "record[1]",
+        "meaning": "x24 = record 指针（池记录 0x22B8B，Begin memcpy 目标）"
+      },
+      {
+        "off": 848,
+        "size": 8,
+        "name": "record[2]",
+        "meaning": "x24 = record 指针（池记录 0x22B8B，Begin memcpy 目标）"
+      },
+      {
+        "off": 856,
+        "size": 8,
+        "name": "record[3]",
+        "meaning": "x24 = record 指针（池记录 0x22B8B，Begin memcpy 目标）"
+      },
+      {
+        "off": 864,
+        "size": 8,
+        "name": "record[4]",
+        "meaning": "x24 = record 指针（池记录 0x22B8B，Begin memcpy 目标）"
+      },
+      {
+        "off": 872,
+        "size": 8,
+        "name": "record[5]",
+        "meaning": "x24 = record 指针（池记录 0x22B8B，Begin memcpy 目标）"
+      },
+      {
+        "off": 880,
+        "size": 8,
+        "name": "record[6]",
+        "meaning": "x24 = record 指针（池记录 0x22B8B，Begin memcpy 目标）"
+      },
+      {
+        "off": 888,
+        "size": 8,
+        "name": "record[7]",
+        "meaning": "x24 = record 指针（池记录 0x22B8B，Begin memcpy 目标）"
+      },
+      {
+        "off": 896,
+        "size": 4,
+        "name": "rec1C68[0]",
+        "meaning": "u32[record+0x1C68]（PAS 描述符首 4B；End 打包源）"
+      },
+      {
+        "off": 900,
+        "size": 4,
+        "name": "rec1C68[1]",
+        "meaning": "u32[record+0x1C68]（PAS 描述符首 4B；End 打包源）"
+      },
+      {
+        "off": 904,
+        "size": 4,
+        "name": "rec1C68[2]",
+        "meaning": "u32[record+0x1C68]（PAS 描述符首 4B；End 打包源）"
+      },
+      {
+        "off": 908,
+        "size": 4,
+        "name": "rec1C68[3]",
+        "meaning": "u32[record+0x1C68]（PAS 描述符首 4B；End 打包源）"
+      },
+      {
+        "off": 912,
+        "size": 4,
+        "name": "rec1C68[4]",
+        "meaning": "u32[record+0x1C68]（PAS 描述符首 4B；End 打包源）"
+      },
+      {
+        "off": 916,
+        "size": 4,
+        "name": "rec1C68[5]",
+        "meaning": "u32[record+0x1C68]（PAS 描述符首 4B；End 打包源）"
+      },
+      {
+        "off": 920,
+        "size": 4,
+        "name": "rec1C68[6]",
+        "meaning": "u32[record+0x1C68]（PAS 描述符首 4B；End 打包源）"
+      },
+      {
+        "off": 924,
+        "size": 4,
+        "name": "rec1C68[7]",
+        "meaning": "u32[record+0x1C68]（PAS 描述符首 4B；End 打包源）"
+      },
+      {
+        "off": 928,
+        "size": 4,
+        "name": "rec1C6C[0]",
+        "meaning": "u32[record+0x1C6C] 描述符门；≠0 ⇒ param+0x90=record+0x1C68"
+      },
+      {
+        "off": 932,
+        "size": 4,
+        "name": "rec1C6C[1]",
+        "meaning": "u32[record+0x1C6C] 描述符门；≠0 ⇒ param+0x90=record+0x1C68"
+      },
+      {
+        "off": 936,
+        "size": 4,
+        "name": "rec1C6C[2]",
+        "meaning": "u32[record+0x1C6C] 描述符门；≠0 ⇒ param+0x90=record+0x1C68"
+      },
+      {
+        "off": 940,
+        "size": 4,
+        "name": "rec1C6C[3]",
+        "meaning": "u32[record+0x1C6C] 描述符门；≠0 ⇒ param+0x90=record+0x1C68"
+      },
+      {
+        "off": 944,
+        "size": 4,
+        "name": "rec1C6C[4]",
+        "meaning": "u32[record+0x1C6C] 描述符门；≠0 ⇒ param+0x90=record+0x1C68"
+      },
+      {
+        "off": 948,
+        "size": 4,
+        "name": "rec1C6C[5]",
+        "meaning": "u32[record+0x1C6C] 描述符门；≠0 ⇒ param+0x90=record+0x1C68"
+      },
+      {
+        "off": 952,
+        "size": 4,
+        "name": "rec1C6C[6]",
+        "meaning": "u32[record+0x1C6C] 描述符门；≠0 ⇒ param+0x90=record+0x1C68"
+      },
+      {
+        "off": 956,
+        "size": 4,
+        "name": "rec1C6C[7]",
+        "meaning": "u32[record+0x1C6C] 描述符门；≠0 ⇒ param+0x90=record+0x1C68"
+      },
+      {
+        "off": 960,
+        "size": 4,
+        "name": "recC98[0]",
+        "meaning": "u32[record+0xC98] pas[0]（交叉核对 v5.4 plan 侧采样）"
+      },
+      {
+        "off": 964,
+        "size": 4,
+        "name": "recC98[1]",
+        "meaning": "u32[record+0xC98] pas[0]（交叉核对 v5.4 plan 侧采样）"
+      },
+      {
+        "off": 968,
+        "size": 4,
+        "name": "recC98[2]",
+        "meaning": "u32[record+0xC98] pas[0]（交叉核对 v5.4 plan 侧采样）"
+      },
+      {
+        "off": 972,
+        "size": 4,
+        "name": "recC98[3]",
+        "meaning": "u32[record+0xC98] pas[0]（交叉核对 v5.4 plan 侧采样）"
+      },
+      {
+        "off": 976,
+        "size": 4,
+        "name": "recC98[4]",
+        "meaning": "u32[record+0xC98] pas[0]（交叉核对 v5.4 plan 侧采样）"
+      },
+      {
+        "off": 980,
+        "size": 4,
+        "name": "recC98[5]",
+        "meaning": "u32[record+0xC98] pas[0]（交叉核对 v5.4 plan 侧采样）"
+      },
+      {
+        "off": 984,
+        "size": 4,
+        "name": "recC98[6]",
+        "meaning": "u32[record+0xC98] pas[0]（交叉核对 v5.4 plan 侧采样）"
+      },
+      {
+        "off": 988,
+        "size": 4,
+        "name": "recC98[7]",
+        "meaning": "u32[record+0xC98] pas[0]（交叉核对 v5.4 plan 侧采样）"
+      },
+      {
+        "off": 992,
+        "size": 4,
+        "name": "recCA4[0]",
+        "meaning": "u32[record+0xCA4] pas[1]（交叉核对）"
+      },
+      {
+        "off": 996,
+        "size": 4,
+        "name": "recCA4[1]",
+        "meaning": "u32[record+0xCA4] pas[1]（交叉核对）"
+      },
+      {
+        "off": 1000,
+        "size": 4,
+        "name": "recCA4[2]",
+        "meaning": "u32[record+0xCA4] pas[1]（交叉核对）"
+      },
+      {
+        "off": 1004,
+        "size": 4,
+        "name": "recCA4[3]",
+        "meaning": "u32[record+0xCA4] pas[1]（交叉核对）"
+      },
+      {
+        "off": 1008,
+        "size": 4,
+        "name": "recCA4[4]",
+        "meaning": "u32[record+0xCA4] pas[1]（交叉核对）"
+      },
+      {
+        "off": 1012,
+        "size": 4,
+        "name": "recCA4[5]",
+        "meaning": "u32[record+0xCA4] pas[1]（交叉核对）"
+      },
+      {
+        "off": 1016,
+        "size": 4,
+        "name": "recCA4[6]",
+        "meaning": "u32[record+0xCA4] pas[1]（交叉核对）"
+      },
+      {
+        "off": 1020,
+        "size": 4,
+        "name": "recCA4[7]",
+        "meaning": "u32[record+0xCA4] pas[1]（交叉核对）"
+      },
+      {
+        "off": 1024,
+        "size": 4,
+        "name": "rec22B0[0]",
+        "meaning": "u32[record+0x22B0]（池记录 0x22B8 内尾边界附近）"
+      },
+      {
+        "off": 1028,
+        "size": 4,
+        "name": "rec22B0[1]",
+        "meaning": "u32[record+0x22B0]（池记录 0x22B8 内尾边界附近）"
+      },
+      {
+        "off": 1032,
+        "size": 4,
+        "name": "rec22B0[2]",
+        "meaning": "u32[record+0x22B0]（池记录 0x22B8 内尾边界附近）"
+      },
+      {
+        "off": 1036,
+        "size": 4,
+        "name": "rec22B0[3]",
+        "meaning": "u32[record+0x22B0]（池记录 0x22B8 内尾边界附近）"
+      },
+      {
+        "off": 1040,
+        "size": 4,
+        "name": "rec22B0[4]",
+        "meaning": "u32[record+0x22B0]（池记录 0x22B8 内尾边界附近）"
+      },
+      {
+        "off": 1044,
+        "size": 4,
+        "name": "rec22B0[5]",
+        "meaning": "u32[record+0x22B0]（池记录 0x22B8 内尾边界附近）"
+      },
+      {
+        "off": 1048,
+        "size": 4,
+        "name": "rec22B0[6]",
+        "meaning": "u32[record+0x22B0]（池记录 0x22B8 内尾边界附近）"
+      },
+      {
+        "off": 1052,
+        "size": 4,
+        "name": "rec22B0[7]",
+        "meaning": "u32[record+0x22B0]（池记录 0x22B8 内尾边界附近）"
+      },
+      {
+        "off": 1056,
+        "size": 4,
+        "name": "eventA6658[0]",
+        "meaning": "u32[VA 0x1_160B6658] 事件块；bit1=1 ⇒ J1（PAS/PD 使能事件）"
+      },
+      {
+        "off": 1060,
+        "size": 4,
+        "name": "eventA6658[1]",
+        "meaning": "u32[VA 0x1_160B6658] 事件块；bit1=1 ⇒ J1（PAS/PD 使能事件）"
+      },
+      {
+        "off": 1064,
+        "size": 4,
+        "name": "eventA6658[2]",
+        "meaning": "u32[VA 0x1_160B6658] 事件块；bit1=1 ⇒ J1（PAS/PD 使能事件）"
+      },
+      {
+        "off": 1068,
+        "size": 4,
+        "name": "eventA6658[3]",
+        "meaning": "u32[VA 0x1_160B6658] 事件块；bit1=1 ⇒ J1（PAS/PD 使能事件）"
+      },
+      {
+        "off": 1072,
+        "size": 4,
+        "name": "eventA6658[4]",
+        "meaning": "u32[VA 0x1_160B6658] 事件块；bit1=1 ⇒ J1（PAS/PD 使能事件）"
+      },
+      {
+        "off": 1076,
+        "size": 4,
+        "name": "eventA6658[5]",
+        "meaning": "u32[VA 0x1_160B6658] 事件块；bit1=1 ⇒ J1（PAS/PD 使能事件）"
+      },
+      {
+        "off": 1080,
+        "size": 4,
+        "name": "eventA6658[6]",
+        "meaning": "u32[VA 0x1_160B6658] 事件块；bit1=1 ⇒ J1（PAS/PD 使能事件）"
+      },
+      {
+        "off": 1084,
+        "size": 4,
+        "name": "eventA6658[7]",
+        "meaning": "u32[VA 0x1_160B6658] 事件块；bit1=1 ⇒ J1（PAS/PD 使能事件）"
+      }
+    ]
+  },
+  "event": {
+    "va": "0x1160b6658",
+    "pa": "0x4160b6658",
+    "bit": 1,
+    "meaning": "A6658 bit1 = J1（PAS/PD 使能事件）；0 表示未产生"
+  },
+  "record": {
+    "ptr": "x24（End 现场）；池记录大小 0x22B8B，来自 Begin 0xD3B080 的 memcpy 目标",
+    "range": "[0x1_0F000000, 0x1_40000000)（cave 内范围检查，无效值不 deref）",
+    "begin_memcpy": "Begin 只拷 plan 0xD20 ⇒ +0x1C68/+0x1C6C 在 0xD20 之外、app 无写者",
+    "key_evidence": "rec+0x1C6C != 0 ⇔ End 的 param+0x90 非空 ⇔ PAS 描述符已被回填（跨组件假设成立）"
+  },
+  "stage": {
+    "descs": [
+      {
+        "i": 0,
+        "src": "cave2",
+        "dst_pa": 17660346000,
+        "dst_va": 4775444112,
+        "file": 7824,
+        "len": 220,
+        "src_off": 0,
+        "new": "cave_v55.bin（本文件汇编）",
+        "exp": "live(cave2 区)"
+      },
+      {
+        "i": 1,
+        "src": "hook2",
+        "dst_pa": 17674233688,
+        "dst_va": 4789331800,
+        "file": 13895512,
+        "len": 4,
+        "src_off": 220,
+        "new": "b 0x11ca37e90",
+        "exp": "live(hook2)"
+      }
+    ],
+    "ndesc": 2,
+    "desc_bytes_hex": "907ea31c04000000dc000000000000005867771d0400000004000000dc000000",
+    "new_total": 224,
+    "exp_total": 224,
+    "limit": "0x400",
+    "flags": 1,
+    "flags_note": "代码补丁必须 MB_FLAGS=1（ic ialluis）",
+    "win0": [
+      "0x410000000",
+      "0x430000000"
+    ],
+    "win1": [
+      "0x41a000000",
+      "0x41a001000"
+    ],
+    "hook_stock": "098d83d2",
+    "hook_new": "ce05cb17",
+    "cave_new_src": "cave_v55.bin",
+    "gate_rule": {
+      "cave2": "live ∈ {全零 stock, cave_v55.bin}",
+      "hook2": "live ∈ {stock 098d83d2, 本包 b 编码}",
+      "exp_note": "EXP = 现场 live 值（门禁校验通过后回填）；NEW = 本包字节",
+      "h1v3_readonly": "read_v55 侧门禁只读核对：SDM10 192B(+0x8E=1) + map/TG/VdOut/T0 四段",
+      "e1_e2_readonly": "read_v55 侧门禁只读核对：E1 ∈ {stock,NOP}；E2 ∈ {stock,mov w2,#1}"
+    }
+  },
+  "judgment": {
+    "criteria": [
+      "magic=0xB9B9 且 count>0 ⇒ End 站点被命中（hook 生效且 End 执行）",
+      "rec1C6C 任一 ≠0 ⇒ DESC_PRESENT：record 描述符被回填，跨组件假设成立；再看 event bit1",
+      "rec1C68/rec1C6C 全 0 ⇒ DESC_NULL：End 现场无 PAS 描述符（RTOS 未回填）⇒ app 侧不可达",
+      "record 全 0/越界 ⇒ REC_NULL：End 现场 x24 无效（拿不到 record 指针）",
+      "eventA6658 bit1=1 ⇒ EVENT_ON：J1（PAS/PD 使能事件）已产生",
+      "recC98/recCA4（record 侧 pas）与 v5.4 plan 侧 plan+0xC98/CA4 交叉核对"
+    ],
+    "expected_if_backfilled": "DESC_PRESENT（rec1C6C≠0）+ 可能 EVENT_ON",
+    "expected_if_not": "DESC_NULL（rec1C68/rec1C6C 全 0）⇒ 判定为固件级边界（跨组件不回填）"
+  },
+  "unicorn_expected": {
+    "note": "见 unicorn_test.py：>=25 断言（字段落洞/无效 record 不 deref/寄存器保持/x9/PC/count/槽轮转）"
+  }
+}

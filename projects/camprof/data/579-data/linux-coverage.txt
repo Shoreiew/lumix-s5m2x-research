@@ -1,0 +1,39 @@
+Phase1-demo2 Linux 测量覆盖复核（2026-12-12）
+
+输入：
+- 578-data/phase1-demo2/linux_summary.json
+- 578-data/phase1-demo2/linux_threads.csv
+
+wall_s = 33.51
+host_window_s = 47.058589171
+/proc/stat busy_pct = 40.096
+=> 窗口 busy 时间 = 33.51 * 0.40096 = 13.436 s
+
+59 个“第二次快照仍存活线程”的 runtime_ms_delta 合计：
+=> 2.641 s，即 busy 时间的 19.66%
+=> 未归属 busy 时间 = 10.795 s
+
+采集脚本 camprof_emu.py 每次快照对每个线程执行：
+- cat $t/comm
+- busybox grep se.sum_exec_runtime
+- busybox awk '{print $3}'
+
+59 线程 × 3 个外部命令 = 177 次外部命令/快照；两次快照约 354 次。
+短命 cat/grep/awk 子进程不会出现在第二次快照的线程字典里，因此其运行时间
+不能靠“两次存活线程 sched 差分”恢复。sh 的 1.619 s 只是父 shell，不包含全部子进程。
+
+结论：
+1. se.sum_exec_runtime 对存活线程是有效的内核计数器；本检查不否定字段本身。
+2. 当前 demo 不是完整的系统 CPU 分解，也不是低干扰的相机空闲基线。
+3. 正式 C agent 必须避免 fork/exec，记录线程创建/销毁和 PID/TID 复用，并输出
+   unattributed_runtime / coverage；需要覆盖已退出线程时，再评估 taskstats/tracepoint，
+   不能承诺“59 个存活线程 = 系统全部 CPU”。
+4. RTOS 插件窗口 t1..t2 = 47.06 s，而 Linux uptime 窗口 = 33.51 s；两者不能直接
+   称为同一个 33.5 s 对照窗口。
+
+日志带宽估算（按 sample_session.jsonl 紧凑 JSON 长度）：
+59 linux_thread + 16 linux_proc + 64 rtos_task + 3 rtos_core + cpu/mem/heartbeat
+≈ 28,845 B/s（1 Hz 全量输出）。
+- 115200 baud 约 11,520 B/s：不可行。
+- 64 KiB 环形缓冲在全量输出下只约 2.27 s，低于 10 s 看门狗时间。
+=> 正式默认必须限制 per-thread/per-task 行数或降低频率，并实测 USB-C CDC 吞吐。

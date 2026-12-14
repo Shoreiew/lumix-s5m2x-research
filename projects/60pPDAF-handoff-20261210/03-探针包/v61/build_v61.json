@@ -1,0 +1,1151 @@
+{
+ "version": "v6.1",
+ "name": "StatPas/CE + 事件链 + 发布链 + End 描述符 6 站点组合探针",
+ "date": "2026-12-10",
+ "offline": true,
+ "note": "纯离线构建：只读 work/compress_pr_app.bin；未连相机/未碰 USB/未跑 gate",
+ "question": "E2 让 StatPas 走到 CE 配置点（executed 456 次）后，为什么 PAS 事件/PD 环仍无数据",
+ "app": {
+  "path": "work/compress_pr_app.bin",
+  "size": 36160000,
+  "sha256": "75a4946f2b762f0bee32fcd501fcdac0ff7e00f4ba31ab46fa84e2b69eb3b333",
+  "va": "0x11ca36000",
+  "pa": "0x41ca36000",
+  "note": "file = VA - APP_VA；PA = VA + 0x3_00000000"
+ },
+ "caves": {
+  "v60": {
+   "file": 9728,
+   "va": "0x11ca38600",
+   "pa": "0x41ca38600",
+   "len": 288,
+   "sha256": "68de7f9ae94fea5a4d4d593b810597408c9035c1303891a6ee922154b68b56ad",
+   "source": "work/s9port/probe/v60/cave_merged.bin（逐字节复用）",
+   "stock_zero_span": [
+    "0x2600",
+    "0x2800"
+   ],
+   "split": {
+    "H1": {
+     "va": "0x11ca38600",
+     "off": 0,
+     "len": 140
+    },
+    "H2": {
+     "va": "0x11ca38690",
+     "off": 144,
+     "len": 144
+    }
+   }
+  },
+  "new": {
+   "file": 10240,
+   "va": "0x11ca38800",
+   "pa": "0x41ca38800",
+   "len": 540,
+   "limit": "0x600",
+   "sha256": "0e9e9bf76698ac31175b029133dce7fb417b29cd544d288ce9955be8f0fb0a5b",
+   "stock_zero_span": [
+    "0x2800",
+    "0x2e00"
+   ],
+   "split": {
+    "H3": {
+     "off": 0,
+     "va": "0x11ca38800",
+     "len": 120
+    },
+    "H5": {
+     "off": 120,
+     "va": "0x11ca38878",
+     "len": 88
+    },
+    "H6": {
+     "off": 208,
+     "va": "0x11ca388d0",
+     "len": 176
+    },
+    "H7": {
+     "off": 384,
+     "va": "0x11ca38980",
+     "len": 156
+    }
+   }
+  }
+ },
+ "hooks": {
+  "H1": {
+   "name": "H1",
+   "file": 13561472,
+   "site_va": "0x11d724e80",
+   "site_pa": "0x41d724e80",
+   "orig_word": "0xd11803ff",
+   "orig_le": "ff0318d1",
+   "new_word": "0x17cc4de0",
+   "new_le": "e04dcc17",
+   "new_asm": "b #0x11ca38600",
+   "target_va": "0x11ca38600",
+   "next_file": 13561476,
+   "next_va": "0x11d724e84",
+   "next_word": "0xa90353f3",
+   "magic": "0xd1d1",
+   "hole": "0x1000",
+   "sample": [
+    "x0",
+    "x1",
+    "x30"
+   ],
+   "context": [
+    {
+     "file": "0xceee80",
+     "word": "0xd11803ff",
+     "note": "sub sp,sp,#0x600   <- H1 StatPas 入口"
+    },
+    {
+     "file": "0xceee84",
+     "word": "0xa90353f3",
+     "note": "stp x19,x20,[sp,#0x30] <- 原 next"
+    },
+    {
+     "file": "0xceee98",
+     "word": "0xf90043fe",
+     "note": "str x30,[sp,#0x80]"
+    }
+   ],
+   "replay_mode": "cave 末尾重放原指令后 b 原 next",
+   "pcrel": null
+  },
+  "H2": {
+   "name": "H2",
+   "file": 13566848,
+   "site_va": "0x11d726380",
+   "site_pa": "0x41d726380",
+   "orig_word": "0x2a1903e0",
+   "orig_le": "e003192a",
+   "new_word": "0x17cc48c4",
+   "new_le": "c448cc17",
+   "new_asm": "b #0x11ca38690",
+   "target_va": "0x11ca38690",
+   "next_file": 13566852,
+   "next_va": "0x11d726384",
+   "next_word": "0x97f788b7",
+   "magic": "0xd2d2",
+   "hole": "0x1100",
+   "sample": [
+    "x30",
+    "x8",
+    "x20"
+   ],
+   "context": [
+    {
+     "file": "0xcf037c",
+     "word": "0x910d03e1",
+     "note": "add x1,sp,#0x340   <- 两分支汇合"
+    },
+    {
+     "file": "0xcf0380",
+     "word": "0x2a1903e0",
+     "note": "mov w0,w25 <- H2 站点（BL AD2660 前一条）"
+    },
+    {
+     "file": "0xcf0384",
+     "word": "0x97f788b7",
+     "note": "bl AD2660 <- 原 next（CE 配置写）"
+    }
+   ],
+   "replay_mode": "cave 末尾重放原指令后 b 原 next",
+   "pcrel": null
+  },
+  "H3": {
+   "name": "H3",
+   "file": 6492848,
+   "site_va": "0x11d0672b0",
+   "site_pa": "0x41d0672b0",
+   "orig_word": "0x90000001",
+   "orig_le": "01000090",
+   "new_word": "0x17e74554",
+   "new_le": "5445e717",
+   "new_asm": "b #0x11ca38800",
+   "target_va": "0x11ca38800",
+   "next_file": 6492852,
+   "next_va": "0x11d0672b4",
+   "next_word": "0xf941b822",
+   "magic": "0xd3d3",
+   "hole": "0x1200",
+   "sample": [
+    "x0",
+    "x1",
+    "x2",
+    "x3",
+    "x30"
+   ],
+   "context": [
+    {
+     "file": "0x6312b0",
+     "word": "0x90000001",
+     "note": "adrp x1,#0x1_1D067000 <- H3 站点（PC 相对：重编码）"
+    },
+    {
+     "file": "0x6312b4",
+     "word": "0xf941b822",
+     "note": "ldr x2,[x1,#0x370] <- 原 next"
+    },
+    {
+     "file": "0x6312b8",
+     "word": "0x79400041",
+     "note": "ldrh w1,[x2]"
+    },
+    {
+     "file": "0x6312bc",
+     "word": "0x7100043f",
+     "note": "cmp w1,#1"
+    },
+    {
+     "file": "0x6312c0",
+     "word": "0x540002a0",
+     "note": "b.eq 0x631314"
+    },
+    {
+     "file": "0x631304",
+     "word": "0xb9000020",
+     "note": "str w0,[x1] <- setter 写点；x0=状态值"
+    },
+    {
+     "file": "0x631330",
+     "word": "0xb9000040",
+     "note": "str w0,[x2] <- setter 第二写点"
+    }
+   ],
+   "replay_mode": "cave 末尾重放原指令后 b 原 next",
+   "pcrel": {
+    "kind": "adrp",
+    "decoded_target": "0x11d067000",
+    "why": "adrp 的页面 = 站点 PC 页；在 cave 内重放必须按 cave PC 重编码同 target page"
+   }
+  },
+  "H5": {
+   "name": "H5",
+   "file": 3661008,
+   "site_va": "0x11cdb3cd0",
+   "site_pa": "0x41cdb3cd0",
+   "orig_word": "0xb4000a20",
+   "orig_le": "200a00b4",
+   "new_word": "0x17f212ea",
+   "new_le": "ea12f217",
+   "new_asm": "b #0x11ca38878",
+   "target_va": "0x11ca38878",
+   "next_file": 3661012,
+   "next_va": "0x11cdb3cd4",
+   "next_word": "0x90000007",
+   "magic": "0xd5d5",
+   "hole": "0x1400",
+   "sample": [
+    "x30",
+    "x0"
+   ],
+   "context": [
+    {
+     "file": "0x37dcd0",
+     "word": "0xb4000a20",
+     "note": "cbz x0,0x1_1CDB3E14 <- H5 站点（条件分支：语义重放）"
+    },
+    {
+     "file": "0x37dcd4",
+     "word": "0x90000007",
+     "note": "adrp x7,#0x1_1CDB3000 <- 原 next"
+    },
+    {
+     "file": "0x37dcdc",
+     "word": "0xb940ac06",
+     "note": "ldr w6,[x0,#0xac]"
+    },
+    {
+     "file": "0x37dd24",
+     "word": "0xf9400ff6",
+     "note": "ldr x22,[sp,#0x18]（16 槽不匹配 ret 路径）"
+    },
+    {
+     "file": "0x37ddf4",
+     "word": "0x52800020",
+     "note": "mov w0,#1（valid=1 最后一步）"
+    },
+    {
+     "file": "0x37ddf8",
+     "word": "0x39000280",
+     "note": "strb w0,[x20]（全镜像唯一写 valid=1）"
+    }
+   ],
+   "replay_mode": "cave 末尾重放原指令后 b 原 next",
+   "pcrel": {
+    "kind": "cbz",
+    "decoded_target": "0x11cdb3e14",
+    "why": "cbz 目标距 cave 3.6MB > ±1MB（imm19<<2）⇒ 不直接重编码，改为（cbnz x0,next 本地；b target；b next）等价语义"
+   }
+  },
+  "H6": {
+   "name": "H6",
+   "file": 13895512,
+   "site_va": "0x11d776758",
+   "site_pa": "0x41d776758",
+   "orig_word": "0xd2838d09",
+   "orig_le": "098d83d2",
+   "new_word": "0x17cb085e",
+   "new_le": "5e08cb17",
+   "new_asm": "b #0x11ca388d0",
+   "target_va": "0x11ca388d0",
+   "next_file": 13895516,
+   "next_va": "0x11d77675c",
+   "next_word": "0x8b090300",
+   "magic": "0xd6d6",
+   "hole": "0x1500",
+   "sample": [
+    "x24",
+    "f1c68",
+    "f1c6c",
+    "fc98",
+    "fca4"
+   ],
+   "context": [
+    {
+     "file": "0xd40740",
+     "word": "0xd2827888",
+     "note": "mov x8,#0x13c4（同型上游块）"
+    },
+    {
+     "file": "0xd40748",
+     "word": "0xb953cb02",
+     "note": "ldr w2,[x24,#0x13c8]"
+    },
+    {
+     "file": "0xd4074c",
+     "word": "0x7100005f",
+     "note": "cmp w2,#0"
+    },
+    {
+     "file": "0xd40758",
+     "word": "0xd2838d09",
+     "note": "mov x9,#0x1c68 <- H6 站点；x24=record"
+    },
+    {
+     "file": "0xd4075c",
+     "word": "0x8b090300",
+     "note": "add x0,x24,x9 <- 原 next"
+    },
+    {
+     "file": "0xd40760",
+     "word": "0xb95c6f02",
+     "note": "ldr w2,[x24,#0x1c6c]（NULL 门）"
+    },
+    {
+     "file": "0xd4076c",
+     "word": "0xf9004820",
+     "note": "str x0,[x1,#0x90]（param+0x90=record+0x1C68）"
+    }
+   ],
+   "replay_mode": "cave 末尾重放原指令后 b 原 next",
+   "pcrel": null
+  },
+  "H7": {
+   "name": "H7",
+   "file": 13567344,
+   "site_va": "0x11d726570",
+   "site_pa": "0x41d726570",
+   "orig_word": "0x97f781f0",
+   "orig_le": "f081f797",
+   "new_word": "0x17cc4904",
+   "new_le": "0449cc17",
+   "new_asm": "b #0x11ca38980",
+   "target_va": "0x11ca38980",
+   "next_file": 13567348,
+   "next_va": "0x11d726574",
+   "next_word": "0x2a1a03e1",
+   "magic": "0xd7d7",
+   "hole": "0x1600",
+   "sample": [
+    "x30",
+    "x1",
+    "pd_pixel",
+    "mode",
+    "pgain",
+    "int_cand",
+    "plus10"
+   ],
+   "context": [
+    {
+     "file": "0xcf0504",
+     "word": "0xb9020fe0",
+     "note": "str w0,[sp,#0x20c]  pastop+0x00 pd_pixel=1"
+    },
+    {
+     "file": "0xcf051c",
+     "word": "0x910833e1",
+     "note": "add x1,sp,#0x20c <- x1=&pastop_ctrl（站点入参）"
+    },
+    {
+     "file": "0xcf0528",
+     "word": "0xb90213fa",
+     "note": "str w26,[sp,#0x210] pastop+0x04 mode=1"
+    },
+    {
+     "file": "0xcf052c",
+     "word": "0xb90217e0",
+     "note": "str w0,[sp,#0x214]  pastop+0x08 pgain_mode"
+    },
+    {
+     "file": "0xcf0560",
+     "word": "0x390863e0",
+     "note": "strb w0,[sp,#0x218] pastop+0x0C（byte 2/0）"
+    },
+    {
+     "file": "0xcf0568",
+     "word": "0xb9021fe0",
+     "note": "str w0,[sp,#0x21c]  pastop+0x10 int_mode=2"
+    },
+    {
+     "file": "0xcf056c",
+     "word": "0x2a1b03e0",
+     "note": "mov w0,w27"
+    },
+    {
+     "file": "0xcf0570",
+     "word": "0x97f781f0",
+     "note": "bl 0x1_1D506D30 <- H7 站点（CE_STAT_PAS_TOP_Ctrl）"
+    },
+    {
+     "file": "0xcf0574",
+     "word": "0x2a1a03e1",
+     "note": "mov w1,w26 <- 原 next"
+    },
+    {
+     "file": "0xcf057c",
+     "word": "0x97f78925",
+     "note": "bl 0x1_1D508A10"
+    }
+   ],
+   "replay_mode": "cave 末尾重放原指令后 b 原 next",
+   "pcrel": {
+    "kind": "bl",
+    "decoded_target": "0x11d506d30",
+    "why": "bl 目标距 cave 11.3MB < ±128MB ⇒ 按 cave PC 重编码 bl；返回后 x30 恢复为站点原 next VA（stock 语义：bl 后 x30=site+4），再 b next"
+   },
+   "sample_fields": {
+    "x1": "&pastop_ctrl（站点前 0xCF051C add x1,sp,#0x20c；x1+0/+4/+8/+0xC/+0x10）",
+    "note": "任务指定采 +0/+4/+8/+0xC；指令显示 int_mode=2 实际写在 +0x10（0xCF0568 str w0,[sp,#0x21c]），+0xC 是 byte 2/0（0xCF0560），故额外采 +0x10（共 5 个 u32），避免误判"
+   }
+  }
+ },
+ "hole": {
+  "va": "0x11a000000",
+  "pa": "0x41a000000",
+  "read_range": [
+   4096,
+   5888
+  ],
+  "layout": [
+   {
+    "off": "0x1000",
+    "size": "64",
+    "writer": "cave_h1",
+    "field": "magic=0xd1d1"
+   },
+   {
+    "off": "0x1004",
+    "size": "64",
+    "writer": "cave_h1",
+    "field": "count++"
+   },
+   {
+    "off": "0x1008",
+    "size": "64",
+    "writer": "cave_h1",
+    "field": "idx=count&7"
+   },
+   {
+    "off": "0x1040",
+    "size": "64",
+    "writer": "cave_h1",
+    "field": "x0"
+   },
+   {
+    "off": "0x1080",
+    "size": "64",
+    "writer": "cave_h1",
+    "field": "x1"
+   },
+   {
+    "off": "0x10c0",
+    "size": "64",
+    "writer": "cave_h1",
+    "field": "x30"
+   },
+   {
+    "off": "0x1100",
+    "size": "64",
+    "writer": "cave_h2",
+    "field": "magic=0xd2d2"
+   },
+   {
+    "off": "0x1104",
+    "size": "64",
+    "writer": "cave_h2",
+    "field": "count++"
+   },
+   {
+    "off": "0x1108",
+    "size": "64",
+    "writer": "cave_h2",
+    "field": "idx=count&7"
+   },
+   {
+    "off": "0x1140",
+    "size": "64",
+    "writer": "cave_h2",
+    "field": "x30"
+   },
+   {
+    "off": "0x1180",
+    "size": "64",
+    "writer": "cave_h2",
+    "field": "x8"
+   },
+   {
+    "off": "0x11c0",
+    "size": "64",
+    "writer": "cave_h2",
+    "field": "x20"
+   },
+   {
+    "off": "0x1200",
+    "size": "64",
+    "writer": "cave_h3",
+    "field": "magic=0xd3d3"
+   },
+   {
+    "off": "0x1204",
+    "size": "64",
+    "writer": "cave_h3",
+    "field": "count++"
+   },
+   {
+    "off": "0x1208",
+    "size": "64",
+    "writer": "cave_h3",
+    "field": "idx=count&7"
+   },
+   {
+    "off": "0x1240",
+    "size": "64",
+    "writer": "cave_h3",
+    "field": "x0"
+   },
+   {
+    "off": "0x1280",
+    "size": "64",
+    "writer": "cave_h3",
+    "field": "x1"
+   },
+   {
+    "off": "0x12c0",
+    "size": "64",
+    "writer": "cave_h3",
+    "field": "x2"
+   },
+   {
+    "off": "0x1300",
+    "size": "64",
+    "writer": "cave_h3",
+    "field": "x3"
+   },
+   {
+    "off": "0x1340",
+    "size": "64",
+    "writer": "cave_h3",
+    "field": "x30"
+   },
+   {
+    "off": "0x1400",
+    "size": "64",
+    "writer": "cave_h5",
+    "field": "magic=0xd5d5"
+   },
+   {
+    "off": "0x1404",
+    "size": "64",
+    "writer": "cave_h5",
+    "field": "count++"
+   },
+   {
+    "off": "0x1408",
+    "size": "64",
+    "writer": "cave_h5",
+    "field": "idx=count&7"
+   },
+   {
+    "off": "0x1440",
+    "size": "64",
+    "writer": "cave_h5",
+    "field": "x30"
+   },
+   {
+    "off": "0x1480",
+    "size": "64",
+    "writer": "cave_h5",
+    "field": "x0"
+   },
+   {
+    "off": "0x1500",
+    "size": "32",
+    "writer": "cave_h6",
+    "field": "magic=0xd6d6"
+   },
+   {
+    "off": "0x1504",
+    "size": "32",
+    "writer": "cave_h6",
+    "field": "count++"
+   },
+   {
+    "off": "0x1508",
+    "size": "32",
+    "writer": "cave_h6",
+    "field": "idx=count&7"
+   },
+   {
+    "off": "0x1510",
+    "size": "64",
+    "writer": "cave_h6",
+    "field": "x24"
+   },
+   {
+    "off": "0x1550",
+    "size": "32",
+    "writer": "cave_h6",
+    "field": "f1c68"
+   },
+   {
+    "off": "0x1570",
+    "size": "32",
+    "writer": "cave_h6",
+    "field": "f1c6c"
+   },
+   {
+    "off": "0x1590",
+    "size": "32",
+    "writer": "cave_h6",
+    "field": "fc98"
+   },
+   {
+    "off": "0x15b0",
+    "size": "32",
+    "writer": "cave_h6",
+    "field": "fca4"
+   },
+   {
+    "off": "0x1600",
+    "size": "32",
+    "writer": "cave_h7",
+    "field": "magic=0xd7d7"
+   },
+   {
+    "off": "0x1604",
+    "size": "32",
+    "writer": "cave_h7",
+    "field": "count++"
+   },
+   {
+    "off": "0x1608",
+    "size": "32",
+    "writer": "cave_h7",
+    "field": "idx=count&7"
+   },
+   {
+    "off": "0x1640",
+    "size": "32",
+    "writer": "cave_h7",
+    "field": "x30"
+   },
+   {
+    "off": "0x1680",
+    "size": "32",
+    "writer": "cave_h7",
+    "field": "x1"
+   },
+   {
+    "off": "0x16c0",
+    "size": "32",
+    "writer": "cave_h7",
+    "field": "pd_pixel"
+   },
+   {
+    "off": "0x16c4",
+    "size": "32",
+    "writer": "cave_h7",
+    "field": "mode"
+   },
+   {
+    "off": "0x16c8",
+    "size": "32",
+    "writer": "cave_h7",
+    "field": "pgain"
+   },
+   {
+    "off": "0x16cc",
+    "size": "32",
+    "writer": "cave_h7",
+    "field": "int_cand"
+   },
+   {
+    "off": "0x16d0",
+    "size": "32",
+    "writer": "cave_h7",
+    "field": "plus10"
+   }
+  ]
+ },
+ "pcrel_basis": {
+  "H3": {
+   "kind": "adrp",
+   "decoded_target": "0x11d067000",
+   "why": "adrp 的页面 = 站点 PC 页；在 cave 内重放必须按 cave PC 重编码同 target page"
+  },
+  "H5": {
+   "kind": "cbz",
+   "decoded_target": "0x11cdb3e14",
+   "why": "cbz 目标距 cave 3.6MB > ±1MB（imm19<<2）⇒ 不直接重编码，改为（cbnz x0,next 本地；b target；b next）等价语义"
+  },
+  "H7": {
+   "kind": "bl",
+   "decoded_target": "0x11d506d30",
+   "why": "bl 目标距 cave 11.3MB < ±128MB ⇒ 按 cave PC 重编码 bl；返回后 x30 恢复为站点原 next VA（stock 语义：bl 后 x30=site+4），再 b next"
+  }
+ },
+ "audit": {
+  "H3": {
+   "insn": 30,
+   "code_len": 120,
+   "adrp_pages": [
+    "0x11a000000",
+    "0x11d067000"
+   ],
+   "adrp_rd": [
+    "x16",
+    "x1"
+   ],
+   "dc_civac": 6,
+   "dsb": 1,
+   "tail_b": "0x11d0672b4",
+   "mem_bases": [
+    "x13",
+    "x16"
+   ],
+   "store_offsets": [
+    "0x1200",
+    "0x1204",
+    "0x1208",
+    "0x1240",
+    "0x1280",
+    "0x12c0",
+    "0x1300",
+    "0x1340"
+   ],
+   "load_bases": [
+    "x16"
+   ],
+   "text": [
+    "adrp x16, #0x11a000000",
+    "mov w11, #0xd3d3",
+    "str w11, [x16, #0x1200]",
+    "ldr w11, [x16, #0x1204]",
+    "add w11, w11, #1",
+    "str w11, [x16, #0x1204]",
+    "and w12, w11, #7",
+    "str w12, [x16, #0x1208]",
+    "add x13, x16, x12, lsl #3",
+    "str x0, [x13, #0x1240]",
+    "str x1, [x13, #0x1280]",
+    "str x2, [x13, #0x12c0]",
+    "str x3, [x13, #0x1300]",
+    "str x30, [x13, #0x1340]",
+    "add x13, x16, #1, lsl #12",
+    "add x13, x13, #0x200",
+    "dc civac, x13",
+    "add x13, x13, #0x40",
+    "dc civac, x13",
+    "add x13, x13, #0x40",
+    "dc civac, x13",
+    "add x13, x13, #0x40",
+    "dc civac, x13",
+    "add x13, x13, #0x40",
+    "dc civac, x13",
+    "add x13, x13, #0x40",
+    "dc civac, x13",
+    "dsb ish",
+    "adrp x1, #0x11d067000",
+    "b #0x11d0672b4"
+   ],
+   "va": "0x11ca38800",
+   "next_va": "0x11d0672b4"
+  },
+  "H5": {
+   "insn": 22,
+   "code_len": 88,
+   "adrp_pages": [
+    "0x11a000000"
+   ],
+   "adrp_rd": [
+    "x16"
+   ],
+   "dc_civac": 3,
+   "dsb": 1,
+   "tail_b": "0x11cdb3cd4",
+   "mem_bases": [
+    "x13",
+    "x16"
+   ],
+   "store_offsets": [
+    "0x1400",
+    "0x1404",
+    "0x1408",
+    "0x1440",
+    "0x1480"
+   ],
+   "load_bases": [
+    "x16"
+   ],
+   "text": [
+    "adrp x16, #0x11a000000",
+    "mov w11, #0xd5d5",
+    "str w11, [x16, #0x1400]",
+    "ldr w11, [x16, #0x1404]",
+    "add w11, w11, #1",
+    "str w11, [x16, #0x1404]",
+    "and w12, w11, #7",
+    "str w12, [x16, #0x1408]",
+    "add x13, x16, x12, lsl #3",
+    "str x30, [x13, #0x1440]",
+    "str x0, [x13, #0x1480]",
+    "add x13, x16, #1, lsl #12",
+    "add x13, x13, #0x400",
+    "dc civac, x13",
+    "add x13, x13, #0x40",
+    "dc civac, x13",
+    "add x13, x13, #0x40",
+    "dc civac, x13",
+    "dsb ish",
+    "cbnz x0, #0x11ca388cc",
+    "b #0x11cdb3e14",
+    "b #0x11cdb3cd4"
+   ],
+   "va": "0x11ca38878",
+   "next_va": "0x11cdb3cd4"
+  },
+  "H6": {
+   "insn": 44,
+   "code_len": 176,
+   "adrp_pages": [
+    "0x11a000000"
+   ],
+   "adrp_rd": [
+    "x16"
+   ],
+   "dc_civac": 4,
+   "dsb": 1,
+   "tail_b": "0x11d77675c",
+   "mem_bases": [
+    "sp",
+    "x10",
+    "x13",
+    "x14",
+    "x16"
+   ],
+   "store_offsets": [
+    "-0x40",
+    "0x10",
+    "0x20",
+    "0x30",
+    "0x1500",
+    "0x1504",
+    "0x1508",
+    "0x1510",
+    "0x1550",
+    "0x1570",
+    "0x1590",
+    "0x15b0"
+   ],
+   "load_bases": [
+    "sp",
+    "x10",
+    "x16"
+   ],
+   "text": [
+    "stp x10, x11, [sp, #-0x40]!",
+    "stp x12, x13, [sp, #0x10]",
+    "stp x14, x15, [sp, #0x20]",
+    "stp x16, x17, [sp, #0x30]",
+    "adrp x16, #0x11a000000",
+    "mov w11, #0xd6d6",
+    "str w11, [x16, #0x1500]",
+    "ldr w11, [x16, #0x1504]",
+    "add w11, w11, #1",
+    "str w11, [x16, #0x1504]",
+    "and w12, w11, #7",
+    "str w12, [x16, #0x1508]",
+    "add x14, x16, x12, lsl #3",
+    "str x24, [x14, #0x1510]",
+    "lsr x13, x24, #0x20",
+    "cmp x13, #1",
+    "b.ne #0x11ca3893c",
+    "mov x10, x24",
+    "add x13, x16, x12, lsl #2",
+    "ldr w11, [x10, #0x1c68]",
+    "str w11, [x13, #0x1550]",
+    "ldr w11, [x10, #0x1c6c]",
+    "str w11, [x13, #0x1570]",
+    "ldr w11, [x10, #0xc98]",
+    "str w11, [x13, #0x1590]",
+    "ldr w11, [x10, #0xca4]",
+    "str w11, [x13, #0x15b0]",
+    "add x13, x16, #1, lsl #12",
+    "add x13, x13, #0x500",
+    "dc civac, x13",
+    "add x13, x13, #0x40",
+    "dc civac, x13",
+    "add x13, x13, #0x40",
+    "dc civac, x13",
+    "add x13, x13, #0x40",
+    "dc civac, x13",
+    "dsb ish",
+    "ldp x10, x11, [sp]",
+    "ldp x12, x13, [sp, #0x10]",
+    "ldp x14, x15, [sp, #0x20]",
+    "ldp x16, x17, [sp, #0x30]",
+    "add sp, sp, #0x40",
+    "mov x9, #0x1c68",
+    "b #0x11d77675c"
+   ],
+   "va": "0x11ca388d0",
+   "next_va": "0x11d77675c"
+  },
+  "H7": {
+   "insn": 39,
+   "code_len": 156,
+   "adrp_pages": [
+    "0x11a000000"
+   ],
+   "adrp_rd": [
+    "x16"
+   ],
+   "dc_civac": 4,
+   "dsb": 1,
+   "tail_b": "0x11d726574",
+   "mem_bases": [
+    "x1",
+    "x13",
+    "x16"
+   ],
+   "store_offsets": [
+    "0x1600",
+    "0x1604",
+    "0x1608",
+    "0x1640",
+    "0x1680",
+    "0x16c0",
+    "0x16c4",
+    "0x16c8",
+    "0x16cc",
+    "0x16d0"
+   ],
+   "load_bases": [
+    "x1",
+    "x16"
+   ],
+   "text": [
+    "adrp x16, #0x11a000000",
+    "mov w11, #0xd7d7",
+    "str w11, [x16, #0x1600]",
+    "ldr w11, [x16, #0x1604]",
+    "add w11, w11, #1",
+    "str w11, [x16, #0x1604]",
+    "and w12, w11, #7",
+    "str w12, [x16, #0x1608]",
+    "add x13, x16, x12, lsl #3",
+    "str x30, [x13, #0x1640]",
+    "str x1, [x13, #0x1680]",
+    "lsr x13, x1, #0x20",
+    "cmp x13, #1",
+    "b.ne #0x11ca389e0",
+    "ldr w11, [x1]",
+    "str w11, [x16, #0x16c0]",
+    "ldr w11, [x1, #4]",
+    "str w11, [x16, #0x16c4]",
+    "ldr w11, [x1, #8]",
+    "str w11, [x16, #0x16c8]",
+    "ldr w11, [x1, #0xc]",
+    "str w11, [x16, #0x16cc]",
+    "ldr w11, [x1, #0x10]",
+    "str w11, [x16, #0x16d0]",
+    "add x13, x16, #1, lsl #12",
+    "add x13, x13, #0x600",
+    "dc civac, x13",
+    "add x13, x13, #0x40",
+    "dc civac, x13",
+    "add x13, x13, #0x40",
+    "dc civac, x13",
+    "add x13, x13, #0x40",
+    "dc civac, x13",
+    "dsb ish",
+    "bl #0x11d506d30",
+    "mov x30, #0x6574",
+    "movk x30, #0x1d72, lsl #16",
+    "movk x30, #1, lsl #32",
+    "b #0x11d726574"
+   ],
+   "va": "0x11ca38980",
+   "next_va": "0x11d726574"
+  }
+ },
+ "v60_reuse": {
+  "sha256": "68de7f9ae94fea5a4d4d593b810597408c9035c1303891a6ee922154b68b56ad",
+  "v60_source_sha256": "68de7f9ae94fea5a4d4d593b810597408c9035c1303891a6ee922154b68b56ad",
+  "identical": true
+ },
+ "stage": {
+  "ndesc": 8,
+  "new_total": 852,
+  "flags": 1,
+  "win0": [
+   "0x410000000",
+   "0x430000000"
+  ],
+  "win1": [
+   "0x41a000000",
+   "0x41a002000"
+  ],
+  "descs": [
+   {
+    "i": 0,
+    "name": "cave_v60",
+    "kind": "cave_v60",
+    "file": 9728,
+    "va": 4775446016,
+    "pa": 17660347904,
+    "len": 288,
+    "src_off": 0,
+    "stock_zero": true,
+    "gate": "live ∈ {stock 全零, v6.0 cave_merged.bin, 本包}",
+    "note": "v6.0 cave 原样：cave1 H1@0 + cave2 H2@0x90（H3/H5/H6/H7 的 hole 区不重叠）"
+   },
+   {
+    "i": 1,
+    "name": "cave_new",
+    "kind": "cave_new",
+    "file": 10240,
+    "va": 4775446528,
+    "pa": 17660348416,
+    "len": 540,
+    "src_off": 288,
+    "stock_zero": true,
+    "gate": "live ∈ {stock 全零, 本包}",
+    "note": "H3@0/H5@120/H6@208/H7@384"
+   },
+   {
+    "i": 2,
+    "name": "hook_h1",
+    "kind": "hook_h1",
+    "file": 13561472,
+    "va": 4788997760,
+    "pa": 17673899648,
+    "len": 4,
+    "src_off": 828,
+    "stock_zero": false,
+    "gate": "live ∈ {stock ff0318d1, 本包 b}",
+    "note": "file 0xceee80 → b cave_H1"
+   },
+   {
+    "i": 3,
+    "name": "hook_h2",
+    "kind": "hook_h2",
+    "file": 13566848,
+    "va": 4789003136,
+    "pa": 17673905024,
+    "len": 4,
+    "src_off": 832,
+    "stock_zero": false,
+    "gate": "live ∈ {stock e003192a, 本包 b}",
+    "note": "file 0xcf0380 → b cave_H2"
+   },
+   {
+    "i": 4,
+    "name": "hook_h3",
+    "kind": "hook_h3",
+    "file": 6492848,
+    "va": 4781929136,
+    "pa": 17666831024,
+    "len": 4,
+    "src_off": 836,
+    "stock_zero": false,
+    "gate": "live ∈ {stock 01000090, 本包 b}",
+    "note": "file 0x6312b0 → b cave_H3"
+   },
+   {
+    "i": 5,
+    "name": "hook_h5",
+    "kind": "hook_h5",
+    "file": 3661008,
+    "va": 4779097296,
+    "pa": 17663999184,
+    "len": 4,
+    "src_off": 840,
+    "stock_zero": false,
+    "gate": "live ∈ {stock 200a00b4, 本包 b}",
+    "note": "file 0x37dcd0 → b cave_H5"
+   },
+   {
+    "i": 6,
+    "name": "hook_h6",
+    "kind": "hook_h6",
+    "file": 13895512,
+    "va": 4789331800,
+    "pa": 17674233688,
+    "len": 4,
+    "src_off": 844,
+    "stock_zero": false,
+    "gate": "live ∈ {stock 098d83d2, 本包 b}",
+    "note": "file 0xd40758 → b cave_H6"
+   },
+   {
+    "i": 7,
+    "name": "hook_h7",
+    "kind": "hook_h7",
+    "file": 13567344,
+    "va": 4789003632,
+    "pa": 17673905520,
+    "len": 4,
+    "src_off": 848,
+    "stock_zero": false,
+    "gate": "live ∈ {stock f081f797, 本包 b}",
+    "note": "file 0xcf0570 → b cave_H7"
+   }
+  ],
+  "desc_hex": "0086a31c0400000020010000000000000088a31c040000001c02000020010000804e721d04000000040000003c0300008063721d040000000400000040030000b072061d040000000400000044030000d03cdb1c0400000004000000480300005867771d04000000040000004c0300007065721d040000000400000050030000",
+  "new_sha256": "d90886566bf31f54b7c63b528bb22a0b7e14cf6b901b1cd3d4a696bb7a76f44a",
+  "gate_note": "cave∈{零/v6.0 旧/本包}；hook∈{stock/本包 b/v6.0 旧 b}；EXP=live；回读 NEW/EXP/DESC 一致后 ARM"
+ },
+ "judge": {
+  "labels": [
+   "STATPAS_CALLED",
+   "CE_RAN",
+   "EVENT_SETTER_CALLED",
+   "PUBLISH_RAN",
+   "PASTOP_DOWNLOAD_RAN",
+   "END_GATE"
+  ],
+  "end_gate": {
+   "f1c68": "u32[record+0x1C68]（param+0x90 指向的 PAS 描述符地址）",
+   "f1c6c": "u32[record+0x1C6C]（NULL 门：非 0 才把 +0x1C68 写进 param+0x90）",
+   "fc98": "u32[record+0xC98]（begin_in pas[0].output_enable）",
+   "fca4": "u32[record+0xCA4]（begin_in pas[1].output_enable）"
+  },
+  "note": "H5=PD 环 valid 唯一置 1 者；H7=CE_STAT_PAS_TOP_Ctrl 下装（pd_pixel=+0/mode=+4/pgain=+8/int_mode=+0x10）；H3=PAS 事件状态 setter；H6=End 描述符打包前现场"
+ }
+}

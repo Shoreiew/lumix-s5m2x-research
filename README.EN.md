@@ -562,7 +562,8 @@ admission policies, transports and device-tree `status` strings — not in explo
 ├── README.zh-CN.md           compatibility redirect to README.md
 ├── LICENSE                   MIT for code, CC BY-NC 4.0 for documentation
 ├── delivery/
-│   └── 443-S5M2X_V27-20261207/   443 delivery package (238 files / ~30 MB): 48k-line full report, 8022-row master XLSX, 17-workflow map, QA/audit tables, register-page dumps
+│   └── 443-S5M2X_V27-20261214/   443 delivery package (500 files / ~47 MB, fully updated 2026-12-14): 48k-line report (ch. 117/118),
+│                                   17-workflow map, master + deep-dive XLSX, QA/audit tables, register-page dumps, 36_全面深挖20261213/
 ├── docs/
 │   ├── README.md             Chinese series index (thirteen batches, 585 reports)
 │   ├── INDEX.md              classified index: one-liners, key findings, sizes, evidence, status
@@ -580,6 +581,17 @@ admission policies, transports and device-tree `status` strings — not in explo
 │   ├── ai-recognition/       AI scene recognition 470–490 + bound volume + XLSX tables + HTML maps + sections/data/tools
 │   ├── 517-外置AI识别-总方案.md  external-AI AF master plan (merges R14–R27 and af-global 12/32/33)
 │   └── 455..808-*.md         batch 13 (407 Chinese reports: rescue chain / USB-C console / emulator closure / 60p PDAF / native AF; duplicate numbers across workstreams)
+├── projects/                 project material (organised 2026-12-14, 9 projects)
+│   ├── README.md             project index
+│   ├── 60pPDAF-handoff-20261210/  60p (h1v3) PDAF handoff: reports, deep RE, v54-v71 probes, ledgers, mode7 patch tables
+│   ├── arrilogc3/            native ARRI LogC3 / S1M2E colour-chain research (591-634 + DCTL + alignment scripts)
+│   ├── handover/             project handover docs (all-project, H1/H2/H3, 60pPDAF archive, hardware SOP)
+│   ├── oh-l2/                OpenHarmony L2 display/service-layer port study
+│   ├── openharmony/          OpenHarmony protocol-stack / bus prototype and acceptance
+│   ├── camprof/              camprof CPU/memory sampling data (577-583-data)
+│   ├── win-service-handoff/  Windows service-mode read-only toolkit handoff
+│   ├── v5-package-docs/      S5M2 V5 packaging docs (no firmware binaries)
+│   └── misc-learning/        misc learning docs (recording spec / unbrick / ARRI / Wi-Fi auth)
 ├── images/
 │   ├── 166-s5m2-emulator-lcd.png     emulator first boot (960×640)
 │   ├── 181-SD卡为什么会卡.svg/.png    the SD-card "faster is slower" one-pager
@@ -596,7 +608,8 @@ admission policies, transports and device-tree `status` strings — not in explo
 │   ├── vlog-cnr-explained.html       9-act V-Log chroma-NR explainer (Chinese)
 │   ├── sd-card-explained.html        11-act SD-card / UHS-II explainer (Chinese)
 │   ├── system-explained.html         12-act system walkthrough (Chinese)
-│   └── s1r2-vs-s5m2x.html            11-act S1R2 vs S5M2X comparison (Chinese)
+│   ├── s1r2-vs-s5m2x.html            11-act S1R2 vs S5M2X comparison (Chinese)
+│   └── h1_h2_oversampling.gif        H1/H2 oversampling comparison animation (added 2026-12-14)
 ├── tools/
 │   ├── updfmt/    parse / verify / repack UPD containers
 │   ├── ptp/       minimal PTP client + capability decoder
@@ -657,11 +670,12 @@ lives in [docs/UPDATE-CHECKLIST.md](docs/UPDATE-CHECKLIST.md).
 | 2026-12-06 | PDAF correction (no new reports) | **Archived the 11/18-act PDAF animation** and replaced `pdaf-explained.html` with a corrected single-page edition; added errata headers to 134/158 (the `DFD-first` claim was overturned by 284/285/286 — real structure is **PDAF first, DFD on aperture-gate/coverage failure**; `0x374450` is an aperture gate, not a DFD test). README/INDEX/zh-CN synced. | `b225ce6` |
 | 2026-12-07 | 442–453 (12) + ram-patch-tutorial (1) | **Byte-level/register-level full teardown** (443, 15k lines), V21–V27 diff, DISP/format deep dive (445), **full-library consistency audit with 280 corrections** (446/453), project-wide chain audit (449), MakerNote-197 vs CameraIFD-89 non-correspondence (450), read-only subsystem list (451), SD-first/NAND-fallback plan (452), H1 left-half display-layer exclusion (442). Report 453 renumbered to resolve a 452 collision. | `3605d4f` |
 | 2026-12-07 | 444 full report + 454 (2, follow-up) | Backfilled two omitted batch-12 reports: the 3263-line byte-level version-diff full report (444) and the loader1/USB rescue claim check (454, 741 ADRPs, zero USB hits in loader1); fixed Chinese/English README progress-table and tree count mismatches (163/176 -> 178) and added the batch-12 table to `docs/INDEX.md`. Published copies generalise the private-repo name and build-machine usernames per checklist. | `a42fdf8` |
-| 2026-12-10 | 443 delivery package (238 files / ~30 MB) | **Published the full 443 package** at `delivery/443-S5M2X_V27-20261207/`: 48k-line report (incl. the 2026-12-09 §117 runtime workflow), 8022-row master XLSX, 17-workflow interactive map, QA/audit CSVs, the 13-version eep diff table and 43 one-KiB register-page dumps; `docs/443` now points at the full version. Published copies generalise local paths, build-machine usernames and the external-source label; zero key material. | `99f7ad7` |
+| 2026-12-10 | 443 delivery package (initial 238 files / ~30 MB; fully updated on 2026-12-14 to 500 files / ~47 MB) | **Published the full 443 package** at `delivery/443-S5M2X_V27-20261214/`: 48k-line report (incl. the 2026-12-09 §117 runtime workflow), 8022-row master XLSX, 17-workflow interactive map, QA/audit CSVs, the 13-version eep diff table and 43 one-KiB register-page dumps; `docs/443` now points at the full version. Published copies generalise local paths, build-machine usernames and the external-source label; zero key material. | `99f7ad7` |
 | 2026-12-10 | Withdrew docs/01–21 (21) | Early English topic docs removed from the public tree; 46 inbound links remapped to the Chinese reports (132/128/183/137/131/130/136/145/210/204/453/161/156); withdrawal recorded in `docs/README`; `UPDATE-CHECKLIST` gains mandatory step 0 (drift / sanitisation / links). | `1ea5a33` |
 | 2026-12-10 | 53 drifted reports backfilled | All 53 analysis reports newer than their docs copies re-synced and re-sanitised (drive paths, build accounts, external-study filenames, key paths, proxy exit IP); `docs/INDEX` sizes and totals recomputed; scan CLEAN, zero broken .md links. | `2796d7f` |
 | 2026-12-10 | af-research complete set + AI recognition | Published `af-research/af-global/` (51 framework docs), the AF doc series (14/16/18–27, 534/536), `af-research/visual/`, research notes, `ai-recognition/` 470–490 (incl. 589 KB bound volume, 5 XLSX, 4 HTML maps, sections/data/tools) `517-外置AI识别-总方案.md`, plus 127 text-only evidence files under `af-research/work/` (md/txt/csv, 1.6 MB); sanitised, zero broken links. | `a62fb45` |
 | 2026-12-10 | Publishing rule (no new reports) | Hard rule: every sync updates the README in the same commit (`publish.py log` helper; `status` warns when docs changed without README); checklist step 0 gains a README check. | `3ea50c9` |
+| 2026-12-14 | Full 443 refresh + 9 projects | **443 delivery package fully replaced**: `delivery/443-S5M2X_V27-20261214/` (500 files / ~47 MB, incl. the 2026-12-13 deep-dive additions 35/36, chapter 118, 20,883-row canonical table; three EEPROM/firmware/parameter-block files withheld for compliance, see `PUBLISH-NOTES.md`); **project archive** `projects/`: 60pPDAF handoff, arrilogc3, handover, oh-l2, openharmony, camprof, win-service-handoff, v5-package-docs, misc-learning; new `visual/h1_h2_oversampling.gif`. Whole repo re-sanitised (home paths / drive paths / build accounts / public address / external labels); report 808 also re-synced (new section 34: R26 AFPB/STAT.AF attribution experiment); zero broken `.md` links. | `PENDING` |
 | 2026-12-14 | 455–808 (407) + 3 updates | **60p/FULL16:9 PDAF campaign** (534–808: earliest break, v7–v8 probes, registration-row / row-identity / fatal chains, P6/P2/P3 hardware runs, full dossier 788 and feasible path 796); **USB-C debug console on hardware** (511/512); **emulator seven lines and unified build** (519–527/530/535); **native ARRI LogC3** (543/544/591/592); camprof (578–581); **in-camera native AF N1/N1-B** (799–806); rescue-chain wrap-up (455–468). Published copies sanitised (home paths, drive paths, build accounts, external IDs); zero key material, zero broken `.md` links. Drift exemption: `analysis/README.md` / `analysis/INDEX.md` are local working indexes (same names, different files, not synced); `443` stays the trimmed public edition with the `delivery/` pointer. | `0fac2c9` |
 
 ---

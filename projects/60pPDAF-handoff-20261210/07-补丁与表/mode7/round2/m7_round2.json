@@ -1,0 +1,20 @@
+{
+  "tag": "M7_ROUND2",
+  "ndesc": 1,
+  "payload_len": 4,
+  "expect_len": 4,
+  "payload_sha256": "075de2b906dbd7066da008cab735bee896370154603579a50122f9b88545bd45",
+  "expect_sha256": "e8613f5a5bc9f9feeda32a8e7c80b69dd4878e47b6a91723fb15eb84236b6a2b",
+  "desc_sha256": "ac88292dcdd3a5f0cde76bfa5ae14d5c45e0fcf11f7641eeaad1296e0f449772",
+  "pieces": [
+    {
+      "idx": 0,
+      "name": "T0[46]_7_to_10",
+      "dst": "0x41ead48c8",
+      "len": 4,
+      "src_off": 0,
+      "old_hex": "07000000",
+      "new_hex": "0a000000"
+    }
+  ]
+}

@@ -1,0 +1,160 @@
+### build_v65.py
+  [PASS] 镜像大小 = 36,160,000B  (36160000)
+  [PASS] 镜像 sha256 == 常量（75a4946f…）  (75a4946f2b762f0b)
+  [PASS] 站点上下文 file 0x89c430 == 0xaa1303e1（镜像）  (0xaa1303e1)
+  [PASS] 站点上下文 file 0x89c434 == 0x910d63e0（镜像）  (0x910d63e0)
+  [PASS] 站点上下文 file 0x89c438 == 0x97fffb06（镜像）  (0x97fffb06)
+  [PASS] 站点上下文 file 0x89c43c == 0xf0000000（镜像）  (0xf0000000)
+  [PASS] 站点上下文 file 0x89c440 == 0xf940ec00（镜像）  (0xf940ec00)
+  [PASS] 站点上下文 file 0x89b050 == 0xd2800002（镜像）  (0xd2800002)
+  [PASS] 站点原字 file 0x89C438 == 0x97FFFB06（bl 0x89B050，LE 06fbff97）  (0x97fffb06)
+  [PASS] 站点 bl 解码目标 == G2 VA 0x11D2D1050  (0x11d2d1050)
+  [PASS] next（site+4）原字非 0（真实指令）  (0xf0000000)
+  [PASS] G2 入口首条 = mov x2,#0（0xD2800002）
+  [PASS] cave 落点 file 0x2100..0x2200 stock 全零  (zone=0x2100..0x2200)
+  [PASS] cave 落点 0x1B78..0x3168 大零区之内
+  [PASS] cave 指令数 = 64（=0x100 B，恰好占满 0x2100..0x2200）  (64)
+  [PASS] cave 总长 256B == 0x100（<= 0x100 limit）  (256)
+  [PASS] bl 回填目标 == G2（0x11D2D1050）
+  [PASS] 尾 b 回填目标 == next（0x11D2D243C）
+  [PASS] 回填的 bl/b 与原占位不是 nop（已实际改写）
+  [PASS] cave 反汇编 64 条完整（4B×64）  (64)
+  [PASS] cave 无 adrp/adr（洞基址用 movz/movk）
+  [PASS] dc civac ×6 + dsb ×2（早 flush 1 + 终 flush 5）
+  [PASS] NZCV 保存/恢复成对（mrs nzcv + msr nzcv）
+  [PASS] 栈帧 stp/ldp 成对（x9-x12 保存恢复）
+  [PASS] 范围检查两条（x0/x1 各 lsr#28 + cmp #0x11 + b.ne）
+  [PASS] x30 构造两次（mov/movk×3 ×2 = 6 条；bl 前/后各一次）+ bl + b 收尾
+  [PASS] 最后一条 = b next（不破坏 NZCV/x30 由前一条 movk 决定）
+  [PASS] hook stock 0x97FFFB06 -> b cave（3297dd17，目标 0x11CA38100）
+  [PASS] hook 新字 != stock
+  [PASS] hook b 距离在 ±128MB 内
+  [PASS] desc 数 = 2（1 cave + 1 hook）  (2)
+  [PASS] NEW = 260B <= 0x400  (260)
+  [PASS] desc src_off 连续覆盖 NEW
+  [PASS] 所有 dst PA = VA + 0x3_00000000 且在窗0 0x4_10000000..0x4_30000000
+  [PASS] 洞所有写点都在窗1 0x4_1A000000..0x4_1A002000  (max_pa=0x41a000120)
+  [PASS] cave 尾部 = 0x2100+0x100 = 0x2200（不碰 v6.4 cave 0x2200..）  (0x2200)
+
+=== v6.5 build OK ===
+  cave file 0x2100 len 256B (64 条)  VA 0x11ca38100  PA 0x41ca38100
+  NEW=260B descs=2 NEW sha=2c7ee306e5226e04
+  DESC=0081a31c04000000000100000000000038242d1d040000000400000000010000
+  hook file 0x89c438: 06fbff97 -> 3297dd17（b cave）
+  cave 尾部 bl/b：0x94226399 / 0x14226890
+  WIN0 0x4_10000000..0x4_30000000 / WIN1 0x4_1A000000..0x4_1A002000 / FLAGS=1
+  ！离线断言 PASS 36 / FAIL 0
+
+### unicorn_test.py
+=== v6.5 unicorn_test（1 hook + 1 cave；Unicorn 2.1.4）===
+
+=== A) 包级 ===
+  [PASS] A1 desc 数 = 2（1 cave + 1 hook）  (2)
+  [PASS] A2 NEW = 260B <= 0x400 且 = cave+4B  (260)
+  [PASS] A3 MB_FLAGS = 1（代码补丁强制）
+  [PASS] A4 窗0 = 0x4_10000000..0x4_30000000
+  [PASS] A5 窗1 = 洞 0x4_1A000000..0x4_1A002000
+  [PASS] A6 desc 顺序 = cave_v65 / hook_H
+  [PASS] A7 desc src_off 连续覆盖 NEW
+  [PASS] A8 所有 dst PA = VA + 0x3_00000000 且在窗0
+  [PASS] A9 cave 落 file 0x2100 len 0x100（stock 零区 0x2100..0x2200，断言零）
+  [PASS] A10 cave 不碰 v6.4 cave 0x2200（尾部 == 0x2200）
+  [PASS] A11 镜像 sha256 == json
+  [PASS] A12 站点原字 == 镜像 06fbff97
+  [PASS] A13 站点上下文 5 字 == 镜像
+  [PASS] A14 G2 入口首条 = mov x2,#0（镜像）
+  [PASS] A15 hook 新字 != stock 且 b 目标 = cave
+  [PASS] A16 cave 64 条 = 256B（json 与二进制一致）
+
+=== B) 静态审计 ===
+  [PASS] B1 64 条完整、无 adrp
+  [PASS] B2 dc civac ×6 + dsb ×2
+  [PASS] B3 早 flush（dc+dsb）在首个 deref 之前  (dc@13 dsb@14 deref@26)
+  [PASS] B4 mrs nzcv 在 msr nzcv 之前（保存→恢复）
+  [PASS] B5 bl 重放目标 = G2 且尾 b = next
+  [PASS] B6 两次 x30 构造（mov+movk×3 ×2 = 6 条）
+  [PASS] B7 栈帧 stp/ldp 各 2 成对
+
+=== C) 行为：主路径（G2 调用点入口）===
+  [PASS] C1 PC 停在 G2 入口（0x89B050）  (0x11d2d1050)
+  [PASS] C2 G2 入口 x30 = cave 内 bl 的返回地址（bl 重放；G2 ret 回 cave，出口重设 next）  (0x11ca381f0)
+  [PASS] C3 x0 = desc / x1 = ctx（参数不被破坏）
+  [PASS] C4 SP 已恢复入口值  (0x17f008000)
+  [PASS] C5 NZCV 恢复入口值（采样不污染 G2 入口标志）  (0x60000000)
+  [PASS] C6 洞 magic=0xDEDE / count=1 / idx=1  (0xdede/1/1)
+  [PASS] C7 x0 ring 槽1 = desc / x1 ring 槽1 = ctx
+  [PASS] C8 desc ring 槽1 = 0x04030201（desc[0..3]=01 02 03 04）  (0x4030201)
+  [PASS] C9 数值门最新 = 0x44/0x55/0x66/0x77（desc[8]/10/18/20）
+  [PASS] C10 ctx pas 标志 ring 槽1 = 0x01010101  (0x1010101)
+  [PASS] C11 x9-x13 完全还原（栈帧保存；x16 为 scratch 允许被用）  ([])
+  [PASS] C12 x14-x29（x16 为 NZCV scratch 除外）未被触碰  ([])
+  [PASS] C13 洞外（0x1E00 前 / 0x1F20 后）全零
+
+=== D) 返回路径：G2 ret → cave → b next ===
+  [PASS] D1 PC 到达 next（0x89C43C）  (0x11d2d243c)
+  [PASS] D2 出口 x30 = next（bl 返回后已重设）  (0x11d2d243c)
+  [PASS] D3 x0/x1 保持（desc/ctx）
+  [PASS] D4 SP 保持入口值
+  [PASS] D5 x9-x13 保持 / x14-x29 未触碰
+  [PASS] D6 count 仍=1（返回不重复计数）
+  [PASS] D7 出口 NZCV = G2 决定（ret 不改浮标 ⇒ 等于入口值）
+
+=== E) 范围检查（x0/x1 高 4bit != 0x11 ⇒ 不 deref）===
+  [PASS] E1 x0 越界：不 fault、仍到 G2、x30=cave bl 返回地址
+  [PASS] E2 x0 越界：仍计数=1，但 desc ring/数值门/ctx ring 未写
+  [PASS] E3 x0 越界：x0/x1 ring 仍落（指针本身可记录）
+  [PASS] E4 x1 越界：不 fault、仍到 G2、ctx ring 未写、计数=1
+    (0x1_1FFFFFF8 deref fault：UcError)
+  [PASS] E5 0x1_1FFFFFF8 通过范围检查（前缀 0x11），洞仍落 count/magic
+
+=== F) ring 绕环（9 次调用）===
+  [PASS] F1 count=9 / idx=9&7=1
+  [PASS] F2 slot1 = 第 9 次（0x09090909）  (0x9090909)
+  [PASS] F3 slot0 = 第 8 次（0x08080808）  (0x8080808)
+  [PASS] F4 x0 ring 8 槽全写（slot0 也写了）
+  [PASS] F5 ctx ring 全槽都非零（每槽=该次 0x0k0k0k0k）
+  [PASS] F6 数值门最新一组保持不变（desc[8]=0x44，仅 desc[0..3] 被改）
+
+=== G) 洞写面（只写 0x1E00..0x1F20）===
+  [PASS] G1 0x1E00 之前全零（含 v6.x 历史洞 0x1000/0x1400/0x1A00/0x1D00）
+  [PASS] G2 0x1F20 之后到页尾全零
+  [PASS] G3 洞 max 写点 < 0x1A002000（窗 1 内）
+
+=== 结果：PASS 57 / FAIL 0 ===
+
+### read_v65.py --self-test
+=== read_v65.py 自测（离线）===
+  [PASS] 解码 magic=0xDEDE / count=3 / idx=3
+  [PASS] 解码 desc ring 首槽=1、最新槽3=0x04030201
+  [PASS] 解码 gates = 44/55/66/77
+  [PASS] used_slots(count=3) = [(1,1),(2,2),(3,3)]
+  [PASS] used_slots(count=9) 覆盖 8 槽
+  [PASS] DESC_OK：desc 非 0 且门非 0
+  [PASS] DESC_OK 且 ctx 非 0 ⇒ 结论含「G2 不会清」
+  [PASS] DESC_ZERO：desc[0..3] 全 0
+  [PASS] DESC_ZERO 结论含「清 pas 的直接原因 = desc 字节为 0」
+  [PASS] DESC_ZERO 且门=0 ⇒ 结论含几何/+0x8E 一致
+  [PASS] DESC_NUM_GATE：desc 非 0、门有 0
+  [PASS] DESC_NUM_GATE：门 ≤0x3F 也算（静态几何门阈）
+  [PASS] CTX_FLAGS 分布：zero=2 nonzero=2 distinct=3  ({'zero': 2, 'nonzero': 2, 'distinct': 3, 'top': [{'value': '0x0', 'count': 2, 'pct': 50.0}, {'value': '0x1010101', 'count': 1, 'pct': 25.0}, {'value': '0x2020202', 'count': 1, 'pct': 25.0}], 'latest': 0})
+  [PASS] CTX_FLAGS top 含 0x0（2 次）
+  [PASS] CTX_LATEST_ZERO = True（第 4 次=0）
+  [PASS] count=0 ⇒ PROBE_NOT_TRIGGERED
+  [PASS] magic 错 ⇒ PROBE_NOT_INSTALLED
+  [PASS] cave 门禁失败 ⇒ PROBE_NOT_INSTALLED
+  [PASS] 洞 magic 常量 = 0xDEDE
+  [PASS] 洞布局偏移 = spec（0x1E40/0x1E80/0x1EC0/0x1EE0/0x1F00）
+  [PASS] live 允许集合：hook 含 stock 与本包
+  [PASS] 站点原字常量 == 06fbff97（bl 0x89B050）
+=== 结果：PASS 22 / FAIL 0 ===
+
+### stage_v65.py --plan-only
+=== v6.5 staging 计划（2 desc / NEW=260B / FLAGS=1 / 窗1 洞）===
+  [0] cave_v65   PA 0x41ca38100 len 256 src_off   0 file 0x02100
+  [1] hook_H     PA 0x41d2d2438 len   4 src_off 256 file 0x89c438
+  DESC=0081a31c04000000000100000000000038242d1d040000000400000000010000
+  窗0 0x410000000..0x430000000；窗1(洞) 0x41a000000..0x41a002000；MB_FLAGS=1；NEW sha=2c7ee306e5226e04
+  hook_H file 0x89c438: stock 06fbff97 → 3297dd17（b cave）
+  上机顺序：装桩 PASS → stage+ARM → 同 boot 正常模式录 60p（≥30s）→ 电源周期
+            → 服务模式 read_v65.py（判 DESC_ZERO / DESC_NUM_GATE / DESC_OK / CTX_FLAGS）
+（--plan-only：未连接相机，零写入）

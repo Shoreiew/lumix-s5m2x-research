@@ -1,0 +1,11 @@
+{"v": 2, "type": "event", "mono_ns": 267205532203536, "scenario": "af_trigger", "source": "host", "note": "wizard_timezone_open"}
+{"v": 2, "type": "event", "mono_ns": 267206534529555, "scenario": "af_trigger", "source": "host", "note": "wizard_timezone_select"}
+{"v": 2, "type": "event", "mono_ns": 267207537375882, "scenario": "af_trigger", "source": "host", "note": "wizard_clock_open"}
+{"v": 2, "type": "event", "mono_ns": 267208539958884, "scenario": "af_trigger", "source": "host", "note": "wizard_clock_change_hour"}
+{"v": 2, "type": "event", "mono_ns": 267209542555215, "scenario": "af_trigger", "source": "host", "note": "wizard_clock_set"}
+{"v": 2, "type": "event", "mono_ns": 267211545176018, "scenario": "af_trigger", "source": "host", "note": "wizard_clock_confirm"}
+{"v": 2, "type": "event", "mono_ns": 267213547801032, "scenario": "af_trigger", "source": "host", "note": "wizard_lens_no"}
+{"v": 2, "type": "event", "mono_ns": 267216560480446, "scenario": "af_trigger", "source": "host", "note": "scenario_start"}
+{"v": 2, "type": "event", "mono_ns": 267217644754613, "scenario": "af_trigger", "source": "host", "note": "half_shutter down"}
+{"v": 2, "type": "event", "mono_ns": 267220692273969, "scenario": "af_trigger", "source": "host", "note": "half_shutter up"}
+{"v": 2, "type": "event", "mono_ns": 267229405490931, "scenario": "af_trigger", "source": "host", "note": "scenario_end"}

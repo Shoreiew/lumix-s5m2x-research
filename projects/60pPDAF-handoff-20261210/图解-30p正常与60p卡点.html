@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1620">
+<title>图解：30p 视频 PDAF 正常触发 与 60p 卡点（LUMIX S5M2X / MC8223X 逆向）</title>
+<style>
+  :root{
+    --g:#1f7a3f; --g2:#e9f6ee; --r:#b3261e; --r2:#fde7e5; --ink:#1f2b36; --muted:#5b6672;
+    --line:#d5dbe1; --bg:#f4f6f8; --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+       -webkit-font-smoothing:antialiased}
+  .page{width:1620px;margin:0 auto;padding:26px 20px 46px}
+  h1{font-size:26px;line-height:1.32;margin:0 0 8px;letter-spacing:.2px}
+  h1 .sub{display:block;font-size:14px;font-weight:500;color:var(--muted);margin-top:7px}
+  .meta{display:flex;flex-wrap:wrap;gap:10px 22px;font-size:12.5px;color:var(--muted);margin:12px 0 6px}
+  .meta b{color:var(--ink)}
+  .legend{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 4px}
+  .chip{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:#2b3641;
+        background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+  .sw{width:22px;height:12px;border-radius:3px;display:inline-block}
+  .sw.g{background:#e9f6ee;border:2px solid var(--g)}
+  .sw.r{background:#fde7e5;border:2px solid var(--r)}
+  .sw.d{background:#f6f7f8;border:2px dashed #9aa0a6}
+  .sw.w{background:#fff8e6;border:2px dashed #b26a00}
+  .sw.s{background:#fff;border:1.6px solid #9c7b77}
+  .note{font-size:12px;color:var(--muted);background:#fff;border:1px solid var(--line);
+        border-left:4px solid #33414d;border-radius:8px;padding:9px 13px;margin:12px 0 16px;line-height:1.65}
+  .card-wrap{background:#fff;border:1px solid var(--line);border-radius:12px;padding:0;overflow:hidden;
+             box-shadow:0 1px 2px rgba(16,24,32,.04)}
+  svg{display:block;width:100%;height:auto;background:#fff}
+  .bottom{display:grid;grid-template-columns:756px 1fr;gap:22px;margin-top:24px;align-items:start}
+  .panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;
+         box-shadow:0 1px 2px rgba(16,24,32,.04)}
+  .panel h2{font-size:15.5px;margin:0 0 4px;letter-spacing:.2px}
+  .panel .hint{font-size:11.5px;color:var(--muted);margin:0 0 12px}
+  table{border-collapse:collapse;width:100%;font-size:11.8px}
+  th,td{padding:6px 7px;border-bottom:1px solid #e6eaee;text-align:left;vertical-align:top}
+  th{background:#f2f4f6;font-weight:700;font-size:11.5px;color:#2b3641;border-bottom:1.5px solid #cfd6dd}
+  td.n{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.2px;white-space:nowrap}
+  td.a{color:var(--g);font-weight:700;white-space:nowrap}
+  td.b{color:var(--r);font-weight:700;white-space:nowrap}
+  tr.hl td{background:#fff6f5}
+  td.src{color:#7b8288;font-size:10.8px}
+  ol.next{margin:0;padding-left:20px;font-size:12.3px;line-height:1.72}
+  ol.next li{margin-bottom:8px}
+  ol.next code, .panel code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.4px;
+        background:#f2f4f6;border-radius:4px;padding:1px 4px}
+  .kbd{display:inline-block;font-size:11px;font-weight:700;color:#fff;background:#33414d;border-radius:5px;
+       padding:1px 6px;margin-right:5px}
+  .foot{margin-top:22px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:15px 18px}
+  .foot h2{font-size:14.5px;margin:0 0 9px}
+  .foot ol{margin:0;padding-left:20px;font-size:12px;line-height:1.75;color:#39434d}
+  .foot li{margin-bottom:5px}
+  .warnbox{background:#fff8e6;border-left:4px solid #b26a00}
+  .sig{font-size:11px;color:#8a9199;margin-top:18px;text-align:right;line-height:1.6}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>图解：30p 视频 PDAF 正常触发（A）与 60p h1v3 卡点（B）
+    <span class="sub">松下 LUMIX DC-S5M2X（机型码 MC8223X，固件 V2.7）· 纯离线静态反汇编 + 真机累计计数 · 2026-12-11 定案版</span>
+  </h1>
+  <div class="meta">
+    <span>换算：<b class="mono">file = VA − 0x1_1CA36000</b></span>
+    <span><b class="mono">PA = VA + 0x3_00000000</b> = <b class="mono">0x4_1CA36000 + file</b></span>
+    <span>证据等级：◆ 指令/字节直读 · ◇ 多源强推断 · ○ 未闭环</span>
+    <span>唯一断点（v7.18 累计计数定案）：<b class="mono" style="color:#b3261e">fill 写者 0xD4BCD0：60p +0 / 30p +1931</b></span>
+  </div>
+  <div class="legend">
+    <span class="chip"><i class="sw g"></i>30p：执行且数据有效（已实测）</span>
+    <span class="chip"><i class="sw r"></i>60p：执行但失败 / 传空值</span>
+    <span class="chip"><i class="sw d"></i>60p：从未执行（断点的后果）</span>
+    <span class="chip"><i class="sw w"></i>60p：已定位差异或本轮未定的环节</span>
+    <span class="chip"><i class="sw s"></i>与 30p 相同的正常执行</span>
+    <span class="chip">标注格式：函数/站点 file 地址 ＋ <b>▸</b> 证据来源（analysis 编号 / 深挖报告 / v7.xx 增量）</span>
+  </div>
+  <div class="note">
+    <b>怎么读：</b>四层自上而下（① 视频提交 → ② 描述符交付 → ③ StatPas → ④ CE/PD 生产），左列 30p、右列 60p，同层左右一一对应。
+    60p 的红色断点只有一个 —— <b>② 层 fill 写者从未被调用</b>；其后所有红/灰节点都是同一因果链的后果，不是独立故障点。
+  </div>
+  <div class="card-wrap">
+<svg viewBox="0 0 1600 1904" width="1600" height="1904" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="30p 正常 与 60p 卡点 流程图"><defs><marker id="ar_1f7a3f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1f7a3f"/></marker><marker id="ar_c0392b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#c0392b"/></marker><marker id="ar_9aa0a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9aa0a6"/></marker><marker id="ar_b3261e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b3261e"/></marker></defs><rect x="24" y="0" width="728" height="28" rx="14" fill="#1f7a3f"/><text x="388.0" y="20" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">30p · 视频 PDAF 正常触发（绿 = 已实测走通）</text><rect x="848" y="0" width="728" height="28" rx="14" fill="#b3261e"/><text x="1212.0" y="20" font-size="14" font-weight="700" fill="#ffffff" text-anchor="middle">60p · h1v3 PDAF 卡点（红 = 执行但失败 / 灰虚 = 从未执行）</text><rect x="8" y="40" width="1584" height="298" rx="12" fill="#eef1f4" stroke="#d5dbe1"/><rect x="8" y="40" width="46" height="30" rx="8" fill="#33414d"/><text x="31" y="61" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">1</text><text x="66" y="61" font-size="14.5" font-weight="700" fill="#1f2b36">① 视频提交层</text><text x="66" y="61" font-size="14.5" font-weight="700" fill="#1f2b36" opacity="0">.</text><text x="1576" y="61" font-size="11.5" fill="#5b6672" text-anchor="end">模式 / SDM → VdOut 请求 → plan·record（PAS 使能）</text><rect x="24" y="82" width="350" height="112" rx="9" fill="#ffffff" stroke="#1f7a3f" stroke-width="2.0"/><text x="38" y="106" font-size="13.5" font-weight="700" fill="#14532d">模式 / SDM 提交（30p 全幅）</text><text x="38" y="123" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#1b5e8c">eSM34 → SDM1：file 0x20C31E0</text><line x1="36" y1="129" x2="362" y2="129" stroke="#1f7a3f" stroke-width="0.8" opacity="0.45"/><text x="38" y="144" font-size="11" fill="#243b2e">+0x8E=1（PAS 使能）；h=1</text><text x="38" y="159" font-size="11" fill="#243b2e">+0xA2=+0xB0=4、+0xA4=+0xB2=12 → 几何自洽</text><text x="38" y="186" font-size="9.5" fill="#7b8288">▸ deep_geom_helper §四 / deep_sensor_mode §4.2</text><rect x="402" y="82" width="350" height="112" rx="9" fill="#ffffff" stroke="#1f7a3f" stroke-width="2.0"/><text x="416" y="106" font-size="13.5" font-weight="700" fill="#14532d">VdOut 请求 → plan/record（PAS 使能）</text><text x="416" y="123" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#1b5e8c">record+0xC98=1、+0xCA4=1、+0xCB0/+0xCBC=1</text><line x1="414" y1="129" x2="740" y2="129" stroke="#1f7a3f" stroke-width="0.8" opacity="0.45"/><text x="416" y="144" font-size="11" fill="#243b2e">入口门见 StatPas 层；E2 补丁写 plan pas=1</text><text x="416" y="159" font-size="11" fill="#243b2e">4 路主路：两组 helper 都会执行</text><text x="416" y="186" font-size="9.5" fill="#7b8288">▸ deep_statpas_cepath §三 G2/G6/G7 / 529</text><path d="M376,138.0 L400,138.0" fill="none" stroke="#1f7a3f" stroke-width="2.0" marker-end="url(#ar_1f7a3f)"/><rect x="848" y="82" width="350" height="112" rx="9" fill="#fff8e6" stroke="#b26a00" stroke-width="2.0" stroke-dasharray="6 4"/><text x="1184" y="104" font-size="12" font-weight="700" fill="#b26a00" text-anchor="end">待测</text><text x="862" y="106" font-size="13.5" font-weight="700" fill="#7a4a00">模式 / SDM 提交（60p h1v3）</text><text x="862" y="123" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#8a5a00">SDM10 payload：file 0x20C3F60（h=1 / v=3）</text><line x1="860" y1="129" x2="1186" y2="129" stroke="#b26a00" stroke-width="0.8" opacity="0.45"/><text x="862" y="144" font-size="11" fill="#5c4300">+0xA2=8≠+0xB0=13、+0xA4=4≠+0xB2=8（模板串位）</text><text x="862" y="159" font-size="11" fill="#5c4300">★第二差异：desc 非 NULL 后几何仍使 helper2=3</text><text x="862" y="186" font-size="9.5" fill="#7b8288">▸ deep_geom_helper §四/§六（P1 数据补丁待验）</text><rect x="1226" y="82" width="350" height="112" rx="9" fill="#ffffff" stroke="#9c7b77" stroke-width="1.6"/><text x="1240" y="106" font-size="13.5" font-weight="700" fill="#5a3a37">VdOut 请求 → plan/record（= 与 30p 相同）</text><text x="1240" y="123" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#7a5c58">record+0xC98=1、+0xCA4=1、+0xCB0/+0xCBC=1</text><line x1="1238" y1="129" x2="1564" y2="129" stroke="#9c7b77" stroke-width="0.8" opacity="0.45"/><text x="1240" y="144" font-size="11" fill="#4a3f3d">E1 + 完整 h1v3 + E2 同轮已装（APPLIED=7/7）</text><text x="1240" y="159" font-size="11" fill="#4a3f3d">⇒ 入口门不是断点</text><text x="1240" y="186" font-size="9.5" fill="#7b8288">▸ 546 v7.14 / v7.7 8/8 / 549 同补丁状态</text><path d="M1200,138.0 L1224,138.0" fill="none" stroke="#c0392b" stroke-width="2.0" marker-end="url(#ar_c0392b)"/><path d="M577.0,194 V207 H199.0 V220" fill="none" stroke="#1f7a3f" stroke-width="2" marker-end="url(#ar_1f7a3f)"/><rect x="24" y="220" width="728" height="112" rx="9" fill="#ffffff" stroke="#1f7a3f" stroke-width="2.0"/><text x="38" y="244" font-size="13.5" font-weight="700" fill="#14532d">capture monitor 0x89C0E0 → 门 B 0x89D458 = 1 ⇒ 进 fill 块 0x89E8BC</text><text x="38" y="261" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#1b5e8c">w1 = OR(ctx+0x3C..0x3F) ；cbnz w1 → 0x89E8BC</text><line x1="36" y1="267" x2="740" y2="267" stroke="#1f7a3f" stroke-width="0.8" opacity="0.45"/><text x="38" y="282" font-size="11" fill="#243b2e">门 B 输入由 E1 站 0x89F8A0 写：!eep+0x188D8.bit13 = 1；G2 0x89B050 只在 desc 位=0 时清零（完整 h1v3 +0x8E=1 ⇒ 不清）</text><text x="38" y="297" font-size="11" fill="#243b2e">30p 实测：v5.6 fill 块 21 次、v5.7 memcpy 119 次（E1 + 完整 h1v3 为正对照）</text><text x="38" y="324" font-size="9.5" fill="#7b8288">▸ deep_fill_trigger §一/§二 D1–D4/B；v5.6/v5.7 实测</text><path d="M1401.0,194 V207 H1023.0 V220" fill="none" stroke="#c0392b" stroke-width="2" marker-end="url(#ar_c0392b)"/><rect x="848" y="220" width="728" height="112" rx="9" fill="#fff8e6" stroke="#b26a00" stroke-width="2.0" stroke-dasharray="6 4"/><text x="1562" y="242" font-size="12" font-weight="700" fill="#b26a00" text-anchor="end">待测</text><text x="862" y="244" font-size="13.5" font-weight="700" fill="#7a4a00">capture monitor 0x89C0E0 → 门 B 0x89D458（本轮未定）</text><text x="862" y="261" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#8a5a00">w1 = OR(ctx+0x3C..0x3F)：=1 才进 fill 块 0x89E8BC</text><line x1="860" y1="267" x2="1564" y2="267" stroke="#b26a00" stroke-width="0.8" opacity="0.45"/><text x="862" y="282" font-size="11" fill="#5c4300">E1 站 0x89F8A0 应写 1，但清零分支 0x89FD00 与 G2 0x89B050 都能把它清 0 ⇒ 门 B 是否曾为 1 未知</text><text x="862" y="297" font-size="11" fill="#5c4300">v7.20 四站点（T1–T4，见下方候选表）就是为判这一环</text><text x="862" y="324" font-size="9.5" fill="#7b8288">▸ deep_fill_trigger §二/§六 L0–L2；549 §三</text><rect x="8" y="354" width="1584" height="494" rx="12" fill="#eef1f4" stroke="#d5dbe1"/><rect x="8" y="354" width="46" height="30" rx="8" fill="#33414d"/><text x="31" y="375" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">2</text><text x="66" y="375" font-size="14.5" font-weight="700" fill="#1f2b36">② 描述符交付层</text><text x="66" y="375" font-size="14.5" font-weight="700" fill="#1f2b36" opacity="0">.</text><text x="1576" y="375" font-size="11.5" fill="#5b6672" text-anchor="end">fill 写者 → record+0x1C68（+0x1C6C 门）→ End → ctx+0x368</text><path d="M388.0,332 L199.0,396" fill="none" stroke="#1f7a3f" stroke-width="2.0" marker-end="url(#ar_1f7a3f)"/><rect x="24" y="396" width="350" height="112" rx="9" fill="#ffffff" stroke="#1f7a3f" stroke-width="2.0"/><text x="38" y="420" font-size="13.5" font-weight="700" fill="#14532d">fill 写者 0xD4BB90（file 0x1_1D781B90）</text><text x="38" y="437" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#1b5e8c">thunk 0x8CB1B0 @0x89E92C → memcpy @0xD4BCCC</text><line x1="36" y1="443" x2="362" y2="443" stroke="#1f7a3f" stroke-width="0.8" opacity="0.45"/><text x="38" y="458" font-size="11" fill="#243b2e">memcpy(record+0x1C68, msg, 0x120)</text><text x="38" y="473" font-size="11" fill="#243b2e">v7.18 探针 0xD4BCD0（memcpy 后）：+1931</text><text x="38" y="500" font-size="9.5" fill="#7b8288">▸ deep_fill_trigger §四 F1–F5 / 549 v7.18</text><rect x="402" y="396" width="350" height="112" rx="9" fill="#ffffff" stroke="#1f7a3f" stroke-width="2.0"/><text x="416" y="420" font-size="13.5" font-weight="700" fill="#14532d">End 组请求 0xD40758（record+0x1C6C 门）</text><text x="416" y="437" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#1b5e8c">mov x9,#0x1C68 ; ldr w2,[rec+0x1C6C] ; cmp #0</text><line x1="414" y1="443" x2="740" y2="443" stroke="#1f7a3f" stroke-width="0.8" opacity="0.45"/><text x="416" y="458" font-size="11" fill="#243b2e">csel：+0x1C6C≠0 ? record+0x1C68 : NULL → param+0x90</text><text x="416" y="473" font-size="11" fill="#243b2e">v7.18：End 门 +3554</text><text x="416" y="500" font-size="9.5" fill="#7b8288">▸ deep_30p_pd_source §1.2 / 549</text><path d="M376,452.0 L400,452.0" fill="none" stroke="#1f7a3f" stroke-width="2.0" marker-end="url(#ar_1f7a3f)"/><path d="M577.0,508 V521 H199.0 V534" fill="none" stroke="#1f7a3f" stroke-width="2" marker-end="url(#ar_1f7a3f)"/><rect x="24" y="534" width="350" height="112" rx="9" fill="#ffffff" stroke="#1f7a3f" stroke-width="2.0"/><text x="38" y="558" font-size="13.5" font-weight="700" fill="#14532d">统计线程 0xDCA490 → ctx+0x368</text><text x="38" y="575" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#1b5e8c">str x1,[ctx+0x368]（原值直拷，无变换）</text><line x1="36" y1="581" x2="362" y2="581" stroke="#1f7a3f" stroke-width="0.8" opacity="0.45"/><text x="38" y="596" font-size="11" fill="#243b2e">v7.18：+3554（与 End 同步；值 = 有效 desc 指针）</text><text x="38" y="611" font-size="11" fill="#243b2e">ctx+0x368 是 StatPas 唯一 desc 来源（只读）</text><text x="38" y="638" font-size="9.5" fill="#7b8288">▸ deep_30p_pd_source §1.2 / 549</text><rect x="402" y="534" width="350" height="112" rx="9" fill="#e9f6ee" stroke="#1f7a3f" stroke-width="2.4"/><text x="416" y="558" font-size="13.5" font-weight="700" fill="#14532d">交付结果：desc 有效</text><text x="416" y="575" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#1b5e8c">ctx+0x368 = 0x1_17B7A570…</text><line x1="414" y1="581" x2="740" y2="581" stroke="#1f7a3f" stroke-width="0.8" opacity="0.45"/><text x="416" y="596" font-size="11" fill="#243b2e">desc+0x60==+0x78=4；C98/CA4=1、1C6C/CB0/CBC≠0</text><text x="416" y="611" font-size="11" fill="#243b2e">⇒ 0xCEF004 可读到有效描述符</text><text x="416" y="638" font-size="9.5" fill="#7b8288">▸ 546 v7.14 S1 样本（30p）</text><path d="M376,590.0 L400,590.0" fill="none" stroke="#1f7a3f" stroke-width="2.0" marker-end="url(#ar_1f7a3f)"/><path d="M1212.0,332 L1023.0,396" fill="none" stroke="#b3261e" stroke-width="2.0" marker-end="url(#ar_b3261e)"/><rect x="848" y="396" width="350" height="112" rx="9" fill="#fde7e5" stroke="#b3261e" stroke-width="3.2"/><rect x="1134" y="404" width="52" height="20" rx="10" fill="#b3261e"/><text x="1160" y="418" font-size="11.5" font-weight="700" fill="#ffffff" text-anchor="middle">断点</text><text x="862" y="420" font-size="13.5" font-weight="700" fill="#8c1d18">fill 写者 0xD4BB90 从未执行</text><text x="862" y="437" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#9b2117">v7.18 累计计数 0xD4BCD0：60p +0（30p +1931）</text><line x1="860" y1="443" x2="1186" y2="443" stroke="#b3261e" stroke-width="0.8" opacity="0.45"/><text x="862" y="458" font-size="11" fill="#4d1a16">同补丁状态 h1v3+E1+E2、同 boot 30p/60p A/B ⇒ 严格 0</text><text x="862" y="473" font-size="11" fill="#4d1a16">⇒ record+0x1C68 的 0x120 B 描述符从未写入</text><text x="862" y="500" font-size="9.5" fill="#7b8288">▸ 549 §一/§二（A 级证据：累计计数增量）</text><rect x="1226" y="396" width="350" height="112" rx="9" fill="#fdf1f0" stroke="#c0392b" stroke-width="2.0"/><text x="1240" y="420" font-size="13.5" font-weight="700" fill="#8e1b10">End 组请求 0xD40758（照常执行）</text><text x="1240" y="437" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#9b2c20">mov x9,#0x1C68 ; ldr w2,[rec+0x1C6C]=0</text><line x1="1238" y1="443" x2="1564" y2="443" stroke="#c0392b" stroke-width="0.8" opacity="0.45"/><text x="1240" y="458" font-size="11" fill="#4d2a26">cmp #0 → csel 取 NULL（源数据为空）</text><text x="1240" y="473" font-size="11" fill="#4d2a26">v7.18：+9320（计数比 30p 还多，但写的是 NULL）</text><text x="1240" y="500" font-size="9.5" fill="#7b8288">▸ 549 §一 / deep_30p_pd_source §1.2</text><path d="M1200,452.0 L1224,452.0" fill="none" stroke="#c0392b" stroke-width="2.0" stroke-dasharray="6 4" marker-end="url(#ar_c0392b)"/><path d="M1401.0,508 V521 H1023.0 V534" fill="none" stroke="#c0392b" stroke-width="2" marker-end="url(#ar_c0392b)"/><rect x="848" y="534" width="350" height="112" rx="9" fill="#fdf1f0" stroke="#c0392b" stroke-width="2.0"/><text x="862" y="558" font-size="13.5" font-weight="700" fill="#8e1b10">统计线程 0xDCA490（照常执行）</text><text x="862" y="575" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#9b2c20">str x1,[ctx+0x368] ← NULL</text><line x1="860" y1="581" x2="1186" y2="581" stroke="#c0392b" stroke-width="0.8" opacity="0.45"/><text x="862" y="596" font-size="11" fill="#4d2a26">v7.18：+9316；ctx+0x368 = 0</text><text x="862" y="611" font-size="11" fill="#4d2a26">⇒ 交付链“跑通”但交付物为空</text><text x="862" y="638" font-size="9.5" fill="#7b8288">▸ 549 §一/§二</text><rect x="1226" y="534" width="350" height="112" rx="9" fill="#fdf1f0" stroke="#c0392b" stroke-width="2.0"/><text x="1240" y="558" font-size="13.5" font-weight="700" fill="#8e1b10">交付结果：desc = NULL</text><text x="1240" y="575" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#9b2c20">ctx+0x368 = 0</text><line x1="1238" y1="581" x2="1564" y2="581" stroke="#c0392b" stroke-width="0.8" opacity="0.45"/><text x="1240" y="596" font-size="11" fill="#4d2a26">0xCEF004 读到 x3=0；helper 在 0/低页退化值上求几何</text><text x="1240" y="611" font-size="11" fill="#4d2a26">（v7.16/17 的 8 槽样本因窗口污染已降级）</text><text x="1240" y="638" font-size="9.5" fill="#7b8288">▸ 549 / 548 §五（勘误）</text><path d="M1200,590.0 L1224,590.0" fill="none" stroke="#c0392b" stroke-width="2.0" stroke-dasharray="6 4" marker-end="url(#ar_c0392b)"/><rect x="24" y="672" width="728" height="170" rx="9" fill="#fffdfb" stroke="#1f7a3f" stroke-width="1.6" stroke-dasharray="5 4"/><text x="38" y="696" font-size="13" font-weight="700" fill="#1f7a3f">读图要点：数字怎么看（先看口径，再看断点）</text><text x="40" y="718" font-size="11.5" font-weight="700" fill="#3a3f45">① 只信累计计数增量</text><text x="159.94" y="718" font-size="11" fill="#4d545b">v7.18 / v7.14 轮；录制结束后读 8 槽不可归因视频帧（StatPas ≈648 次/秒，547 §7.2）</text><text x="40" y="737" font-size="11.5" font-weight="700" fill="#3a3f45">② 60p 的 End/ctx 计数更大 ≠ 更好</text><text x="256.5400000000001" y="737" font-size="11" fill="#4d545b">60p +9320/+9316 &gt; 30p +3554/+3554：它们照常执行，只是把 NULL 搬进 ctx+0x368</text><text x="40" y="756" font-size="11.5" font-weight="700" fill="#3a3f45">③ 30p 三段同时非零</text><text x="162.7" y="756" font-size="11" fill="#4d545b">fill +1931 / End +3554 / ctx +3554 ⇒ 交付链闭合；60p 只有第一段为 0</text><text x="40" y="775" font-size="11.5" font-weight="700" fill="#3a3f45">④ 因果方向</text><text x="113.94" y="775" font-size="11" fill="#4d545b">fill 为 0 是“因”，helper2=3 / CE 写点 0 / PD 快照 0 都是“果”——不要在果上打补丁</text><text x="40" y="830" font-size="10" fill="#7b8288">▸ 证据：analysis/549 §一·§二、analysis/546 §一、analysis/547 §7.2（口径勘误）</text><rect x="848" y="672" width="728" height="170" rx="9" fill="#fffdfb" stroke="#b3261e" stroke-width="1.6" stroke-dasharray="5 4"/><text x="862" y="696" font-size="13" font-weight="700" fill="#b3261e">60p 的 fill 为何 +0？4 个待查候选 + v7.20 测量点（549 §三）</text><text x="864" y="718" font-size="11.5" font-weight="700" fill="#3a3f45">T1 gate B：钩 0x89D458</text><text x="1012.9200000000001" y="718" font-size="11" fill="#4d545b">total / w1==0 / w1!=0 —— 标志是否曾为非零</text><text x="864" y="737" font-size="11.5" font-weight="700" fill="#3a3f45">T2 eep station：钩 0x89F8A0</text><text x="1045.1200000000001" y="737" font-size="11" fill="#4d545b">flags 写入次数与值（EEP_FLAG_WRITES==0 ⇒ 未被写）</text><text x="864" y="756" font-size="11.5" font-weight="700" fill="#3a3f45">T3 fill thunk：钩 0x8CB1B0</text><text x="1038.68" y="756" font-size="11" fill="#4d545b">按 LR 分桶（视频 / 静照）——调用点是否到达</text><text x="864" y="775" font-size="11.5" font-weight="700" fill="#3a3f45">T4 清零分支：钩 0x89FD00</text><text x="1020.2800000000001" y="775" font-size="11" fill="#4d545b">计数 —— 占多 ⇒ flags 被 0x89FD00 清掉</text><text x="864" y="815" font-size="10" fill="#7b8288">▸ 判读：GATEB_TOTAL&gt;0 且 W1_ZERO 占多 ⇒ flags 被清；FILL_THUNK==0 ⇒ 调用点未到；</text><text x="864" y="830" font-size="10" fill="#7b8288">▸ THUNK&gt;0 但写者仍 0 ⇒ L3 数据门（msg+4 / [x20+8] / 全局 bit0x1000）或 G2 0x89B050 清位</text><rect x="8" y="864" width="1584" height="574" rx="12" fill="#eef1f4" stroke="#d5dbe1"/><rect x="8" y="864" width="46" height="30" rx="8" fill="#33414d"/><text x="31" y="885" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">3</text><text x="66" y="885" font-size="14.5" font-weight="700" fill="#1f2b36">③ StatPas 层（Isp_common_StatPas：file 0xCEEE80–0xCF1ED0）</text><text x="66" y="885" font-size="14.5" font-weight="700" fill="#1f2b36" opacity="0">.</text><text x="1576" y="885" font-size="11.5" fill="#5b6672" text-anchor="end">入口门 → desc 装载 → helper1/2 → 0xCEF088 → 对象门 → CE 写点</text><rect x="24" y="906" width="350" height="112" rx="9" fill="#ffffff" stroke="#1f7a3f" stroke-width="2.0"/><text x="38" y="930" font-size="13.5" font-weight="700" fill="#14532d">StatPas 入口门 0xCEEE80</text><text x="38" y="947" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#1b5e8c">rec=[ctx+0x318]；rec+0xC98 / +0xCA4 ≠0 → 过</text><line x1="36" y1="953" x2="362" y2="953" stroke="#1f7a3f" stroke-width="0.8" opacity="0.45"/><text x="38" y="968" font-size="11" fill="#243b2e">v7.14 入口 30p +7253（两模式同量级）</text><text x="38" y="983" font-size="11" fill="#243b2e">唯一入口：2 个 BL 调用者 0xDD010C / 0xDDF8F0</text><text x="38" y="1010" font-size="9.5" fill="#7b8288">▸ deep_statpas_cepath §2.0 / v7.14</text><rect x="402" y="906" width="350" height="112" rx="9" fill="#ffffff" stroke="#1f7a3f" stroke-width="2.0"/><text x="416" y="930" font-size="13.5" font-weight="700" fill="#14532d">desc 装载 0xCEF004</text><text x="416" y="947" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#1b5e8c">ldr x3,[ctx+0x368]（无 NULL 检查）</text><line x1="414" y1="953" x2="740" y2="953" stroke="#1f7a3f" stroke-width="0.8" opacity="0.45"/><text x="416" y="968" font-size="11" fill="#243b2e">x3 = 0x1_17B7A570…（有效）；w22=[desc+0xC] strip 数</text><text x="416" y="983" font-size="11" fill="#243b2e">0xCEF00C 之后才是可信采样点（v7.7 教训）</text><text x="416" y="1010" font-size="9.5" fill="#7b8288">▸ deep_statpas_cepath §2.0/§五</text><path d="M376,962.0 L400,962.0" fill="none" stroke="#1f7a3f" stroke-width="2.0" marker-end="url(#ar_1f7a3f)"/><rect x="848" y="906" width="350" height="112" rx="9" fill="#ffffff" stroke="#9c7b77" stroke-width="1.6"/><text x="862" y="930" font-size="13.5" font-weight="700" fill="#5a3a37">StatPas 入口门 0xCEEE80（= 与 30p 相同）</text><text x="862" y="947" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#7a5c58">rec+0xC98=1、rec+0xCA4=1</text><line x1="860" y1="953" x2="1186" y2="953" stroke="#9c7b77" stroke-width="0.8" opacity="0.45"/><text x="862" y="968" font-size="11" fill="#4a3f3d">v7.14 入口 60p +7351（与 30p +7253 同量级）</text><text x="862" y="983" font-size="11" fill="#4a3f3d">⇒ 不是“没被调用”，是“调用后失败”</text><text x="862" y="1010" font-size="9.5" fill="#7b8288">▸ 546 / deep_30p_pd_source §一.3</text><rect x="1226" y="906" width="350" height="112" rx="9" fill="#fdf1f0" stroke="#c0392b" stroke-width="2.0"/><text x="1240" y="930" font-size="13.5" font-weight="700" fill="#8e1b10">desc 装载 0xCEF004</text><text x="1240" y="947" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#9b2c20">ldr x3,[ctx+0x368] = 0（继承交付层断点）</text><line x1="1238" y1="953" x2="1564" y2="953" stroke="#c0392b" stroke-width="0.8" opacity="0.45"/><text x="1240" y="968" font-size="11" fill="#4d2a26">无 NULL 检查 ⇒ 后续 helper 读 0x30/34/48/4C… 的退化值</text><text x="1240" y="983" font-size="11" fill="#4d2a26">v7.9 T1：60p w0=3（8/8）</text><text x="1240" y="1010" font-size="9.5" fill="#7b8288">▸ 549 因果链 / deep_statpas_cepath §2.0</text><path d="M1200,962.0 L1224,962.0" fill="none" stroke="#c0392b" stroke-width="2.0" marker-end="url(#ar_c0392b)"/><path d="M577.0,1018 V1031 H199.0 V1044" fill="none" stroke="#1f7a3f" stroke-width="2" marker-end="url(#ar_1f7a3f)"/><rect x="24" y="1044" width="350" height="112" rx="9" fill="#ffffff" stroke="#1f7a3f" stroke-width="2.0"/><text x="38" y="1068" font-size="13.5" font-weight="700" fill="#14532d">helper1 0xCEF054（selector 0）</text><text x="38" y="1085" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#1b5e8c">isp_common_SetZigzagParam：file 0xCEC550</text><line x1="36" y1="1091" x2="362" y2="1091" stroke="#1f7a3f" stroke-width="0.8" opacity="0.45"/><text x="38" y="1106" font-size="11" fill="#243b2e">读 desc+0x30/34/48/4C；判据 *x3==*x5 ∧ *x4==*x6</text><text x="38" y="1121" font-size="11" fill="#243b2e">返回 0（30p 实测）</text><text x="38" y="1148" font-size="9.5" fill="#7b8288">▸ deep_geom_helper §一/§二 P3/P5</text><rect x="402" y="1044" width="350" height="112" rx="9" fill="#ffffff" stroke="#1f7a3f" stroke-width="2.0"/><text x="416" y="1068" font-size="13.5" font-weight="700" fill="#14532d">helper2 0xCEF080（selector 1）</text><text x="416" y="1085" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#1b5e8c">读 desc+0x60/64/78/7C（判据同左）</text><line x1="414" y1="1091" x2="740" y2="1091" stroke="#1f7a3f" stroke-width="0.8" opacity="0.45"/><text x="416" y="1106" font-size="11" fill="#243b2e">返回 0 才能继续（返回 3 = 几何不自洽）</text><text x="416" y="1121" font-size="11" fill="#243b2e">30p：desc 四字段相等 ⇒ 过</text><text x="416" y="1148" font-size="9.5" fill="#7b8288">▸ deep_geom_helper §二 / 546</text><path d="M376,1100.0 L400,1100.0" fill="none" stroke="#1f7a3f" stroke-width="2.0" marker-end="url(#ar_1f7a3f)"/><path d="M1401.0,1018 V1031 H1023.0 V1044" fill="none" stroke="#c0392b" stroke-width="2" marker-end="url(#ar_c0392b)"/><rect x="848" y="1044" width="350" height="112" rx="9" fill="#ffffff" stroke="#9c7b77" stroke-width="1.6"/><text x="862" y="1068" font-size="13.5" font-weight="700" fill="#5a3a37">helper1 0xCEF054（selector 0）</text><text x="862" y="1085" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#7a5c58">判据 *x3==*x5 ∧ *x4==*x6（第一组）</text><line x1="860" y1="1091" x2="1186" y2="1091" stroke="#9c7b77" stroke-width="0.8" opacity="0.45"/><text x="862" y="1106" font-size="11" fill="#4a3f3d">60p 第一路未被拒（否则到不了 0xCEF080）</text><text x="862" y="1121" font-size="11" fill="#4a3f3d">◇ 组 1 字段被运行期 getter 门跳过 ⇒ 全 0 ⇒ 0=0 通过</text><text x="862" y="1148" font-size="9.5" fill="#7b8288">▸ deep_geom_helper §四（反推）</text><rect x="1226" y="1044" width="350" height="112" rx="9" fill="#fdf1f0" stroke="#c0392b" stroke-width="2.0"/><text x="1240" y="1068" font-size="13.5" font-weight="700" fill="#8e1b10">helper2 0xCEF080（selector 1）返回 3</text><text x="1240" y="1085" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#9b2c20">读 desc+0x60/64/78/7C（=0/退化）</text><line x1="1238" y1="1091" x2="1564" y2="1091" stroke="#c0392b" stroke-width="0.8" opacity="0.45"/><text x="1240" y="1106" font-size="11" fill="#4d2a26">判据不成立 → 返回 3（x_offset/interval 不自洽）</text><text x="1240" y="1121" font-size="11" fill="#4d2a26">v7.14 S2 0xCEF084：60p +9539，w0 全 = 3</text><text x="1240" y="1148" font-size="9.5" fill="#7b8288">▸ 546 §一 S2 / deep_geom_helper §二</text><path d="M1200,1100.0 L1224,1100.0" fill="none" stroke="#c0392b" stroke-width="2.0" marker-end="url(#ar_c0392b)"/><path d="M577.0,1156 V1169 H199.0 V1182" fill="none" stroke="#1f7a3f" stroke-width="2" marker-end="url(#ar_1f7a3f)"/><rect x="24" y="1182" width="350" height="112" rx="9" fill="#ffffff" stroke="#1f7a3f" stroke-width="2.0"/><text x="38" y="1206" font-size="13.5" font-weight="700" fill="#14532d">0xCEF088 出口判定：cbz w0 → 0xCEF134</text><text x="38" y="1223" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#1b5e8c">helper2 返回 0 ⇒ 继续</text><line x1="36" y1="1229" x2="362" y2="1229" stroke="#1f7a3f" stroke-width="0.8" opacity="0.45"/><text x="38" y="1244" font-size="11" fill="#243b2e">v7.14 S2：30p +5304（混合，通过≈+2483）</text><text x="38" y="1286" font-size="9.5" fill="#7b8288">▸ 546 v7.14 S1/S2</text><rect x="402" y="1182" width="350" height="112" rx="9" fill="#ffffff" stroke="#1f7a3f" stroke-width="2.0"/><text x="416" y="1206" font-size="13.5" font-weight="700" fill="#14532d">0xCEF134 / 对象门</text><text x="416" y="1223" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#1b5e8c">desc≠0 ∧ ctx+0x3E8/0x468/0x900≠0 ∧ desc+0x114=0</text><line x1="414" y1="1229" x2="740" y2="1229" stroke="#1f7a3f" stroke-width="0.8" opacity="0.45"/><text x="416" y="1244" font-size="11" fill="#243b2e">否则 ret 0x1B / 5 / 3（busy）</text><text x="416" y="1259" font-size="11" fill="#243b2e">v7.14 S1：30p +2483</text><text x="416" y="1286" font-size="9.5" fill="#7b8288">▸ deep_statpas_cepath §三 G11–G15</text><path d="M376,1238.0 L400,1238.0" fill="none" stroke="#1f7a3f" stroke-width="2.0" marker-end="url(#ar_1f7a3f)"/><path d="M1401.0,1156 V1169 H1023.0 V1182" fill="none" stroke="#c0392b" stroke-width="2" marker-end="url(#ar_c0392b)"/><rect x="848" y="1182" width="350" height="112" rx="9" fill="#fdf1f0" stroke="#c0392b" stroke-width="2.0"/><text x="862" y="1206" font-size="13.5" font-weight="700" fill="#8e1b10">0xCEF088 提前返回（cbz 不跳）</text><text x="862" y="1223" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#9b2c20">cbnz w0 → 0xCEF08C：mov w0,w23 ; ret</text><line x1="860" y1="1229" x2="1186" y2="1229" stroke="#c0392b" stroke-width="0.8" opacity="0.45"/><text x="862" y="1244" font-size="11" fill="#4d2a26">整个 Isp_common_StatPas 返回 3</text><text x="862" y="1259" font-size="11" fill="#4d2a26">⇒ 一条 CE 指令都不配（CE 全未配置）</text><text x="862" y="1286" font-size="9.5" fill="#7b8288">▸ deep_statpas_cepath §2.0 / 546 §二</text><rect x="1226" y="1182" width="350" height="112" rx="9" fill="#f6f7f8" stroke="#9aa0a6" stroke-width="1.8" stroke-dasharray="7 5"/><text x="1562" y="1204" font-size="13" font-weight="700" fill="#9aa0a6" text-anchor="end">✕</text><text x="1240" y="1206" font-size="13.5" font-weight="700" fill="#5f666d">0xCEF134 / 对象门：从未到达</text><text x="1240" y="1223" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#6b7178">v7.14 S1 = +0（30p +2483）</text><line x1="1238" y1="1229" x2="1564" y2="1229" stroke="#9aa0a6" stroke-width="0.8" opacity="0.45"/><text x="1240" y="1244" font-size="11" fill="#666c72">desc 非空 / 3E8·468·900 / +0x114 三道门全未执行</text><text x="1240" y="1259" font-size="11" fill="#666c72">（这是“提前返回”的直接证据）</text><text x="1240" y="1286" font-size="9.5" fill="#7b8288">▸ 546 §一 S1</text><path d="M1200,1238.0 L1224,1238.0" fill="none" stroke="#c0392b" stroke-width="2.0" stroke-dasharray="6 4" marker-end="url(#ar_c0392b)"/><path d="M577.0,1294 V1307 H388.0 V1320" fill="none" stroke="#1f7a3f" stroke-width="2" marker-end="url(#ar_1f7a3f)"/><rect x="24" y="1320" width="728" height="112" rx="9" fill="#e9f6ee" stroke="#1f7a3f" stroke-width="2.4"/><text x="38" y="1344" font-size="13.5" font-weight="700" fill="#14532d">CE 写点：0xCF0380（P-loop, per-strip）+ 0xCF0570（P-top, TOP_Ctrl）</text><text x="38" y="1361" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#1b5e8c">0xCF0384 BL 0xAD2660 / 0xCF0350 BL 0xAD1ED0 / 0xCF0570 BL 0xAD0D30（三者全镜像各仅此 1 个调用点）</text><line x1="36" y1="1367" x2="740" y2="1367" stroke="#1f7a3f" stroke-width="0.8" opacity="0.45"/><text x="38" y="1382" font-size="11" fill="#243b2e">AD0D30 参数块：pd_pixel=1 / mode=1 / pgain=!desc+0x118 / +0x10 int_mode=2</text><text x="38" y="1397" font-size="11" fill="#243b2e">v7.14 S3：CE 写点 0xCF0380 = +18646（30p）</text><text x="38" y="1424" font-size="9.5" fill="#7b8288">▸ deep_statpas_cepath §1/§2.0；deep_30p_pd_source §1.1</text><path d="M1401.0,1294 V1307 H1212.0 V1320" fill="none" stroke="#c0392b" stroke-width="2" marker-end="url(#ar_c0392b)"/><rect x="848" y="1320" width="728" height="112" rx="9" fill="#f6f7f8" stroke="#9aa0a6" stroke-width="1.8" stroke-dasharray="7 5"/><text x="1562" y="1342" font-size="13" font-weight="700" fill="#9aa0a6" text-anchor="end">✕</text><text x="862" y="1344" font-size="13.5" font-weight="700" fill="#5f666d">CE 写点：0xCF0380 / 0xCF0570 = 0</text><text x="862" y="1361" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#6b7178">v7.14 S3：+0（30p +18646）</text><line x1="860" y1="1367" x2="1564" y2="1367" stroke="#9aa0a6" stroke-width="0.8" opacity="0.45"/><text x="862" y="1382" font-size="11" fill="#666c72">CE_STAT_PAS 从未下装 ⇒ CE 侧不知道有 PAS/PD 统计任务</text><text x="862" y="1397" font-size="11" fill="#666c72">⇒ PD 数据从源头就不存在</text><text x="862" y="1424" font-size="9.5" fill="#7b8288">▸ 546 §一 S3 / 549 §二</text><rect x="8" y="1454" width="1584" height="436" rx="12" fill="#eef1f4" stroke="#d5dbe1"/><rect x="8" y="1454" width="46" height="30" rx="8" fill="#33414d"/><text x="31" y="1475" font-size="16" font-weight="700" fill="#ffffff" text-anchor="middle">4</text><text x="66" y="1475" font-size="14.5" font-weight="700" fill="#1f2b36">④ CE / PD 生产层</text><text x="66" y="1475" font-size="14.5" font-weight="700" fill="#1f2b36" opacity="0">.</text><text x="1576" y="1475" font-size="11.5" fill="#5b6672" text-anchor="end">CE PAS DMA → ctx+0xAEAC → PAS 事件 → 回调 → 快照 → 环 → AF 环查找 → PD 门 → AF 使用</text><path d="M388.0,1432 L199.0,1496" fill="none" stroke="#1f7a3f" stroke-width="2.0" marker-end="url(#ar_1f7a3f)"/><rect x="24" y="1496" width="350" height="112" rx="9" fill="#ffffff" stroke="#1f7a3f" stroke-width="2.0"/><text x="38" y="1520" font-size="13.5" font-weight="700" fill="#14532d">CE PAS DMA → 共享 DRAM ctx+0xAEAC</text><text x="38" y="1537" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#1b5e8c">0x30D8 = 2×0x186C（PD 主数据块）</text><line x1="36" y1="1543" x2="362" y2="1543" stroke="#1f7a3f" stroke-width="0.8" opacity="0.45"/><text x="38" y="1558" font-size="11" fill="#243b2e">兄弟字段 ctx+0xDF84（u16）/ +0xDF86（0x30B 覆盖图）</text><text x="38" y="1573" font-size="11" fill="#243b2e">app 内 0 写者（#0xAEAC 负证明）⇒ 生产在 CE/RTOS 侧</text><text x="38" y="1600" font-size="9.5" fill="#7b8288">▸ deep_pdctx_frame §4</text><rect x="402" y="1496" width="350" height="112" rx="9" fill="#ffffff" stroke="#1f7a3f" stroke-width="2.0"/><text x="416" y="1520" font-size="13.5" font-weight="700" fill="#14532d">PAS/PD 完成事件 → 回调 0x379738 / 0x379764</text><text x="416" y="1537" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#1b5e8c">v2 sink：x1 状态字 ≠0 才走 PD 帧路径</text><line x1="414" y1="1543" x2="740" y2="1543" stroke="#1f7a3f" stroke-width="0.8" opacity="0.45"/><text x="416" y="1558" font-size="11" fill="#243b2e">回调链 0 处 h/SDM/帧率判据（30p/60p 同构）</text><text x="416" y="1573" font-size="11" fill="#243b2e">⇒ 只要事件来，两模式走同一套拷贝入环</text><text x="416" y="1600" font-size="9.5" fill="#7b8288">▸ deep_pdctx_frame §3.2 / deep_30p_pd_source §三</text><path d="M376,1552.0 L400,1552.0" fill="none" stroke="#1f7a3f" stroke-width="2.0" marker-end="url(#ar_1f7a3f)"/><path d="M1212.0,1432 L1023.0,1496" fill="none" stroke="#9aa0a6" stroke-width="2.0" stroke-dasharray="7 5" marker-end="url(#ar_9aa0a6)"/><rect x="848" y="1496" width="350" height="112" rx="9" fill="#f6f7f8" stroke="#9aa0a6" stroke-width="1.8" stroke-dasharray="7 5"/><text x="1184" y="1518" font-size="13" font-weight="700" fill="#9aa0a6" text-anchor="end">✕</text><text x="862" y="1520" font-size="13.5" font-weight="700" fill="#5f666d">CE PAS DMA：无配置、无产出</text><text x="862" y="1537" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#6b7178">ctx+0xAEAC / +0xDF86 无新数据</text><line x1="860" y1="1543" x2="1186" y2="1543" stroke="#9aa0a6" stroke-width="0.8" opacity="0.45"/><text x="862" y="1558" font-size="11" fill="#666c72">CE 写点 = 0 ⇒ DMA 描述符从未下装，硬件没有任务</text><text x="862" y="1573" font-size="11" fill="#666c72">（PD 生产者 = CE 硬件，app 只消费）</text><text x="862" y="1600" font-size="9.5" fill="#7b8288">▸ deep_30p_pd_source §三</text><rect x="1226" y="1496" width="350" height="112" rx="9" fill="#f6f7f8" stroke="#9aa0a6" stroke-width="1.8" stroke-dasharray="7 5"/><text x="1562" y="1518" font-size="13" font-weight="700" fill="#9aa0a6" text-anchor="end">✕</text><text x="1240" y="1520" font-size="13.5" font-weight="700" fill="#5f666d">无 PAS/PD 完成事件（后果，非原因）</text><text x="1240" y="1537" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#6b7178">回调 0x379738 / 0x379764 不产生 PD 帧</text><line x1="1238" y1="1543" x2="1564" y2="1543" stroke="#9aa0a6" stroke-width="0.8" opacity="0.45"/><text x="1240" y="1558" font-size="11" fill="#666c72">不是“事件丢了”，是上游从未产出</text><text x="1240" y="1573" font-size="11" fill="#666c72">⇒ 不要把断点挪到事件/回调层</text><text x="1240" y="1600" font-size="9.5" fill="#7b8288">▸ 547 §7.2 口径 / deep_30p_pd_source §三</text><path d="M1200,1552.0 L1224,1552.0" fill="none" stroke="#9aa0a6" stroke-width="2.0" stroke-dasharray="7 5" marker-end="url(#ar_9aa0a6)"/><path d="M577.0,1608 V1621 H199.0 V1634" fill="none" stroke="#1f7a3f" stroke-width="2" marker-end="url(#ar_1f7a3f)"/><rect x="24" y="1634" width="350" height="112" rx="9" fill="#ffffff" stroke="#1f7a3f" stroke-width="2.0"/><text x="38" y="1658" font-size="13.5" font-weight="700" fill="#14532d">快照 0x37DC50</text><text x="38" y="1675" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#1b5e8c">memcpy(ctx+0xAEAC → frame+0xB0, 0x30D8)</text><line x1="36" y1="1681" x2="362" y2="1681" stroke="#1f7a3f" stroke-width="0.8" opacity="0.45"/><text x="38" y="1696" font-size="11" fill="#243b2e">ctx+0xDF86→frame+0x3188；ctx+8→frame+0xAC（去重键）</text><text x="38" y="1711" font-size="11" fill="#243b2e">v7.5：PD 快照 0x37DC50 +2033（30p）</text><text x="38" y="1738" font-size="9.5" fill="#7b8288">▸ deep_pdctx_frame §3.1/§4 / v7.5</text><rect x="402" y="1634" width="350" height="112" rx="9" fill="#ffffff" stroke="#1f7a3f" stroke-width="2.0"/><text x="416" y="1658" font-size="13.5" font-weight="700" fill="#14532d">发布 0x38A620 → 环 fill 0x37DCD0</text><text x="416" y="1675" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#1b5e8c">16 槽环 0x1_0FD61E18，stride 0x96B8</text><line x1="414" y1="1681" x2="740" y2="1681" stroke="#1f7a3f" stroke-width="0.8" opacity="0.45"/><text x="416" y="1696" font-size="11" fill="#243b2e">valid=1 由 0x37DDF4 写；dedupe 0x1_0FA3B424</text><text x="416" y="1711" font-size="11" fill="#243b2e">AF 主状态机 0x376940 每帧也直调 0x37DCD0</text><text x="416" y="1738" font-size="9.5" fill="#7b8288">▸ deep_pdctx_frame §5.1</text><path d="M376,1690.0 L400,1690.0" fill="none" stroke="#1f7a3f" stroke-width="2.0" marker-end="url(#ar_1f7a3f)"/><path d="M1401.0,1608 V1621 H1023.0 V1634" fill="none" stroke="#9aa0a6" stroke-width="2" marker-end="url(#ar_9aa0a6)"/><rect x="848" y="1634" width="350" height="112" rx="9" fill="#f6f7f8" stroke="#9aa0a6" stroke-width="1.8" stroke-dasharray="7 5"/><text x="1184" y="1656" font-size="13" font-weight="700" fill="#9aa0a6" text-anchor="end">✕</text><text x="862" y="1658" font-size="13.5" font-weight="700" fill="#5f666d">快照 0x37DC50 = +0</text><text x="862" y="1675" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#6b7178">v7.5 累计：60p +0（30p +2033）</text><line x1="860" y1="1681" x2="1186" y2="1681" stroke="#9aa0a6" stroke-width="0.8" opacity="0.45"/><text x="862" y="1696" font-size="11" fill="#666c72">frame 记录拿不到 PD 数据 / 覆盖图</text><text x="862" y="1711" font-size="11" fill="#666c72">⇒ frame+0xB0 区无有效内容</text><text x="862" y="1738" font-size="9.5" fill="#7b8288">▸ v7.5 累计计数 / 549</text><rect x="1226" y="1634" width="350" height="112" rx="9" fill="#f6f7f8" stroke="#9aa0a6" stroke-width="1.8" stroke-dasharray="7 5"/><text x="1562" y="1656" font-size="13" font-weight="700" fill="#9aa0a6" text-anchor="end">✕</text><text x="1240" y="1658" font-size="13.5" font-weight="700" fill="#5f666d">环 fill 0x37DCD0：无新槽</text><text x="1240" y="1675" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#6b7178">valid / dedupe 不推进（无新 frame）</text><line x1="1238" y1="1681" x2="1564" y2="1681" stroke="#9aa0a6" stroke-width="0.8" opacity="0.45"/><text x="1240" y="1696" font-size="11" fill="#666c72">AF 每帧直调仍执行，但输入是旧帧/空帧</text><text x="1240" y="1711" font-size="11" fill="#666c72">⇒ 环里没有可供 AF 命中的槽</text><text x="1240" y="1738" font-size="9.5" fill="#7b8288">▸ deep_pdctx_frame §5.1</text><path d="M1200,1690.0 L1224,1690.0" fill="none" stroke="#9aa0a6" stroke-width="2.0" stroke-dasharray="7 5" marker-end="url(#ar_9aa0a6)"/><path d="M577.0,1746 V1759 H199.0 V1772" fill="none" stroke="#1f7a3f" stroke-width="2" marker-end="url(#ar_1f7a3f)"/><rect x="24" y="1772" width="350" height="112" rx="9" fill="#ffffff" stroke="#1f7a3f" stroke-width="2.0"/><text x="38" y="1796" font-size="13.5" font-weight="700" fill="#14532d">AF 环查找 0x37DE40</text><text x="38" y="1813" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#1b5e8c">key = frame+0x6C；命中 → pdobj+0xC0 = slot</text><line x1="36" y1="1819" x2="362" y2="1819" stroke="#1f7a3f" stroke-width="0.8" opacity="0.45"/><text x="38" y="1834" font-size="11" fill="#243b2e">v7.4：slot=0x0FD61E18+{13,14,15,2}×96B8（4/4）</text><text x="38" y="1849" font-size="11" fill="#243b2e">⇒ 30p 的 PD 数据链在真机上确为活链</text><text x="38" y="1876" font-size="9.5" fill="#7b8288">▸ deep_pdctx_frame §5.3（v7.4 原始采样重解码）</text><rect x="402" y="1772" width="350" height="112" rx="9" fill="#e9f6ee" stroke="#1f7a3f" stroke-width="2.4"/><text x="416" y="1796" font-size="13.5" font-weight="700" fill="#14532d">PD 门 0x388100 → AF 使用 PDAF</text><text x="416" y="1813" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#1b5e8c">光圈门 0x374450：F 值 &gt; eep+0x5C26(=800=F8) 则早退</text><line x1="414" y1="1819" x2="740" y2="1819" stroke="#1f7a3f" stroke-width="0.8" opacity="0.45"/><text x="416" y="1834" font-size="11" fill="#243b2e">frame 0x389390→PD attempt 0x388310；path B 0x38A020</text><text x="416" y="1849" font-size="11" fill="#243b2e">⇒ 30p 相位数据上环并被 AF 消费</text><text x="416" y="1876" font-size="9.5" fill="#7b8288">▸ deep_pdctx_frame §5.1 / 284·285（协同对焦）</text><path d="M376,1828.0 L400,1828.0" fill="none" stroke="#1f7a3f" stroke-width="2.0" marker-end="url(#ar_1f7a3f)"/><path d="M1401.0,1746 V1759 H1023.0 V1772" fill="none" stroke="#9aa0a6" stroke-width="2" marker-end="url(#ar_9aa0a6)"/><rect x="848" y="1772" width="350" height="112" rx="9" fill="#f6f7f8" stroke="#9aa0a6" stroke-width="1.8" stroke-dasharray="7 5"/><text x="1184" y="1794" font-size="13" font-weight="700" fill="#9aa0a6" text-anchor="end">✕</text><text x="862" y="1796" font-size="13.5" font-weight="700" fill="#5f666d">AF 环查找 0x37DE40：无命中</text><text x="862" y="1813" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#6b7178">key 不匹配 / slot 非 valid</text><line x1="860" y1="1819" x2="1186" y2="1819" stroke="#9aa0a6" stroke-width="0.8" opacity="0.45"/><text x="862" y="1834" font-size="11" fill="#666c72">pdobj+0xC0 无有效槽可发布</text><text x="862" y="1849" font-size="11" fill="#666c72">⇒ 找不到 PD 结果表</text><text x="862" y="1876" font-size="9.5" fill="#7b8288">▸ deep_pdctx_frame §5.2 C1</text><rect x="1226" y="1772" width="350" height="112" rx="9" fill="#f6f7f8" stroke="#9aa0a6" stroke-width="1.8" stroke-dasharray="7 5"/><text x="1562" y="1794" font-size="13" font-weight="700" fill="#9aa0a6" text-anchor="end">✕</text><text x="1240" y="1796" font-size="13.5" font-weight="700" fill="#5f666d">AF 无 PDAF ⇒ 无相位项可用</text><text x="1240" y="1813" font-size="11" font-family="ui-monospace,Menlo,Consolas,monospace" fill="#6b7178">0x388100 无有效 PD frame 可判</text><line x1="1238" y1="1819" x2="1564" y2="1819" stroke="#9aa0a6" stroke-width="0.8" opacity="0.45"/><text x="1240" y="1834" font-size="11" fill="#666c72">本链是“数据断”，不是光圈门早退（F 值未变）</text><text x="1240" y="1849" font-size="11" fill="#666c72">⇒ 60p 退回 DFD/对比度（与 30p 的差别在数据，不在门）</text><text x="1240" y="1876" font-size="9.5" fill="#7b8288">▸ 284·285 协同对焦 / 本图因果链</text><path d="M1200,1828.0 L1224,1828.0" fill="none" stroke="#9aa0a6" stroke-width="2.0" stroke-dasharray="7 5" marker-end="url(#ar_9aa0a6)"/></svg>  </div>
+
+  <div class="bottom">
+    <div class="panel">
+      <h2>读数对照表 · 累计计数增量（同一 boot、同补丁状态 h1v3+E1+E2，只变模式）</h2>
+      <p class="hint">判定规则：只信<b>累计计数增量</b>；录制结束后读 8 槽不可归因视频帧（StatPas ≈648 次/秒，见 547 §7.2）。</p>
+      <table>
+        <thead><tr><th>轮次</th><th>站点（file）</th><th>30p</th><th>60p</th><th>判读</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td class="n">v7.18</td><td class="n">fill 写者 memcpy 后 0xD4BCD0</td><td class="a">+1931</td><td class="b">+0</td><td>◆ 唯一断点：60p 从未写入 record+0x1C68</td></tr>
+          <tr><td class="n">v7.18</td><td class="n">End 门 0xD40758</td><td class="a">+3554</td><td class="b">+9320</td><td>都执行；60p 写入 NULL（+0x1C6C=0）</td></tr>
+          <tr><td class="n">v7.18</td><td class="n">ctx+0x368 写入 0xDCA490</td><td class="a">+3554</td><td class="b">+9316</td><td>都执行；60p ctx+0x368 = 0</td></tr>
+          <tr><td class="n">v7.14</td><td class="n">S1 0xCEF134（helper2 返回 0 才可达）</td><td class="a">+2483</td><td class="b">+0</td><td>60p 对象门/CE 段从未到达</td></tr>
+          <tr><td class="n">v7.14</td><td class="n">S2 0xCEF084（helper2 返回点）</td><td class="a">+5304</td><td class="b">+9539（w0 全 3）</td><td>60p helper2 全程返回 3</td></tr>
+          <tr><td class="n">v7.14</td><td class="n">S3 0xCF0380（CE 写点）</td><td class="a">+18646</td><td class="b">+0</td><td>60p CE 未配置（PD 从源头无数据）</td></tr>
+          <tr><td class="n">v7.9</td><td class="n">StatPas 入口 0xCEEE80</td><td class="a">+7253</td><td class="b">+7351</td><td>调用量同量级 ⇒ 不是“没调用”</td></tr>
+          <tr><td class="n">v7.7</td><td class="n">record+0xC98 / +0xCA4</td><td class="a">1 / 1</td><td class="b">1 / 1</td><td>入口门两模式都过（8/8）</td></tr>
+          <tr><td class="n">v7.5</td><td class="n">PD 快照 0x37DC50</td><td class="a">+2033</td><td class="b">+0</td><td>PD 数据链终点（30p 活链）</td></tr>
+          <tr><td class="n">v7.6b</td><td class="n">CE 写点（另一轮，历史矛盾）</td><td class="a">+16290</td><td class="b">+0 / +60 / +13326</td><td>已由 v7.14 单站点重锚定；见下方口径注记 ②</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel">
+      <h2>下一步（v7.20 填充触发链：4 站点累计计数）</h2>
+      <p class="hint">目标：把断点从“fill=0”再往前推一环，定在 门 B / eep 站 / 清零分支 / thunk·L3 数据门 之一。</p>
+      <ol class="next">
+        <li><span class="kbd">T1</span>钩 <code>0x89D458</code>（门 B：<code>cbnz w1→0x89E8BC</code>），记 total / w1==0 / w1!=0。</li>
+        <li><span class="kbd">T2</span>钩 <code>0x89F8A0</code>（eep 站写 <code>ctx+0x3C..0x3F</code>），记 flags 写入次数与值。</li>
+        <li><span class="kbd">T3</span>钩 <code>0x8CB1B0</code>（fill thunk），按 LR 分桶（视频 <code>0x89E930</code> / 静照 <code>0x8B4984</code>）。</li>
+        <li><span class="kbd">T4</span>钩 <code>0x89FD00</code>（清零分支），计数。</li>
+        <li><b>判读：</b><code>EEP_FLAG_WRITES==0</code> ⇒ flags 未被写；<code>GATEB_TOTAL&gt;0</code> 而 <code>W1_ZERO</code> 占多 ⇒ flags 被清；<code>FILL_THUNK==0</code> ⇒ 调用点未到；<code>THUNK&gt;0</code> 但写者仍 0 ⇒ L3 数据门（msg+4 / [x20+8] / 全局 bit0x1000 / msg+0xC·0x28·0x40）或 G2 <code>0x89B050</code> 清位。</li>
+        <li><b>并行（v7.19）：</b>入口按两个 BL 返回址 <code>0xDD010C/0xDDF8F0</code> 给调用打 LR 路径标签，确认 30p 的 +2483 通过调用确实是视频调用，防采样窗口污染。</li>
+        <li><b>打通判据（按序）：</b>fill 增量 &gt;0 → 交付结果 desc 非 NULL → S1 0xCEF134 &gt;0 → CE 写点 0xCF0380 &gt;0 → PD 快照 0x37DC50 &gt;0。</li>
+        <li><b>第二差异待验（P1 数据补丁）：</b>若 desc 已非 NULL 而 helper2 仍返回 3，则改 h1v3 SDM10 两处 u16 —— <code>0x20C4010: 0D→08</code>、<code>0x20C4012: 08→04</code>（令 +0xB0=+0xA2=8、+0xB2=+0xA4=4，deep_geom_helper §五）。</li>
+        <li><b>安全：</b>单变量；新 hook 应用后静止 30 s 再录制；崩溃立即拔电池（DRAM 易失，NAND 未动）。</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="foot">
+    <h2>口径与边界注记（读图前必看）</h2>
+    <ol>
+      <li><b>计数口径：</b>本图所有“+N”均为<b>累计计数增量</b>（探针内累加），不是录制结束后的 8 槽内容。547 §7.2 已判定：StatPas 调用 ≈648 次/秒，绝大多数调用于录制结束后发生，事后 8 槽不能归因视频帧；v7.16/v7.17 的 desc=NULL 样本据此降级为“未定”（548 §五勘误）。</li>
+      <li><b>历史矛盾（须由 v7.19/v7.20 闭合）：</b><code>deep_statpas_cepath</code> §四曾用“<code>0xCEF004</code> 是无 NULL 检查的解引用，若 ctx+0x368=0 必崩，而 60p 到达 +7659 且整机不崩”来排除 desc=NULL；v7.18 的 fill 零增量又把断点移回交付层。两者要同时成立，只能是“被 fill 交付链服务的那个 StatPas 实例 ≠ 被 v7.6b 计数的实例”（StatPas 由 0xA18 步长数组里的多个统计单元 ctx 调用）。⇒ 必须用 LR/ctx 标签分桶（v7.19）判死，本图采用 549 的因果链作为主线。</li>
+      <li><b>另一处已定位差异（第二断点，非本轮主线）：</b>h1v3 的 SDM10 payload（file <code>0x20C3F60</code>）里 <code>+0xA2=8 ≠ +0xB0=13</code>、<code>+0xA4=4 ≠ +0xB2=8</code>（S9 模板平移 +4 B 造成的“错 2 B 串位”，deep_geom_helper §四）。只要 desc 变成非 NULL，helper2 的判据 <code>*x3==*x5 ∧ *x4==*x6</code> 仍会返回 3 ⇒ P1 数据补丁须与交付链修复同轮或次轮验证。</li>
+      <li><b>不在本图范围：</b>h=2 把相位在片内合并掉的 1080p60 结论（284/285）是另一条独立机理；本图 60p 是 h1v3（h=1/v=3）路径，卡的是<b>描述符交付</b>而非片内相位。</li>
+    </ol>
+  </div>
+
+  <div class="sig">
+    自包含单文件（内嵌 CSS + SVG，无任何外部依赖）· 可离线双击打开 · 建议 1600 px 以上宽屏或直接缩放查看<br>
+    事实来源：analysis/549（v7.18 累计计数定案）、analysis/546（v7.14 A/B）、analysis/547（口径勘误）、analysis/548（desc 交付链）、
+    work/s9port/open/deep_30p_pd_source.md、deep_statpas_cepath.md、deep_fill_trigger.md、deep_geom_helper.md、deep_pdctx_frame.md
+  </div>
+</div>
+<div style="margin:18px 24px;padding:14px 18px;border:3px solid #16a34a;border-radius:10px;background:#f0fdf4;font-family:sans-serif;font-size:15px;color:#14532d;line-height:1.7">
+<b>2026-12-11 10:2x 更新：60p 链路已打通 🎉</b><br>
+关键补丁：<b>G2 清零点 NOP</b>（file <code>0x89B068</code>，<code>7ff00039 → 1f2003d5</code>）+ h1v3 P-A 几何（<code>+0xA2/+0xB0/+0xB2 = 4/4/4</code>）。<br>
+60p 真机计数（G2 NOP 后）：gateB 通过 <b>+5368</b>、fill <b>+5369</b>、record+0x1C68 已写入、End gate=1、ctx+0x368 送达、CE 写点 <b>+648</b>、PD 快照 <b>+49</b>。<br>
+详见 <code>analysis/553</code>、<code>HANDOVER/60pPDAF-启用教程-分发版-v1.0-20261211.md</code>。
+</div>
+
+<div style="margin:24px 24px;padding:18px 20px;border:3px solid #b45309;border-radius:12px;background:#fffbeb;font-family:-apple-system,'Segoe UI',sans-serif;font-size:15px;color:#451a03;line-height:1.75">
+  <div style="font-size:20px;font-weight:700;margin-bottom:10px;">⚠ 2026-12-11 12:1x 重大更正（以本节为准；上方 10:2x「已打通」横幅已作废）</div>
+  <p><b>方法学修正：</b>服务模式内可以录像 ⇒ 现在可以在<b>同一服务会话</b>内完成「录前读基线 → 录制 → 录后读增量」，彻底消除此前「录制→关机→服务模式读取」导致的开机清零干扰。<br>
+  此前所有「录制期间 CE/PD 增量（+648/+49、+588/+35 等）」经复核均为<b>服务模式内快门/静照 AF</b> 造成的假象，<b>不能归因 60p 录制</b>，已在交接文档/教程中作废。</p>
+
+  <div style="display:flex;gap:16px;flex-wrap:wrap;margin:12px 0;">
+    <table style="border-collapse:collapse;font-size:14px;background:#fff;">
+      <tr style="background:#fde68a;"><th colspan="3" style="padding:6px 10px;border:1px solid #d97706;">干净会话 60s 录制增量</th></tr>
+      <tr style="background:#fef3c7;"><th style="padding:5px 10px;border:1px solid #d97706;">指标</th><th style="padding:5px 10px;border:1px solid #d97706;">60p</th><th style="padding:5px 10px;border:1px solid #d97706;">30p 对照</th></tr>
+      <tr><td style="padding:5px 10px;border:1px solid #d97706;">gateB 通过 / fill</td><td style="padding:5px 10px;border:1px solid #d97706;">+3627</td><td style="padding:5px 10px;border:1px solid #d97706;">+1793</td></tr>
+      <tr style="background:#fff7ed;"><td style="padding:5px 10px;border:1px solid #d97706;"><b>CE 写点</b></td><td style="padding:5px 10px;border:1px solid #d97706;color:#b91c1c;"><b>0</b></td><td style="padding:5px 10px;border:1px solid #d97706;color:#15803d;"><b>+14344</b></td></tr>
+      <tr style="background:#fff7ed;"><td style="padding:5px 10px;border:1px solid #d97706;"><b>PD 快照</b></td><td style="padding:5px 10px;border:1px solid #d97706;color:#b91c1c;"><b>0</b></td><td style="padding:5px 10px;border:1px solid #d97706;color:#15803d;"><b>+1790</b></td></tr>
+      <tr><td style="padding:5px 10px;border:1px solid #d97706;">T1 helper2 后</td><td style="padding:5px 10px;border:1px solid #d97706;">+5643</td><td style="padding:5px 10px;border:1px solid #d97706;">+3640</td></tr>
+      <tr><td style="padding:5px 10px;border:1px solid #d97706;">T2 SPT1 / T3 SPT2</td><td style="padding:5px 10px;border:1px solid #d97706;">+4739 / +4734</td><td style="padding:5px 10px;border:1px solid #d97706;">+1793 / +1793</td></tr>
+      <tr style="background:#fef2f2;"><td style="padding:5px 10px;border:1px solid #d97706;"><b>T4 对象分支 / T5 条带循环 / T6 CE 写点</b></td><td style="padding:5px 10px;border:1px solid #d97706;color:#b91c1c;"><b>0 / 0 / 0</b></td><td style="padding:5px 10px;border:1px solid #d97706;color:#15803d;"><b>+14344 / +1793 / +14344</b></td></tr>
+    </table>
+  </div>
+
+  <p><b>结论：60p 的 PD 数据链没有打通。</b>断点精确在 T3（SPT2 `0xCEF1BC`）之后、T4（对象分支 `0xCF0064`）之前。30p 同会话链路完全正常（T4/T6 = 8×1793 条带写入）。</p>
+
+  <p><b>已测试并否定的三个候选（◆ 真机）：</b></p>
+  <ol>
+    <li><b>❌ helper 几何六检查</b>（`0xCEE6C0` 的 `0xCEE6FC/710/718/724/730/73C`）→ NOP 后 60p T4/CE/PD 仍 0；</li>
+    <li><b>❌ #A 早退分支</b>（`0xCEF1C0 cbnz w0`，SPT2 返回≠0）→ NOP 后仍 0；</li>
+    <li><b>❌ strip-cache 比较</b>（`0xCEF1F0 b.eq`，`desc+0xC` vs 全局 `+0xC`，两者均 0 时跳 0xCEFED4 缓存命中路径）→ NOP 后仍 0。</li>
+  </ol>
+  <p>⇒ 60p 的早退发生在更深处（`0xCEF2D8` 的 w21 分支之后，或统计装配/旗标环段）。当前 60p 上下文实测：<code>ctx+0xB = 2</code>（h1v3 v=3）、<code>desc+0xC = 全局+0xC = 0</code>、<code>ctx+0x7FC = 1</code>、<code>ctx+0x900/[+0x28]</code> 非空。</p>
+
+  <p><b>下一步（v7.25，构建中）：</b>与 v7.9 同款生成器的 5 站点分支走向追踪（全部非分支指令，只计数）：
+  <code>0xCEF1C4</code>（SPT2 后进入）、<code>0xCEFED4</code>（缓存命中路径）、<code>0xCF05FC</code>（w21≠0 路径）、<code>0xCF0188</code>（T5）、<code>0xCF037C</code>（T6）。
+  一次 60p/30p 同会话对照即可判定 60p 走了哪条分支，再做针对性修复。</p>
+
+  <p style="margin-top:10px;font-size:13px;color:#78350f;">
+  <b>证据：</b><code>analysis/555-60pPDAF-干净会话定案-断点SPT2到对象分支-20261211.md</code>、
+  <code>analysis/556-60pPDAF-SPT2早退分析-CEE6C0几何检查-20261211.md</code>、
+  <code>work/s9port/open/deep_spt2_gate.md</code>、
+  <code>HANDOVER/60pPDAF-交接-20261210晚.md §二十/§二十一</code>。<br>
+  <b>分发教程 v1.0 已加红色警告：当前不能启用 60p PDAF。</b><br>
+  <b>作废声明：</b>本页下方（含 10:2x 绿色横幅）关于「G2 NOP 后 60p 已打通」的内容不再成立，仅保留作历史记录。
+  </p>
+</div>
+
+<div style="margin:24px 24px;padding:18px 20px;border:3px solid #7c3aed;border-radius:12px;background:#f5f3ff;font-family:-apple-system,'Segoe UI',sans-serif;font-size:15px;color:#2e1065;line-height:1.75">
+  <div style="font-size:20px;font-weight:700;margin-bottom:10px;">📍 2026-12-11 16:1x 阶段进度 + 下一步（v7.34）</div>
+
+  <p><b>一、我们走到哪了（断点推进链，全部 ◆ 干净服务会话验证）</b></p>
+  <div style="font-family:ui-monospace,Menlo,monospace;font-size:13px;background:#fff;padding:12px 14px;border:1px solid #a78bfa;border-radius:8px;line-height:1.9;overflow-x:auto;">
+fill 未触发（旧口径，已作废）<br>
+→ <b>G2 NOP</b>：gateB 通过、fill 触发（60p）<br>
+→ StatPas 入口→helper2→SPT1→SPT2 均执行；<b>T4/T5/T6=0</b>（断点在 SPT2 后）<br>
+→ 否定：helper 六几何检查、#A 0xCEF1C0、strip-cache 0xCEF1F0、六个早退块<br>
+→ <b>w21 分流</b>：60p 走 w21 旁路（w21 = !u8[ctx+0x9DD]）<br>
+→ 强制路径 A 仍早退；真实路径经 <b>0xCEF35C</b> 块汇入同一循环<br>
+→ <b>NOP 0xCEFB5C</b>（跳过 v=3 多记录块）→ <b>CE 写点 +21300~38688（首次大规模执行）</b><br>
+→ 但 <b>PD 仍 0</b>：CE 执行 ≠ PD 数据<br>
+→ v7.33 采 TOP_Ctrl 参数：初判"+0x38 flag 区缺失"<br>
+→ <b>◆ 更正</b>：AD0D30 参数结构仅 0x34B（pd_pixel/mode/pgain/int_mode），+0x38 越界 ⇒ TOP_Ctrl 不是断点<br>
+→ <b>当前最可疑：CE 中断 mask（IM_PRO_PASTOP_Interrupt_Ctrl，bit0/4/8/12）——若 60p 缺 PD 完成位，PD 快照永远 0</b>
+  </div>
+
+  <p style="margin-top:14px;"><b>二、当前阶段（v7.34）：中断配置采样</b></p>
+  <table style="border-collapse:collapse;font-size:13px;background:#fff;">
+    <tr style="background:#ddd6fe;"><th style="padding:6px 10px;border:1px solid #7c3aed;">步骤</th><th style="padding:6px 10px;border:1px solid #7c3aed;">内容</th><th style="padding:6px 10px;border:1px solid #7c3aed;">判据</th></tr>
+    <tr><td style="padding:5px 10px;border:1px solid #7c3aed;">1</td><td style="padding:5px 10px;border:1px solid #7c3aed;">恢复 v7.33 hook（0xCF056C → stock）</td><td style="padding:5px 10px;border:1px solid #7c3aed;">APPLIED=1，hook 校验</td></tr>
+    <tr><td style="padding:5px 10px;border:1px solid #7c3aed;">2</td><td style="padding:5px 10px;border:1px solid #7c3aed;">装 v7.34：S1 采 pastop_ctrl（0x34B）、S2 采 AD0D30 内中断 mask 结构</td><td style="padding:5px 10px;border:1px solid #7c3aed;">APPLIED=3，hook/cave 校验</td></tr>
+    <tr><td style="padding:5px 10px;border:1px solid #7c3aed;">3</td><td style="padding:5px 10px;border:1px solid #7c3aed;">同服务会话：30p 录 60s → 读 A；60p 录 60s → 读 B</td><td style="padding:5px 10px;border:1px solid #7c3aed;">PD 快照：30p 应 >0、60p 若仍 0</td></tr>
+    <tr><td style="padding:5px 10px;border:1px solid #7c3aed;">4</td><td style="padding:5px 10px;border:1px solid #7c3aed;">对比 mask 位（bit0/4/8/12）</td><td style="padding:5px 10px;border:1px solid #7c3aed;"><b>mask 不同 ⇒ 修 mask 来源（最小补丁）；mask 相同 ⇒ 转条带记录块/rec1–3</b></td></tr>
+  </table>
+
+  <p style="margin-top:14px;"><b>三、数据对照（同服务会话 A/B，补丁全验证在位）</b></p>
+  <table style="border-collapse:collapse;font-size:13px;background:#fff;">
+    <tr style="background:#ede9fe;"><th style="padding:6px 10px;border:1px solid #7c3aed;">指标</th><th style="padding:6px 10px;border:1px solid #7c3aed;">30p</th><th style="padding:6px 10px;border:1px solid #7c3aed;">60p</th></tr>
+    <tr><td style="padding:5px 10px;border:1px solid #7c3aed;">gateB 通过 / fill</td><td style="padding:5px 10px;border:1px solid #7c3aed;">+3169</td><td style="padding:5px 10px;border:1px solid #7c3aed;">+3551</td></tr>
+    <tr><td style="padding:5px 10px;border:1px solid #7c3aed;">CE 写点</td><td style="padding:5px 10px;border:1px solid #7c3aed;">+25086</td><td style="padding:5px 10px;border:1px solid #7c3aed;">+23082</td></tr>
+    <tr style="background:#fef2f2;"><td style="padding:5px 10px;border:1px solid #7c3aed;"><b>PD 快照</b></td><td style="padding:5px 10px;border:1px solid #7c3aed;color:#15803d;"><b>+1881</b></td><td style="padding:5px 10px;border:1px solid #7c3aed;color:#b91c1c;"><b>0</b></td></tr>
+    <tr><td style="padding:5px 10px;border:1px solid #7c3aed;">pastop_ctrl 字段</td><td style="padding:5px 10px;border:1px solid #7c3aed;">pd_pixel=1/mode=1/int_mode=2</td><td style="padding:5px 10px;border:1px solid #7c3aed;">按构造相同</td></tr>
+  </table>
+
+  <p style="margin-top:14px;"><b>四、当前补丁栈（DRAM 易失；拔电池即清）</b>：h1v3(P-A)+E1+E2 → G2 NOP → <b>NOP 0xCEFB5C</b> → v7.22 计数 → v7.34 采样（待装）。<br>
+  <b>关键地址</b>：CE 写点 <code>0xCF0380</code>、AD0D30 调用点 <code>0xCF0570</code>、PD 快照 <code>0x37DC50</code>、中断配置 <code>IM_PRO_PASTOP_Interrupt_Ctrl</code>（AD0D30 内）。</p>
+
+  <p style="margin-top:10px;font-size:13px;color:#4c1d95;">
+  <b>证据：</b><code>analysis/555</code>（干净会话定案）、<code>556</code>（SPT2）、<code>560</code>（CE 首次大规模执行）、<code>561</code>（CE 量相同）、<code>562</code>（TOP_Ctrl + 更正）、
+  <code>work/s9port/open/deep_spt2_gate.md</code>、<code>deep_ad0d30_fields.md</code>；交接 §二十–§三十一。<br>
+  <b>边界：</b>所有真机修改为 DRAM 易失；历史"打通"结论已于 12:1x 作废（见上方更正段）。
+  </p>
+</div>
+
+<div style="margin:24px 24px;padding:18px 20px;border:3px solid #0891b2;border-radius:12px;background:#ecfeff;font-family:-apple-system,'Segoe UI',sans-serif;font-size:15px;color:#164e63;line-height:1.7">
+  <div style="font-size:20px;font-weight:700;margin-bottom:6px;">🧭 当前真实流程 vs 旧图（入口已变化，以此为准）</div>
+  <p style="font-size:13px;color:#155e75;">旧图（页面最上方）画的是早期假设链：视频提交→fill→End→ctx+0x368→StatPas 入口→helper2→对象门→CE 写点→PD。今天验证后发现，<b>60p 在 StatPas 内部先被两道分叉改道</b>，且 CE 之上还有 TOP_Ctrl/中断配置层。下面是从"交付链之后"开始的<b>当前真实流程</b>。</p>
+
+  <div style="display:flex;flex-direction:column;gap:6px;font-size:13.5px;font-family:ui-monospace,Menlo,monospace;">
+    <div style="background:#e0f2fe;border:1px solid #0891b2;border-radius:6px;padding:6px 10px;">视频请求（h1v3，desc 第 3/4 条记录）→ <b>fill</b>（写 record+0x1C68）→ <b>End 门</b> → 交付 <b>ctx+0x368</b> ✅（30p/60p 均通过，v7.18 验证）</div>
+    <div style="text-align:center;color:#0891b2;">↓</div>
+    <div style="background:#e0f2fe;border:1px solid #0891b2;border-radius:6px;padding:6px 10px;"><b>StatPas 入口 0xCEEE80</b>（x25=ctx）→ 入口门（desc、C98/CA4）→ <b>helper1 0xCEC550</b> → <b>helper2 0xCEF080</b> → 0xCEF088（T1 有计数 ✅）</div>
+    <div style="text-align:center;color:#0891b2;">↓</div>
+    <div style="background:#fef9c3;border:1px solid #ca8a04;border-radius:6px;padding:6px 10px;"><b>对象门 0xCEF134/0xCEF138</b>（G3 通过：desc 有效、ctx+0x3E8/468/900 非空、busy=0）→ <b>SPT1 0xCEF188 / SPT2 0xCEF1B8</b>（T2/T3 有计数 ✅）</div>
+    <div style="text-align:center;color:#0891b2;">↓</div>
+    <div style="background:#fee2e2;border:1px solid #dc2626;border-radius:6px;padding:6px 10px;"><b>① 第一道分叉 0xCEF2D8：cbnz w21</b>，w21 = !u8[ctx+0x9DD]<br>
+      30p：w21=0 → 主路径（T4/T5/T6、CE 正常）<br>
+      <b>60p：ctx+0x9DD=0 ⇒ w21≠0 → 走 w21 旁路 0xCF05FC</b>（真实路径，v7.31 证实 w_entry/w_t35c/w_loop 均 +5055）</div>
+    <div style="text-align:center;color:#0891b2;">↓</div>
+    <div style="background:#fee2e2;border:1px solid #dc2626;border-radius:6px;padding:6px 10px;"><b>w21 旁路 0xCF05FC</b>（读 u8[ctx+0xB]）→ <b>0xCEF35C 块</b> → 汇入 <b>0xCEF3F8 循环</b>（0xCEF3F4 bl → 0xCEF3F8 cbnz w19 → 0xCEFCDC → b 0xCEF3FC）<br>
+      循环后到 <b>0xCEF410</b>（f_410 +4731）→ 因 <b>w22 = u32[desc+0xC] = 3</b>（v=3 多记录）被多处 `cmp w22,#1` 导向多记录分支</div>
+    <div style="text-align:center;color:#0891b2;">↓</div>
+    <div style="background:#dcfce7;border:1px solid #16a34a;border-radius:6px;padding:6px 10px;"><b>② 第二道分叉 0xCEFB5C：b.ne → 0xCEFC34</b>（v=3 多记录块）<br>
+      正常 60p：跳入 0xCEFC34 → 多记录处理 → <b>到不了 CE</b>（PD=0）<br>
+      <b>NOP 0xCEFB5C 后：60p CE 写点 +21300~38688（首次大规模执行）</b>，但 PD 仍 0</div>
+    <div style="text-align:center;color:#0891b2;">↓</div>
+    <div style="background:#e0f2fe;border:1px solid #0891b2;border-radius:6px;padding:6px 10px;"><b>CE 条带写 0xCF0380（AD2660）</b>：参数结构 sp+0x340（v7.32 采样：+8=1、+0x10=地址）→ 30p/60p <b>执行量相同</b>（v7.33：+25086 vs +23082）</div>
+    <div style="text-align:center;color:#0891b2;">↓</div>
+    <div style="background:#ede9fe;border:1px solid #7c3aed;border-radius:6px;padding:6px 10px;"><b>CE TOP_Ctrl 0xCF0570 → AD0D30</b>：入参 sp+0x20c 仅 0x34B：<code>+0 pd_pixel=1 / +4 mode=1 / +8 pgain_mode / +0xC 全局 / +0x10 int_mode=2</code><br>
+      <b>◆ 更正：两模式按构造相同 ⇒ TOP_Ctrl 不是断点</b>（早前"多 flag 区缺失"是采样越界误判）<br>
+      AD0D30 内下装 <b>IM_PRO_PASTOP_Interrupt_Ctrl</b>（mask bit0/4/8/12）—— <b>当前最可疑：60p mask 不同 ⇒ PD 完成事件不上报</b></div>
+    <div style="text-align:center;color:#0891b2;">↓</div>
+    <div style="background:#fef2f2;border:1px solid #dc2626;border-radius:6px;padding:6px 10px;"><b>PD 快照 0x37DC50</b>（30p +1881 / 60p <b>0</b>）→ PD 环 0x37DCD0 → AF 查找 0x37DE40 → PD 门 0x388100 → AF</div>
+  </div>
+
+  <p style="margin-top:12px;font-size:13px;color:#155e75;"><b>与旧图的关系：</b>旧图的"fill→End→ctx+0x368"和"StatPas 入口"仍然正确（已验证）；新增的是 ①w21/ctx+0x9DD 分叉、②v=3 多记录分叉（0xCEFB5C）、③CE TOP_Ctrl/中断层。<b>下一步 v7.34b 计划</b>：不再在 AD0D30 内部插桩（v7.34 导致切档崩溃），改为在 <code>IM_PRO_PASTOP_Interrupt_Ctrl</code> 入口（<code>0x1_1DAC5F60</code>）采 x0..x3 参数，30p/60p 对比 mask 位。</p>
+</div>
+
+<div style="margin:24px 24px;padding:18px 20px;border:3px solid #047857;border-radius:12px;background:#f0fdf4;font-family:-apple-system,'Segoe UI',sans-serif;font-size:15px;color:#064e3b;line-height:1.7">
+  <div style="font-size:20px;font-weight:700;margin-bottom:8px;">✅ 30p 标准流程（正常产 PD 的完整链路）</div>
+  <div style="display:flex;flex-direction:column;gap:4px;font-size:13.5px;font-family:ui-monospace,Menlo,monospace;">
+    <div style="background:#dcfce7;border:1px solid #16a34a;border-radius:6px;padding:6px 10px;">① 视频模式（30p / FHD 29.97 / AF-C）→ 模式表 SDM1（<b>v=1</b>）→ 视频请求/plan/record</div>
+    <div style="text-align:center;color:#16a34a;">↓</div>
+    <div style="background:#dcfce7;border:1px solid #16a34a;border-radius:6px;padding:6px 10px;">② <b>fill 写者 0xD4BB90</b>：memcpy(record+0x1C68, msg, 0x120) → 描述符写入 record ✅<br>三层前置：eep 站(0x89F8A0) 写 ctx flags → <b>G2 0x89B050</b> 不清（30p desc 非空）→ gate B 0x89D458 w1≠0 → fill</div>
+    <div style="text-align:center;color:#16a34a;">↓</div>
+    <div style="background:#dcfce7;border:1px solid #16a34a;border-radius:6px;padding:6px 10px;">③ <b>End 门 0xD40758</b>（record+0x1C68/+0x1C6C gate=1）→ <b>ctx+0x368 交付</b>（0xDCA490）✅</div>
+    <div style="text-align:center;color:#16a34a;">↓</div>
+    <div style="background:#dcfce7;border:1px solid #16a34a;border-radius:6px;padding:6px 10px;">④ <b>StatPas 入口 0xCEEE80</b>（x25=ctx）：入口门(C98/CA4) → <b>helper1 0xCEC550</b> → <b>helper2 0xCEF080</b> → <b>0xCEF088 w0=0（通过）</b></div>
+    <div style="text-align:center;color:#16a34a;">↓</div>
+    <div style="background:#dcfce7;border:1px solid #16a34a;border-radius:6px;padding:6px 10px;">⑤ <b>对象门 0xCEF134/0xCEF138</b>：desc 非 NULL、ctx+0x3E8/0x468/0x900 非空、desc+0x114 busy=0 → <b>SPT1 0xCEF188 / SPT2 0xCEF1B8</b> 返回 0</div>
+    <div style="text-align:center;color:#16a34a;">↓</div>
+    <div style="background:#dcfce7;border:1px solid #16a34a;border-radius:6px;padding:6px 10px;">⑥ <b>0xCEF2D8 cbnz w21</b>：30p <b>w21=0（ctx+0x9DD≠0）</b> → 走 <b>主路径</b><br>
+      <b>0xCEF2DC</b>（ctx+0x900/[+0x28] 检查）→ 统计装配 → 清零/预置 → <b>外层 8 次条带环</b><br>
+      <b>T4 0xCF0064 +14344（8×1793）→ T5 0xCF0188 +1793 → T6 0xCF037C +14344</b></div>
+    <div style="text-align:center;color:#16a34a;">↓</div>
+    <div style="background:#dcfce7;border:1px solid #16a34a;border-radius:6px;padding:6px 10px;">⑦ <b>CE 条带写 0xCF0380（AD2660）</b>：参数 sp+0x340 → <b>CE +25086/60s</b><br>
+      <b>CE TOP_Ctrl 0xCF0570 → AD0D30</b>（pastop_ctrl：pd_pixel=1/mode=1/int_mode=2）→ 下装 <b>IM_PRO_PASTOP_Interrupt_Ctrl</b>（mask bit0/4/8/12）</div>
+    <div style="text-align:center;color:#16a34a;">↓</div>
+    <div style="background:#dcfce7;border:1px solid #16a34a;border-radius:6px;padding:6px 10px;">⑧ CE 产 PD 数据 → PAS 事件 → <b>PD 快照 0x37DC50（+1881/60s）</b> → <b>PD 环 0x37DCD0</b>（帧槽 valid+key）→ <b>AF 查找 0x37DE40</b> → <b>PD 门 0x388100</b> → AF 使用 PD ✅</div>
+  </div>
+  <p style="margin-top:10px;font-size:13px;color:#065f46;"><b>30p 实测（同服务会话 60s）</b>：gateB/fill +1793、CE +25086、PD +1881、T4/T6 +14344、T5 +1793；参数块 sp+0x340 结构 `+8=1 / +0x10=地址`；pastop_ctrl 两模式按构造相同。</p>
+</div>
+
+<div style="margin:24px 24px;padding:18px 20px;border:3px solid #b91c1c;border-radius:12px;background:#fef2f2;font-family:-apple-system,'Segoe UI',sans-serif;font-size:15px;color:#450a0a;line-height:1.7">
+  <div style="font-size:20px;font-weight:700;margin-bottom:8px;">🔀 当前所有分叉（60p vs 30p 走向对照）</div>
+  <table style="border-collapse:collapse;font-size:13px;background:#fff;width:100%;">
+    <tr style="background:#fecaca;">
+      <th style="padding:6px 8px;border:1px solid #b91c1c;">#</th>
+      <th style="padding:6px 8px;border:1px solid #b91c1c;">地址 / 条件</th>
+      <th style="padding:6px 8px;border:1px solid #b91c1c;">30p</th>
+      <th style="padding:6px 8px;border:1px solid #b91c1c;">60p</th>
+      <th style="padding:6px 8px;border:1px solid #b91c1c;">状态 / 证据</th>
+    </tr>
+    <tr><td style="padding:5px 8px;border:1px solid #b91c1c;">1</td><td style="padding:5px 8px;border:1px solid #b91c1c;">G2 清洗 <code>0x89B050/0x89B068</code>（ctx flags vs desc[i]）</td><td style="padding:5px 8px;border:1px solid #b91c1c;">desc 非空 → 不清</td><td style="padding:5px 8px;border:1px solid #b91c1c;">desc 为 0 → 清 → gateB w1=0</td><td style="padding:5px 8px;border:1px solid #b91c1c;">✅ 已修：<b>G2 NOP</b>；修后 60p gateB/fill 触发</td></tr>
+    <tr><td style="padding:5px 8px;border:1px solid #b91c1c;">2</td><td style="padding:5px 8px;border:1px solid #b91c1c;">gate B <code>0x89D458</code>（w1=OR ctx+0x3C..3F）</td><td style="padding:5px 8px;border:1px solid #b91c1c;">w1≠0 → fill</td><td style="padding:5px 8px;border:1px solid #b91c1c;">G2 NOP 后同样 w1≠0 → fill</td><td style="padding:5px 8px;border:1px solid #b91c1c;">✅ 已通</td></tr>
+    <tr><td style="padding:5px 8px;border:1px solid #b91c1c;">3</td><td style="padding:5px 8px;border:1px solid #b91c1c;">fill 交付 <code>0xD4BB90</code> → End <code>0xD40758</code> → ctx+0x368 <code>0xDCA490</code></td><td style="padding:5px 8px;border:1px solid #b91c1c;">通过</td><td style="padding:5px 8px;border:1px solid #b91c1c;">通过（v7.18：fill +6042、gate=1、desc 送达）</td><td style="padding:5px 8px;border:1px solid #b91c1c;">✅ 已通</td></tr>
+    <tr><td style="padding:5px 8px;border:1px solid #b91c1c;">4</td><td style="padding:5px 8px;border:1px solid #b91c1c;">helper2 早退 <code>0xCEF088</code>（w0）</td><td style="padding:5px 8px;border:1px solid #b91c1c;">w0=0 通过</td><td style="padding:5px 8px;border:1px solid #b91c1c;">w0=0 通过（v7.17 采样）</td><td style="padding:5px 8px;border:1px solid #b91c1c;">✅ 已通；NOP 该分支无变化</td></tr>
+    <tr><td style="padding:5px 8px;border:1px solid #b91c1c;">5</td><td style="padding:5px 8px;border:1px solid #b91c1c;">对象门 <code>0xCEF134/0xCEF138</code>（desc/ctx+0x3E8/468/900/busy）</td><td style="padding:5px 8px;border:1px solid #b91c1c;">通过</td><td style="padding:5px 8px;border:1px solid #b91c1c;">通过（G3 采样：desc 有效、对象非空、busy=0）</td><td style="padding:5px 8px;border:1px solid #b91c1c;">✅ 已通</td></tr>
+    <tr style="background:#fef3c7;"><td style="padding:5px 8px;border:1px solid #b91c1c;">6</td><td style="padding:5px 8px;border:1px solid #b91c1c;"><b><code>0xCEF2D8 cbnz w21</code></b>，w21=!u8[ctx+0x9DD]</td><td style="padding:5px 8px;border:1px solid #b91c1c;">主路径（w21=0）</td><td style="padding:5px 8px;border:1px solid #b91c1c;"><b>w21 旁路 0xCF05FC</b>（ctx+0x9DD=0）</td><td style="padding:5px 8px;border:1px solid #b91c1c;">🔀 60p 真实分叉（v7.31：S_W21/S_T35C +5055）；强制走主路径仍早退</td></tr>
+    <tr><td style="padding:5px 8px;border:1px solid #b91c1c;">7</td><td style="padding:5px 8px;border:1px solid #b91c1c;">strip-cache <code>0xCEF1F0 b.eq → 0xCEFED4</code>（desc+0xC vs 全局+0xC）</td><td style="padding:5px 8px;border:1px solid #b91c1c;">—</td><td style="padding:5px 8px;border:1px solid #b91c1c;">未走（S_HIT=0）</td><td style="padding:5px 8px;border:1px solid #b91c1c;">❌ NOP 无变化（非断点）</td></tr>
+    <tr><td style="padding:5px 8px;border:1px solid #b91c1c;">8</td><td style="padding:5px 8px;border:1px solid #b91c1c;">六早退块 <code>0xCEFE58/0xCEFE74/0xCEF468/0xCEFA98/0xCEFB60/0xCEFBD0</code></td><td style="padding:5px 8px;border:1px solid #b91c1c;">—</td><td style="padding:5px 8px;border:1px solid #b91c1c;">全 0（路径 A 未走）</td><td style="padding:5px 8px;border:1px solid #b91c1c;">❌ 非断点</td></tr>
+    <tr><td style="padding:5px 8px;border:1px solid #b91c1c;">9</td><td style="padding:5px 8px;border:1px solid #b91c1c;"><code>0xCEF3F8 cbnz w19</code> 循环（0xCEFCDC→0xCEF3FC）</td><td style="padding:5px 8px;border:1px solid #b91c1c;">—</td><td style="padding:5px 8px;border:1px solid #b91c1c;">d_3fc=d_cdc=+5244（循环内）</td><td style="padding:5px 8px;border:1px solid #b91c1c;">循环后 0xCEF410 继续</td></tr>
+    <tr><td style="padding:5px 8px;border:1px solid #b91c1c;">10</td><td style="padding:5px 8px;border:1px solid #b91c1c;"><b>w22 = u32[desc+0xC]（记录数）</b>：多处 <code>cmp w22,#1</code></td><td style="padding:5px 8px;border:1px solid #b91c1c;">w22=1 单记录主路径</td><td style="padding:5px 8px;border:1px solid #b91c1c;"><b>w22=3（v=3）→ 多记录分支</b></td><td style="padding:5px 8px;border:1px solid #b91c1c;">🔀 根因方向：rec2/rec3 未由 fill 填充</td></tr>
+    <tr style="background:#dcfce7;"><td style="padding:5px 8px;border:1px solid #b91c1c;">11</td><td style="padding:5px 8px;border:1px solid #b91c1c;"><b><code>0xCEFB5C b.ne → 0xCEFC34</code></b>（v=3 多记录块）</td><td style="padding:5px 8px;border:1px solid #b91c1c;">w22==1 → 继续 0xCEFB60</td><td style="padding:5px 8px;border:1px solid #b91c1c;">跳入 0xCEFC34 → <b>到不了 CE</b></td><td style="padding:5px 8px;border:1px solid #b91c1c;">✅ 实验：<b>NOP 后 CE +21300~38688</b>（但 PD 仍 0）</td></tr>
+    <tr><td style="padding:5px 8px;border:1px solid #b91c1c;">12</td><td style="padding:5px 8px;border:1px solid #b91c1c;">CE 条带写 <code>0xCF0380</code>（AD2660）</td><td style="padding:5px 8px;border:1px solid #b91c1c;">+25086</td><td style="padding:5px 8px;border:1px solid #b91c1c;">+23082（NOP 后）</td><td style="padding:5px 8px;border:1px solid #b91c1c;">◆ 执行量相同 ⇒ 非断点</td></tr>
+    <tr><td style="padding:5px 8px;border:1px solid #b91c1c;">13</td><td style="padding:5px 8px;border:1px solid #b91c1c;">CE TOP_Ctrl <code>0xCF0570 → AD0D30</code>（pastop_ctrl）</td><td style="padding:5px 8px;border:1px solid #b91c1c;">pd_pixel=1/mode=1/int_mode=2</td><td style="padding:5px 8px;border:1px solid #b91c1c;">按构造相同</td><td style="padding:5px 8px;border:1px solid #b91c1c;">◆ 更正：非断点（v7.33 采样越界误判已作废）</td></tr>
+    <tr style="background:#fde68a;"><td style="padding:5px 8px;border:1px solid #b91c1c;">14</td><td style="padding:5px 8px;border:1px solid #b91c1c;"><b><code>IM_PRO_PASTOP_Interrupt_Ctrl</code></b>（AD0D30 内，mask bit0/4/8/12）</td><td style="padding:5px 8px;border:1px solid #b91c1c;">PD 完成位使能 → 事件上报</td><td style="padding:5px 8px;border:1px solid #b91c1c;"><b>未知（下一步 v7.34b 采样）</b></td><td style="padding:5px 8px;border:1px solid #b91c1c;">🔍 当前最可疑：若 mask 不含 PD 位 ⇒ PD 快照永远 0</td></tr>
+  </table>
+  <p style="margin-top:10px;font-size:13px;color:#7f1d1d;"><b>读法：</b>绿色 = 已通；黄色 = 60p 真实分叉（方向已确认）；<b>#14 是下一步</b>。旧图中"fill→ctx+0x368→StatPas入口→CE"仍成立，但真实路径必须在 #6 和 #11 两处分叉后才会走到 #12–#14。</p>
+</div>
+
+<div style="margin:24px 24px;padding:16px 20px;border:3px solid #1d4ed8;border-radius:12px;background:#eff6ff;font-family:-apple-system,'Segoe UI',sans-serif;color:#1e3a8a;">
+  <div style="font-size:20px;font-weight:700;margin-bottom:6px;">🗺️ 流程图：60p vs 30p 分叉（直观版）</div>
+  <div style="font-size:13px;color:#1e40af;margin-bottom:8px;">绿色=30p 正常路径；红色=60p 实际路径；黄色=当前待确认的分叉；紫色=两模式共用的 CE 层。</div>
+  <svg viewBox="0 0 1520 1560" width="100%" style="background:#fff;border:1px solid #93c5fd;border-radius:8px;">
+    <defs>
+      <marker id="arrG" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="#16a34a"/></marker>
+      <marker id="arrR" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="#dc2626"/></marker>
+      <marker id="arrB" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="#2563eb"/></marker>
+      <marker id="arrY" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L8,3 L0,6 z" fill="#ca8a04"/></marker>
+    </defs>
+
+    <!-- 公共上段 -->
+    <g font-size="14">
+      <rect x="560" y="14" width="400" height="52" rx="8" fill="#e0f2fe" stroke="#2563eb"/><text x="760" y="34" text-anchor="middle" font-weight="bold">视频模式（AF-C）</text><text x="760" y="54" text-anchor="middle">30p: SDM1(v=1) / 60p: h1v3(v=3)</text>
+      <rect x="560" y="92" width="400" height="52" rx="8" fill="#e0f2fe" stroke="#2563eb"/><text x="760" y="112" text-anchor="middle" font-weight="bold">fill 0xD4BB90</text><text x="760" y="132" text-anchor="middle">memcpy(record+0x1C68, msg, 0x120)｜G2 NOP 后两模式都触发</text>
+      <rect x="560" y="170" width="400" height="52" rx="8" fill="#e0f2fe" stroke="#2563eb"/><text x="760" y="190" text-anchor="middle" font-weight="bold">End 0xD40758 → ctx+0x368 交付 0xDCA490</text><text x="760" y="210" text-anchor="middle">gate=1、desc 送达（两模式均通过 ✅）</text>
+      <rect x="520" y="248" width="480" height="58" rx="8" fill="#e0f2fe" stroke="#2563eb"/><text x="760" y="268" text-anchor="middle" font-weight="bold">StatPas 入口 0xCEEE80（x25=ctx）</text><text x="760" y="288" text-anchor="middle">helper1 0xCEC550 → helper2 0xCEF080 → 0xCEF088 w0=0 ✅</text>
+      <rect x="520" y="332" width="480" height="58" rx="8" fill="#e0f2fe" stroke="#2563eb"/><text x="760" y="352" text-anchor="middle" font-weight="bold">对象门 0xCEF134/0xCEF138</text><text x="760" y="372" text-anchor="middle">desc≠NULL、ctx+0x3E8/468/900 非空、busy=0 → SPT1/SPT2 返回 0 ✅</text>
+    </g>
+    <line x1="760" y1="66" x2="760" y2="90" stroke="#2563eb" stroke-width="2" marker-end="url(#arrB)"/>
+    <line x1="760" y1="144" x2="760" y2="168" stroke="#2563eb" stroke-width="2" marker-end="url(#arrB)"/>
+    <line x1="760" y1="222" x2="760" y2="246" stroke="#2563eb" stroke-width="2" marker-end="url(#arrB)"/>
+    <line x1="760" y1="306" x2="760" y2="330" stroke="#2563eb" stroke-width="2" marker-end="url(#arrB)"/>
+
+    <!-- 分叉1 -->
+    <polygon points="760,400 900,452 760,504 620,452" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+    <text x="760" y="444" text-anchor="middle" font-size="14" font-weight="bold">① 0xCEF2D8 cbnz w21</text>
+    <text x="760" y="463" text-anchor="middle" font-size="12">w21 = !u8[ctx+0x9DD]</text>
+    <line x1="760" y1="390" x2="760" y2="398" stroke="#2563eb" stroke-width="2" marker-end="url(#arrB)"/>
+    <line x1="620" y1="452" x2="430" y2="452" stroke="#16a34a" stroke-width="2" marker-end="url(#arrG)"/>
+    <line x1="900" y1="452" x2="1090" y2="452" stroke="#dc2626" stroke-width="2" marker-end="url(#arrR)"/>
+    <text x="500" y="442" text-anchor="middle" font-size="13" fill="#15803d" font-weight="bold">w21=0：30p 主路径</text>
+    <text x="1010" y="442" text-anchor="middle" font-size="13" fill="#b91c1c" font-weight="bold">w21≠0：60p 走旁路</text>
+    <text x="1010" y="460" text-anchor="middle" font-size="11" fill="#b91c1c">（60p ctx+0x9DD=0）</text>
+
+    <!-- 30p 左路径 -->
+    <g font-size="13">
+      <rect x="180" y="500" width="440" height="56" rx="8" fill="#dcfce7" stroke="#16a34a"/><text x="400" y="520" text-anchor="middle" font-weight="bold">30p：0xCEF2DC 检查 → 统计装配 → 清零/预置</text><text x="400" y="540" text-anchor="middle">ctx+0x900/[+0x28] 非空、尺寸门通过</text>
+      <rect x="180" y="578" width="440" height="66" rx="8" fill="#dcfce7" stroke="#16a34a"/><text x="400" y="598" text-anchor="middle" font-weight="bold">外层 8 次条带环（30p 实测）</text><text x="400" y="618" text-anchor="middle">T4 0xCF0064 +14344（8×1793）→ T5 0xCF0188 +1793</text><text x="400" y="636" text-anchor="middle">T6 0xCF037C +14344</text>
+      <line x1="400" y1="556" x2="400" y2="576" stroke="#16a34a" stroke-width="2" marker-end="url(#arrG)"/>
+    </g>
+
+    <!-- 60p 右路径 -->
+    <g font-size="13">
+      <rect x="900" y="500" width="440" height="66" rx="8" fill="#fee2e2" stroke="#dc2626"/><text x="1120" y="520" text-anchor="middle" font-weight="bold">60p：w21 旁路 0xCF05FC</text><text x="1120" y="540" text-anchor="middle">→ 0xCEF35C 块 → 0xCEF3F8 循环（+5055）</text><text x="1120" y="558" text-anchor="middle">→ 0xCEF410（f_410 +4731）</text>
+      <rect x="900" y="588" width="440" height="54" rx="8" fill="#fee2e2" stroke="#dc2626"/><text x="1120" y="608" text-anchor="middle" font-weight="bold">② w22 = u32[desc+0xC] = 3（v=3 多记录）</text><text x="1120" y="628" text-anchor="middle">大量 cmp w22,#1 处全部走向多记录分支</text>
+      <line x1="1120" y1="566" x2="1120" y2="586" stroke="#dc2626" stroke-width="2" marker-end="url(#arrR)"/>
+    </g>
+
+    <!-- 分叉2 -->
+    <polygon points="1120,652 1260,704 1120,756 980,704" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+    <text x="1120" y="696" text-anchor="middle" font-size="14" font-weight="bold">③ 0xCEFB5C b.ne</text>
+    <text x="1120" y="715" text-anchor="middle" font-size="12">→ 0xCEFC34（v=3 多记录块）</text>
+    <line x1="1120" y1="642" x2="1120" y2="650" stroke="#dc2626" stroke-width="2" marker-end="url(#arrR)"/>
+    <line x1="1120" y1="756" x2="1120" y2="796" stroke="#dc2626" stroke-width="2" marker-end="url(#arrR)"/>
+    <text x="1240" y="780" text-anchor="middle" font-size="12" fill="#b91c1c">正常 60p 跳入多记录块</text>
+
+    <!-- 60p 多记录块 -->
+    <rect x="880" y="800" width="480" height="66" rx="8" fill="#fee2e2" stroke="#dc2626" stroke-dasharray="6 4"/>
+    <text x="1120" y="822" text-anchor="middle" font-size="13" font-weight="bold" fill="#b91c1c">60p 多记录块 0xCEFC34</text>
+    <text x="1120" y="842" text-anchor="middle" font-size="12" fill="#b91c1c">rec1–rec3 未由 fill 填充 ⇒ 校验失败 ⇒ 到不了 CE</text>
+    <text x="1120" y="860" text-anchor="middle" font-size="12" fill="#b91c1c">⇒ 60p PD = 0 ❌</text>
+
+    <!-- 实验：NOP 路径 -->
+    <path d="M 880 833 C 760 833, 700 900, 700 948" stroke="#ca8a04" stroke-width="2" fill="none" stroke-dasharray="7 5" marker-end="url(#arrY)"/>
+    <text x="735" y="900" text-anchor="middle" font-size="12" fill="#a16207" font-weight="bold">实验：NOP 0xCEFB5C 强制跳过</text>
+    <text x="735" y="918" text-anchor="middle" font-size="11" fill="#a16207">→ CE 执行 +21300~38688，但 PD 仍 0</text>
+
+    <!-- 共用 CE 层 -->
+    <rect x="380" y="960" width="760" height="56" rx="8" fill="#ede9fe" stroke="#7c3aed"/>
+    <text x="760" y="982" text-anchor="middle" font-size="14" font-weight="bold" fill="#5b21b6">两模式共用 CE 层：条带写 0xCF0380（AD2660）</text>
+    <text x="760" y="1002" text-anchor="middle" font-size="12" fill="#5b21b6">30p +25086 / 60p +23082 —— 执行量相同，参数结构 sp+0x340 相同</text>
+    <line x1="400" y1="644" x2="400" y2="958" stroke="#16a34a" stroke-width="2" marker-end="url(#arrG)"/>
+    <line x1="700" y1="948" x2="720" y2="958" stroke="#ca8a04" stroke-width="2" marker-end="url(#arrY)"/>
+    <line x1="760" y1="920" x2="760" y2="958" stroke="#dc2626" stroke-width="0"/>
+
+    <rect x="380" y="1036" width="760" height="52" rx="8" fill="#ede9fe" stroke="#7c3aed"/>
+    <text x="760" y="1057" text-anchor="middle" font-size="13" font-weight="bold" fill="#5b21b6">CE TOP_Ctrl 0xCF0570 → AD0D30</text>
+    <text x="760" y="1076" text-anchor="middle" font-size="12" fill="#5b21b6">pastop_ctrl 仅 0x34B：pd_pixel=1 / mode=1 / int_mode=2 —— 两模式按构造相同（非断点）</text>
+    <line x1="760" y1="1016" x2="760" y2="1034" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrB)"/>
+
+    <rect x="380" y="1108" width="760" height="52" rx="8" fill="#fef9c3" stroke="#ca8a04"/>
+    <text x="760" y="1129" text-anchor="middle" font-size="13" font-weight="bold" fill="#854d0e">IM_PRO_PASTOP_Interrupt_Ctrl（mask bit0/4/8/12）</text>
+    <text x="760" y="1148" text-anchor="middle" font-size="12" fill="#854d0e">← 当前最可疑：60p mask 若缺 PD 完成位 ⇒ PD 快照永远 0（下一步 v7.34b 采样）</text>
+    <line x1="760" y1="1088" x2="760" y2="1106" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrB)"/>
+
+    <!-- 分叉3 -->
+    <polygon points="760,1180 900,1232 760,1284 620,1232" fill="#fef9c3" stroke="#ca8a04" stroke-width="2"/>
+    <text x="760" y="1224" text-anchor="middle" font-size="13" font-weight="bold">④ mask 是否含 PD 完成位？</text>
+    <text x="760" y="1243" text-anchor="middle" font-size="11">（待采样确认）</text>
+    <line x1="760" y1="1160" x2="760" y2="1178" stroke="#7c3aed" stroke-width="2" marker-end="url(#arrB)"/>
+    <line x1="620" y1="1232" x2="430" y2="1232" stroke="#16a34a" stroke-width="2" marker-end="url(#arrG)"/>
+    <line x1="900" y1="1232" x2="1090" y2="1232" stroke="#dc2626" stroke-width="2" marker-end="url(#arrR)"/>
+    <text x="520" y="1222" text-anchor="middle" font-size="12" fill="#15803d" font-weight="bold">含（30p）</text>
+    <text x="990" y="1222" text-anchor="middle" font-size="12" fill="#b91c1c" font-weight="bold">不含/缺失（60p？）</text>
+
+    <rect x="180" y="1280" width="520" height="88" rx="8" fill="#dcfce7" stroke="#16a34a"/>
+    <text x="440" y="1302" text-anchor="middle" font-size="13" font-weight="bold" fill="#15803d">PD 快照 0x37DC50（30p +1881/60s）</text>
+    <text x="440" y="1322" text-anchor="middle" font-size="12" fill="#15803d">→ PD 环 0x37DCD0（valid+key）→ AF 查找 0x37DE40</text>
+    <text x="440" y="1342" text-anchor="middle" font-size="12" fill="#15803d">→ PD 门 0x388100 → AF 使用 PD ✅</text>
+    <line x1="400" y1="1284" x2="400" y2="1278" stroke="#16a34a" stroke-width="2"/>
+
+    <rect x="880" y="1280" width="480" height="88" rx="8" fill="#fee2e2" stroke="#dc2626"/>
+    <text x="1120" y="1302" text-anchor="middle" font-size="13" font-weight="bold" fill="#b91c1c">60p：PD 快照 = 0</text>
+    <text x="1120" y="1322" text-anchor="middle" font-size="12" fill="#b91c1c">无 PAS 事件 → 无 PD 帧 → AF 用不上 PD</text>
+    <text x="1120" y="1342" text-anchor="middle" font-size="12" fill="#b91c1c">（若 mask 假设成立，即此处断裂点）</text>
+    <line x1="1120" y1="1284" x2="1120" y2="1278" stroke="#dc2626" stroke-width="2"/>
+
+    <!-- 图例与证据 -->
+    <g font-size="12">
+      <rect x="120" y="1400" width="150" height="24" fill="#e0f2fe" stroke="#2563eb"/><text x="285" y="1417">两模式公共</text>
+      <rect x="400" y="1400" width="150" height="24" fill="#dcfce7" stroke="#16a34a"/><text x="565" y="1417">30p 正常路径</text>
+      <rect x="680" y="1400" width="150" height="24" fill="#fee2e2" stroke="#dc2626"/><text x="845" y="1417">60p 实际路径</text>
+      <rect x="960" y="1400" width="150" height="24" fill="#fef9c3" stroke="#ca8a04"/><text x="1125" y="1417">待确认分叉</text>
+      <rect x="120" y="1440" width="300" height="24" fill="#ede9fe" stroke="#7c3aed"/><text x="430" y="1457">CE 共用层（条带写/TOP_Ctrl/中断）</text>
+      <text x="120" y="1492" font-size="12" fill="#334155">关键实测：30p CE +25086 / PD +1881 / T4,T6 +14344；60p（NOP 0xCEFB5C 后）CE +23082 / PD 0</text>
+      <text x="120" y="1514" font-size="12" fill="#334155">分叉 ① 0xCEF2D8（w21）、② w22=desc+0xC=3、③ 0xCEFB5C b.ne、④ IM_PRO 中断 mask｜证据：analysis/555–563、deep_ad0d30_fields.md、deep_spt2_gate.md</text>
+    </g>
+  </svg>
+</div>
+</body>
+</html>

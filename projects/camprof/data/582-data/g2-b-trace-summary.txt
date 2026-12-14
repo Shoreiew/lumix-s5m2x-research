@@ -1,0 +1,27 @@
+G2 B freshness evidence — 2026-12-12
+Camera: DC-S5M2X, normal mode 04da:2380, root shell, Linux 4.19.124
+Read path: /usr/bin/devmem2 read commands only (no data argument, no writes)
+
+B values observed after display wake / MENU:
+  B0 0x417D295A0 = 0x1_17D87AB0  -> TID131 TSK1002 mask1 (CPU0 idle)
+  B1 0x417D295A8 = 0x1_17D87C00  -> TID132 TSK2003 mask2 (CPU1 idle)
+  B2 0x417D295B0 = 0x1_17D9D7D0  -> TID397 TSK4268 mask4 (CPU2)
+
+Controls:
+  - before MENU/display wake: B0/B1/B2 all 0 (20/20 samples)
+  - after MENU: B valid, then 20/20 samples unchanged over 10 s
+  - live view: 20/20 samples unchanged over 10 s
+  - mode dial P->A: 20/20 samples unchanged over 10 s
+  - playback: 20/20 samples unchanged over 10 s
+  - continuous trace during user MENU/PLAY action: 150/150 samples at 0.2 s
+    (~30 s) all three pointers identical
+
+A array at the same time:
+  A0/A1/A2 became identical to B0/B1/B2; A0 was 0 before the wake.
+
+Conclusion:
+  B is readable and its TCBs validate, but B does not refresh across strong
+  UI/task-state changes. This is consistent with RTOS cache staleness (or the
+  real firmware not updating this B copy on the Linux-visible path). G2
+  freshness fails; no P2 agent was deployed and no memory/firmware write was
+  performed.

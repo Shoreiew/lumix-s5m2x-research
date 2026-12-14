@@ -1,0 +1,18 @@
+{
+ "v": 2,
+ "session": "p1-menu",
+ "mode": "emulator",
+ "qemu_sha": "6da54c30c20d72b576801b97f3f831e02e704dd999a8f9a3ca8281f41878f7e2",
+ "plugin_sha": "016789ad1cd73837f352bc63d4c0b57aa0edf99d5ccf5b69b0d1b8a1512d4656",
+ "parser_sha": "423622df634d5ec298e1587c7e4efedde6553bed071561cdaf8136255b48c35d",
+ "agent_sha": "598f700d1699f6ef8f7398d6d7f7666a05f553e2b0ea90db0d33172c2bf08c36",
+ "schema_sha": "f12251127fafa967934e8e5cc17f50b08160eae4be65b97643c29b5045c8cfcf",
+ "window_start_ns": 263149392683216,
+ "window_end_ns": 263161913017880,
+ "scenario": "menu_idle",
+ "agent_seconds": 10,
+ "agent_interval_ms": 1000,
+ "linux_records": 76,
+ "rtos_log_sha": "50d289dcc563443686c26ede9bf5bbabc376160f78a90a4ee2bea8f22f145316",
+ "uart_sha": "cefebd0e964d2784555aa6fc8002a10f7f0de0e38d536ba214df3d79d8fb7e1b"
+}

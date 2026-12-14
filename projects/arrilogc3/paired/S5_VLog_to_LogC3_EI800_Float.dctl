@@ -1,0 +1,24 @@
+// Input V-Log/V-Gamut, normalized full RGB. Output LogC3 EI800/AWG3.
+// Scene exposure. Retain negative channels. No display look or legal scaling.
+__DEVICE__ float s5_linear(float v)
+{
+    if (v < 0.181f) return (v - 0.125f) / 5.6f;
+    return _powf(10.0f, (v - 0.598206f) / 0.241514f) - 0.00873f;
+}
+
+__DEVICE__ float s5_logc(float e)
+{
+    if (e <= 0.010591f) return 5.367655f * e + 0.092809f;
+    return 0.247190f * _log10f(5.555556f * e + 0.052272f) + 0.385537f;
+}
+
+__DEVICE__ float3 transform(int p_Width, int p_Height, int p_X, int p_Y, float p_R, float p_G, float p_B)
+{
+    float r = s5_linear(p_R);
+    float g = s5_linear(p_G);
+    float b = s5_linear(p_B);
+    float ar = 1.09200165f * r - 0.10067378f * g + 0.00867213f * b;
+    float ag = -0.07265852f * r + 0.98377351f * g + 0.08888500f * b;
+    float ab = -0.01494548f * r + 0.05342590f * g + 0.96151959f * b;
+    return make_float3(s5_logc(ar), s5_logc(ag), s5_logc(ab));
+}

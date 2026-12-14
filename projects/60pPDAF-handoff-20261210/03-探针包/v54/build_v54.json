@@ -1,0 +1,773 @@
+{
+  "package": "v5.4 录制中真相探针包（一次 EL3 staging：SDM10 h1v3 全量 + E1 + cave + hook + 清洞）",
+  "date": "2026-12-10",
+  "offline": true,
+  "note": "纯离线构建：不连相机、不碰 USB、不调用 lumix_test_gate；上机另走 SOP/六道门",
+  "image": {
+    "path": "work/compress_pr_app.bin",
+    "sha256": "75a4946f2b762f0bee32fcd501fcdac0ff7e00f4ba31ab46fa84e2b69eb3b333",
+    "size": "0x227c200"
+  },
+  "app": {
+    "va": "0x11ca36000",
+    "pa": "0x41ca36000"
+  },
+  "hook": {
+    "name": "begin_thunk",
+    "site_file": "0x8cb110",
+    "site_va": "0x11d301110",
+    "site_pa": "0x41d301110",
+    "orig_word": "0xa9be53f3",
+    "orig_le": "f353bea9",
+    "new_word": "0x17dcdb2c",
+    "new_le": "2cdbdc17",
+    "target_va": "0x11ca37dc0",
+    "next_file": "0x8cb114",
+    "next_va": "0x11d301114",
+    "next_word": "0xaa0103f3",
+    "role": "Begin thunk 入口：x0=lock id、x1=plan、x2=outblock、x30=调用者 LR"
+  },
+  "e1": {
+    "file": "0x89f834",
+    "va": "0x11d2d5834",
+    "pa": "0x41d2d5834",
+    "stock_le": "60260034",
+    "new_le": "1f2003d5",
+    "role": "NOP 掉 cbz；使 eep 站执行 ⇒ ctx+0x3C..3F=!eep+0x188D8.bit13=1"
+  },
+  "sdm10": {
+    "file": "0x20c3f60",
+    "va": "0x11eaf9f60",
+    "pa": "0x41eaf9f60",
+    "len": 192,
+    "payload": "work/mode7/m7_payload.bin[0:192]",
+    "expect": "work/mode7/m7_expect.bin[0:192]（stock，构建断言静态镜像==expect）",
+    "payload_sha256": "16e26685edeb632ab0085fe769ac041ac4b8fa0775bff1e0a989ba8d217e3040",
+    "expect_sha256": "bb5e99f6fe9da1a5c78191506be78402458753b76a17e1ab1e7e082588dc4b76",
+    "pas_gate": {
+      "off": "0x8e",
+      "stock": 0,
+      "new": 1,
+      "role": "PAS 门开关：G2 sanitize 前 desc[+0x8E]==0 ⇒ 清 ctx+0x3C..，pas 必 0"
+    }
+  },
+  "h1v3_four": [
+    {
+      "name": "map[10]",
+      "file": "0x20badd2",
+      "va": "0x11eaf0dd2",
+      "pa": "0x41eaf0dd2",
+      "len": 1,
+      "payload_off": 192
+    },
+    {
+      "name": "TG(10,5994)",
+      "file": "0x20bdb4c",
+      "va": "0x11eaf3b4c",
+      "pa": "0x41eaf3b4c",
+      "len": 4,
+      "payload_off": 193
+    },
+    {
+      "name": "VdOut[10]",
+      "file": "0x20bb438",
+      "va": "0x11eaf1438",
+      "pa": "0x41eaf1438",
+      "len": 44,
+      "payload_off": 197
+    },
+    {
+      "name": "T0[46]",
+      "file": "0x209e8c8",
+      "va": "0x11ead48c8",
+      "pa": "0x41ead48c8",
+      "len": 4,
+      "payload_off": 241
+    }
+  ],
+  "cave": {
+    "file0": "0x1dc0",
+    "va": "0x11ca37dc0",
+    "pa": "0x41ca37dc0",
+    "len": 196,
+    "code_len": 196,
+    "limit": "0x110",
+    "next_cave_b_area": "0x1edc",
+    "insns": 49,
+    "replay_off": 188,
+    "replay_word": "f353bea9",
+    "tail_b": "0x11d301114",
+    "scratch": "x9-x17（caller-saved）；x0/x1/x2/x19/x20/x30/NZCV 保持；SP 帧 0x10 仅存 NZCV 且重放前恢复",
+    "layout": [
+      {
+        "stage": "0",
+        "what": "magic 0xB8B8 + count++ + dc civac + dsb ish（最先落盘）"
+      },
+      {
+        "stage": "1",
+        "what": "idx=count&7；0x140+idx*8=LR(x30)；0x180+idx*8=x1(plan)"
+      },
+      {
+        "stage": "2",
+        "what": "(x1>>28)==0x11 才读 plan+0xC98/0xCA4/+0x10/+0（否则跳过）"
+      },
+      {
+        "stage": "3",
+        "what": "0x240+idx*4 = u32[0x1_160B6658] 事件 A6658"
+      },
+      {
+        "stage": "4",
+        "what": "flush 洞 0x100/0x140/0x180/0x1C0/0x200/0x240 六行 + dsb ish"
+      },
+      {
+        "stage": "5",
+        "what": "恢复 NZCV/SP → 重放 a9be53f3 → b 0x1_1D301114"
+      }
+    ],
+    "audit": {
+      "insn": 49,
+      "code_len": 196,
+      "adrp_pages": [
+        "0x11a000000",
+        "0x1160b6000"
+      ],
+      "adrp_regs": {
+        "x9": "0x11a000000",
+        "x11": "0x1160b6000"
+      },
+      "writes": [
+        [
+          2,
+          "sp",
+          "0x0",
+          0
+        ],
+        [
+          5,
+          "x9",
+          "0x100",
+          0
+        ],
+        [
+          8,
+          "x9",
+          "0x104",
+          0
+        ],
+        [
+          15,
+          "x14",
+          "0x140",
+          0
+        ],
+        [
+          16,
+          "x14",
+          "0x180",
+          0
+        ],
+        [
+          21,
+          "x15",
+          "0x1c0",
+          0
+        ],
+        [
+          23,
+          "x15",
+          "0x1e0",
+          0
+        ],
+        [
+          25,
+          "x15",
+          "0x200",
+          0
+        ],
+        [
+          27,
+          "x15",
+          "0x220",
+          0
+        ],
+        [
+          30,
+          "x15",
+          "0x240",
+          0
+        ],
+        [
+          47,
+          "sp",
+          "-0x20",
+          0
+        ]
+      ],
+      "reads": [
+        [
+          6,
+          "x9",
+          "0x104",
+          0
+        ],
+        [
+          20,
+          "x1",
+          "0xc98",
+          0
+        ],
+        [
+          22,
+          "x1",
+          "0xca4",
+          0
+        ],
+        [
+          24,
+          "x1",
+          "0x10",
+          0
+        ],
+        [
+          26,
+          "x1",
+          "0x0",
+          0
+        ],
+        [
+          29,
+          "x11",
+          "0x658",
+          0
+        ],
+        [
+          44,
+          "sp",
+          "0x0",
+          0
+        ]
+      ],
+      "plan_reads": [
+        [
+          20,
+          "0xc98"
+        ],
+        [
+          22,
+          "0xca4"
+        ],
+        [
+          24,
+          "0x10"
+        ],
+        [
+          26,
+          "0x0"
+        ]
+      ],
+      "branch_insn": 19,
+      "branch_mnem": "b.ne",
+      "dc_civac": 7,
+      "dsb": 2,
+      "mrs_nzcv": 1,
+      "msr_nzcv": 1,
+      "replay_off": 188,
+      "tail_b": "0x11d301114"
+    }
+  },
+  "hole": {
+    "va": "0x11a000000",
+    "pa": "0x41a000000",
+    "read_off": "0x100",
+    "read_len": "0x160",
+    "ids": {
+      "magic": 256,
+      "count": 260,
+      "lr_base": 320,
+      "plan_base": 384,
+      "planC98_base": 448,
+      "planCA4_base": 480,
+      "planP10_base": 512,
+      "planP0_base": 544,
+      "event_base": 576
+    },
+    "idx_formula": "idx = count & 7；8 组环形槽（第 9 次覆盖第 1 组）",
+    "fields": [
+      {
+        "off": 256,
+        "size": 4,
+        "name": "magic",
+        "meaning": "0xB8B8 = v5.4 cave 执行过"
+      },
+      {
+        "off": 260,
+        "size": 4,
+        "name": "count",
+        "meaning": "Begin thunk 命中次数（idx=count&7）"
+      },
+      {
+        "off": 264,
+        "size": 4,
+        "name": "reserved",
+        "meaning": "保留（0）"
+      },
+      {
+        "off": 320,
+        "size": 8,
+        "name": "lr[0]",
+        "meaning": "x30=Begin thunk 调用者 LR（视频路径 0x89C55C）"
+      },
+      {
+        "off": 328,
+        "size": 8,
+        "name": "lr[1]",
+        "meaning": "x30=Begin thunk 调用者 LR（视频路径 0x89C55C）"
+      },
+      {
+        "off": 336,
+        "size": 8,
+        "name": "lr[2]",
+        "meaning": "x30=Begin thunk 调用者 LR（视频路径 0x89C55C）"
+      },
+      {
+        "off": 344,
+        "size": 8,
+        "name": "lr[3]",
+        "meaning": "x30=Begin thunk 调用者 LR（视频路径 0x89C55C）"
+      },
+      {
+        "off": 352,
+        "size": 8,
+        "name": "lr[4]",
+        "meaning": "x30=Begin thunk 调用者 LR（视频路径 0x89C55C）"
+      },
+      {
+        "off": 360,
+        "size": 8,
+        "name": "lr[5]",
+        "meaning": "x30=Begin thunk 调用者 LR（视频路径 0x89C55C）"
+      },
+      {
+        "off": 368,
+        "size": 8,
+        "name": "lr[6]",
+        "meaning": "x30=Begin thunk 调用者 LR（视频路径 0x89C55C）"
+      },
+      {
+        "off": 376,
+        "size": 8,
+        "name": "lr[7]",
+        "meaning": "x30=Begin thunk 调用者 LR（视频路径 0x89C55C）"
+      },
+      {
+        "off": 384,
+        "size": 8,
+        "name": "plan[0]",
+        "meaning": "x1=plan 指针"
+      },
+      {
+        "off": 392,
+        "size": 8,
+        "name": "plan[1]",
+        "meaning": "x1=plan 指针"
+      },
+      {
+        "off": 400,
+        "size": 8,
+        "name": "plan[2]",
+        "meaning": "x1=plan 指针"
+      },
+      {
+        "off": 408,
+        "size": 8,
+        "name": "plan[3]",
+        "meaning": "x1=plan 指针"
+      },
+      {
+        "off": 416,
+        "size": 8,
+        "name": "plan[4]",
+        "meaning": "x1=plan 指针"
+      },
+      {
+        "off": 424,
+        "size": 8,
+        "name": "plan[5]",
+        "meaning": "x1=plan 指针"
+      },
+      {
+        "off": 432,
+        "size": 8,
+        "name": "plan[6]",
+        "meaning": "x1=plan 指针"
+      },
+      {
+        "off": 440,
+        "size": 8,
+        "name": "plan[7]",
+        "meaning": "x1=plan 指针"
+      },
+      {
+        "off": 448,
+        "size": 4,
+        "name": "planC98[0]",
+        "meaning": "u8[plan+0xC98] pas[0].output_enable（期望 1）"
+      },
+      {
+        "off": 452,
+        "size": 4,
+        "name": "planC98[1]",
+        "meaning": "u8[plan+0xC98] pas[0].output_enable（期望 1）"
+      },
+      {
+        "off": 456,
+        "size": 4,
+        "name": "planC98[2]",
+        "meaning": "u8[plan+0xC98] pas[0].output_enable（期望 1）"
+      },
+      {
+        "off": 460,
+        "size": 4,
+        "name": "planC98[3]",
+        "meaning": "u8[plan+0xC98] pas[0].output_enable（期望 1）"
+      },
+      {
+        "off": 464,
+        "size": 4,
+        "name": "planC98[4]",
+        "meaning": "u8[plan+0xC98] pas[0].output_enable（期望 1）"
+      },
+      {
+        "off": 468,
+        "size": 4,
+        "name": "planC98[5]",
+        "meaning": "u8[plan+0xC98] pas[0].output_enable（期望 1）"
+      },
+      {
+        "off": 472,
+        "size": 4,
+        "name": "planC98[6]",
+        "meaning": "u8[plan+0xC98] pas[0].output_enable（期望 1）"
+      },
+      {
+        "off": 476,
+        "size": 4,
+        "name": "planC98[7]",
+        "meaning": "u8[plan+0xC98] pas[0].output_enable（期望 1）"
+      },
+      {
+        "off": 480,
+        "size": 4,
+        "name": "planCA4[0]",
+        "meaning": "u8[plan+0xCA4] pas[1].output_enable"
+      },
+      {
+        "off": 484,
+        "size": 4,
+        "name": "planCA4[1]",
+        "meaning": "u8[plan+0xCA4] pas[1].output_enable"
+      },
+      {
+        "off": 488,
+        "size": 4,
+        "name": "planCA4[2]",
+        "meaning": "u8[plan+0xCA4] pas[1].output_enable"
+      },
+      {
+        "off": 492,
+        "size": 4,
+        "name": "planCA4[3]",
+        "meaning": "u8[plan+0xCA4] pas[1].output_enable"
+      },
+      {
+        "off": 496,
+        "size": 4,
+        "name": "planCA4[4]",
+        "meaning": "u8[plan+0xCA4] pas[1].output_enable"
+      },
+      {
+        "off": 500,
+        "size": 4,
+        "name": "planCA4[5]",
+        "meaning": "u8[plan+0xCA4] pas[1].output_enable"
+      },
+      {
+        "off": 504,
+        "size": 4,
+        "name": "planCA4[6]",
+        "meaning": "u8[plan+0xCA4] pas[1].output_enable"
+      },
+      {
+        "off": 508,
+        "size": 4,
+        "name": "planCA4[7]",
+        "meaning": "u8[plan+0xCA4] pas[1].output_enable"
+      },
+      {
+        "off": 512,
+        "size": 4,
+        "name": "planP10[0]",
+        "meaning": "u8[plan+0x10]（cmd 槽；1/2 路径身份辅助）"
+      },
+      {
+        "off": 516,
+        "size": 4,
+        "name": "planP10[1]",
+        "meaning": "u8[plan+0x10]（cmd 槽；1/2 路径身份辅助）"
+      },
+      {
+        "off": 520,
+        "size": 4,
+        "name": "planP10[2]",
+        "meaning": "u8[plan+0x10]（cmd 槽；1/2 路径身份辅助）"
+      },
+      {
+        "off": 524,
+        "size": 4,
+        "name": "planP10[3]",
+        "meaning": "u8[plan+0x10]（cmd 槽；1/2 路径身份辅助）"
+      },
+      {
+        "off": 528,
+        "size": 4,
+        "name": "planP10[4]",
+        "meaning": "u8[plan+0x10]（cmd 槽；1/2 路径身份辅助）"
+      },
+      {
+        "off": 532,
+        "size": 4,
+        "name": "planP10[5]",
+        "meaning": "u8[plan+0x10]（cmd 槽；1/2 路径身份辅助）"
+      },
+      {
+        "off": 536,
+        "size": 4,
+        "name": "planP10[6]",
+        "meaning": "u8[plan+0x10]（cmd 槽；1/2 路径身份辅助）"
+      },
+      {
+        "off": 540,
+        "size": 4,
+        "name": "planP10[7]",
+        "meaning": "u8[plan+0x10]（cmd 槽；1/2 路径身份辅助）"
+      },
+      {
+        "off": 544,
+        "size": 4,
+        "name": "planP0[0]",
+        "meaning": "u32[plan+0x0]（可选低风险采样）"
+      },
+      {
+        "off": 548,
+        "size": 4,
+        "name": "planP0[1]",
+        "meaning": "u32[plan+0x0]（可选低风险采样）"
+      },
+      {
+        "off": 552,
+        "size": 4,
+        "name": "planP0[2]",
+        "meaning": "u32[plan+0x0]（可选低风险采样）"
+      },
+      {
+        "off": 556,
+        "size": 4,
+        "name": "planP0[3]",
+        "meaning": "u32[plan+0x0]（可选低风险采样）"
+      },
+      {
+        "off": 560,
+        "size": 4,
+        "name": "planP0[4]",
+        "meaning": "u32[plan+0x0]（可选低风险采样）"
+      },
+      {
+        "off": 564,
+        "size": 4,
+        "name": "planP0[5]",
+        "meaning": "u32[plan+0x0]（可选低风险采样）"
+      },
+      {
+        "off": 568,
+        "size": 4,
+        "name": "planP0[6]",
+        "meaning": "u32[plan+0x0]（可选低风险采样）"
+      },
+      {
+        "off": 572,
+        "size": 4,
+        "name": "planP0[7]",
+        "meaning": "u32[plan+0x0]（可选低风险采样）"
+      },
+      {
+        "off": 576,
+        "size": 4,
+        "name": "eventA6658[0]",
+        "meaning": "u32[PA 0x4_160B6658] 事件块 J1；bit1=1 表示 PAS 使能事件"
+      },
+      {
+        "off": 580,
+        "size": 4,
+        "name": "eventA6658[1]",
+        "meaning": "u32[PA 0x4_160B6658] 事件块 J1；bit1=1 表示 PAS 使能事件"
+      },
+      {
+        "off": 584,
+        "size": 4,
+        "name": "eventA6658[2]",
+        "meaning": "u32[PA 0x4_160B6658] 事件块 J1；bit1=1 表示 PAS 使能事件"
+      },
+      {
+        "off": 588,
+        "size": 4,
+        "name": "eventA6658[3]",
+        "meaning": "u32[PA 0x4_160B6658] 事件块 J1；bit1=1 表示 PAS 使能事件"
+      },
+      {
+        "off": 592,
+        "size": 4,
+        "name": "eventA6658[4]",
+        "meaning": "u32[PA 0x4_160B6658] 事件块 J1；bit1=1 表示 PAS 使能事件"
+      },
+      {
+        "off": 596,
+        "size": 4,
+        "name": "eventA6658[5]",
+        "meaning": "u32[PA 0x4_160B6658] 事件块 J1；bit1=1 表示 PAS 使能事件"
+      },
+      {
+        "off": 600,
+        "size": 4,
+        "name": "eventA6658[6]",
+        "meaning": "u32[PA 0x4_160B6658] 事件块 J1；bit1=1 表示 PAS 使能事件"
+      },
+      {
+        "off": 604,
+        "size": 4,
+        "name": "eventA6658[7]",
+        "meaning": "u32[PA 0x4_160B6658] 事件块 J1；bit1=1 表示 PAS 使能事件"
+      }
+    ]
+  },
+  "event": {
+    "va": "0x1160b6658",
+    "pa": "0x4160b6658",
+    "bit": 1,
+    "meaning": "A6658 bit1 = J1（PAS/PD 使能事件）；0x00040000 表示 bit1=0"
+  },
+  "stage": {
+    "descs": [
+      {
+        "i": 0,
+        "src": "sdm10_192",
+        "dst_pa": 17694695264,
+        "dst_va": 4809793376,
+        "file": 34357088,
+        "len": 192,
+        "src_off": 0,
+        "new": "m7_payload.bin[0:192]（完整 h1v3，含 +0x8E=1）",
+        "exp": "live(SDM10 192B)"
+      },
+      {
+        "i": 1,
+        "src": "e1_nop",
+        "dst_pa": 17669380148,
+        "dst_va": 4784478260,
+        "file": 9041972,
+        "len": 4,
+        "src_off": 192,
+        "new": "1f2003d5（NOP，使 eep 站执行 ctx+0x3C..3F=1；已是 NOP 则 no-op）",
+        "exp": "live(E1)"
+      },
+      {
+        "i": 2,
+        "src": "cave",
+        "dst_pa": 17660345792,
+        "dst_va": 4775443904,
+        "file": 7616,
+        "len": 196,
+        "src_off": 196,
+        "new": "cave_v54.bin",
+        "exp": "live(cave 区) / 全零"
+      },
+      {
+        "i": 3,
+        "src": "hook",
+        "dst_pa": 17669558544,
+        "dst_va": 4784656656,
+        "file": 9220368,
+        "len": 4,
+        "src_off": 392,
+        "new": "b 0x1_1CA37DC0",
+        "exp": "live(hook；stock 或已装)"
+      },
+      {
+        "i": 4,
+        "src": "hole_clear",
+        "dst_pa": 17616077056,
+        "dst_va": 4731175168,
+        "file": null,
+        "len": 352,
+        "src_off": 396,
+        "new": "全零 0x100..0x260（覆盖 cave 全部写入面）",
+        "exp": "live(hole)"
+      }
+    ],
+    "ndesc": 5,
+    "desc_bytes_hex": "609faf1e04000000c00000000000000034582d1d0400000004000000c0000000c07da31c04000000c4000000c40000001011301d0400000004000000880100000001001a04000000600100008c010000",
+    "new_total": 748,
+    "exp_total": 748,
+    "limit": "0x400",
+    "flags": 1,
+    "flags_note": "代码补丁必须 MB_FLAGS=1（ic ialluis）",
+    "win0": [
+      "0x410000000",
+      "0x430000000"
+    ],
+    "win1": [
+      "0x41a000000",
+      "0x41a001000"
+    ],
+    "clear": {
+      "off": "0x100",
+      "len": "0x160",
+      "spec_len": "0x100"
+    },
+    "cave_new_src": "cave_v54.bin",
+    "e1_new_le": "1f2003d5",
+    "hook_new_le": "2cdbdc17",
+    "sdm10_new_src": "m7_payload.bin[0:192]",
+    "gate_rule": {
+      "sdm10": "任意（EXP=live 记录）",
+      "four": "map/TG/VdOut/T0 live 必须 == payload 对应段，否则 abort（先补 h1v3 四段）",
+      "e1": "live ∈ {60260034 stock, 1f2003d5 NOP}",
+      "hook": "live ∈ {f353bea9 stock, 本包 b 编码}",
+      "cave": "live ∈ {全零, cave_v54.bin}"
+    }
+  },
+  "judgment": {
+    "lr_video_path": "0x89C55C（capture_seq_monitor 0x89C0E0 内 0x89C558 的 BL 返回地址）",
+    "lr_path_map": {
+      "0x89C55C": "capture_seq_monitor（视频路径；构建者 0x89C524 所在函数）",
+      "0x8AC3F0": "prores_raw",
+      "0x8ACC7C": "raw_dev #1",
+      "0x8AD080": "raw_dev #2",
+      "0x8AF190": "AF",
+      "0x8B3F80": "still_cap",
+      "0x8B63A4": "still_proc",
+      "0x8B7010": "still_readback"
+    },
+    "criteria": [
+      "count>0 且 magic=0xB8B8 ⇒ hook 在录制中命中 Begin thunk",
+      "任一组 lr≈0x89C55C（±0x40）⇒ 60p 走视频提交路径（capture_seq_monitor）",
+      "任一组 planC98==1 ⇒ 构建者已把 pas[0] 写 1（门②③通）",
+      "任一组 planC98==0 且 LR=视频路径 ⇒ 门①②未通（SDM10+0x8E/E1 无效/未走到）",
+      "任一组 eventA6658 bit1=1 ⇒ J1（PAS 使能事件）置位（链④通）"
+    ],
+    "note": "事件/字段为录制中采样，不受录制结束清零影响（537 D1 修正）"
+  },
+  "unicorn_expected": {
+    "commit": "dev",
+    "note": "见 unicorn_test.py：>=30 断言，含寄存器保持/无效 plan 不 deref/重放 PC"
+  }
+}

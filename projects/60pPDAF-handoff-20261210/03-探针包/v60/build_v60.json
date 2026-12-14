@@ -1,0 +1,493 @@
+{
+ "version": "v6.0",
+ "name": "StatPas 入口 + CE 配置写点 双计数探针",
+ "date": "2026-12-10",
+ "offline": true,
+ "note": "纯离线构建：只读 work/compress_pr_app.bin；未连相机/未碰 USB/未跑 gate",
+ "question": "60p 录制时 Isp_common_StatPas(file 0xCEEE80) 是否被调用；若被调用，CE 配置写点(per-strip AD1ED0→AD2660)是否执行",
+ "app": {
+  "path": "work/compress_pr_app.bin",
+  "size": 36160000,
+  "sha256": "75a4946f2b762f0bee32fcd501fcdac0ff7e00f4ba31ab46fa84e2b69eb3b333",
+  "va": "0x11ca36000",
+  "pa": "0x41ca36000",
+  "note": "file = VA - APP_VA；PA = VA + 0x3_00000000"
+ },
+ "caves": {
+  "merged": {
+   "file": 9728,
+   "va": "0x11ca38600",
+   "pa": "0x41ca38600",
+   "len": 288,
+   "limit": "0x200",
+   "sha256": "68de7f9ae94fea5a4d4d593b810597408c9035c1303891a6ee922154b68b56ad",
+   "stock_zero_span": [
+    "0x2600",
+    "0x2800"
+   ],
+   "split": {
+    "cave1": {
+     "va": "0x11ca38600",
+     "off": 0,
+     "len": 140
+    },
+    "cave2": {
+     "va": "0x11ca38690",
+     "off": 144,
+     "len": 144
+    },
+    "pad": 4
+   }
+  }
+ },
+ "hooks": {
+  "statpas": {
+   "name": "statpas_entry",
+   "file": 13561472,
+   "site_va": "0x11d724e80",
+   "site_pa": "0x41d724e80",
+   "orig_word": "0xd11803ff",
+   "orig_le": "ff0318d1",
+   "orig_asm": "sub sp, sp, #0x600",
+   "orig_note": "Isp_common_StatPas 函数入口第一条（◆ 镜像逐字）",
+   "new_word": "0x17cc4de0",
+   "new_le": "e04dcc17",
+   "new_asm": "b #0x11ca38600",
+   "target_va": "0x11ca38600",
+   "next_file": 13561476,
+   "next_va": "0x11d724e84",
+   "next_word": "0xa90353f3",
+   "context": [
+    {
+     "file": "0xceee80",
+     "word": "0xd11803ff",
+     "note": "sub sp,sp,#0x600   <- H1 hook 站点（StatPas 入口#1）"
+    },
+    {
+     "file": "0xceee84",
+     "word": "0xa90353f3",
+     "note": "stp x19,x20,[sp,#0x30]  <- 原 next"
+    },
+    {
+     "file": "0xceee88",
+     "word": "0x910673e1",
+     "note": "add x1,sp,#0x19c"
+    },
+    {
+     "file": "0xceee8c",
+     "word": "0x910803e2",
+     "note": "add x2,sp,#0x200"
+    },
+    {
+     "file": "0xceee90",
+     "word": "0xf9002bf7",
+     "note": "str x23,[sp,#0x50]"
+    },
+    {
+     "file": "0xceee94",
+     "word": "0xf90033f9",
+     "note": "str x25,[sp,#0x60]"
+    },
+    {
+     "file": "0xceee98",
+     "word": "0xf90043fe",
+     "note": "str x30,[sp,#0x80]（入口把 LR 存栈 ⇒ H1 的 x30 是调用者 LR）"
+    },
+    {
+     "file": "0xceee9c",
+     "word": "0xaa0003f9",
+     "note": "mov x25,x0（ctx=x0，入口处 x0 未被破坏）"
+    }
+   ],
+   "replay_mode": "cave1 末尾重放 sub sp,sp,#0x600 后 b 原 next"
+  },
+  "ce_write": {
+   "name": "ce_config_write",
+   "file": 13566848,
+   "site_va": "0x11d726380",
+   "site_pa": "0x41d726380",
+   "orig_word": "0x2a1903e0",
+   "orig_le": "e003192a",
+   "orig_asm": "mov w0, w25",
+   "orig_note": "per-strip 循环两分支汇合后、BL AD2660(CE 配置写)前一条（◆ 0xCF037C add x1,sp,#0x340 → 0xCF0380 mov w0,w25 → 0xCF0384 bl 0xAD2660）",
+   "new_word": "0x17cc48c4",
+   "new_le": "c448cc17",
+   "new_asm": "b #0x11ca38690",
+   "target_va": "0x11ca38690",
+   "next_file": 13566852,
+   "next_va": "0x11d726384",
+   "next_word": "0x97f788b7",
+   "context": [
+    {
+     "file": "0xcf0374",
+     "word": "0x8b000020",
+     "note": "add x0,x1,x0        （v==1 分支 address_lsi+lineoffset）"
+    },
+    {
+     "file": "0xcf0378",
+     "word": "0xf901abe0",
+     "note": "str x0,[sp,#0x350]  （v==1 分支写 AD2660 参数块 +0x10..）"
+    },
+    {
+     "file": "0xcf037c",
+     "word": "0x910d03e1",
+     "note": "add x1,sp,#0x340     <- 两分支汇合"
+    },
+    {
+     "file": "0xcf0380",
+     "word": "0x2a1903e0",
+     "note": "mov w0,w25           <- H2 hook 站点（CE 配置写 BL 前一条）"
+    },
+    {
+     "file": "0xcf0384",
+     "word": "0x97f788b7",
+     "note": "bl AD2660(file 0xAD2660) <- CE 配置写调用；原 next"
+    },
+    {
+     "file": "0xcf0388",
+     "word": "0xd37ef660",
+     "note": "lsl x0,x19,#2"
+    },
+    {
+     "file": "0xcf038c",
+     "word": "0x8b130003",
+     "note": "add x3,x0,x19"
+    }
+   ],
+   "replay_mode": "cave2 末尾重放 mov w0,w25 后 b 原 next(bl AD2660)",
+   "spec_site": {
+    "file": "0xcf035c",
+    "orig_word": "0x8b021680",
+    "orig_asm": "add x0, x20, x2, lsl #5",
+    "why_moved": "0xCF0358 cbz w28,(0xCF03E8)；w28=[sp+0xd8]=(desc+0xC==1)（在 0xCEF160/17C/184 由 cmp w22,#1;cset w26,eq 写入）。⇒ 0xCF035C 只在 senStripNum==1（30p/单 strip）执行；h1v3 60p 的 v=3 走 0xCF03E8 分支⇒ 埋 0xCF035C 对 60p 会假阴性。改埋两分支汇合后的0xCF0380（BL AD2660 前一条），v=1/v=3 都采样。",
+    "context": [
+     {
+      "file": "0xcf0350",
+      "word": "0x97f786e0",
+      "note": "bl AD1ED0（CE STAT PAS 每路配置）"
+     },
+     {
+      "file": "0xcf0354",
+      "word": "0xa94a23e2",
+      "note": "ldp x2,x8,[sp,#0xa0]"
+     },
+     {
+      "file": "0xcf0358",
+      "word": "0x3400049c",
+      "note": "cbz w28,0xCF03E8（w28=(desc+0xC==1)）"
+     },
+     {
+      "file": "0xcf035c",
+      "word": "0x8b021680",
+      "note": "add x0,x20,x2,lsl #5 <- 任务参考点（仅 v==1）"
+     },
+     {
+      "file": "0xcf0360",
+      "word": "0xf9404800",
+      "note": "ldr x0,[x0,#0x90]（address_lsi，仅 v==1）"
+     },
+     {
+      "file": "0xcf0364",
+      "word": "0xf901abe0",
+      "note": "str x0,[sp,#0x350]"
+     }
+    ]
+   }
+  }
+ },
+ "hole": {
+  "va": "0x11a000000",
+  "pa": "0x41a000000",
+  "read_range": [
+   4096,
+   4608
+  ],
+  "layout": [
+   {
+    "off": "0x1000",
+    "size": 4,
+    "writer": "cave1",
+    "field": "magic=0xD1D1"
+   },
+   {
+    "off": "0x1004",
+    "size": 4,
+    "writer": "cave1",
+    "field": "count++（StatPas 调用次数）"
+   },
+   {
+    "off": "0x1008",
+    "size": 4,
+    "writer": "cave1",
+    "field": "idx=count&7"
+   },
+   {
+    "off": "0x1040+idx*8",
+    "size": 64,
+    "writer": "cave1",
+    "field": "x0[8]（ctx）"
+   },
+   {
+    "off": "0x1080+idx*8",
+    "size": 64,
+    "writer": "cave1",
+    "field": "x1[8]"
+   },
+   {
+    "off": "0x10C0+idx*8",
+    "size": 64,
+    "writer": "cave1",
+    "field": "x30[8]（LR=调用者）"
+   },
+   {
+    "off": "0x1100",
+    "size": 4,
+    "writer": "cave2",
+    "field": "magic=0xD2D2"
+   },
+   {
+    "off": "0x1104",
+    "size": 4,
+    "writer": "cave2",
+    "field": "count++（CE 配置写次数）"
+   },
+   {
+    "off": "0x1108",
+    "size": 4,
+    "writer": "cave2",
+    "field": "idx=count&7"
+   },
+   {
+    "off": "0x1140+idx*8",
+    "size": 64,
+    "writer": "cave2",
+    "field": "x30[8]（LR）"
+   },
+   {
+    "off": "0x1180+idx*8",
+    "size": 64,
+    "writer": "cave2",
+    "field": "x8[8]（strip 组号 w25>>2）"
+   },
+   {
+    "off": "0x11C0+idx*8",
+    "size": 64,
+    "writer": "cave2",
+    "field": "x20[8]（PAS 描述符=record+0x1C68）"
+   }
+  ]
+ },
+ "addresses": {
+  "statpas": {
+   "file": 13561472,
+   "va": "0x11d724e80",
+   "body": "0xCEEE80-0xCF3C1F (0x4DA0 B)"
+  },
+  "statpas_entry_gate": [
+   "0xCEEFE4 ctx+0x318",
+   "0xCEEFE8 begin_in+0xC98",
+   "0xCEEFF4 begin_in+0xCA4",
+   "0xCEF004 ctx+0x368",
+   "0xCEF008 desc+0xC (senStripNum，无 NULL 检查)"
+  ],
+  "ce_config": {
+   "ad1ed0": {
+    "file": 11345616,
+    "call_site": "0xcf0350"
+   },
+   "ad2660": {
+    "file": 11347552,
+    "call_site": "0xcf0384"
+   },
+   "address_lsi_read_v1": "0xcf0360",
+   "address_lsi_read_multi": "0xcf03f4"
+  },
+  "caller": {
+   "bl_call_site": "0xdd010c",
+   "return_va": "0x11dd0110",
+   "note": "H1 的 x30(LR) 期望 = 0x1_1DD0110（0xDD010C+4）"
+  },
+  "expected": {
+   "x0_ctx": "0x1_17CDA6F8（模拟器实测，可能轮换）",
+   "x30_lr": "0x1_1DD0110"
+  }
+ },
+ "audit": {
+  "cave1": {
+   "insn": 35,
+   "code_len": 140,
+   "adrp_pages": [
+    "0x11a000000"
+   ],
+   "adrp_rd": "x16",
+   "dc_civac": 4,
+   "dsb": 1,
+   "tail_b": "0x11d724e84",
+   "replay_word": "0xd11803ff",
+   "mem_bases": [
+    "x13",
+    "x16"
+   ],
+   "text": [
+    "adrp x16, #0x11a000000",
+    "mov w11, #0xd1d1",
+    "str w11, [x16, #0x1000]",
+    "ldr w11, [x16, #0x1004]",
+    "add w11, w11, #1",
+    "str w11, [x16, #0x1004]",
+    "and w12, w11, #7",
+    "str w12, [x16, #0x1008]",
+    "add x13, x16, #0x100",
+    "add x13, x13, #0xf00",
+    "add x13, x13, #0x40",
+    "add x13, x13, x12, lsl #3",
+    "str x0, [x13]",
+    "add x13, x16, #0x100",
+    "add x13, x13, #0xf00",
+    "add x13, x13, #0x80",
+    "add x13, x13, x12, lsl #3",
+    "str x1, [x13]",
+    "add x13, x16, #0x100",
+    "add x13, x13, #0xf00",
+    "add x13, x13, #0xc0",
+    "add x13, x13, x12, lsl #3",
+    "str x30, [x13]",
+    "add x13, x16, #0x100",
+    "add x13, x13, #0xf00",
+    "dc civac, x13",
+    "add x13, x13, #0x40",
+    "dc civac, x13",
+    "add x13, x13, #0x40",
+    "dc civac, x13",
+    "add x13, x13, #0x40",
+    "dc civac, x13",
+    "dsb ish",
+    "sub sp, sp, #0x600",
+    "b #0x11d724e84"
+   ]
+  },
+  "cave2": {
+   "insn": 36,
+   "code_len": 144,
+   "adrp_pages": [
+    "0x11a000000"
+   ],
+   "adrp_rd": "x16",
+   "dc_civac": 4,
+   "dsb": 1,
+   "tail_b": "0x11d726384",
+   "replay_word": "0x2a1903e0",
+   "mem_bases": [
+    "x13",
+    "x16"
+   ],
+   "text": [
+    "adrp x16, #0x11a000000",
+    "mov w11, #0xd2d2",
+    "str w11, [x16, #0x1100]",
+    "ldr w11, [x16, #0x1104]",
+    "add w11, w11, #1",
+    "str w11, [x16, #0x1104]",
+    "and w12, w11, #7",
+    "str w12, [x16, #0x1108]",
+    "add x13, x16, #0x100",
+    "add x13, x13, #0xf00",
+    "add x13, x13, #0x140",
+    "add x13, x13, x12, lsl #3",
+    "str x30, [x13]",
+    "add x13, x16, #0x100",
+    "add x13, x13, #0xf00",
+    "add x13, x13, #0x180",
+    "add x13, x13, x12, lsl #3",
+    "str x8, [x13]",
+    "add x13, x16, #0x100",
+    "add x13, x13, #0xf00",
+    "add x13, x13, #0x1c0",
+    "add x13, x13, x12, lsl #3",
+    "str x20, [x13]",
+    "add x13, x16, #0x100",
+    "add x13, x13, #0x800",
+    "add x13, x13, #0x800",
+    "dc civac, x13",
+    "add x13, x13, #0x40",
+    "dc civac, x13",
+    "add x13, x13, #0x40",
+    "dc civac, x13",
+    "add x13, x13, #0x40",
+    "dc civac, x13",
+    "dsb ish",
+    "mov w0, w25",
+    "b #0x11d726384"
+   ]
+  }
+ },
+ "stage": {
+  "ndesc": 3,
+  "new_total": 296,
+  "flags": 1,
+  "win0": [
+   "0x410000000",
+   "0x430000000"
+  ],
+  "win1": [
+   "0x41a000000",
+   "0x41a002000"
+  ],
+  "descs": [
+   {
+    "i": 0,
+    "name": "cave_merged",
+    "kind": "cave_merged",
+    "file": 9728,
+    "va": 4775446016,
+    "pa": 17660347904,
+    "len": 288,
+    "src_off": 0,
+    "stock_zero": true,
+    "prev_live_le": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "exp_gate": "live ∈ {stock 全零, 本包 cave_merged.bin}",
+    "note": "合并 cave：cave1(H1@0) + 16B 对齐 + cave2(H2@0x90)"
+   },
+   {
+    "i": 1,
+    "name": "hook_statpas",
+    "kind": "hook_statpas",
+    "file": 13561472,
+    "va": 4788997760,
+    "pa": 17673899648,
+    "len": 4,
+    "src_off": 288,
+    "stock_zero": false,
+    "prev_live_le": "ff0318d1",
+    "exp_gate": "live ∈ {stock 08d183d2, 本包 b}",
+    "note": "file 0xCEEE80 sub sp,sp,#0x600 → b cave1"
+   },
+   {
+    "i": 2,
+    "name": "hook_ce_write",
+    "kind": "hook_ce_write",
+    "file": 13566848,
+    "va": 4789003136,
+    "pa": 17673905024,
+    "len": 4,
+    "src_off": 292,
+    "stock_zero": false,
+    "prev_live_le": "e003192a",
+    "exp_gate": "live ∈ {stock e003192a, 本包 b}",
+    "note": "file 0xCF0380 mov w0,w25 → b cave2（BL AD2660 前一条）"
+   }
+  ],
+  "desc_hex": "0086a31c040000002001000000000000804e721d0400000004000000200100008063721d040000000400000024010000",
+  "new_sha256": "c390b10639194a62c036016a6540fb971496d2eb96c947958c4cd5c31b1711c1",
+  "gate_note": "stage_v60.py：hook live ∈ {stock,本包 b}；cave live ∈ {零,本包}；EXP=live；回读 NEW/EXP/DESC 一致后 ARM"
+ },
+ "judge": {
+  "primary": [
+   "STATPAS_NOT_CALLED（H1 magic!=0xD1D1 或 count==0）",
+   "STATPAS_CALLED（H1 count>0）",
+   "CE_WRITE_RAN（H2 magic=0xD2D2 且 count>0）",
+   "CE_WRITE_NOT_RUN（H1 called 但 H2 count==0）"
+  ],
+  "note": "H2 站点为 per-strip 循环两分支汇合点（BL AD2660 前一条），v=1/v=3 都执行；若 H2=0 且 H1>0 ⇒ 入口门后未进 per-strip CE 配置块（或 w28=0 分支跳过？不会：0xCF0344/0xCF03D8 都要走到 0xCF037C）"
+ }
+}

@@ -1,0 +1,56 @@
+[
+ {
+  "mode": "none",
+  "rep": 0,
+  "plugin": null,
+  "host_to_prompt_s": 33.523,
+  "host_wall_s": 69.745,
+  "guest_uptime_s": null,
+  "uart_tail": " \r\nsh-3.2# cat /proc/uptime"
+ },
+ {
+  "mode": "A",
+  "rep": 0,
+  "plugin": "/home/<user>/cpuaff/prof_plugin.so",
+  "host_to_prompt_s": 34.459,
+  "host_wall_s": 70.688,
+  "guest_uptime_s": null,
+  "uart_tail": " \r\nsh-3.2# cat /proc/uptime"
+ },
+ {
+  "mode": "B",
+  "rep": 0,
+  "plugin": "/home/<user>/cpuaff/prof_plugin_v2.so",
+  "host_to_prompt_s": 36.454,
+  "host_wall_s": 72.68,
+  "guest_uptime_s": null,
+  "uart_tail": "\r\nsh-3.2# cat /proc/uptime"
+ },
+ {
+  "mode": "none",
+  "rep": 1,
+  "plugin": null,
+  "host_to_prompt_s": 33.498,
+  "host_wall_s": 69.558,
+  "guest_uptime_s": 68.95,
+  "uart_tail": " \r\nsh-3.2# cat /proc/uptime\r\n68.95 61.15"
+ },
+ {
+  "mode": "A",
+  "rep": 1,
+  "plugin": "/home/<user>/cpuaff/prof_plugin.so",
+  "host_to_prompt_s": 36.447,
+  "host_wall_s": 72.528,
+  "guest_uptime_s": 71.77,
+  "uart_tail": " \r\nsh-3.2# cat /proc/uptime\r\n71.77 59.37"
+ },
+ {
+  "mode": "B",
+  "rep": 1,
+  "plugin": "/home/<user>/cpuaff/prof_plugin_v2.so",
+  "host_to_prompt_s": 36.477,
+  "host_wall_s": 72.558,
+  "guest_uptime_s": 71.8,
+  "uart_tail": " \r\nsh-3.2# cat /proc/uptime\r\n71.80 59.3"
+ }
+]

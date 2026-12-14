@@ -1,0 +1,979 @@
+{
+  "version": "v5.7",
+  "name": "填充目标/时序探针（memcpy 后目标池归属 + Begin memset 前门值）",
+  "generated_by": "work/s9port/probe/v57/build_v57.py",
+  "app": {
+    "path": "work/compress_pr_app.bin",
+    "size": 36160000,
+    "sha256": "75a4946f2b762f0bee32fcd501fcdac0ff7e00f4ba31ab46fa84e2b69eb3b333",
+    "va_base": "0x1_1CA36000",
+    "pa_base": "0x4_1CA36000",
+    "file_rule": "file = VA - 0x1_1CA36000"
+  },
+  "hole": {
+    "va": "0x1_1A000000",
+    "pa": "0x4_1A000000",
+    "write_range": [
+      2048,
+      2560
+    ],
+    "fields": [
+      {
+        "off": 2048,
+        "size": 4,
+        "name": "D_magic",
+        "meaning": "0xBDBD = 填充写者 memcpy 之后站点(0xD4BCD0) 执行过"
+      },
+      {
+        "off": 2052,
+        "size": 4,
+        "name": "D_count",
+        "meaning": "hook D 命中次数（idx=count&7）"
+      },
+      {
+        "off": 2112,
+        "size": 8,
+        "name": "D_x22[0]",
+        "meaning": "x22 = 本次 memcpy 的目标记录 = 池基+idx*0x22B8"
+      },
+      {
+        "off": 2120,
+        "size": 8,
+        "name": "D_x22[1]",
+        "meaning": "x22 = 本次 memcpy 的目标记录 = 池基+idx*0x22B8"
+      },
+      {
+        "off": 2128,
+        "size": 8,
+        "name": "D_x22[2]",
+        "meaning": "x22 = 本次 memcpy 的目标记录 = 池基+idx*0x22B8"
+      },
+      {
+        "off": 2136,
+        "size": 8,
+        "name": "D_x22[3]",
+        "meaning": "x22 = 本次 memcpy 的目标记录 = 池基+idx*0x22B8"
+      },
+      {
+        "off": 2144,
+        "size": 8,
+        "name": "D_x22[4]",
+        "meaning": "x22 = 本次 memcpy 的目标记录 = 池基+idx*0x22B8"
+      },
+      {
+        "off": 2152,
+        "size": 8,
+        "name": "D_x22[5]",
+        "meaning": "x22 = 本次 memcpy 的目标记录 = 池基+idx*0x22B8"
+      },
+      {
+        "off": 2160,
+        "size": 8,
+        "name": "D_x22[6]",
+        "meaning": "x22 = 本次 memcpy 的目标记录 = 池基+idx*0x22B8"
+      },
+      {
+        "off": 2168,
+        "size": 8,
+        "name": "D_x22[7]",
+        "meaning": "x22 = 本次 memcpy 的目标记录 = 池基+idx*0x22B8"
+      },
+      {
+        "off": 2176,
+        "size": 8,
+        "name": "D_pool_global[0]",
+        "meaning": "u64[VA 0x1_1D7820F8] 池全局指针（写者 0xD4BCB4 同一字）"
+      },
+      {
+        "off": 2184,
+        "size": 8,
+        "name": "D_pool_global[1]",
+        "meaning": "u64[VA 0x1_1D7820F8] 池全局指针（写者 0xD4BCB4 同一字）"
+      },
+      {
+        "off": 2192,
+        "size": 8,
+        "name": "D_pool_global[2]",
+        "meaning": "u64[VA 0x1_1D7820F8] 池全局指针（写者 0xD4BCB4 同一字）"
+      },
+      {
+        "off": 2200,
+        "size": 8,
+        "name": "D_pool_global[3]",
+        "meaning": "u64[VA 0x1_1D7820F8] 池全局指针（写者 0xD4BCB4 同一字）"
+      },
+      {
+        "off": 2208,
+        "size": 8,
+        "name": "D_pool_global[4]",
+        "meaning": "u64[VA 0x1_1D7820F8] 池全局指针（写者 0xD4BCB4 同一字）"
+      },
+      {
+        "off": 2216,
+        "size": 8,
+        "name": "D_pool_global[5]",
+        "meaning": "u64[VA 0x1_1D7820F8] 池全局指针（写者 0xD4BCB4 同一字）"
+      },
+      {
+        "off": 2224,
+        "size": 8,
+        "name": "D_pool_global[6]",
+        "meaning": "u64[VA 0x1_1D7820F8] 池全局指针（写者 0xD4BCB4 同一字）"
+      },
+      {
+        "off": 2232,
+        "size": 8,
+        "name": "D_pool_global[7]",
+        "meaning": "u64[VA 0x1_1D7820F8] 池全局指针（写者 0xD4BCB4 同一字）"
+      },
+      {
+        "off": 2240,
+        "size": 4,
+        "name": "D_u32_x22[0]",
+        "meaning": "u32[x22]（记录头）"
+      },
+      {
+        "off": 2244,
+        "size": 4,
+        "name": "D_u32_x22[1]",
+        "meaning": "u32[x22]（记录头）"
+      },
+      {
+        "off": 2248,
+        "size": 4,
+        "name": "D_u32_x22[2]",
+        "meaning": "u32[x22]（记录头）"
+      },
+      {
+        "off": 2252,
+        "size": 4,
+        "name": "D_u32_x22[3]",
+        "meaning": "u32[x22]（记录头）"
+      },
+      {
+        "off": 2256,
+        "size": 4,
+        "name": "D_u32_x22[4]",
+        "meaning": "u32[x22]（记录头）"
+      },
+      {
+        "off": 2260,
+        "size": 4,
+        "name": "D_u32_x22[5]",
+        "meaning": "u32[x22]（记录头）"
+      },
+      {
+        "off": 2264,
+        "size": 4,
+        "name": "D_u32_x22[6]",
+        "meaning": "u32[x22]（记录头）"
+      },
+      {
+        "off": 2268,
+        "size": 4,
+        "name": "D_u32_x22[7]",
+        "meaning": "u32[x22]（记录头）"
+      },
+      {
+        "off": 2272,
+        "size": 4,
+        "name": "D_u32_x22p4[0]",
+        "meaning": "u32[x22+4]"
+      },
+      {
+        "off": 2276,
+        "size": 4,
+        "name": "D_u32_x22p4[1]",
+        "meaning": "u32[x22+4]"
+      },
+      {
+        "off": 2280,
+        "size": 4,
+        "name": "D_u32_x22p4[2]",
+        "meaning": "u32[x22+4]"
+      },
+      {
+        "off": 2284,
+        "size": 4,
+        "name": "D_u32_x22p4[3]",
+        "meaning": "u32[x22+4]"
+      },
+      {
+        "off": 2288,
+        "size": 4,
+        "name": "D_u32_x22p4[4]",
+        "meaning": "u32[x22+4]"
+      },
+      {
+        "off": 2292,
+        "size": 4,
+        "name": "D_u32_x22p4[5]",
+        "meaning": "u32[x22+4]"
+      },
+      {
+        "off": 2296,
+        "size": 4,
+        "name": "D_u32_x22p4[6]",
+        "meaning": "u32[x22+4]"
+      },
+      {
+        "off": 2300,
+        "size": 4,
+        "name": "D_u32_x22p4[7]",
+        "meaning": "u32[x22+4]"
+      },
+      {
+        "off": 2304,
+        "size": 4,
+        "name": "D_u32_1C68[0]",
+        "meaning": "u32[x22+0x1C68]（memcpy 目标首字）"
+      },
+      {
+        "off": 2308,
+        "size": 4,
+        "name": "D_u32_1C68[1]",
+        "meaning": "u32[x22+0x1C68]（memcpy 目标首字）"
+      },
+      {
+        "off": 2312,
+        "size": 4,
+        "name": "D_u32_1C68[2]",
+        "meaning": "u32[x22+0x1C68]（memcpy 目标首字）"
+      },
+      {
+        "off": 2316,
+        "size": 4,
+        "name": "D_u32_1C68[3]",
+        "meaning": "u32[x22+0x1C68]（memcpy 目标首字）"
+      },
+      {
+        "off": 2320,
+        "size": 4,
+        "name": "D_u32_1C68[4]",
+        "meaning": "u32[x22+0x1C68]（memcpy 目标首字）"
+      },
+      {
+        "off": 2324,
+        "size": 4,
+        "name": "D_u32_1C68[5]",
+        "meaning": "u32[x22+0x1C68]（memcpy 目标首字）"
+      },
+      {
+        "off": 2328,
+        "size": 4,
+        "name": "D_u32_1C68[6]",
+        "meaning": "u32[x22+0x1C68]（memcpy 目标首字）"
+      },
+      {
+        "off": 2332,
+        "size": 4,
+        "name": "D_u32_1C68[7]",
+        "meaning": "u32[x22+0x1C68]（memcpy 目标首字）"
+      },
+      {
+        "off": 2336,
+        "size": 4,
+        "name": "D_u32_1C6C[0]",
+        "meaning": "u32[x22+0x1C6C] = u32[msg+4]（★填充门：已填 ⇒ 非 0）"
+      },
+      {
+        "off": 2340,
+        "size": 4,
+        "name": "D_u32_1C6C[1]",
+        "meaning": "u32[x22+0x1C6C] = u32[msg+4]（★填充门：已填 ⇒ 非 0）"
+      },
+      {
+        "off": 2344,
+        "size": 4,
+        "name": "D_u32_1C6C[2]",
+        "meaning": "u32[x22+0x1C6C] = u32[msg+4]（★填充门：已填 ⇒ 非 0）"
+      },
+      {
+        "off": 2348,
+        "size": 4,
+        "name": "D_u32_1C6C[3]",
+        "meaning": "u32[x22+0x1C6C] = u32[msg+4]（★填充门：已填 ⇒ 非 0）"
+      },
+      {
+        "off": 2352,
+        "size": 4,
+        "name": "D_u32_1C6C[4]",
+        "meaning": "u32[x22+0x1C6C] = u32[msg+4]（★填充门：已填 ⇒ 非 0）"
+      },
+      {
+        "off": 2356,
+        "size": 4,
+        "name": "D_u32_1C6C[5]",
+        "meaning": "u32[x22+0x1C6C] = u32[msg+4]（★填充门：已填 ⇒ 非 0）"
+      },
+      {
+        "off": 2360,
+        "size": 4,
+        "name": "D_u32_1C6C[6]",
+        "meaning": "u32[x22+0x1C6C] = u32[msg+4]（★填充门：已填 ⇒ 非 0）"
+      },
+      {
+        "off": 2364,
+        "size": 4,
+        "name": "D_u32_1C6C[7]",
+        "meaning": "u32[x22+0x1C6C] = u32[msg+4]（★填充门：已填 ⇒ 非 0）"
+      },
+      {
+        "off": 2368,
+        "size": 4,
+        "name": "E_magic",
+        "meaning": "0xBEBE = Begin memset 之前站点(0xD3B514) 执行过"
+      },
+      {
+        "off": 2372,
+        "size": 4,
+        "name": "E_count",
+        "meaning": "hook E 命中次数（idx=count&7）"
+      },
+      {
+        "off": 2432,
+        "size": 8,
+        "name": "E_x23[0]",
+        "meaning": "x23 = Begin 的 record 指针"
+      },
+      {
+        "off": 2440,
+        "size": 8,
+        "name": "E_x23[1]",
+        "meaning": "x23 = Begin 的 record 指针"
+      },
+      {
+        "off": 2448,
+        "size": 8,
+        "name": "E_x23[2]",
+        "meaning": "x23 = Begin 的 record 指针"
+      },
+      {
+        "off": 2456,
+        "size": 8,
+        "name": "E_x23[3]",
+        "meaning": "x23 = Begin 的 record 指针"
+      },
+      {
+        "off": 2464,
+        "size": 8,
+        "name": "E_x23[4]",
+        "meaning": "x23 = Begin 的 record 指针"
+      },
+      {
+        "off": 2472,
+        "size": 8,
+        "name": "E_x23[5]",
+        "meaning": "x23 = Begin 的 record 指针"
+      },
+      {
+        "off": 2480,
+        "size": 8,
+        "name": "E_x23[6]",
+        "meaning": "x23 = Begin 的 record 指针"
+      },
+      {
+        "off": 2488,
+        "size": 8,
+        "name": "E_x23[7]",
+        "meaning": "x23 = Begin 的 record 指针"
+      },
+      {
+        "off": 2496,
+        "size": 4,
+        "name": "E_gate_1C6C[0]",
+        "meaning": "u32[x23+0x1C6C]（★memset 前门值：非 0 ⇒ 被填充写过、随后 memset 清掉）"
+      },
+      {
+        "off": 2500,
+        "size": 4,
+        "name": "E_gate_1C6C[1]",
+        "meaning": "u32[x23+0x1C6C]（★memset 前门值：非 0 ⇒ 被填充写过、随后 memset 清掉）"
+      },
+      {
+        "off": 2504,
+        "size": 4,
+        "name": "E_gate_1C6C[2]",
+        "meaning": "u32[x23+0x1C6C]（★memset 前门值：非 0 ⇒ 被填充写过、随后 memset 清掉）"
+      },
+      {
+        "off": 2508,
+        "size": 4,
+        "name": "E_gate_1C6C[3]",
+        "meaning": "u32[x23+0x1C6C]（★memset 前门值：非 0 ⇒ 被填充写过、随后 memset 清掉）"
+      },
+      {
+        "off": 2512,
+        "size": 4,
+        "name": "E_gate_1C6C[4]",
+        "meaning": "u32[x23+0x1C6C]（★memset 前门值：非 0 ⇒ 被填充写过、随后 memset 清掉）"
+      },
+      {
+        "off": 2516,
+        "size": 4,
+        "name": "E_gate_1C6C[5]",
+        "meaning": "u32[x23+0x1C6C]（★memset 前门值：非 0 ⇒ 被填充写过、随后 memset 清掉）"
+      },
+      {
+        "off": 2520,
+        "size": 4,
+        "name": "E_gate_1C6C[6]",
+        "meaning": "u32[x23+0x1C6C]（★memset 前门值：非 0 ⇒ 被填充写过、随后 memset 清掉）"
+      },
+      {
+        "off": 2524,
+        "size": 4,
+        "name": "E_gate_1C6C[7]",
+        "meaning": "u32[x23+0x1C6C]（★memset 前门值：非 0 ⇒ 被填充写过、随后 memset 清掉）"
+      },
+      {
+        "off": 2528,
+        "size": 4,
+        "name": "E_u32_C98[0]",
+        "meaning": "u32[x23+0xC98]（pas[0] 交叉核对）"
+      },
+      {
+        "off": 2532,
+        "size": 4,
+        "name": "E_u32_C98[1]",
+        "meaning": "u32[x23+0xC98]（pas[0] 交叉核对）"
+      },
+      {
+        "off": 2536,
+        "size": 4,
+        "name": "E_u32_C98[2]",
+        "meaning": "u32[x23+0xC98]（pas[0] 交叉核对）"
+      },
+      {
+        "off": 2540,
+        "size": 4,
+        "name": "E_u32_C98[3]",
+        "meaning": "u32[x23+0xC98]（pas[0] 交叉核对）"
+      },
+      {
+        "off": 2544,
+        "size": 4,
+        "name": "E_u32_C98[4]",
+        "meaning": "u32[x23+0xC98]（pas[0] 交叉核对）"
+      },
+      {
+        "off": 2548,
+        "size": 4,
+        "name": "E_u32_C98[5]",
+        "meaning": "u32[x23+0xC98]（pas[0] 交叉核对）"
+      },
+      {
+        "off": 2552,
+        "size": 4,
+        "name": "E_u32_C98[6]",
+        "meaning": "u32[x23+0xC98]（pas[0] 交叉核对）"
+      },
+      {
+        "off": 2556,
+        "size": 4,
+        "name": "E_u32_C98[7]",
+        "meaning": "u32[x23+0xC98]（pas[0] 交叉核对）"
+      }
+    ]
+  },
+  "caves": {
+    "d": {
+      "file": 8064,
+      "va": 4775444352,
+      "pa": 17660346240,
+      "va_hex": "0x1_11CA37F80",
+      "pa_hex": "0x4_41CA37F80",
+      "len": 148,
+      "insn": 37,
+      "sha256": "104fc04b813375f1e08f1151d521b5ed262509f340f08dff7c3d38004980eae2",
+      "stock_zero_span": [
+        "0x1f80",
+        "0x2014"
+      ],
+      "crosses_0x2000": true
+    },
+    "e": {
+      "file": 8256,
+      "va": 4775444544,
+      "pa": 17660346432,
+      "va_hex": "0x1_11CA38040",
+      "pa_hex": "0x4_41CA38040",
+      "len": 120,
+      "insn": 30,
+      "sha256": "aff29480151edd245207a9c6e5f86e98dd07dce6d3ae2bedbf362a8c31d99f41",
+      "stock_zero_span": [
+        "0x2040",
+        "0x20b8"
+      ],
+      "crosses_0x2000": false
+    }
+  },
+  "hooks": {
+    "d": {
+      "name": "fill_after_memcpy",
+      "file": 13941968,
+      "replay_expect": 3531882497,
+      "orig_asm": "mov x1, #0x2200",
+      "replay": "replay_then_next",
+      "next_file": 13941972,
+      "next_word_expect": 2332099265,
+      "cave_key": "d",
+      "orig_le": "014084d2",
+      "site_va": 4789378256,
+      "site_pa": 17674280144,
+      "next_word": 2332099265,
+      "next_va": 4789378260,
+      "new_word": 399169708,
+      "new_le": "acd8ca17",
+      "new_asm": "b #0x11ca37f80",
+      "target_va": 4775444352
+    },
+    "e": {
+      "name": "begin_before_memset",
+      "file": 13874452,
+      "replay_expect": 2853635040,
+      "orig_asm": "mov x0, x23",
+      "replay": "replay_then_next",
+      "next_file": 13874456,
+      "next_word_expect": 2546668369,
+      "cave_key": "e",
+      "orig_le": "e00317aa",
+      "site_va": 4789310740,
+      "site_pa": 17674212628,
+      "next_word": 2546668369,
+      "next_va": 4789310744,
+      "new_word": 399186635,
+      "new_le": "cb1acb17",
+      "new_asm": "b #0x11ca38040",
+      "target_va": 4775444544
+    }
+  },
+  "hook_context": {
+    "d": [
+      {
+        "file": 13941932,
+        "word": "0x52845700",
+        "note": "mov w0,#0x22B8（记录大小）"
+      },
+      {
+        "file": 13941936,
+        "word": "0xB0000002",
+        "note": "adrp x2,#0x1_1D782000"
+      },
+      {
+        "file": 13941940,
+        "word": "0xF9407C56",
+        "note": "ldr x22,[x2,#0xF8]  ← u64[0x1_1D7820F8]"
+      },
+      {
+        "file": 13941944,
+        "word": "0x9BA05836",
+        "note": "umaddl x22,w1,w0,x22  ← 池基+idx*0x22B8"
+      },
+      {
+        "file": 13941948,
+        "word": "0xD2802402",
+        "note": "mov x2,#0x120"
+      },
+      {
+        "file": 13941952,
+        "word": "0xAA1303E1",
+        "note": "mov x1,x19（msg）"
+      },
+      {
+        "file": 13941956,
+        "word": "0xD2838D00",
+        "note": "mov x0,#0x1C68"
+      },
+      {
+        "file": 13941960,
+        "word": "0x8B0002C0",
+        "note": "add x0,x22,x0"
+      },
+      {
+        "file": 13941964,
+        "word": "0x97CAD4F6",
+        "note": "bl memcpy（veneer 0x1_1CA370A4）"
+      },
+      {
+        "file": 13941968,
+        "word": "0xD2844001",
+        "note": "mov x1,#0x2200  <- hook D 站点"
+      },
+      {
+        "file": 13941972,
+        "word": "0x8B0102C1",
+        "note": "add x1,x22,x1（原 next）"
+      },
+      {
+        "file": 13941976,
+        "word": "0xF910BED5",
+        "note": "str x21,[x22,#0x2178]"
+      },
+      {
+        "file": 13941980,
+        "word": "0xA9400E82",
+        "note": "ldp x2,x3,[x20]"
+      }
+    ],
+    "e": [
+      {
+        "file": 13874424,
+        "word": "0x52800001",
+        "note": "mov w1,#0（memset 值）"
+      },
+      {
+        "file": 13874428,
+        "word": "0xB9406FE0",
+        "note": "ldr w0,[sp,#0x6C]"
+      },
+      {
+        "file": 13874432,
+        "word": "0x2A005260",
+        "note": "orr w0,w19,w0,lsl#20"
+      },
+      {
+        "file": 13874436,
+        "word": "0x1A9F07F3",
+        "note": "cset w19,ne"
+      },
+      {
+        "file": 13874440,
+        "word": "0x11000673",
+        "note": "add w19,w19,#1"
+      },
+      {
+        "file": 13874444,
+        "word": "0x2A164273",
+        "note": "orr w19,w19,w22,lsl#16"
+      },
+      {
+        "file": 13874448,
+        "word": "0x2A000273",
+        "note": "orr w19,w19,w0"
+      },
+      {
+        "file": 13874452,
+        "word": "0xAA1703E0",
+        "note": "mov x0,x23  <- hook E 站点（x23=record）"
+      },
+      {
+        "file": 13874456,
+        "word": "0x97CB1351",
+        "note": "bl memset（veneer 0x1_1CA3625C，0x22B8B）"
+      },
+      {
+        "file": 13874460,
+        "word": "0xD281A402",
+        "note": "mov x2,#0xD20（Begin 的 memcpy 长度）"
+      },
+      {
+        "file": 13874464,
+        "word": "0xAA1403E1",
+        "note": "mov x1,x20（plan）"
+      },
+      {
+        "file": 13874468,
+        "word": "0xAA1703E0",
+        "note": "mov x0,x23（record）"
+      },
+      {
+        "file": 13874472,
+        "word": "0x97CB16DF",
+        "note": "bl memcpy（veneer 0x1_1CA370A4）"
+      }
+    ]
+  },
+  "audit": {
+    "d": {
+      "insn": 37,
+      "code_len": 148,
+      "adrp_pages": [
+        "0x11a000000",
+        "0x11d782000"
+      ],
+      "dc_civac": 2,
+      "dsb": 2,
+      "guard": {
+        "idx": 17,
+        "shift": 24,
+        "lo_sub": "0x10f",
+        "span": "0x31"
+      },
+      "deref_reads": [
+        [
+          21,
+          "x22",
+          "0x0",
+          "ldr"
+        ],
+        [
+          23,
+          "x22",
+          "0x4",
+          "ldr"
+        ],
+        [
+          25,
+          "x22",
+          "0x1c68",
+          "ldr"
+        ],
+        [
+          27,
+          "x22",
+          "0x1c6c",
+          "ldr"
+        ]
+      ],
+      "conditional_branches": [
+        [
+          20,
+          29,
+          "b.hs"
+        ],
+        [
+          33,
+          30,
+          "b.lo"
+        ]
+      ],
+      "replay": "0xd2844001",
+      "tail_b": "0x11d781cd4",
+      "writes_regs": [
+        "w12",
+        "w13",
+        "w15",
+        "x1",
+        "x10",
+        "x11",
+        "x12",
+        "x14",
+        "x15",
+        "x16",
+        "x17"
+      ]
+    },
+    "e": {
+      "insn": 30,
+      "code_len": 120,
+      "adrp_pages": [
+        "0x11a000000"
+      ],
+      "dc_civac": 2,
+      "dsb": 2,
+      "guard": {
+        "idx": 14,
+        "shift": 24,
+        "lo_sub": "0x10f",
+        "span": "0x31"
+      },
+      "deref_reads": [
+        [
+          18,
+          "x23",
+          "0x1c6c",
+          "ldr"
+        ],
+        [
+          20,
+          "x23",
+          "0xc98",
+          "ldr"
+        ]
+      ],
+      "conditional_branches": [
+        [
+          17,
+          22,
+          "b.hs"
+        ],
+        [
+          26,
+          23,
+          "b.lo"
+        ]
+      ],
+      "replay": "0xaa1703e0",
+      "tail_b": "0x11d771518",
+      "writes_regs": [
+        "w12",
+        "w13",
+        "w15",
+        "x0",
+        "x10",
+        "x11",
+        "x12",
+        "x14",
+        "x15"
+      ]
+    }
+  },
+  "cave_layout": {
+    "area": "file 0x1F80..0x20C0（stock 零区 0x1B78..0x3000 内）",
+    "stock_zero_run": [
+      "0x1B78",
+      "0x3000"
+    ],
+    "veneer_table": [
+      "0x19BC",
+      "0x1B78"
+    ],
+    "avoids": {
+      "v54": [
+        "0x1DC0",
+        "0x1E84"
+      ],
+      "v55": [
+        "0x1E90",
+        "0x1F6C"
+      ],
+      "v56": [
+        "0x1B80",
+        "0x1C40",
+        "0x1CE0"
+      ]
+    },
+    "task_note": "任务行文：cave 放 file 0x1F80（≤0x80B）与 0x2000（≤0x80B）。实测 cave_d 在保留全部规定采样字段+守卫+重放后最短 37 条=148B=0x94>0x80B，无法放入 0x1F80..0x2000；故 cave_d 仍起始 0x1F80（跨 0x2000 到 0x2014），cave_e 顺延到 0x2040（64B 对齐、独立 cache line）。全段 stock 零已断言。",
+    "crosses_0x2000": {
+      "d": true,
+      "e": false
+    },
+    "total_len": 268
+  },
+  "stage": {
+    "descs": [
+      {
+        "i": 0,
+        "src": "cave_d.bin",
+        "kind": "d",
+        "dst_pa": 17660346240,
+        "dst_va": 4775444352,
+        "file": 8064,
+        "len": 148,
+        "src_off": 0,
+        "new": "cave_d.bin（本文件汇编，sha 104fc04b8133）",
+        "exp": null,
+        "exp_rule": "EXP=现场 live（staging 门禁：stock 全零或 == 本包）"
+      },
+      {
+        "i": 1,
+        "src": "hook_d",
+        "kind": "d",
+        "dst_pa": 17674280144,
+        "dst_va": 4789378256,
+        "file": 13941968,
+        "len": 4,
+        "src_off": 148,
+        "new": "b #0x11ca37f80（本包）",
+        "exp": null,
+        "exp_rule": "EXP=现场 live，门禁 ∈ {stock,本包 b}"
+      },
+      {
+        "i": 2,
+        "src": "cave_e.bin",
+        "kind": "e",
+        "dst_pa": 17660346432,
+        "dst_va": 4775444544,
+        "file": 8256,
+        "len": 120,
+        "src_off": 152,
+        "new": "cave_e.bin（本文件汇编，sha aff29480151e）",
+        "exp": null,
+        "exp_rule": "EXP=现场 live（staging 门禁：stock 全零或 == 本包）"
+      },
+      {
+        "i": 3,
+        "src": "hook_e",
+        "kind": "e",
+        "dst_pa": 17674212628,
+        "dst_va": 4789310740,
+        "file": 13874452,
+        "len": 4,
+        "src_off": 272,
+        "new": "b #0x11ca38040（本包）",
+        "exp": null,
+        "exp_rule": "EXP=现场 live，门禁 ∈ {stock,本包 b}"
+      }
+    ],
+    "ndesc": 4,
+    "desc_bytes_hex": "807fa31c040000009400000000000000d01c781d0400000004000000940000004080a31c0400000078000000980000001415771d040000000400000010010000",
+    "new_total": 276,
+    "exp_total": 276,
+    "limit": "0x400",
+    "flags": 1,
+    "flags_note": "代码补丁必须 MB_FLAGS=1（ic ialluis）",
+    "win0": [
+      "0x410000000",
+      "0x430000000"
+    ],
+    "win1": [
+      "0x41a000000",
+      "0x41a001000"
+    ],
+    "gate_rule": {
+      "cave": "live ∈ {stock 全零, 本包 cave_*.bin}（旧残留/脏值 ⇒ abort）",
+      "hook": "live ∈ {stock 原字, 本包 b 编码}",
+      "exp_note": "EXP = 现场 live 值（门禁校验通过后回填）；NEW = 本包字节"
+    }
+  },
+  "judge": {
+    "hole": {
+      "begin": "0x800",
+      "end": "0xa00",
+      "read_len": 512
+    },
+    "fill_chain": {
+      "writer": "file 0xD4BB90 内 0xD4BCAC..0xD4BCCC：x22=[0x1D7820F8]+idx*0x22B8; memcpy(x22+0x1C68,msg=x19,0x120)；hook D 站点在 memcpy 之后",
+      "msg4_note": "memcpy 后 u32[x22+0x1C6C]=u32[msg+4]；v5.6 实测 msg+4=0x204502.. 非 0",
+      "begin": "file 0xD3B080 内 0xD3B514：memset(record=x23,0,0x22B8) 之前；随后 0xD3B528 memcpy(record,plan,0xD20B) 只覆盖 +0..0xD1F",
+      "end_pool": "End 消费 cmd2 池记录 0x1_17B74398+n*0x22B8（5 槽）；v5.5 采样这些记录 +0x1C6C=0"
+    },
+    "pool": {
+      "base_hex": "0x117b74398",
+      "step": 8888,
+      "slots": 5,
+      "win": [
+        "0x117b74000",
+        "0x117b80000"
+      ]
+    },
+    "labels": [
+      "FILL_NOT_RUN",
+      "POOL_MATCH",
+      "POOL_DIFFER",
+      "WIPE_BY_MEMSET",
+      "NOT_WIPE",
+      "FILL_WRITTEN_THEN_WIPED",
+      "FILL_WRITTEN_NOT_WIPED",
+      "FILL_DEST_DIFFER_POOL"
+    ],
+    "decision_order": [
+      "D magic/count 无效 ⇒ FILL_NOT_RUN（写者未执行/未录制）",
+      "D 有样本：x22 ∈ cmd2 池窗口[0x1_17B74000,0x1_17B80000) 任一 ⇒ POOL_MATCH，否则 POOL_DIFFER",
+      "E 有样本：u32[x23+0x1C6C] 任一非 0 ⇒ WIPE_BY_MEMSET（填充先写、Begin memset 后清）",
+      "POOL_MATCH + WIPE_BY_MEMSET ⇒ FILL_WRITTEN_THEN_WIPED（★时序解释：填充先于 Begin）",
+      "POOL_MATCH + NOT_WIPE ⇒ FILL_WRITTEN_NOT_WIPED（同池但 Begin 现场未见，查 End 记录身份/时序）",
+      "POOL_DIFFER ⇒ FILL_DEST_DIFFER_POOL（填充写别的池 ⇒ End 记录永远 0）"
+    ],
+    "static_notes": [
+      "写者 x22 = u64[0x1_1D7820F8] + w1*0x22B8；cave_d 同时采 x22 与全局指针，read 可反推 w1=(x22-global)/0x22B8 是否整除，判定池归属。",
+      "Begin 先 memset(record,0,0x22B8) 再 memcpy(record,plan,0xD20B)；+0x1C68/+0x1C6C 在 0xD20 之外 ⇒ 只能由填充写者写；若 Begin 现场（memset 前）门值非 0，则填充曾写过同一 record，随后被 memset 清掉 ⇒ End 看到 0。",
+      "hook E 对每个 Begin 调用都命中（5 槽 cmd2 + 其他 cmd），read 按 x23 池归属分组。",
+      "范围守卫 [0x1_0F000000,0x1_40000000)：边界 2^24 对齐，用 lsr#24/sub#0x10F/cmp#0x31/b.hs 精确判定（与 v5.5 同语义）。"
+    ]
+  },
+  "evidence_refs": {
+    "v54": "work/s9port/probe/v54/（Begin thunk 探针）",
+    "v55": "work/s9port/probe/v55/（End record 探针：record+0x1C6C=0）",
+    "v56": "work/s9port/probe/v56/（填充链探针：thunk 21 次/30s、msg+4 非 0）"
+  },
+  "sha256": {
+    "new": "03b0de494ac8430b6eb35a2d13088722448d58b14a2280ff20459a8b8bec8554",
+    "caves": {
+      "d": "104fc04b813375f1e08f1151d521b5ed262509f340f08dff7c3d38004980eae2",
+      "e": "aff29480151edd245207a9c6e5f86e98dd07dce6d3ae2bedbf362a8c31d99f41"
+    },
+    "desc": "efb40109af8ebfc5f861f5969a0e9fe9fe4ca801932c63ad95fe6611f774c261"
+  }
+}

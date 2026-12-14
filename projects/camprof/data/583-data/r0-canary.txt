@@ -1,0 +1,14 @@
+P3-R R0 emulator canary — 2026-12-12
+Host: unified QEMU 6da54c30..., emulator only, -snapshot
+Guest: Linux root shell, /usr/bin/devmem2 exists
+Candidate: PA 0x40F926450 (RTOS code base VA 0x10F926000 -> PA 0x40F926000; zero run starts near file 0x44d)
+Original qword: 0x0000000000000000
+Write: 0x1122334455667788; immediate readback: same
+After 30 s: 0x1122334455667788 (persisted); guest uptime 68.24; shell still responsive
+Screenshots before/after identical (SHA-256 99f67a73...); no visible UI change
+End of test: original canary was NOT restored yet (process killed); emulator -snapshot, no persistent effect.
+
+Interpretation:
+- The page is writable and not immediately reused/zeroed by RTOS in 30 s.
+- This does NOT prove it is an unused code cave or safe for code;
+  need static reference check and an emulator execution/hook test.

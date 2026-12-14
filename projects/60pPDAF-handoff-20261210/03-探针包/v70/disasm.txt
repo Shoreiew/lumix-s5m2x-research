@@ -1,0 +1,108 @@
+# v7.0 cave_merged.bin 反汇编（file 0x1C00 / VA 0x1_1CA37C00, 404B）
+# 由 build_v70.py + capstone 5.0.7 生成；cave1=H1@0, cave2=H2@160, cave3=H3@272
+
+## cave1  H1 StatPas 入口  VA 0x11ca37c00  file 0x1C00  len 156B
+  +0000  VA 0011ca37c00  b0feae50  adrp     x16, #0x11a000000
+  +0004  VA 0011ca37c04  529c3c2b  mov      w11, #0xe1e1
+  +0008  VA 0011ca37c08  b920020b  str      w11, [x16, #0x2000]
+  +000C  VA 0011ca37c0c  b960060b  ldr      w11, [x16, #0x2004]
+  +0010  VA 0011ca37c10  1100056b  add      w11, w11, #1
+  +0014  VA 0011ca37c14  b920060b  str      w11, [x16, #0x2004]
+  +0018  VA 0011ca37c18  1200096c  and      w12, w11, #7
+  +001C  VA 0011ca37c1c  b9200a0c  str      w12, [x16, #0x2008]
+  +0020  VA 0011ca37c20  91400a0e  add      x14, x16, #2, lsl #12
+  +0024  VA 0011ca37c24  910041cd  add      x13, x14, #0x10
+  +0028  VA 0011ca37c28  8b0c15ad  add      x13, x13, x12, lsl #5
+  +002C  VA 0011ca37c2c  f90001a0  str      x0, [x13]
+  +0030  VA 0011ca37c30  f90005be  str      x30, [x13, #8]
+  +0034  VA 0011ca37c34  d360fc0f  lsr      x15, x0, #0x20
+  +0038  VA 0011ca37c38  f10005ff  cmp      x15, #1
+  +003C  VA 0011ca37c3c  54000161  b.ne     #0x11ca37c68
+  +0040  VA 0011ca37c40  b940080b  ldr      w11, [x0, #8]
+  +0044  VA 0011ca37c44  b90011ab  str      w11, [x13, #0x10]
+  +0048  VA 0011ca37c48  9140280f  add      x15, x0, #0xa, lsl #12
+  +004C  VA 0011ca37c4c  b94eadeb  ldr      w11, [x15, #0xeac]
+  +0050  VA 0011ca37c50  b90015ab  str      w11, [x13, #0x14]
+  +0054  VA 0011ca37c54  b943180b  ldr      w11, [x0, #0x318]
+  +0058  VA 0011ca37c58  b90019ab  str      w11, [x13, #0x18]
+  +005C  VA 0011ca37c5c  f0fcb3f1  adrp     x17, #0x1160b6000
+  +0060  VA 0011ca37c60  b9465a2b  ldr      w11, [x17, #0x658]
+  +0064  VA 0011ca37c64  b9001dab  str      w11, [x13, #0x1c]
+  +0068  VA 0011ca37c68  91400a0d  add      x13, x16, #2, lsl #12
+  +006C  VA 0011ca37c6c  d50b7e2d  dc       civac, x13
+  +0070  VA 0011ca37c70  910101ad  add      x13, x13, #0x40
+  +0074  VA 0011ca37c74  d50b7e2d  dc       civac, x13
+  +0078  VA 0011ca37c78  910101ad  add      x13, x13, #0x40
+  +007C  VA 0011ca37c7c  d50b7e2d  dc       civac, x13
+  +0080  VA 0011ca37c80  910101ad  add      x13, x13, #0x40
+  +0084  VA 0011ca37c84  d50b7e2d  dc       civac, x13
+  +0088  VA 0011ca37c88  910101ad  add      x13, x13, #0x40
+  +008C  VA 0011ca37c8c  d50b7e2d  dc       civac, x13
+  +0090  VA 0011ca37c90  d5033b9f  dsb      ish
+  +0094  VA 0011ca37c94  d11803ff  sub      sp, sp, #0x600
+  +0098  VA 0011ca37c98  1433b47b  b        #0x11d724e84
+
+## cave2  H2 fill thunk  VA 0x11ca37ca0  file 0x1CA0  len 112B
+  +0000  VA 0011ca37ca0  b0feae50  adrp     x16, #0x11a000000
+  +0004  VA 0011ca37ca4  529c5c4b  mov      w11, #0xe2e2
+  +0008  VA 0011ca37ca8  b921220b  str      w11, [x16, #0x2120]
+  +000C  VA 0011ca37cac  b961260b  ldr      w11, [x16, #0x2124]
+  +0010  VA 0011ca37cb0  1100056b  add      w11, w11, #1
+  +0014  VA 0011ca37cb4  b921260b  str      w11, [x16, #0x2124]
+  +0018  VA 0011ca37cb8  1200096c  and      w12, w11, #7
+  +001C  VA 0011ca37cbc  b9212a0c  str      w12, [x16, #0x2128]
+  +0020  VA 0011ca37cc0  91400a0e  add      x14, x16, #2, lsl #12
+  +0024  VA 0011ca37cc4  910401ce  add      x14, x14, #0x100
+  +0028  VA 0011ca37cc8  9100c1cd  add      x13, x14, #0x30
+  +002C  VA 0011ca37ccc  8b0c0dad  add      x13, x13, x12, lsl #3
+  +0030  VA 0011ca37cd0  f90001be  str      x30, [x13]
+  +0034  VA 0011ca37cd4  d344ffcb  lsr      x11, x30, #4
+  +0038  VA 0011ca37cd8  12000d6b  and      w11, w11, #0xf
+  +003C  VA 0011ca37cdc  9101c1cd  add      x13, x14, #0x70
+  +0040  VA 0011ca37ce0  8b0b09ad  add      x13, x13, x11, lsl #2
+  +0044  VA 0011ca37ce4  b94001ab  ldr      w11, [x13]
+  +0048  VA 0011ca37ce8  1100056b  add      w11, w11, #1
+  +004C  VA 0011ca37cec  b90001ab  str      w11, [x13]
+  +0050  VA 0011ca37cf0  aa0e03ed  mov      x13, x14
+  +0054  VA 0011ca37cf4  d50b7e2d  dc       civac, x13
+  +0058  VA 0011ca37cf8  910101ad  add      x13, x13, #0x40
+  +005C  VA 0011ca37cfc  d50b7e2d  dc       civac, x13
+  +0060  VA 0011ca37d00  910101ad  add      x13, x13, #0x40
+  +0064  VA 0011ca37d04  d50b7e2d  dc       civac, x13
+  +0068  VA 0011ca37d08  d5033b9f  dsb      ish
+  +006C  VA 0011ca37d0c  143527a1  b        #0x11d781b90
+
+## cave3  H3 G2 入口  VA 0x11ca37d10  file 0x1D10  len 132B
+  +0000  VA 0011ca37d10  b0feae50  adrp     x16, #0x11a000000
+  +0004  VA 0011ca37d14  529c7c6b  mov      w11, #0xe3e3
+  +0008  VA 0011ca37d18  b922020b  str      w11, [x16, #0x2200]
+  +000C  VA 0011ca37d1c  b962060b  ldr      w11, [x16, #0x2204]
+  +0010  VA 0011ca37d20  1100056b  add      w11, w11, #1
+  +0014  VA 0011ca37d24  b922060b  str      w11, [x16, #0x2204]
+  +0018  VA 0011ca37d28  1200096c  and      w12, w11, #7
+  +001C  VA 0011ca37d2c  b9220a0c  str      w12, [x16, #0x2208]
+  +0020  VA 0011ca37d30  91400a0e  add      x14, x16, #2, lsl #12
+  +0024  VA 0011ca37d34  910801ce  add      x14, x14, #0x200
+  +0028  VA 0011ca37d38  910041cd  add      x13, x14, #0x10
+  +002C  VA 0011ca37d3c  8b0c15ad  add      x13, x13, x12, lsl #5
+  +0030  VA 0011ca37d40  f90001be  str      x30, [x13]
+  +0034  VA 0011ca37d44  f90005a0  str      x0, [x13, #8]
+  +0038  VA 0011ca37d48  f90009a1  str      x1, [x13, #0x10]
+  +003C  VA 0011ca37d4c  d360fc2f  lsr      x15, x1, #0x20
+  +0040  VA 0011ca37d50  f10005ff  cmp      x15, #1
+  +0044  VA 0011ca37d54  54000061  b.ne     #0x11ca37d60
+  +0048  VA 0011ca37d58  b9403c2b  ldr      w11, [x1, #0x3c]
+  +004C  VA 0011ca37d5c  b90019ab  str      w11, [x13, #0x18]
+  +0050  VA 0011ca37d60  aa0e03ed  mov      x13, x14
+  +0054  VA 0011ca37d64  d50b7e2d  dc       civac, x13
+  +0058  VA 0011ca37d68  910101ad  add      x13, x13, #0x40
+  +005C  VA 0011ca37d6c  d50b7e2d  dc       civac, x13
+  +0060  VA 0011ca37d70  910101ad  add      x13, x13, #0x40
+  +0064  VA 0011ca37d74  d50b7e2d  dc       civac, x13
+  +0068  VA 0011ca37d78  910101ad  add      x13, x13, #0x40
+  +006C  VA 0011ca37d7c  d50b7e2d  dc       civac, x13
+  +0070  VA 0011ca37d80  910101ad  add      x13, x13, #0x40
+  +0074  VA 0011ca37d84  d50b7e2d  dc       civac, x13
+  +0078  VA 0011ca37d88  d5033b9f  dsb      ish
+  +007C  VA 0011ca37d8c  d2800002  mov      x2, #0
+  +0080  VA 0011ca37d90  142264b1  b        #0x11d2d1054

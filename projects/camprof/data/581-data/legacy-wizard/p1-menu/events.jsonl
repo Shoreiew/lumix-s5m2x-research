@@ -1,0 +1,4 @@
+{"v": 2, "type": "event", "mono_ns": 263149273579782, "scenario": "menu_idle", "source": "host", "note": "scenario_start"}
+{"v": 2, "type": "event", "mono_ns": 263149273589487, "scenario": "menu_idle", "source": "host", "note": "open_menu ret tap"}
+{"v": 2, "type": "event", "mono_ns": 263149274747569, "scenario": "menu_idle", "source": "host", "note": "ret release"}
+{"v": 2, "type": "event", "mono_ns": 263161913380825, "scenario": "menu_idle", "source": "host", "note": "scenario_end"}

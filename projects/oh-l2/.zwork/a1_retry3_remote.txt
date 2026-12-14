@@ -1,0 +1,29 @@
+set -e
+python3 - <<'PYEOF'
+from pathlib import Path
+p = Path("/tmp/ohrd18/init.sh")
+s = p.read_text()
+start = s.index('  dump_hilog() {')
+end = s.index('  }\n', s.index('echo "=== HILOG DUMP END', start)) + len('  }\n')
+new = '''  dump_hilog() {
+    echo "=== HILOG DUMP t=$1s ==="
+    echo "--- attempt 1: hilog -z 8000 -x ---"
+    /system/bin/hilog -z 8000 -x > /data/hilog-a.txt 2>&1
+    echo "rc1=$? lines=$(wc -l < /data/hilog-a.txt 2>/dev/null || echo 0)"
+    cat /data/hilog-a.txt > /dev/console 2>&1
+    echo "--- attempt 2: plain hilog -x ---"
+    /system/bin/hilog -x > /data/hilog-b.txt 2>&1
+    echo "rc2=$? lines=$(wc -l < /data/hilog-b.txt 2>/dev/null || echo 0)"
+    echo "--- attempt 3: hilog -z 8000 (no -x, may block; skip) ---"
+    echo "--- persist files ---"
+    $T ls -l /data/log/hilog/ 2>&1
+    echo "=== HILOG DUMP END t=$1s ==="
+  }
+'''
+p.write_text(s[:start] + new + s[end:])
+print("patched v3")
+PYEOF
+sed -n '18,34p' /tmp/ohrd18/init.sh
+cd /tmp/ohrd18
+find . -print0 | cpio -0 -o -H newc 2>/dev/null | gzip -9 > /tmp/ohram18.cpio.gz
+ls -l /tmp/ohram18.cpio.gz
