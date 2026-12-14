@@ -496,6 +496,13 @@ A 是门槛高、范围广的通用写入；B 是门槛为零、但被限制在�
 ├── README.EN.md              英文版
 ├── README.zh-CN.md           指向本文件的兼容链接
 ├── LICENSE                   代码 MIT，文档 CC BY-NC 4.0
+├── arrilogc3/                原生 ARRI LogC3 研究（2026-12-14 提升为一级目录）
+│   ├── README.md / PUBLISH-NOTES.md   项目总览 / 公开副本与未发布清单
+│   ├── 164 / 176 / 543 / 544-*.md     背景与设计报告；591..636-*.md 项目主报告
+│   ├── paired/               609–636 对齐计划/脚本/数据（DCTL/CSV/Python）
+│   ├── ARRILogC3-安装学习指南.md + arrilog-extract/  三条安装路线 / Gamma 节点
+│   ├── tools/                arrilogport / post_lut / arrigap 脚本与 DCTL
+│   └── emu/                  模拟器 ARRI patch 配置与恢复文本
 ├── delivery/
 │   └── 443-S5M2X_V27-20261214/       443 交付包（498 文件 / 约 48.7 MB，2026-12-14 深挖合并版）：单一全量报告（第 117/118 章 + 七域正文）、
 │                                       单一总表（38 表：20,883 行 + 15 张“深挖-*”）、单一图谱（含深挖视图）、QA/审计、寄存器页 dump、36_全面深挖20261213/ 证据
@@ -514,17 +521,16 @@ A 是门槛高、范围广的通用写入；B 是门槛为零、但被限制在�
 │   ├── ai-recognition/       AI 识别全景 470–490 + 合订本 + 数据表 xlsx + 图谱 HTML + sections/data/tools
 │   ├── 517-外置AI识别-总方案.md  外挂 AI 对焦总方案（合并 R14–R27 与 af-global 12/32/33）
 │   └── 455..808-*.md         第十三批中文报告（407 份：救援链 / USB-C 控制台 / 模拟器收束 / 60p PDAF / 原生追焦等；含同号多文件）
-├── projects/                  项目资料（2026-12-14 整理，9 个项目）
+├── projects/                  项目资料（2026-12-14 整理，8 个项目；arrilogc3 已提升为一级目录）
 │   ├── README.md             项目总索引
 │   ├── 60pPDAF-handoff-20261210/  60p(h1v3) PDAF 交接包：报告、deep 逆向、v54–v71 探针、实验台账、mode7 补丁表
-│   ├── arrilogc3/            原生 ARRI LogC3 / S1M2E 色彩链路研究（591–634 报告 + DCTL + 对齐脚本）
 │   ├── handover/             项目交接文档（全项目交接、H1/H2/H3 三线、60pPDAF 技术档案、真机测试 SOP）
 │   ├── oh-l2/                OpenHarmony L2 显示/服务层移植研究
 │   ├── openharmony/          OpenHarmony 协议栈/总线原型与验收
 │   ├── camprof/              camprof CPU/内存采样数据（577–583-data）
 │   ├── win-service-handoff/  Windows 服务模式只读工具链交接
 │   ├── v5-package-docs/      S5M2 V5 打包分发文档（不含固件二进制）
-│   └── misc-learning/        额外学习文档（录制规格 / 救砖 / ARRI / Wi-Fi 协议）
+│   └── misc-learning/        额外学习文档（录制规格 / 救砖 / Wi-Fi 协议）
 ├── images/
 │   ├── 166-s5m2-emulator-lcd.png     模拟器首屏（960×640）
 │   ├── 181-SD卡为什么会卡.svg/.png    SD 卡"越快越卡"一页图
@@ -607,6 +613,7 @@ Linux / rootfs / `program` 砖有一条 RTOS 早期的原厂 `.upd` 全分区通
 | 2026-12-10 | 发布规则（无新报告） | 固化“每次同步必须同批更新 README”：`publish.py log` 生成日志行、`status` 检测“改了 docs 没改 README”；UPDATE-CHECKLIST 第 0 步增 README 检查项。 | `3ea50c9` |
 | 2026-12-14 | 443 全量更新 + projects/ 9 个项目 | **443 交付包全量换代**：`delivery/443-S5M2X_V27-20261214/`（500 文件 / 约 47 MB，含 2026-12-13 深挖增补 35/36 目录、第 118 章、20,883 行 canonical 表；合规裁掉 3 个 EEPROM/固件/参数块文件，见包内 `PUBLISH-NOTES.md`）；**项目资料归档** `projects/`：60pPDAF 交接包、arrilogc3、handover、oh-l2、openharmony、camprof、win-service-handoff、v5-package-docs、misc-learning；新增 `visual/h1_h2_oversampling.gif`。全库重新脱敏（家目录 / 盘符 / 构建账号 / 公网地址 / 外部标识）；另同步 808 到最新（新增 §34 R26 AFPB/STAT.AF 归因实验）。`.md` 断链 0。 | `2b9edc8` |
 | 2026-12-14 | 443 深挖合并（单一全量文件） | **把 2026-12-13 深挖全部并入三个主文件**：`03_报告` 第 118 章全量 + §118.10 七域正文（单一全量报告 51,592 行 / 3.4 MB）；`02_总表` 合并 15 张“深挖-*”表（共 38 表）；`01_图谱` 合并深挖视图（单文件 11.3 MB）；删除原 118 增补报告 / 深挖增补总表 / 深挖增补图谱 3 个文件；`36_全面深挖20261213/` 保留为原始证据。发布副本 498 文件 / 约 48.7 MB，`.md` 断链 0、扫描 CLEAN。 | `be6b0f8` |
+| 2026-12-14 | arrilogc3 提升为一级目录 | **把 ARRI LogC3 同项目文件归并到顶层 `arrilogc3/`**：原 `projects/arrilogc3/`（86 文件）+ `analysis/164/176/543/544` 报告 + `ARRILogC3-安装学习指南.md` + `arrilog-extract/` + `tools/`（arrilogport / post_lut / arrigap 脚本与 DCTL）+ `emu/`（模拟器 patch 配置）；大体积 LUT、ARRI 官方第三方包、`.bin` 固件记录留本地（见 `arrilogc3/PUBLISH-NOTES.md`）；`projects/` 由 9 个项目调为 8 个。`.md` 断链 0、扫描 CLEAN。 | `PENDING` |
 | 2026-12-14 | 455–808（407 份）+ 3 份更新 | **60p/FULL16:9 PDAF 全量战役**（534–808：最早断点、v7–v8 探针、注册行 / 行身份 / fatal 链、P6/P2/P3 上机、全量总文档 788 与可行路径 796）；**USB-C 调试控制台真机打通**（511/512）；**模拟器七线收束与统一构建**（519–527/530/535）；**原生 ARRI LogC3**（543/544/591/592）；camprof（578–581）；**机内原生追焦 N1/N1-B**（799–806）；救援链收尾（455–468）。发布副本统一脱敏（家目录 / 盘符 / 构建账号 / 外部标识），密钥 0 命中、`.md` 断链 0。漂移豁免：`analysis/README.md` / `analysis/INDEX.md` 为本地工作索引（与公开树同名不同文件，不参与同步）；`443` 保持精简公开版 + `delivery/` 完整版指针，不覆盖。 | `0fac2c9` |
 
 ---

@@ -1,0 +1,60 @@
+// VLog_to_LogC3_AWG3.dctl
+// S5M2X V-Log / V-Gamut  ->  ARRI LogC3 / ARRI Wide Gamut 3
+// Report 176 product. Pure math, no LUT, 32-bit float.
+//
+// Input : V-Log 10-bit. By default full range (code 0..1023 -> 0..1).
+//         Set INPUT_VIDEO_RANGE 1 if the clip is 64-940 and Resolve feeds 0..1 over 64-940.
+// Output: ARRI LogC3. By default full range (0..1 = code 0..1023).
+//         Set OUTPUT_VIDEO_RANGE 1 for 64-940.
+//
+// Put this node first, after setting the clip input to "V-Log" (no camera LUT).
+// Then use ARRI LogC3 input + AWG3 in the next node / CST / ARRI LUT.
+//
+// Constants (ARRI EI800):
+//   LogC3: c*log10(a*x+b)+d (x>cut), e*x+f (x<=cut)
+//   a=5.555556 b=0.052272 c=0.247190 d=0.385537 e=5.367655 f=0.092809 cut=0.010591
+//   V-Log: c*log10(x+b)+d (x>=cut), e*x+f (x<cut)
+//   b=0.00873 c=0.241514 d=0.598206 e=5.6 f=0.125 cut=0.01
+//   V-Gamut -> AWG3 (D65, row sums 1):
+//     [ 1.092002 -0.100674  0.008672 ]
+//     [-0.072659  0.983774  0.088885 ]
+//     [-0.014945  0.053426  0.961520 ]
+
+#define INPUT_VIDEO_RANGE  0
+#define OUTPUT_VIDEO_RANGE 0
+
+__DEVICE__ float vlog_decode(float y)
+{
+    if (y >= 0.181f) return _powf(10.0f, (y - 0.598206f) / 0.241514f) - 0.00873f;
+    return (y - 0.125f) / 5.6f;
+}
+
+__DEVICE__ float logc3_encode(float x)
+{
+    if (x > 0.010591f) return 0.247190f * _log10f(5.555556f * x + 0.052272f) + 0.385537f;
+    return 5.367655f * x + 0.092809f;
+}
+
+__DEVICE__ float3 transform(int p_Width, int p_Height, int p_X, int p_Y,
+                            float p_R, float p_G, float p_B)
+{
+    float r = p_R, g = p_G, b = p_B;
+#if INPUT_VIDEO_RANGE
+    r = (64.0f + 876.0f * r) / 1023.0f;
+    g = (64.0f + 876.0f * g) / 1023.0f;
+    b = (64.0f + 876.0f * b) / 1023.0f;
+#endif
+    float vr = vlog_decode(r), vg = vlog_decode(g), vb = vlog_decode(b);
+    // V-Gamut -> AWG3
+    float ar =  1.092002f * vr - 0.100674f * vg + 0.008672f * vb;
+    float ag = -0.072659f * vr + 0.983774f * vg + 0.088885f * vb;
+    float ab = -0.014945f * vr + 0.053426f * vg + 0.961520f * vb;
+    ar = _fmaxf(ar, 0.0f); ag = _fmaxf(ag, 0.0f); ab = _fmaxf(ab, 0.0f);
+    float lr = logc3_encode(ar), lg = logc3_encode(ag), lb = logc3_encode(ab);
+#if OUTPUT_VIDEO_RANGE
+    lr = (64.0f + 876.0f * lr) / 1023.0f;
+    lg = (64.0f + 876.0f * lg) / 1023.0f;
+    lb = (64.0f + 876.0f * lb) / 1023.0f;
+#endif
+    return make_float3(lr, lg, lb);
+}

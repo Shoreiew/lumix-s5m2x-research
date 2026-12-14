@@ -1,0 +1,168 @@
+// S5M2X_VLog_to_S1M2_ARRI_LogC3_DRon_exact.dctl
+// S5M2X V-Log / V-Gamut -> S1M2 native ARRI LogC3 / AWG3
+// Exact 49-knot firmware records, piecewise-linear, 2026-12-10.
+//
+// Curve source:
+//   V-Log record  : work/compress_pr_app.bin @ 0x1D130B0 (rec 117)
+//   ARRI record   : S1M2 app.bin @ 0x1EAE440 (DR Boost ON)
+//   Y = 1023*LogC3(X*s) - 95; add 95 back for the full-range file code.
+//   Native clip: 928 / 1023 full range (861 video).
+//
+// Input : 0..1 is code/1023 (full range 0..1023). Set INPUT_VIDEO_RANGE 1
+//         when the host feeds legal range as 0..1 = code 64..940.
+// Output: 0..1 is code/1023 full range. Leave OUTPUT_VIDEO_RANGE 0 for normal
+//         hosts; set 1 only if the host expects legal code divided by 1023.
+// GAMUT 1 applies the standard V-Gamut -> AWG3 linear 3x3 (row sums 1).
+// GAMUT 0 is the deliberately-wrong gamma-only path.
+
+#define INPUT_VIDEO_RANGE  0
+#define OUTPUT_VIDEO_RANGE 0
+#define GAMUT              1
+
+#define VLOG_BLACK   128.0f
+#define ARRI_BLACK    95.0f
+#define CLIP         928.0f
+#define S_VLOG       0.000920234f
+#define S_ARRI       0.00145582f
+
+__DEVICE__ float interp_vlog(float x)
+{
+    if (x <= 0.000000f) return 0.000000f;
+    if (x <= 42.000000f) return 0.000000f + (x - 0.000000f) * 0.190476190f;
+    if (x <= 63.000000f) return 8.000000f + (x - 42.000000f) * 0.190476190f;
+    if (x <= 81.000000f) return 12.000000f + (x - 63.000000f) * 0.222222222f;
+    if (x <= 97.000000f) return 16.000000f + (x - 81.000000f) * 0.250000000f;
+    if (x <= 117.000000f) return 20.000000f + (x - 97.000000f) * 0.300000000f;
+    if (x <= 134.000000f) return 26.000000f + (x - 117.000000f) * 0.352941176f;
+    if (x <= 152.000000f) return 32.000000f + (x - 134.000000f) * 0.444444444f;
+    if (x <= 168.000000f) return 40.000000f + (x - 152.000000f) * 0.500000000f;
+    if (x <= 182.000000f) return 48.000000f + (x - 168.000000f) * 0.571428571f;
+    if (x <= 195.000000f) return 56.000000f + (x - 182.000000f) * 0.615384615f;
+    if (x <= 206.000000f) return 64.000000f + (x - 195.000000f) * 0.727272727f;
+    if (x <= 216.000000f) return 72.000000f + (x - 206.000000f) * 0.800000000f;
+    if (x <= 225.000000f) return 80.000000f + (x - 216.000000f) * 0.888888889f;
+    if (x <= 233.000000f) return 88.000000f + (x - 225.000000f) * 1.000000000f;
+    if (x <= 248.000000f) return 96.000000f + (x - 233.000000f) * 1.066666667f;
+    if (x <= 261.000000f) return 112.000000f + (x - 248.000000f) * 1.230769231f;
+    if (x <= 284.000000f) return 128.000000f + (x - 261.000000f) * 1.391304348f;
+    if (x <= 303.000000f) return 160.000000f + (x - 284.000000f) * 1.684210526f;
+    if (x <= 319.000000f) return 192.000000f + (x - 303.000000f) * 2.000000000f;
+    if (x <= 345.000000f) return 224.000000f + (x - 319.000000f) * 2.461538462f;
+    if (x <= 366.000000f) return 288.000000f + (x - 345.000000f) * 3.047619048f;
+    if (x <= 384.000000f) return 352.000000f + (x - 366.000000f) * 3.555555556f;
+    if (x <= 398.000000f) return 416.000000f + (x - 384.000000f) * 4.571428571f;
+    if (x <= 424.000000f) return 480.000000f + (x - 398.000000f) * 4.923076923f;
+    if (x <= 444.000000f) return 608.000000f + (x - 424.000000f) * 6.400000000f;
+    if (x <= 461.000000f) return 736.000000f + (x - 444.000000f) * 7.529411765f;
+    if (x <= 476.000000f) return 864.000000f + (x - 461.000000f) * 8.533333333f;
+    if (x <= 500.000000f) return 992.000000f + (x - 476.000000f) * 10.666666667f;
+    if (x <= 520.000000f) return 1248.000000f + (x - 500.000000f) * 12.800000000f;
+    if (x <= 537.000000f) return 1504.000000f + (x - 520.000000f) * 15.058823529f;
+    if (x <= 551.000000f) return 1760.000000f + (x - 537.000000f) * 18.285714286f;
+    if (x <= 575.000000f) return 2016.000000f + (x - 551.000000f) * 21.333333333f;
+    if (x <= 595.000000f) return 2528.000000f + (x - 575.000000f) * 25.600000000f;
+    if (x <= 612.000000f) return 3040.000000f + (x - 595.000000f) * 30.117647059f;
+    if (x <= 626.000000f) return 3552.000000f + (x - 612.000000f) * 36.571428571f;
+    if (x <= 639.000000f) return 4064.000000f + (x - 626.000000f) * 39.384615385f;
+    if (x <= 650.000000f) return 4576.000000f + (x - 639.000000f) * 46.545454545f;
+    if (x <= 660.000000f) return 5088.000000f + (x - 650.000000f) * 51.200000000f;
+    if (x <= 670.000000f) return 5600.000000f + (x - 660.000000f) * 51.200000000f;
+    if (x <= 678.000000f) return 6112.000000f + (x - 670.000000f) * 64.000000000f;
+    if (x <= 694.000000f) return 6624.000000f + (x - 678.000000f) * 64.000000000f;
+    if (x <= 707.000000f) return 7648.000000f + (x - 694.000000f) * 78.769230769f;
+    if (x <= 719.000000f) return 8672.000000f + (x - 707.000000f) * 85.333333333f;
+    if (x <= 735.000000f) return 9696.000000f + (x - 719.000000f) * 96.000000000f;
+    if (x <= 749.000000f) return 11232.000000f + (x - 735.000000f) * 109.714285714f;
+    if (x <= 761.000000f) return 12768.000000f + (x - 749.000000f) * 128.000000000f;
+    if (x <= 771.000000f) return 14304.000000f + (x - 761.000000f) * 156.700000000f;
+    if (x <= 771.000000f) return 15871.000000f + (x - 771.000000f) * 0.000000000f;
+    return 16383.000000f;
+}
+
+__DEVICE__ float interp_arri(float x)
+{
+    if (x <= 0.000000f) return 0.000000f;
+    if (x <= 9.000000f) return 0.000000f + (x - 0.000000f) * 7.888888889f;
+    if (x <= 15.000000f) return 71.000000f + (x - 9.000000f) * 6.000000000f;
+    if (x <= 20.000000f) return 107.000000f + (x - 15.000000f) * 4.600000000f;
+    if (x <= 25.000000f) return 130.000000f + (x - 20.000000f) * 3.800000000f;
+    if (x <= 30.000000f) return 149.000000f + (x - 25.000000f) * 3.200000000f;
+    if (x <= 38.000000f) return 165.000000f + (x - 30.000000f) * 2.750000000f;
+    if (x <= 45.000000f) return 187.000000f + (x - 38.000000f) * 2.285714286f;
+    if (x <= 52.000000f) return 203.000000f + (x - 45.000000f) * 2.000000000f;
+    if (x <= 60.000000f) return 217.000000f + (x - 52.000000f) * 1.750000000f;
+    if (x <= 69.000000f) return 231.000000f + (x - 60.000000f) * 1.555555556f;
+    if (x <= 80.000000f) return 245.000000f + (x - 69.000000f) * 1.363636364f;
+    if (x <= 90.000000f) return 260.000000f + (x - 80.000000f) * 1.200000000f;
+    if (x <= 105.000000f) return 272.000000f + (x - 90.000000f) * 1.066666667f;
+    if (x <= 117.000000f) return 288.000000f + (x - 105.000000f) * 0.916666667f;
+    if (x <= 131.000000f) return 299.000000f + (x - 117.000000f) * 0.857142857f;
+    if (x <= 147.000000f) return 311.000000f + (x - 131.000000f) * 0.750000000f;
+    if (x <= 171.000000f) return 323.000000f + (x - 147.000000f) * 0.666666667f;
+    if (x <= 212.000000f) return 339.000000f + (x - 171.000000f) * 0.560975610f;
+    if (x <= 256.000000f) return 362.000000f + (x - 212.000000f) * 0.454545455f;
+    if (x <= 303.000000f) return 382.000000f + (x - 256.000000f) * 0.382978723f;
+    if (x <= 375.000000f) return 400.000000f + (x - 303.000000f) * 0.319444444f;
+    if (x <= 435.000000f) return 423.000000f + (x - 375.000000f) * 0.266666667f;
+    if (x <= 518.000000f) return 439.000000f + (x - 435.000000f) * 0.228915663f;
+    if (x <= 617.000000f) return 458.000000f + (x - 518.000000f) * 0.191919192f;
+    if (x <= 748.000000f) return 477.000000f + (x - 617.000000f) * 0.160305344f;
+    if (x <= 891.000000f) return 498.000000f + (x - 748.000000f) * 0.132867133f;
+    if (x <= 1051.000000f) return 517.000000f + (x - 891.000000f) * 0.112500000f;
+    if (x <= 1274.000000f) return 535.000000f + (x - 1051.000000f) * 0.094170404f;
+    if (x <= 1502.000000f) return 556.000000f + (x - 1274.000000f) * 0.078947368f;
+    if (x <= 1787.000000f) return 574.000000f + (x - 1502.000000f) * 0.066666667f;
+    if (x <= 2049.000000f) return 593.000000f + (x - 1787.000000f) * 0.057251908f;
+    if (x <= 2528.000000f) return 608.000000f + (x - 2049.000000f) * 0.048016701f;
+    if (x <= 3062.000000f) return 631.000000f + (x - 2528.000000f) * 0.039325843f;
+    if (x <= 3576.000000f) return 652.000000f + (x - 3062.000000f) * 0.033073930f;
+    if (x <= 4100.000000f) return 669.000000f + (x - 3576.000000f) * 0.028625954f;
+    if (x <= 4616.000000f) return 684.000000f + (x - 4100.000000f) * 0.025193798f;
+    if (x <= 5149.000000f) return 697.000000f + (x - 4616.000000f) * 0.022514071f;
+    if (x <= 5693.000000f) return 709.000000f + (x - 5149.000000f) * 0.020220588f;
+    if (x <= 6236.000000f) return 720.000000f + (x - 5693.000000f) * 0.018416206f;
+    if (x <= 6957.000000f) return 730.000000f + (x - 6236.000000f) * 0.016643551f;
+    if (x <= 7976.000000f) return 742.000000f + (x - 6957.000000f) * 0.014720314f;
+    if (x <= 9061.000000f) return 757.000000f + (x - 7976.000000f) * 0.012903226f;
+    if (x <= 10294.000000f) return 771.000000f + (x - 9061.000000f) * 0.011354420f;
+    if (x <= 11694.000000f) return 785.000000f + (x - 10294.000000f) * 0.010714286f;
+    if (x <= 13165.000000f) return 800.000000f + (x - 11694.000000f) * 0.008157716f;
+    if (x <= 14552.000000f) return 812.000000f + (x - 13165.000000f) * 0.007930786f;
+    if (x <= 15871.000000f) return 823.000000f + (x - 14552.000000f) * 0.007581501f;
+    if (x <= 16383.000000f) return 833.000000f + (x - 15871.000000f) * 0.000000000f;
+    return 833.000000f;
+}
+
+__DEVICE__ float3 transform(int p_Width, int p_Height, int p_X, int p_Y,
+                            float p_R, float p_G, float p_B)
+{
+    float ir = p_R * 1023.0f, ig = p_G * 1023.0f, ib = p_B * 1023.0f;
+#if INPUT_VIDEO_RANGE
+    ir = 64.0f + 876.0f * p_R;
+    ig = 64.0f + 876.0f * p_G;
+    ib = 64.0f + 876.0f * p_B;
+#endif
+    ir = _fmaxf(_fminf(ir - VLOG_BLACK, 771.0f), 0.0f);
+    ig = _fmaxf(_fminf(ig - VLOG_BLACK, 771.0f), 0.0f);
+    ib = _fmaxf(_fminf(ib - VLOG_BLACK, 771.0f), 0.0f);
+    float vr = interp_vlog(ir) * S_VLOG;
+    float vg = interp_vlog(ig) * S_VLOG;
+    float vb = interp_vlog(ib) * S_VLOG;
+#if GAMUT
+    float ar =  1.092002f * vr - 0.100674f * vg + 0.008672f * vb;
+    float ag = -0.072659f * vr + 0.983774f * vg + 0.088885f * vb;
+    float ab = -0.014945f * vr + 0.053426f * vg + 0.961520f * vb;
+    ar = _fmaxf(ar, 0.0f); ag = _fmaxf(ag, 0.0f); ab = _fmaxf(ab, 0.0f);
+#else
+    float ar = vr, ag = vg, ab = vb;
+#endif
+    float fr = _fminf(interp_arri(ar / S_ARRI) + ARRI_BLACK, CLIP);
+    float fg = _fminf(interp_arri(ag / S_ARRI) + ARRI_BLACK, CLIP);
+    float fb = _fminf(interp_arri(ab / S_ARRI) + ARRI_BLACK, CLIP);
+#if OUTPUT_VIDEO_RANGE
+    fr = (64.0f + 876.0f * fr / 1023.0f);
+    fg = (64.0f + 876.0f * fg / 1023.0f);
+    fb = (64.0f + 876.0f * fb / 1023.0f);
+#endif
+    return make_float3(fr / 1023.0f, fg / 1023.0f, fb / 1023.0f);
+}

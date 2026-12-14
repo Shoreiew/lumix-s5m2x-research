@@ -1,0 +1,58 @@
+{
+ "generator": "make_fw_native.py",
+ "S5M2X_app": "75a4946f2b762f0b",
+ "S1M2_app": "d8926e944b38236a",
+ "ARRI_source_rec_file": "0x1eae510",
+ "TDL_g7_file": "0x1f30520",
+ "M": [
+  [
+   1.092002,
+   -0.100674,
+   0.008672
+  ],
+  [
+   -0.072659,
+   0.983774,
+   0.088885
+  ],
+  [
+   -0.014945,
+   0.053426,
+   0.96152
+  ]
+ ],
+ "slots": [
+  109,
+  110,
+  111,
+  112,
+  113,
+  114,
+  115,
+  116,
+  117
+ ],
+ "variantA": "Y = S1M2 native (1023*LogC3-95); requires pipeline pedestal 128->95",
+ "variantB": "Y = Y_A - 33 (clamp 0); pedestal untouched; file=1023*LogC3 exact above x=0.006 (-4.9EV), toe clamped below",
+ "files": {
+  "gamma_records_variantA_ped95/rec109_arrilogc3_dr_off.bin": "fdcefb9b33df2f4c8c04fc977c826fe7f22eeb184f3e172e7f6782704b86a0db",
+  "gamma_records_variantA_ped95/rec110_arrilogc3_dr_off.bin": "a01af955ca41393215180732fcf487785ca17e154c097120530c8cca62060610",
+  "gamma_records_variantA_ped95/rec111_arrilogc3_dr_off.bin": "20f7f4d6ac01b872b51f9b73e17f8189ab54952338c0dbc0fe8500dda017c2f3",
+  "gamma_records_variantA_ped95/rec112_arrilogc3_dr_off.bin": "f03d1e3a0457b9fa5dc6ee35e4be1ccf92e3408488433083fa00bc55de8ac2a4",
+  "gamma_records_variantA_ped95/rec113_arrilogc3_dr_off.bin": "a01af955ca41393215180732fcf487785ca17e154c097120530c8cca62060610",
+  "gamma_records_variantA_ped95/rec114_arrilogc3_dr_off.bin": "20f7f4d6ac01b872b51f9b73e17f8189ab54952338c0dbc0fe8500dda017c2f3",
+  "gamma_records_variantA_ped95/rec115_arrilogc3_dr_off.bin": "f03d1e3a0457b9fa5dc6ee35e4be1ccf92e3408488433083fa00bc55de8ac2a4",
+  "gamma_records_variantA_ped95/rec116_arrilogc3_dr_off.bin": "7c0845dd803e58fa83ae8aa15724bb36c0637fdfd2752ff727defbc5d0afc779",
+  "gamma_records_variantA_ped95/rec117_arrilogc3_dr_off.bin": "7c0845dd803e58fa83ae8aa15724bb36c0637fdfd2752ff727defbc5d0afc779",
+  "gamma_records_variantB_ped128/rec109_arrilogc3_ped128.bin": "6423a21e20e0942cbf8c20000a21dc57e51e61e5a919ce2472774b838fe72c64",
+  "gamma_records_variantB_ped128/rec110_arrilogc3_ped128.bin": "f4d9d2b3cc87d443f1db5f1731fe62e281e02f0d9bcb96b3033536ce7f0427db",
+  "gamma_records_variantB_ped128/rec111_arrilogc3_ped128.bin": "9af899464703e964324c35e8b5b1f9704b210d13cf2cfb881824f1d295b49939",
+  "gamma_records_variantB_ped128/rec112_arrilogc3_ped128.bin": "604c89077eda2a99e34cacabc99c1be6284b5df35511d99cf3b5fc20932f928b",
+  "gamma_records_variantB_ped128/rec113_arrilogc3_ped128.bin": "f4d9d2b3cc87d443f1db5f1731fe62e281e02f0d9bcb96b3033536ce7f0427db",
+  "gamma_records_variantB_ped128/rec114_arrilogc3_ped128.bin": "9af899464703e964324c35e8b5b1f9704b210d13cf2cfb881824f1d295b49939",
+  "gamma_records_variantB_ped128/rec115_arrilogc3_ped128.bin": "604c89077eda2a99e34cacabc99c1be6284b5df35511d99cf3b5fc20932f928b",
+  "gamma_records_variantB_ped128/rec116_arrilogc3_ped128.bin": "fe41f0258b9d9bc5ec1c7cb83ab41644a1c2392eaff1e21b41f32f7299d38f24",
+  "gamma_records_variantB_ped128/rec117_arrilogc3_ped128.bin": "fe41f0258b9d9bc5ec1c7cb83ab41644a1c2392eaff1e21b41f32f7299d38f24",
+  "tdl_vlog_slot7_replaced_awg3.bin": "c67763587ed2aba20932b2068478413477b738ad56123e60246cec9127145e47"
+ }
+}

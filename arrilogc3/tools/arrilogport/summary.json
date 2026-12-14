@@ -1,0 +1,45 @@
+{
+ "app_sha256": "75a4946f2b762f0bee32fcd501fcdac0ff7e00f4ba31ab46fa84e2b69eb3b333",
+ "record_array": {
+  "file": "0x1d0d1a0",
+  "count": 126,
+  "stride": "0xd0"
+ },
+ "vlog_copies": {
+  "first": "0x1d12a30",
+  "last": "0x1d13180",
+  "count": 9
+ },
+ "record109": {
+  "file": "0x1d12a30",
+  "va": "0x1e748a30",
+  "pa": "0x4e748a30",
+  "head": "31 0E 0A 00 00 00 00 00 2B FF 00 00",
+  "x_off": "+0x0C",
+  "y_off": "+0x6E",
+  "sha": "f36a5875b1fb09f96ce8351c6de2e5d8a2bd55939e24c6c1f15d179d08e37cc8"
+ },
+ "arri": {
+  "off_sha": "7c0845dd803e58fa83ae8aa15724bb36c0637fdfd2752ff727defbc5d0afc779",
+  "on_sha": "6aebc38bd9e0368853cdfc99fc053e90bb71e190df35920f43daff7bf1c5fa85",
+  "off_head": "31 0E 0A 00 00 00 00 00 55 FD 00 00",
+  "on_head": "31 0E 0A 00 00 00 00 00 AB FC 00 00",
+  "x_max": 16383,
+  "y_max_off": 782,
+  "y_max_on": 833
+ },
+ "gamma_sets": {
+  "table": "0x1d0b618",
+  "stride": "0x48",
+  "count": 95,
+  "set26": "0x1d0bd68",
+  "set26_ptr_record": 109,
+  "set65": "0x1d0c860",
+  "set65_ptr_record": 117
+ },
+ "registers": {
+  "GMCTL": "0x16302220",
+  "GMAL_X": "0x16302400",
+  "GMAL_Y": "0x16302480"
+ }
+}

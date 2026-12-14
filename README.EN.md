@@ -561,6 +561,13 @@ admission policies, transports and device-tree `status` strings — not in explo
 ├── README.EN.md              English version (this file)
 ├── README.zh-CN.md           compatibility redirect to README.md
 ├── LICENSE                   MIT for code, CC BY-NC 4.0 for documentation
+├── arrilogc3/                native ARRI LogC3 research (promoted to top level on 2026-12-14)
+│   ├── README.md / PUBLISH-NOTES.md   project overview / publish notes and excluded items
+│   ├── 164 / 176 / 543 / 544-*.md     background & design reports; 591..636-*.md project reports
+│   ├── paired/               609-636 alignment plans/scripts/data (DCTL/CSV/Python)
+│   ├── ARRILogC3-安装学习指南.md + arrilog-extract/  install routes / gamma knots
+│   ├── tools/                arrilogport / post_lut / arrigap scripts and DCTLs
+│   └── emu/                  emulator ARRI patch configs and restore text
 ├── delivery/
 │   └── 443-S5M2X_V27-20261214/   443 delivery package (498 files / ~48.7 MB, deep-dive merged 2026-12-14): one full report (ch. 117/118 + 7-domain text),
 │                                   one master XLSX (38 sheets: 20,883 rows + 15 deep-dive sheets), one graph with deep-dive view, QA/audit, register dumps, 36_... evidence
@@ -581,17 +588,16 @@ admission policies, transports and device-tree `status` strings — not in explo
 │   ├── ai-recognition/       AI scene recognition 470–490 + bound volume + XLSX tables + HTML maps + sections/data/tools
 │   ├── 517-外置AI识别-总方案.md  external-AI AF master plan (merges R14–R27 and af-global 12/32/33)
 │   └── 455..808-*.md         batch 13 (407 Chinese reports: rescue chain / USB-C console / emulator closure / 60p PDAF / native AF; duplicate numbers across workstreams)
-├── projects/                 project material (organised 2026-12-14, 9 projects)
+├── projects/                 project material (organised 2026-12-14, 8 projects; arrilogc3 promoted to top level)
 │   ├── README.md             project index
 │   ├── 60pPDAF-handoff-20261210/  60p (h1v3) PDAF handoff: reports, deep RE, v54-v71 probes, ledgers, mode7 patch tables
-│   ├── arrilogc3/            native ARRI LogC3 / S1M2E colour-chain research (591-634 + DCTL + alignment scripts)
 │   ├── handover/             project handover docs (all-project, H1/H2/H3, 60pPDAF archive, hardware SOP)
 │   ├── oh-l2/                OpenHarmony L2 display/service-layer port study
 │   ├── openharmony/          OpenHarmony protocol-stack / bus prototype and acceptance
 │   ├── camprof/              camprof CPU/memory sampling data (577-583-data)
 │   ├── win-service-handoff/  Windows service-mode read-only toolkit handoff
 │   ├── v5-package-docs/      S5M2 V5 packaging docs (no firmware binaries)
-│   └── misc-learning/        misc learning docs (recording spec / unbrick / ARRI / Wi-Fi auth)
+│   └── misc-learning/        misc learning docs (recording spec / unbrick / Wi-Fi auth)
 ├── images/
 │   ├── 166-s5m2-emulator-lcd.png     emulator first boot (960×640)
 │   ├── 181-SD卡为什么会卡.svg/.png    the SD-card "faster is slower" one-pager
@@ -677,6 +683,7 @@ lives in [docs/UPDATE-CHECKLIST.md](docs/UPDATE-CHECKLIST.md).
 | 2026-12-10 | Publishing rule (no new reports) | Hard rule: every sync updates the README in the same commit (`publish.py log` helper; `status` warns when docs changed without README); checklist step 0 gains a README check. | `3ea50c9` |
 | 2026-12-14 | Full 443 refresh + 9 projects | **443 delivery package fully replaced**: `delivery/443-S5M2X_V27-20261214/` (500 files / ~47 MB, incl. the 2026-12-13 deep-dive additions 35/36, chapter 118, 20,883-row canonical table; three EEPROM/firmware/parameter-block files withheld for compliance, see `PUBLISH-NOTES.md`); **project archive** `projects/`: 60pPDAF handoff, arrilogc3, handover, oh-l2, openharmony, camprof, win-service-handoff, v5-package-docs, misc-learning; new `visual/h1_h2_oversampling.gif`. Whole repo re-sanitised (home paths / drive paths / build accounts / public address / external labels); report 808 also re-synced (new section 34: R26 AFPB/STAT.AF attribution experiment); zero broken `.md` links. | `2b9edc8` |
 | 2026-12-14 | Deep dive merged into single files | **All 2026-12-13 deep-dive material merged into the three main files**: chapter 118 full text + §118.10 seven-domain text in the single full report (51,592 lines / 3.4 MB); 15 deep-dive sheets merged into the master XLSX (38 sheets total); deep-dive view merged into the single graph HTML (11.3 MB); the three separate supplement files removed; `36_全面深挖20261213/` kept as raw evidence. Published copy: 498 files / ~48.7 MB, zero broken `.md` links, scan CLEAN. | `be6b0f8` |
+| 2026-12-14 | arrilogc3 promoted to top level | **All ARRI LogC3 project files consolidated into top-level `arrilogc3/`**: former `projects/arrilogc3/` (86 files) + `analysis/164/176/543/544` reports + `ARRILogC3-安装学习指南.md` + `arrilog-extract/` + `tools/` (arrilogport / post_lut / arrigap scripts and DCTLs) + `emu/` (emulator patch configs). Large LUTs, third-party ARRI packages and `.bin` firmware records stay local (see `arrilogc3/PUBLISH-NOTES.md`); `projects/` goes from 9 to 8 entries. Zero broken `.md` links, scan CLEAN. | `PENDING` |
 | 2026-12-14 | 455–808 (407) + 3 updates | **60p/FULL16:9 PDAF campaign** (534–808: earliest break, v7–v8 probes, registration-row / row-identity / fatal chains, P6/P2/P3 hardware runs, full dossier 788 and feasible path 796); **USB-C debug console on hardware** (511/512); **emulator seven lines and unified build** (519–527/530/535); **native ARRI LogC3** (543/544/591/592); camprof (578–581); **in-camera native AF N1/N1-B** (799–806); rescue-chain wrap-up (455–468). Published copies sanitised (home paths, drive paths, build accounts, external IDs); zero key material, zero broken `.md` links. Drift exemption: `analysis/README.md` / `analysis/INDEX.md` are local working indexes (same names, different files, not synced); `443` stays the trimmed public edition with the `delivery/` pointer. | `0fac2c9` |
 
 ---

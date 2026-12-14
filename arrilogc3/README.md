@@ -1,0 +1,41 @@
+# 原生 ARRI LogC3 研究（S5M2X / S1M2E）
+
+> 2026-12-14 提升为仓库一级目录（原 `projects/arrilogc3/`），并把工作区里同项目的报告、安装指南、
+> Gamma 记录抽取、LUT 工具与模拟器配置一并归入本目录。
+
+本目录记录 **“S5M2X 固件原生 ARRI LogC3”** 从可行性 → 曲线标定 → 440 行结构 → S1M2E 参数对齐 →
+机内 LUT / 原生录制链的完整研究过程，含 591–636 号报告、对齐脚本与 `paired/` 计划。
+
+## 目录
+
+| 路径 | 内容 |
+|---|---|
+| `164-ARRI-LogC3移植可行性.md` | 最早可行性分析（S1M2 原生 LogC3 移植到 S5M2X 的墙与路径） |
+| `176-外部LUT与原生ARRI差异分析.md` | 外部 LUT 能复刻数学、复刻不了原生 DR Boost/监看链路 |
+| `543-ARRI-LogC3原生曲线与标定-20261210.md` | 曲线记录抽取与 ARRI 公式标定 |
+| `544-S5M2X固件原生ARRI-结构与补丁设计-20261211.md` | 固件结构（gamma set / 记录槽 / TDL）与补丁设计 |
+| `591–636-*.md` | 项目主报告：审计、曲线钉死、S1M2E 逆向、443 对齐、整机模拟器 |
+| `paired/` | 609–636 的对齐计划/脚本/数据（DCTL、CSV、Python） |
+| `ARRILogC3-安装学习指南.md` | 三条安装路线（LUT / 运行期记录 / 永久改 compress_pr）与风险 |
+| `arrilog-extract/` | S1M2 两条 208 B LogC3 Gamma 记录的来源、SHA-256 与 49 节点 CSV |
+| `tools/arrilogport/` | 记录扫描、曲线拟合、patch 生成的脚本与台账 |
+| `tools/post_lut/` | V-Log → ARRI709 / LogC3 AWG3 的 LUT 生成脚本 |
+| `tools/arrigap/` | ARRI 色彩链路实验脚本、DCTL、native DCTL/CSV、emu_probe |
+| `emu/` | 模拟器 ARRI patch 配置、恢复文本、内存对照 |
+
+## 阅读顺序
+
+1. **想先看懂“三条安装路线”** → `ARRILogC3-安装学习指南.md`
+2. **想看曲线本身** → `arrilog-extract/README.md` + `543`
+3. **想理解固件结构** → `544` → `591/592` → `607`（最终成果总报告）
+4. **想做 1:1 对齐** → `608–631`（S1M2E 双表与 443 对齐），`paired/` 是执行级脚本
+5. **想看整机/模拟器** → `632–636`
+6. **想自己生成 LUT** → `tools/post_lut/` + `tools/arrigap/`
+
+## 未上传（本地）
+
+大体积 LUT 与第三方材料不入库，见 `PUBLISH-NOTES.md`：`work/arrilog/`（官方 ARRI LUT 包、
+官方 Look Library、生成的 `.cube`）、`work/arrigap/`（大 `.cube`、`arri_look.zip`、内存切片 dump）、
+`额外学习文档/arrilog-extract/*.bin`（两条 208 B 固件记录本体）等。
+
+> 所有内容为**自有设备 + 离线静态/模拟器**研究；不碰他人设备。

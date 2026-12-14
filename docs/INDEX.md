@@ -67,7 +67,7 @@
 | af-research 子系列 | **6 份** | `docs/af-research/` 000–004b，已发布（另计，不占 126–286 编号） |
 | 公开 Markdown 合计 | **585 份** | 主系列 579 + af-research 6 |
 | 可视化页面 | **7 个 + 1 GIF** | pdaf（更正版单页）/ memory-8g（15 幕）/ ai-af-dataflow / vlog-cnr / sd-card / system / s1r2-vs-s5m2x；2026-12-14 新增 `h1_h2_oversampling.gif` |
-| 项目资料 | **9 个 / 约 33 MB** | `projects/`：60pPDAF 交接包、arrilogc3、handover、oh-l2、openharmony、camprof、win-service-handoff、v5-package-docs、misc-learning（总索引 `projects/README.md`） |
+| 项目资料 | **8 个 / 约 31 MB** | `projects/`：60pPDAF 交接包、handover、oh-l2、openharmony、camprof、win-service-handoff、v5-package-docs、misc-learning（总索引 `projects/README.md`）；另 ARRI LogC3 已提升为一级目录 `arrilogc3/`（159 文件 / 约 1.3 MB） |
 | 图 | **16 张** | 166 截图 + 181 / 198 / 218 各一组 SVG/PNG + 202 图 + 219 两张对照图 + sd-card 预览图 + 256 菜单截图 + 第十三批 4 张（521 首屏 / 537 对比 2 张 / 577 任务绑核图） |
 | 报告总大小 | **约 12.4 MB + 0.21 MB** | 主系列 579 份 Markdown ≈ 12.4 MB；af-research 6 份 ≈ 0.21 MB（2026-12-14 第十三批同步后重新统计） |
 | 第一次提交 | 36 个文件、26,585 行新增 | 见 159 |
@@ -85,6 +85,7 @@
 | 第十三批提交 | **407 份新报告 + 3 份更新（236-b / 236-d / 248）+ 4 张图 + 两份 README + 本索引 + `docs/README`** | 455–808；内容提交 `0fac2c9` |
 | 第十四批提交 | **443 交付包全量换代（500 文件 / 约 47 MB）+ `projects/` 9 个项目（约 33 MB）+ 1 个 GIF** | 2026-12-14；内容提交 `2b9edc8` |
 | 第十五批提交 | **443 深挖合并：报告 / 总表 / 图谱各一个全量文件；删除 3 个增补文件；发布副本 498 文件 / 约 48.7 MB** | 2026-12-14；内容提交 `be6b0f8` |
+| 第十六批提交 | **arrilogc3 提升为一级目录（159 文件 / 约 1.3 MB）；`projects/` 由 9 个调为 8 个** | 2026-12-14；内容提交 `PENDING` |
 
 **状态图例**：✅ 已发布　⏸ 暂缓（不公开）　📄 本地（未发布）
 
@@ -1182,21 +1183,23 @@ visual/      pdaf-explained.html、memory-8g-explained.html、
 
 ## 16. 项目资料（projects/，2026-12-14）
 
-> 工作区项目级资料整理为公开副本，共 **9 个项目 / 约 33 MB**。文本统一脱敏；固件本体、EEPROM dump、
+> 工作区项目级资料整理为公开副本，共 **8 个项目 / 约 31 MB**。文本统一脱敏；固件本体、EEPROM dump、
 > 已打补丁固件包、第三方工具本体不发布（各目录 `PUBLISH-NOTES.md` 列明）。总索引：
 > [`../projects/README.md`](../projects/README.md)。
+>
+> 另：**ARRI LogC3 已提升为一级目录** [`../arrilogc3/`](../arrilogc3/)（159 文件 / 约 1.3 MB；
+> 164/176/543/544/591–636 报告 + 安装指南 + `arrilog-extract/` + 对齐脚本 + 模拟器配置）。
 
 | 目录 | 内容 | 文件 | 大小 |
 |---|---|---:|---:|
 | [60pPDAF-handoff-20261210](../projects/60pPDAF-handoff-20261210/) | 60p(h1v3) PDAF 交接包（报告/deep 逆向/探针/台账/mode7 补丁表） | ≈500 | 7.3 MB |
-| [arrilogc3](../projects/arrilogc3/) | 原生 ARRI LogC3 / S1M2E 色彩链路（591–634 + DCTL + 脚本） | 85 | 1.0 MB |
 | [handover](../projects/handover/) | 项目交接文档（全项目 / H1/H2/H3 / 60pPDAF 技术档案 / 真机 SOP） | 193 | 4.2 MB |
 | [oh-l2](../projects/oh-l2/) | OpenHarmony L2 显示/服务层移植研究（不含 compress_pr 二进制） | 82 | 1.4 MB |
 | [openharmony](../projects/openharmony/) | OpenHarmony 协议栈/总线原型与验收 | 33 | 0.5 MB |
 | [camprof](../projects/camprof/) | camprof CPU/内存采样数据（577–583-data） | 166 | 18 MB |
 | [win-service-handoff](../projects/win-service-handoff/) | Windows 服务模式只读工具链交接（不含 zadig.exe 与密钥材料） | 16 | 0.1 MB |
 | [v5-package-docs](../projects/v5-package-docs/) | S5M2 V5 打包分发文档（不含 2 个 179 MB 固件包） | 5 | 0.4 MB |
-| [misc-learning](../projects/misc-learning/) | 额外学习文档（录制规格/救砖/ARRI/Wi-Fi 协议） | 6 | 0.2 MB |
+| [misc-learning](../projects/misc-learning/) | 额外学习文档（录制规格/救砖/Wi-Fi 协议；ARRI 已移入一级目录） | 4 | 0.1 MB |
 
 > 另：`delivery/443-S5M2X_V27-20261214/` 全量换代（500 文件 / 约 47 MB；见 §13 交付包说明）；
 > `visual/h1_h2_oversampling.gif` 为 2026-12-14 新增可视化。

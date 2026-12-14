@@ -1,0 +1,13 @@
+record,point,x14,x_norm,internal_y,full_code,video_code,formula_full,vlog_full
+arri_off,black,0.0,0.0,,95.0,,94.94,
+arri_off,18% gray,195.7,0.18,,399.2,,400.0,
+arri_off,clip,16383.0,15.069247,,877.0,,880.71,
+arri_on,black,0.0,0.0,,95.0,,94.94,
+arri_on,18% gray,123.6,0.18,,399.69,,400.0,
+arri_on,clip,16383.0,23.850699,,928.0,,931.11,
+vlog_to_arri_off,black,,,,95.0,,,128.0
+vlog_to_arri_off,18% gray,,,,399.42,,,433.0
+vlog_to_arri_off,clip,,,,877.0,,,899.0
+vlog_to_arri_on,black,,,,95.0,,,128.0
+vlog_to_arri_on,18% gray,,,,399.91,,,433.0
+vlog_to_arri_on,clip,,,,880.66,,,899.0

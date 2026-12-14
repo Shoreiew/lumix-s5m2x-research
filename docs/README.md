@@ -940,20 +940,21 @@ squashfs 解树、Capstone 反汇编、逐字节差分），辅以有限的**只
 
 ## 项目资料（projects/）
 
-2026-12-14 起，工作区里的项目级资料整理进 [`../projects/`](../projects/)（9 个项目 / 约 33 MB），
+2026-12-14 起，工作区里的项目级资料整理进 [`../projects/`](../projects/)（8 个项目 / 约 31 MB），
 与 `docs/` 的编号报告互为索引：
+
+> **一级项目目录**：ARRI LogC3 项目已提升为 [`../arrilogc3/`](../arrilogc3/)（159 文件 / 约 1.3 MB，含 164/176/543/544/591–636 报告、安装指南、`arrilog-extract/`、对齐脚本与模拟器配置）。
 
 | 目录 | 内容 |
 |---|---|
 | [`60pPDAF-handoff-20261210/`](../projects/60pPDAF-handoff-20261210/) | 60p(h1v3) PDAF 交接包：528–540 报告、`work/s9port/open` 全部 deep 逆向、v54–v71 探针、实验台账、mode7 补丁表 |
-| [`arrilogc3/`](../projects/arrilogc3/) | 原生 ARRI LogC3 / S1M2E 色彩链路：591–634 报告、DCTL、对齐脚本 |
 | [`handover/`](../projects/handover/) | 项目交接文档：全项目交接、H1/H2/H3 三线、60pPDAF 技术档案、真机测试 SOP |
 | [`oh-l2/`](../projects/oh-l2/) | OpenHarmony L2 显示/服务层移植研究（demo/reports/research/scripts） |
 | [`openharmony/`](../projects/openharmony/) | OpenHarmony 协议栈/总线原型、可行性分析、验收结果 |
 | [`camprof/`](../projects/camprof/) | camprof CPU/内存采样数据（577–583-data 的 JSONL/CSV/截图） |
 | [`win-service-handoff/`](../projects/win-service-handoff/) | Windows 服务模式只读工具链交接（探针、只读工具、驱动安装脚本、报告） |
 | [`v5-package-docs/`](../projects/v5-package-docs/) | S5M2 V5 打包分发文档（真机无签名刷写手册、optA 原理、脚本；不含固件） |
-| [`misc-learning/`](../projects/misc-learning/) | 额外学习文档（录制规格入口、救砖/SD 启动总报告、ARRI 安装指南、Wi-Fi 认证协议） |
+| [`misc-learning/`](../projects/misc-learning/) | 额外学习文档（录制规格入口、救砖/SD 启动总报告、Wi-Fi 认证协议） |
 
 > 每个目录的 `PUBLISH-NOTES.md` 写明来源、脱敏项与未发布的二进制文件；总索引见
 > [`../projects/README.md`](../projects/README.md)。
