@@ -63,3 +63,7 @@ credentials*
 !projects/arrilogc3/paired/keys611.csv
 !projects/win-service-handoff/reports/34_public_key_recovery.md
 !delivery/443-S5M2X_V27-20261214/36_全面深挖20261213/02_核心系统/evidence/dtb_key_props.csv
+
+# 内部工作目录（agent 运行记录 / 记忆）：不进公开树
+.zwork/
+.workbuddy/

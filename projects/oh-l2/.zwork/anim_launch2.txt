@@ -1,9 +1,0 @@
-rm -f /tmp/oh-anim.qmp
-cd ~/oh-emu/anim-demo
-nohup bash capture.sh > capture.out 2>&1 < /dev/null &
-echo "XVFB_CAPTURE_LAUNCHED"
-sleep 10
-echo "=== capture.out ==="
-head -10 capture.out
-echo "=== 进程 ==="
-pgrep -af 'Xvfb|qemu-system-aarch64' | grep -v 'bash -c' | head -4 | cut -c1-120 || echo NONE
