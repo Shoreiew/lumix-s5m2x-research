@@ -162,7 +162,7 @@ def main():
             n += 1
         ok('MANIFEST 校验 %d 文件' % n)
     pref = 'analysis/443-deep-data/05-media/evidence/'
-    root = OUT.parents[2]  # <home>/lumix
+    root = OUT.parents[2]  # /Users/.../lumix
     checked = 0
     for r in rows:
         ev = r[15]
