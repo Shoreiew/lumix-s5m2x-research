@@ -71,3 +71,5 @@ credentials*
 # 研究资料文件名含 key 的误伤（已人工核对：非密钥材料）
 !lumix-core/device/tools/key_probe.py
 !lumix-core/images/**/*hwkey*.png
+!delivery/443-S5M2X_V27-20261215/**/*.bin
+!delivery/443-S5M2X_V27-20261215/36_全面深挖20261213/02_核心系统/evidence/dtb_key_props.csv
