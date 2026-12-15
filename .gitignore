@@ -67,3 +67,7 @@ credentials*
 # 内部工作目录（agent 运行记录 / 记忆）：不进公开树
 .zwork/
 .workbuddy/
+
+# 研究资料文件名含 key 的误伤（已人工核对：非密钥材料）
+!lumix-core/device/tools/key_probe.py
+!lumix-core/images/**/*hwkey*.png

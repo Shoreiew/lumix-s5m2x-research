@@ -1,0 +1,16 @@
+/*!
+  name: 胶片
+  order: 40
+  swatch: #17130f,#211b16,#e2a04a,#f0e6d2
+*/
+#stage[data-theme="film"] {
+  --bg:#17130f; --panel:#211b16; --panel2:#2b241d; --line:#3a3027;
+  --text:#f0e6d2; --muted:#b8a98f; --faint:#857661;
+  --accent:#e2a04a; --ink:#1c1408; --focus:rgba(226,160,74,.30); --sw-off:#4a3f33;
+  --font:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC","SimSun",serif;
+}
+
+/* Layout: viewfinder left, option list in the middle, categories on the right. */
+#stage[data-theme="film"] #preview{order:1}
+#stage[data-theme="film"] #listwrap{order:2}
+#stage[data-theme="film"] #rail{order:3}

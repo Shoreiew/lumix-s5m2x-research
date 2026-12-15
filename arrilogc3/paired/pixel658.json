@@ -1,0 +1,87 @@
+{
+  "sha256": {
+    "s1m2e_rec89": "7c0845dd803e58fa83ae8aa15724bb36c0637fdfd2752ff727defbc5d0afc779",
+    "s1m2e_rec88": "7c0845dd803e58fa83ae8aa15724bb36c0637fdfd2752ff727defbc5d0afc779",
+    "arri_off": "7c0845dd803e58fa83ae8aa15724bb36c0637fdfd2752ff727defbc5d0afc779",
+    "arri_on": "6aebc38bd9e0368853cdfc99fc053e90bb71e190df35920f43daff7bf1c5fa85"
+  },
+  "bytes_equal": {
+    "s1m2e_rec89_vs_arri_off": true,
+    "s1m2e_rec88_vs_rec89": true,
+    "arri_off_vs_arri_on": false
+  },
+  "max_y": {
+    "s1m2e_rec89": 782.0,
+    "s1m2e_rec88": 782.0,
+    "arri_off": 782.0,
+    "arri_on": 833.0
+  },
+  "knot_diff_rec89_vs_arri_off": {
+    "mean": 0.0,
+    "max": 0.0
+  },
+  "formula_fit": {
+    "s1m2e_rec89": {
+      "scale": 0.000915367073414683,
+      "rms": 0.4675020232540432,
+      "mean": -0.017585045739272224,
+      "min": -0.30964737113311,
+      "max": 3.1750649800944757
+    },
+    "arri_off": {
+      "scale": 0.000915367073414683,
+      "rms": 0.4675020232540432,
+      "mean": -0.017585045739272224,
+      "min": -0.30964737113311,
+      "max": 3.1750649800944757
+    },
+    "arri_on": {
+      "scale": 0.0014533966793358673,
+      "rms": 0.4604635773518939,
+      "mean": -0.03085042776670832,
+      "min": -1.0871019354318605,
+      "max": 2.9241322547201207
+    }
+  },
+  "anchors_rec89": {
+    "black": {
+      "linear": 0.0,
+      "x": 0.0,
+      "full": 95.0,
+      "video": 145.58823529411762
+    },
+    "18pct": {
+      "linear": 0.18,
+      "x": 195.692588686794,
+      "full": 399.1985358532283,
+      "video": 406.8410954974784
+    },
+    "white1.0": {
+      "linear": 1.0,
+      "x": 1087.1810482599667,
+      "full": 583.2216581314116,
+      "video": 564.8844828658005
+    },
+    "clip_x16383": {
+      "linear": 15.06924723,
+      "x": 16383.0,
+      "full": 877.0,
+      "video": 817.1882352941176
+    }
+  },
+  "lut_baseline": {
+    "nodes": 4913,
+    "equal_nodes_vlog_vs_logc": 16,
+    "different_nodes": 4897,
+    "standard_vg_awg3_residual_linear": {
+      "mean_abs": 0.07631390259196048,
+      "max_abs": 0.37047805831625863
+    },
+    "standard_vg_awg3_residual_code": {
+      "mean_abs": 67.82232866721615,
+      "p99_abs": 570.5235720725697,
+      "max_abs": 635.0368790816301
+    },
+    "note": "pred = VLog_table @ M_VG_AWG3.T compared with LogC3_table; the native LogC3 table is a dedicated mapping, not the standard gamut matrix applied to the V-Log table."
+  }
+}

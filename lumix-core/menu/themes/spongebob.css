@@ -1,0 +1,33 @@
+/*!
+  name: 海绵宝宝
+  order: 35
+  swatch: #BDE8F5,#FFFDF0,#FFD23F,#2A1C00
+*/
+#stage[data-theme="spongebob"] {
+  --bg:#BDE8F5; --panel:#FFFDF0; --panel2:#FFE986; --line:#2A5C80;
+  --text:#172A3A; --muted:#44586C; --faint:#65788C;
+  --accent:#FFD23F; --ink:#2A1C00; --focus:#FFE471; --sw-off:#C9D8E3;
+  --radius:16px; --row-radius:12px; --edge:2px; --edge-color:#2A5C80; --shadow:3px 3px 0 #2A5C80;
+  --font:"Yuanti SC","YouYuan","Comic Sans MS","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+  background:
+    radial-gradient(circle at 6% 22%, rgba(255,255,255,.55) 0 5px, transparent 6px),
+    radial-gradient(circle at 94% 12%, rgba(255,255,255,.45) 0 7px, transparent 8px),
+    radial-gradient(circle at 90% 88%, rgba(255,255,255,.5) 0 4px, transparent 5px),
+    var(--bg);
+}
+#stage[data-theme="spongebob"] header{background:linear-gradient(180deg,#FFF3B0,#FFE15A); border-bottom:2px solid var(--edge-color)}
+#stage[data-theme="spongebob"] footer{background:#FFF7CC; border-top:2px solid var(--edge-color)}
+#stage[data-theme="spongebob"] .list-head{border-bottom:2px solid var(--edge-color)}
+#stage[data-theme="spongebob"] .row.sel{box-shadow:2px 2px 0 var(--edge-color)}
+#stage[data-theme="spongebob"] .row.sel .bar{background:#E63946}
+#stage[data-theme="spongebob"] .tab.on{background:var(--accent); color:var(--ink); box-shadow:2px 2px 0 var(--edge-color)}
+#stage[data-theme="spongebob"] .toast{border:2px solid var(--edge-color); box-shadow:2px 2px 0 var(--edge-color)}
+
+/* Layout: option list left, viewfinder middle, the whole category rail on the right;
+   the five characters are larger than in the other themes. */
+#stage[data-theme="spongebob"] #rail{order:3}
+#stage[data-theme="spongebob"] .cast{height:58px;gap:4px}
+#stage[data-theme="spongebob"] .cast svg{height:46px}
+#stage[data-theme="spongebob"] .cast .sponge{height:58px}
+#stage[data-theme="spongebob"] .cast .squid{height:54px}
+#stage[data-theme="spongebob"] .cast .gary{height:40px}

@@ -1,0 +1,101 @@
+{
+  "stateBytes": 96,
+  "outBytes": 112,
+  "frames": 488,
+  "stackBytes": 144,
+  "imageBytes": 3692,
+  "maxInstructions": 8585,
+  "groups": {
+    "n0": {
+      "n": 12,
+      "min": 261,
+      "mean": 279.3333333333333,
+      "max": 281
+    },
+    "n1": {
+      "n": 12,
+      "min": 395,
+      "mean": 577.0,
+      "max": 628
+    },
+    "n5": {
+      "n": 12,
+      "min": 727,
+      "mean": 1027.4166666666667,
+      "max": 1159
+    },
+    "n25": {
+      "n": 12,
+      "min": 2509,
+      "mean": 3562.1666666666665,
+      "max": 3723
+    },
+    "n40": {
+      "n": 12,
+      "min": 3862,
+      "mean": 5479.833333333333,
+      "max": 5696
+    },
+    "tie40": {
+      "n": 10,
+      "min": 6790,
+      "mean": 8341.3,
+      "max": 8585
+    },
+    "reverse40": {
+      "n": 10,
+      "min": 3632,
+      "mean": 5378.6,
+      "max": 5644
+    },
+    "tap40": {
+      "n": 10,
+      "min": 4599,
+      "mean": 4626.0,
+      "max": 4629
+    },
+    "reject40": {
+      "n": 10,
+      "min": 1679,
+      "mean": 1697.0,
+      "max": 1699
+    },
+    "repeat40": {
+      "n": 10,
+      "min": 220,
+      "mean": 561.7,
+      "max": 3632
+    },
+    "timeline": {
+      "n": 348,
+      "min": 220,
+      "mean": 428.5028735632184,
+      "max": 788
+    },
+    "gap": {
+      "n": 15,
+      "min": 301,
+      "mean": 472.26666666666665,
+      "max": 629
+    },
+    "edge": {
+      "n": 15,
+      "min": 158,
+      "mean": 396.06666666666666,
+      "max": 620
+    }
+  },
+  "instructionLimit": 20000,
+  "timeoutUs": 2000000,
+  "target": "AArch64 Cortex-A53",
+  "unicorn": "2.1.4",
+  "verified": "output+state",
+  "signature": {
+    "selector.c": "638958a925abcfd0",
+    "selector.wasm": "3546661f03fd9817",
+    "vectors.js": "5ecc8aa068bd19ee",
+    "lab.js": "4772f8740f987481"
+  },
+  "clang": "Homebrew clang version 23.1.5",
+  "lld": "Homebrew LLD 23.1.5 (compatible with GNU linkers)"
+}

@@ -1,0 +1,11 @@
+/*!
+  name: 极简
+  order: 70
+  swatch: #000000,#0a0a0a,#ffffff,#ffffff
+*/
+#stage[data-theme="mono"] {
+  --bg:#000000; --panel:#0a0a0a; --panel2:#161616; --line:#262626;
+  --text:#ffffff; --muted:#a0a0a0; --faint:#6a6a6a;
+  --accent:#ffffff; --ink:#000000; --focus:rgba(255,255,255,.26); --sw-off:#3a3a3a;
+  --radius:4px; --row-radius:2px;
+}

@@ -1,0 +1,110 @@
+{
+  "edges": [
+    {
+      "x": 999,
+      "proposed_x": 985,
+      "score": 60,
+      "guarded_x": 985,
+      "original_slot": 4,
+      "proposed_slot": 4,
+      "guarded_slot": 4
+    },
+    {
+      "x": 1000,
+      "proposed_x": 985,
+      "score": 60,
+      "guarded_x": 1000,
+      "original_slot": 0,
+      "proposed_slot": 4,
+      "guarded_slot": 0
+    },
+    {
+      "x": 1001,
+      "proposed_x": 985,
+      "score": 59,
+      "guarded_x": null,
+      "original_slot": 4,
+      "proposed_slot": 4,
+      "guarded_slot": 4
+    },
+    {
+      "x": 1001,
+      "proposed_x": 985,
+      "score": 60,
+      "guarded_x": 1000,
+      "original_slot": 0,
+      "proposed_slot": 4,
+      "guarded_slot": 0
+    },
+    {
+      "x": 1001,
+      "proposed_x": 985,
+      "score": 61,
+      "guarded_x": 1000,
+      "original_slot": 0,
+      "proposed_slot": 4,
+      "guarded_slot": 0
+    },
+    {
+      "x": 999,
+      "proposed_x": 1015,
+      "score": 60,
+      "guarded_x": 999,
+      "original_slot": 4,
+      "proposed_slot": 0,
+      "guarded_slot": 4
+    },
+    {
+      "x": 1000,
+      "proposed_x": 1015,
+      "score": 60,
+      "guarded_x": 1015,
+      "original_slot": 0,
+      "proposed_slot": 0,
+      "guarded_slot": 0
+    },
+    {
+      "x": 1001,
+      "proposed_x": 1015,
+      "score": 60,
+      "guarded_x": 1015,
+      "original_slot": 0,
+      "proposed_slot": 0,
+      "guarded_slot": 0
+    },
+    {
+      "x": 1199,
+      "proposed_x": 1185,
+      "score": 60,
+      "guarded_x": 1185,
+      "original_slot": 0,
+      "proposed_slot": 0,
+      "guarded_slot": 0
+    },
+    {
+      "x": 1200,
+      "proposed_x": 1185,
+      "score": 60,
+      "guarded_x": 1200,
+      "original_slot": 3,
+      "proposed_slot": 0,
+      "guarded_slot": 3
+    },
+    {
+      "x": 1201,
+      "proposed_x": 1185,
+      "score": 60,
+      "guarded_x": 1200,
+      "original_slot": 3,
+      "proposed_slot": 0,
+      "guarded_slot": 3
+    }
+  ],
+  "sweep": {
+    "pairs": 588,
+    "before": 120,
+    "after": 0,
+    "abstain": 238,
+    "retain_nonzero_smoothing": 272
+  }
+}

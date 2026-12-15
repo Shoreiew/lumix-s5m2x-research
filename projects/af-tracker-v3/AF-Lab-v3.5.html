@@ -1,0 +1,1095 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark"><title>AF Lab 3.5 · S5M2X 重捕对照</title>
+<style>
+*{box-sizing:border-box} :root{--ink:#e9f1f6;--sub:#a1b1c1;--line:#293643;--mint:#57e6be;--gold:#ffbc75;--cyan:#83befd;--panel:#131c25;--bg:#0b1016;--mono:ui-monospace,'SFMono-Regular',Menlo,monospace}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1430px;padding:20px clamp(12px,3.2vw,56px) 40px;margin:auto}h1,h2,h3,p{margin:0}h1{font-size:18px;font-weight:600}h2{font-size:15px;font-weight:600}h3{font-size:13px}p,small,.sub{color:var(--sub)}small{font-size:12px}b{font-weight:600}
+.row,header,.rowend,.logo,nav,.legend,.toggle{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.rowend,header{justify-content:space-between}.logo{gap:9px}.brand{font-size:20px;font-weight:850;letter-spacing:.4px}.mint,.brand{color:var(--mint)}.gold{color:var(--gold)}.blue{color:var(--cyan)}.mono,output,td{font:13px var(--mono)}.number{font:600 21px var(--mono)}
+header{padding-bottom:18px;border-bottom:1px solid var(--line)}.v{font:12px var(--mono);padding:2px 6px;border:1px solid #42505d;border-radius:4px;color:#b3bfd1}.sep{width:1px;height:17px;background:var(--line);margin:0 5px}
+button,select{border:1px solid #344251;border-radius:7px;color:var(--ink);background:#192430;padding:7px 11px;cursor:pointer;font:inherit;line-height:1.4;min-height:35px}button:hover,select:hover{border-color:#80bea9}button:disabled,select:disabled{opacity:.46;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--mint);outline-offset:3px}
+input{accent-color:var(--mint);margin:0}input[type=range]{width:100%;cursor:pointer}label{cursor:pointer}nav{gap:15px;padding:17px 0 12px}nav label{color:var(--sub);display:flex;align-items:center;gap:7px}nav label:first-child select{font-weight:600;min-width:157px}#notice{margin-left:auto;font-size:12px}.offline:before{content:'';display:inline-block;width:7px;height:7px;background:var(--mint);border-radius:50%;margin-right:7px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 344px;gap:16px;align-items:start}.card,aside{min-width:0;border:1px solid var(--line);background:var(--panel);border-radius:13px;padding:16px}.card+.card{margin-top:16px}
+.legend{gap:14px;font-size:12px}.legend span{white-space:nowrap}.legend label{margin-left:auto}.legend label+label{margin-left:0}.toggle{gap:6px}.legend strong{font:500 12px var(--mono)}
+canvas{display:block;width:100%;cursor:crosshair;border-radius:8px;background:#0e171f}#screen{margin:12px 0 8px;aspect-ratio:16/9}#graph{height:64px;cursor:pointer;margin:8px 0 5px}#seek{display:block;margin:6px 0 12px}#play{min-width:85px;background:var(--mint);border-color:var(--mint);font-weight:700;color:#06211a}.tools{gap:8px}#frame{margin-left:auto}.badge{font:600 13px var(--mono);letter-spacing:.5px;border:1px solid currentColor;border-radius:6px;padding:5px 8px}
+hr{border:0;border-top:1px solid var(--line);margin:15px 0}#info{margin:8px 0 0;font-size:13px}#reason{font-size:18px;font-weight:600;margin:8px 0 2px}#why{min-height:40px}#risk{color:var(--gold);font-size:12px}#error{color:#ffc19e}#error:not(:empty){margin-bottom:10px}#cost{font-size:12px;line-height:1.6;margin-top:5px}.details{display:grid;grid-template-columns:1fr 1fr;gap:10px 24px}.details label{display:grid;gap:7px;padding:5px 0}.details output{color:var(--cyan)}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:13px;margin:5px 0}th,td{padding:5px 2px}th{color:#aabbcc;font-weight:450}th:first-child,td:first-child{text-align:left}tr+tr{border-top:1px solid #23313e}td{height:28px}#rank tbody{color:#ccdae7}#rank .pick{color:var(--mint)}.link{font-size:12px;color:var(--mint);border:none;background:transparent;padding:0;min-height:0}.bench{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:12px 0}.bench div{display:grid;gap:6px;padding-left:12px;border-left:2px solid #33544e}details{color:#b1c2d2;margin-top:15px}summary{cursor:pointer;font-weight:600}details p{margin:9px 0}#benchTable{max-width:500px}.cap{font:11px var(--mono);letter-spacing:1.5px;color:var(--sub)}[hidden]{display:none!important}
+@media(max-width:1040px){.grid{grid-template-columns:minmax(0,1fr) 305px;gap:12px}main{padding:15px}.card,aside{padding:12px}.tools{gap:6px}#notice{margin-left:0}.bench{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:840px){.grid{display:flex;flex-direction:column}.left{display:contents}.grid>*{width:100%}.card+.card{margin:0}#settings{order:3}aside{order:2}#performance{margin-top:12px}.legend{gap:8px}.legend label{margin:0}nav{gap:9px}.row{gap:7px}button,select{padding:6px 8px}header{gap:10px}#frame{font-size:12px}.details{gap:10px}main{padding:10px}.sep{display:none}.brand{font-size:17px}h1{font-size:16px}#why{min-height:0}}
+ .purple{color:#d5adff}.trial{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:10px 14px;background:#1c2031;border:1px solid #3a3552;border-radius:9px;margin:0 0 14px}.trial p{font-size:13px;flex:1;min-width:190px;color:#cbc7db}.trial button{color:#e2c6ff;border-color:#5a4776;background:#292539}#event{white-space:nowrap}#why{min-height:0}#risk:not(:empty){margin:5px 0 4px}#status.waiting{color:#d5adff}.legend .purple{font-weight:600}#metrics td{font-size:12px}
+ .study{margin-top:16px}.study .rowend{gap:12px}.studyGrid{display:grid;grid-template-columns:minmax(360px,1.4fr) minmax(250px,1fr);gap:clamp(20px,3vw,42px);margin-top:12px;align-items:center}.studyGrid h3{font-size:15px}.heat{table-layout:fixed;border-spacing:4px;border-collapse:separate}.heat tr{border:0}.heat th,.heat td{text-align:center;padding:0}.heat th:first-child{width:60px;text-align:left}.heat button{width:100%;border-color:transparent;min-height:43px;font:600 14px var(--mono);padding:4px 0}.heat button[aria-pressed=true]{border-color:var(--mint);box-shadow:inset 0 0 0 1px var(--mint)}.heat button:hover{border-color:white}.studyGrid .sub{font-size:12px}.studyGrid th,.studyGrid td{font-size:13px}.studyGrid #detail tr:first-child th:not(:first-child){text-align:right}.legend a{margin-left:auto}#studySelect{display:flex;gap:8px;flex-wrap:wrap}
+ @media(max-width:840px){.studyGrid{grid-template-columns:1fr;gap:12px}.heat th:first-child{width:46px}.heat button{font-size:12px}.heat th{font-size:11px}.study .rowend{gap:6px}.study{margin-top:12px}}
+</style></head><body><main>
+<header><div class="logo"><svg width="26" height="26" viewBox="0 0 26 26" fill="none" stroke="#57e6be" stroke-width="2"><path d="M2 9V2H9M17 2H24V9M24 17V24H17M9 24H2V17"/><circle cx="13" cy="13" r="6"/><circle cx="13" cy="13" r="1"/></svg><span class="brand">AF LAB</span><span class="v">3.5</span><i class="sep"></i><h1>S5M2X 重捕对照</h1></div>
+<div class="row"><button id="open">导入 JSON / BIN</button><input id="file" type="file" accept=".json,.bin" hidden><button id="save">保存输入</button><button id="csv">导出 CSV ↓</button></div></header>
+<nav><label>场景<select id="scene"></select></label><label>回放<select id="fps"><option>24</option><option>30</option><option selected>60</option><option>120</option></select>fps</label><label>检测<select id="hz"><option>10</option><option>15</option><option>24</option><option selected>30</option><option>60</option></select>Hz</label><label>延迟<select id="delay"><option>0</option><option>16</option><option selected>33</option><option>50</option><option>80</option><option>150</option></select>ms</label><small class="offline" id="notice">离线 · 合成输入</small></nav>
+<p role="alert" id="error"></p>
+<section class="trial"><label class="toggle"><input id="fast" type="checkbox">实验 · 两次确认重捕</label><p id="guide"></p><button id="twin">切换为同轨换人</button></section>
+<div class="grid"><div class="left">
+<section class="card"><div class="legend"><b class="mint">◎ 追踪点</b><span class="purple">◇ 待确认</span><span class="gold">＋ 对照点</span><span class="blue">□ 候选框</span><label class="toggle"><input id="truth" type="checkbox" checked>标注虚线</label><label class="toggle"><input id="grid" type="checkbox">PD 网格</label></div>
+<canvas id="screen" width="1280" height="720" aria-label="检测框、追踪点与对照轨迹"></canvas>
+<input type="range" id="seek" aria-label="定位回放帧" min="0" max="1" value="0">
+<div class="row tools"><button id="play">▶ 播放</button><button id="back" aria-label="上一帧">◀</button><button id="next" aria-label="下一帧">▶</button><select id="speed" aria-label="播放倍速"><option value="0.25">¼×</option><option value="0.5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select><button id="event">下次保护 ↗</button><span id="frame" class="mono"></span></div>
+<hr><div class="rowend"><h3>中心误差与保护时段</h3><small id="scale"></small></div><canvas id="graph" width="1280" height="108" aria-label="蓝底为保护时段，点击定位帧"></canvas>
+<p id="info"></p><small>点击新检测框换人。空格播放，左右键逐帧。紫线标记重捕，蓝线标记保护。预览点不计入追踪输出。</small></section>
+<section class="card" id="settings"><div class="rowend"><h2>选择参数</h2><button class="link" id="reset">恢复默认</button></div><div class="row" style="margin:10px 0"><label class="toggle"><input type="checkbox" id="protect" checked>交叉时暂缓选人</label><label class="toggle"><input type="checkbox" id="shock" checked>短时抢焦保护</label><label class="toggle"><input type="checkbox" id="bridge" checked>确认时容许一次空发布</label><button id="undo" class="link" disabled>撤销手动点</button></div><div id="ranges" class="details"></div></section></div>
+<aside><div class="rowend"><b class="badge mint" id="status"></b><span class="mono sub" id="session"></span></div><div id="reason"></div><p id="why"></p><p id="risk"></p><small id="pd"></small><hr>
+<div class="rowend"><h2>候选排名</h2><small id="count"></small></div><table id="rank"><thead><tr><th>记录</th><th>类别</th><th>检测分</th><th>代价 ↓</th></tr></thead><tbody id="candidates"></tbody></table>
+<p id="cost"></p><hr><div class="rowend"><h2>全段对照</h2><select id="ref" aria-label="对照组"><option value="fast">实验 · 两次确认</option><option value="v34">3.4 常规确认</option><option value="off">关交叉保护</option><option value="jump">关抢焦保护</option><option value="bridge">关缺帧容错</option><option value="v32">v3.2 几何</option></select></div>
+<table id="metrics"></table><p id="stats"></p><small id="sample"></small><hr><div class="rowend"><b class="blue">Cortex-A53</b><a class="link" href="#performance">查看指令开销 ↓</a></div><small id="quick"></small></aside></div>
+<section class="card study" id="timing"><div class="rowend"><h2>低分与漏检 · 频率和延迟</h2><div id="studySelect"><select id="series" aria-label="热图策略"><option value="preview">默认确认</option><option value="fast">实验重捕</option></select><select id="measure" aria-label="热图指标"><option value="visible_missing">无输出帧数</option><option value="visible_p95_px">中心 P95 / px</option><option value="correct_updates">正确采纳次数</option></select></div></div>
+<small>独立合成测试 · 60 fps · 每段 6 秒 · 每格 30 个种子均值 · 与上方单段回放分开统计</small>
+<div class="studyGrid"><div><table id="heat" class="heat" aria-label="不同检测频率与延迟的表现"></table><p id="studyKey" class="sub"></p></div><div><h3 id="timingTitle"></h3><table id="detail"></table><p id="timingNote" class="sub"></p></div></div></section>
+<section class="card" id="performance" style="margin-top:16px"><div class="rowend"><h2>机身侧计算开销</h2><span class="cap">CORTEX-A53 · UNICORN</span></div><div id="budget" class="bench"></div><p id="tested"></p>
+<details><summary>重捕策略与误认风险</summary><p>默认沿用 3.4 的三次确认，第二次合格时可显示紫色候选。紫色候选不参加 PD 预检，也不会缩短首次锁定时间。若勾选实验项，满足条件的短时重捕会提前一次采纳，换人时也可能更早跟错。首次锁定和手动选点逻辑保持不变。</p><p>仅在确认次数为 3、近期锁定过、无已知歧义、每次只发布一个相近的合格框时尝试。第一张返回图像与上次采纳相距不超过 450 ms，下一张须在 120 ms 内，且两次返回发布的序号必须连续。请求图像号可以跳帧。过期结果、空发布、低分框和重复帧都不能补票。两种配对场景只切换评分标注，请对比重捕耗时和遮挡时采纳他框的次数。</p></details>
+<details><summary>不同候选数的执行量</summary><table id="benchTable"></table><p>指令数来自固定回归样本。浏览器画图、识别网络、读写快照、原厂判分、选槽和镜头控制均在测量范围之外。实际可用时间还取决于录像负载、缓存和任务调度。</p></details>
+<details><summary>如何判断识别能力与跟踪效果</summary><p>本页读取发布框，仅使用类别编号、几何、置信度以及时间和序号。每次最多扫描 40 条，保留关联代价最低的 3 条。记录号只在当前快照内有效。这里无法从框恢复人物身份，也不推断眼睛位置。</p><p>选择“双人交叉”和“重合后折返”，两段检测结果逐字节相同，评分标注不同。轨迹在分开后仍会继续，身份可能已变。歧义提示持续到开启新追踪段。</p><p>“原目标有框”统计有源帧标注的有效新发布中，原目标可见且发布了检测框的比例。只有内置合成数据或另附源帧标注时才有这一项。检测频率、延迟、漏检与分数均为压力测试假设。</p><p>可见 P95 只计算有点且目标可见的帧，包含短期预测。无点、可见错框、源帧遮挡时采纳他框分别计数。可见错框指点在目标框外且进入干扰框。手动换人后评分目标仍按原标注。预检只看当前 PD 快照的覆盖，无法推出是否合焦。</p></details>
+<details><summary>导入说明与操作边界</summary><p>支持 516 字节 B 快照的连续 BIN、s5-ai204-v1 JSON 及旧版检测框 JSON。后者按比例量化到最大 320×240，移除外部身份标记。BIN 缺少时间戳，按导入时的回放帧率推算，延迟按零估计。当前版本假设发布序号和请求帧号均按无符号 32 位递增，支持回绕。计数器重置或来源改变时请分段导入。</p><p>建议使用含真实时间戳和画布映射的 JSON。输入仅在本页处理，页面不访问相机，不下载模型。支持最多 30,000 帧、48 MB。按“保存输入”可取样例。</p></details></section>
+</main><script>
+'use strict';
+const CORE_DATA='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';
+const BENCH={"stateBytes":96,"outBytes":112,"frames":740,"stackBytes":160,"imageBytes":4220,"maxInstructions":8615,"groups":{"n0":{"n":12,"min":273,"mean":291.3333333333333,"max":293},"n1":{"n":12,"min":437,"mean":631,"max":682},"n5":{"n":12,"min":767,"mean":1049,"max":1188},"n25":{"n":12,"min":2549,"mean":3581.0833333333335,"max":3753},"n40":{"n":12,"min":3902,"mean":5498.75,"max":5726},"tie40":{"n":10,"min":6830,"mean":8361.4,"max":8615},"reverse40":{"n":10,"min":3672,"mean":5398.7,"max":5674},"tap40":{"n":10,"min":4626,"mean":4653,"max":4656},"reject40":{"n":10,"min":1691,"mean":1709,"max":1711},"repeat40":{"n":10,"min":220,"mean":565.8,"max":3672},"timeline":{"n":348,"min":220,"mean":448.0574712643678,"max":817},"gap":{"n":15,"min":314,"mean":514.2666666666667,"max":683},"baselineReturn":{"n":84,"min":220,"mean":545.1309523809524,"max":733},"previewReturn":{"n":84,"min":220,"mean":563.75,"max":742},"fastReturn":{"n":84,"min":220,"mean":564.6785714285714,"max":742},"edge":{"n":15,"min":158,"mean":426.73333333333335,"max":674}},"instructionLimit":20000,"timeoutUs":2000000,"target":"AArch64 Cortex-A53","unicorn":"2.1.4","verified":"output+state","signature":{"selector.c":"05f1238806c16416","selector.wasm":"6d1c7f402cc0567e","vectors.js":"5c34ea3fd38589f8","lab.js":"c7853b26b2bd1391"},"optimization":"O2","clang":"Homebrew clang version 23.1.5","lld":"Homebrew LLD 23.1.5 (compatible with GNU linkers)"};
+const TIMING=[{"hz":10,"delay":16,"variant":"preview","seeds":30,"first_ms":1179.31,"visible_missing":210,"pre_lock":80.4,"after_lock":129.6,"correct_updates":13.33,"visible_p95_px":43.81,"visible_inside":149.5,"wrong_picks":0,"probes":0.77,"previews":0.43,"fast":0,"never_locked":1},{"hz":10,"delay":16,"variant":"fast","seeds":30,"first_ms":1179.31,"visible_missing":198.9,"pre_lock":80.4,"after_lock":118.5,"correct_updates":14.27,"visible_p95_px":44.64,"visible_inside":160.5,"wrong_picks":0,"probes":0.87,"previews":0,"fast":0.47,"never_locked":1},{"hz":10,"delay":33,"variant":"preview","seeds":30,"first_ms":1179.31,"visible_missing":211.8,"pre_lock":80.4,"after_lock":131.4,"correct_updates":13.33,"visible_p95_px":45.14,"visible_inside":147.63,"wrong_picks":0,"probes":0.77,"previews":0.43,"fast":0,"never_locked":1},{"hz":10,"delay":33,"variant":"fast","seeds":30,"first_ms":1179.31,"visible_missing":200.87,"pre_lock":80.4,"after_lock":120.47,"correct_updates":14.27,"visible_p95_px":45.81,"visible_inside":158.47,"wrong_picks":0,"probes":0.87,"previews":0,"fast":0.47,"never_locked":1},{"hz":10,"delay":50,"variant":"preview","seeds":30,"first_ms":1179.31,"visible_missing":213.6,"pre_lock":80.4,"after_lock":133.2,"correct_updates":13.33,"visible_p95_px":46.79,"visible_inside":145.77,"wrong_picks":0,"probes":0.77,"previews":0.43,"fast":0,"never_locked":1},{"hz":10,"delay":50,"variant":"fast","seeds":30,"first_ms":1179.31,"visible_missing":202.83,"pre_lock":80.4,"after_lock":122.43,"correct_updates":14.27,"visible_p95_px":47.22,"visible_inside":156.43,"wrong_picks":0,"probes":0.87,"previews":0,"fast":0.47,"never_locked":1},{"hz":10,"delay":80,"variant":"preview","seeds":30,"first_ms":1179.31,"visible_missing":260.7,"pre_lock":80.4,"after_lock":180.3,"correct_updates":9.6,"visible_p95_px":51.79,"visible_inside":98.6,"wrong_picks":0,"probes":1.37,"previews":0.6,"fast":0,"never_locked":1},{"hz":10,"delay":80,"variant":"fast","seeds":30,"first_ms":1179.31,"visible_missing":251.07,"pre_lock":80.4,"after_lock":170.67,"correct_updates":10.57,"visible_p95_px":52.15,"visible_inside":108.13,"wrong_picks":0,"probes":1.4,"previews":0,"fast":0.63,"never_locked":1},{"hz":15,"delay":16,"variant":"preview","seeds":30,"first_ms":906.67,"visible_missing":112.4,"pre_lock":54.4,"after_lock":58,"correct_updates":30.33,"visible_p95_px":28.19,"visible_inside":247.43,"wrong_picks":0,"probes":0.5,"previews":0.23,"fast":0,"never_locked":0},{"hz":15,"delay":16,"variant":"fast","seeds":30,"first_ms":906.67,"visible_missing":107.53,"pre_lock":54.4,"after_lock":53.13,"correct_updates":30.8,"visible_p95_px":29.21,"visible_inside":252.23,"wrong_picks":0,"probes":0.53,"previews":0,"fast":0.23,"never_locked":0},{"hz":15,"delay":33,"variant":"preview","seeds":30,"first_ms":906.67,"visible_missing":136.93,"pre_lock":54.4,"after_lock":82.53,"correct_updates":27.3,"visible_p95_px":30.99,"visible_inside":222.9,"wrong_picks":0,"probes":1.1,"previews":0.53,"fast":0,"never_locked":0},{"hz":15,"delay":33,"variant":"fast","seeds":30,"first_ms":906.67,"visible_missing":125.87,"pre_lock":54.4,"after_lock":71.47,"correct_updates":28.53,"visible_p95_px":32.41,"visible_inside":233.8,"wrong_picks":0,"probes":1.17,"previews":0,"fast":0.53,"never_locked":0},{"hz":15,"delay":50,"variant":"preview","seeds":30,"first_ms":906.67,"visible_missing":138.73,"pre_lock":54.4,"after_lock":84.33,"correct_updates":27.3,"visible_p95_px":32.44,"visible_inside":221.1,"wrong_picks":0,"probes":1.1,"previews":0.53,"fast":0,"never_locked":0},{"hz":15,"delay":50,"variant":"fast","seeds":30,"first_ms":906.67,"visible_missing":127.83,"pre_lock":54.4,"after_lock":73.43,"correct_updates":28.53,"visible_p95_px":33.87,"visible_inside":231.83,"wrong_picks":0,"probes":1.17,"previews":0,"fast":0.53,"never_locked":0},{"hz":15,"delay":80,"variant":"preview","seeds":30,"first_ms":906.67,"visible_missing":142.33,"pre_lock":54.4,"after_lock":87.93,"correct_updates":27.3,"visible_p95_px":34.94,"visible_inside":217.4,"wrong_picks":0,"probes":1.1,"previews":0.53,"fast":0,"never_locked":0},{"hz":15,"delay":80,"variant":"fast","seeds":30,"first_ms":906.67,"visible_missing":131.77,"pre_lock":54.4,"after_lock":77.37,"correct_updates":28.53,"visible_p95_px":36.42,"visible_inside":227.83,"wrong_picks":0,"probes":1.17,"previews":0,"fast":0.53,"never_locked":0},{"hz":30,"delay":16,"variant":"preview","seeds":30,"first_ms":453.33,"visible_missing":30.27,"pre_lock":27.2,"after_lock":3.07,"correct_updates":76.37,"visible_p95_px":23.73,"visible_inside":329.7,"wrong_picks":0,"probes":0.07,"previews":0.03,"fast":0,"never_locked":0},{"hz":30,"delay":16,"variant":"fast","seeds":30,"first_ms":453.33,"visible_missing":30.2,"pre_lock":27.2,"after_lock":3,"correct_updates":76.4,"visible_p95_px":23.73,"visible_inside":329.77,"wrong_picks":0,"probes":0.07,"previews":0,"fast":0.03,"never_locked":0},{"hz":30,"delay":33,"variant":"preview","seeds":30,"first_ms":453.33,"visible_missing":34.67,"pre_lock":27.2,"after_lock":7.47,"correct_updates":75.5,"visible_p95_px":25.55,"visible_inside":325.27,"wrong_picks":0,"probes":0.17,"previews":0.03,"fast":0,"never_locked":0},{"hz":30,"delay":33,"variant":"fast","seeds":30,"first_ms":453.33,"visible_missing":34.6,"pre_lock":27.2,"after_lock":7.4,"correct_updates":75.53,"visible_p95_px":25.55,"visible_inside":325.33,"wrong_picks":0,"probes":0.17,"previews":0,"fast":0.03,"never_locked":0},{"hz":30,"delay":50,"variant":"preview","seeds":30,"first_ms":453.33,"visible_missing":34.97,"pre_lock":27.2,"after_lock":7.77,"correct_updates":75.5,"visible_p95_px":27.51,"visible_inside":324.97,"wrong_picks":0,"probes":0.17,"previews":0.03,"fast":0,"never_locked":0},{"hz":30,"delay":50,"variant":"fast","seeds":30,"first_ms":453.33,"visible_missing":34.9,"pre_lock":27.2,"after_lock":7.7,"correct_updates":75.53,"visible_p95_px":27.51,"visible_inside":325.03,"wrong_picks":0,"probes":0.17,"previews":0,"fast":0.03,"never_locked":0},{"hz":30,"delay":80,"variant":"preview","seeds":30,"first_ms":453.33,"visible_missing":41.1,"pre_lock":27.2,"after_lock":13.9,"correct_updates":74.2,"visible_p95_px":31.33,"visible_inside":318.87,"wrong_picks":0,"probes":0.4,"previews":0.17,"fast":0,"never_locked":0},{"hz":30,"delay":80,"variant":"fast","seeds":30,"first_ms":453.33,"visible_missing":40.37,"pre_lock":27.2,"after_lock":13.17,"correct_updates":74.43,"visible_p95_px":31.39,"visible_inside":319.6,"wrong_picks":0,"probes":0.4,"previews":0,"fast":0.17,"never_locked":0},{"hz":60,"delay":16,"variant":"preview","seeds":30,"first_ms":226.67,"visible_missing":15,"pre_lock":13.6,"after_lock":1.4,"correct_updates":158.67,"visible_p95_px":17.01,"visible_inside":345,"wrong_picks":0,"probes":0,"previews":0,"fast":0,"never_locked":0},{"hz":60,"delay":16,"variant":"fast","seeds":30,"first_ms":226.67,"visible_missing":15,"pre_lock":13.6,"after_lock":1.4,"correct_updates":158.67,"visible_p95_px":17.01,"visible_inside":345,"wrong_picks":0,"probes":0,"previews":0,"fast":0,"never_locked":0},{"hz":60,"delay":33,"variant":"preview","seeds":30,"first_ms":226.67,"visible_missing":15.03,"pre_lock":13.6,"after_lock":1.43,"correct_updates":158.67,"visible_p95_px":18.86,"visible_inside":344.97,"wrong_picks":0,"probes":0,"previews":0,"fast":0,"never_locked":0},{"hz":60,"delay":33,"variant":"fast","seeds":30,"first_ms":226.67,"visible_missing":15.03,"pre_lock":13.6,"after_lock":1.43,"correct_updates":158.67,"visible_p95_px":18.86,"visible_inside":344.97,"wrong_picks":0,"probes":0,"previews":0,"fast":0,"never_locked":0},{"hz":60,"delay":50,"variant":"preview","seeds":30,"first_ms":226.67,"visible_missing":14.47,"pre_lock":13.6,"after_lock":0.87,"correct_updates":158.9,"visible_p95_px":20.92,"visible_inside":345.53,"wrong_picks":0,"probes":0,"previews":0,"fast":0,"never_locked":0},{"hz":60,"delay":50,"variant":"fast","seeds":30,"first_ms":226.67,"visible_missing":14.47,"pre_lock":13.6,"after_lock":0.87,"correct_updates":158.9,"visible_p95_px":20.92,"visible_inside":345.53,"wrong_picks":0,"probes":0,"previews":0,"fast":0,"never_locked":0},{"hz":60,"delay":80,"variant":"preview","seeds":30,"first_ms":226.67,"visible_missing":14.53,"pre_lock":13.6,"after_lock":0.93,"correct_updates":158.9,"visible_p95_px":24.69,"visible_inside":345.47,"wrong_picks":0,"probes":0,"previews":0,"fast":0,"never_locked":0},{"hz":60,"delay":80,"variant":"fast","seeds":30,"first_ms":226.67,"visible_missing":14.53,"pre_lock":13.6,"after_lock":0.93,"correct_updates":158.9,"visible_p95_px":24.69,"visible_inside":345.47,"wrong_picks":0,"probes":0,"previews":0,"fast":0,"never_locked":0}];
+// Detector coordinates are pixels, measured at box centers. No file or device I/O.
+'use strict';
+const AF = (() => {
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  const inside=(p,b)=>Math.abs(p.x-b.x)<=b.w/2 && Math.abs(p.y-b.y)<=b.h/2;
+  function check(ok,msg){ if(!ok) throw new Error(msg); }
+  const int=(n,lo,hi)=>Number.isSafeInteger(n)&&n>=lo&&n<=hi;
+  function validate(d){
+    check(d&&int(d.width,1,32767)&&int(d.height,1,32767),'画布尺寸应为 1–32767 的整数');
+    check(Array.isArray(d.frames)&&int(d.frames.length,1,30000),'需要 1–30000 帧');
+    const pt=b=>b&&Number.isFinite(b.x)&&Number.isFinite(b.y)&&b.x>=0&&b.x<=d.width&&b.y>=0&&b.y<=d.height;
+    const box=b=>pt(b)&&b.w>0&&b.h>0&&Number.isFinite(b.w)&&Number.isFinite(b.h)&&b.w<=d.width&&b.h<=d.height;
+    let t=-1;
+    d.frames.forEach((f,i)=>{
+      const ok=(v,k)=>check(v,`第 ${i+1} 帧的 ${k} 无效`);
+      ok(f&&Number.isFinite(f.t)&&f.t>=0&&f.t>t&&f.t<1e12,'t 时间顺序'); t=f.t;
+      ok(int(f.seq,0,Number.MAX_SAFE_INTEGER)&&Number.isFinite(f.captured)&&f.captured>=0&&f.captured<=t,'seq / captured');
+      ok(Array.isArray(f.boxes)&&int(f.count,0,Math.min(128,f.boxes.length)),'count / boxes');
+      for(const b of f.boxes.slice(0,f.count)) ok(box(b)&&int(b.score,0,100)&&(b.kind==null||typeof b.kind==='string')&&(b.look==null||(typeof b.look==='string'&&b.look.length>0&&b.look.length<=64)||Number.isSafeInteger(b.look)),'候选框');
+      if(f.manual!=null) ok(pt(f.manual),'manual');
+      if(f.truth!=null) ok(box(f.truth)&&(f.truth.visible==null||typeof f.truth.visible==='boolean'),'truth');
+      if(f.distractors!=null) ok(Array.isArray(f.distractors)&&f.distractors.length<=128&&f.distractors.every(box),'distractors');
+      if(f.video!=null) ok(typeof f.video==='boolean','video');
+      if(f.cell!=null) ok(int(f.cell.col,0,12)&&int(f.cell.row,0,4)&&int(f.cell.w,1,32767)&&int(f.cell.h,1,32767),'cell');
+      if(f.pd!=null){
+        const p=f.pd;
+        ok(int(f.frame,0,Number.MAX_SAFE_INTEGER)&&int(p.frame,0,Number.MAX_SAFE_INTEGER),'PD 帧号');
+        ok(int(p.gate,0,2)&&typeof p.supported==='boolean','gate / supported');
+        ok(typeof p.map==='string'&&/^[01]{779}$/.test(p.map),'PD 覆盖图');
+        ok(Array.isArray(p.pas)&&p.pas.length===4&&p.pas.every(Number.isInteger),'PAS');
+        const [x,y,w,h]=p.pas; ok(x>=0&&y>=0&&w>0&&h>0&&x+w<=41&&y+h<=19,'PAS 边界');
+      }
+    });
+    return d;
+  }
+  function compareLook(a,b){
+    if(a===b) return 0;
+    const x=String(a??''),y=String(b??'');
+    // Break collation ties, including integer 0 versus string '0'.
+    return x.localeCompare(y)||(x<y?-1:x>y?1:typeof a==='number'?-1:1);
+  }
+  // Only allow fields available at inference. The scoring labels stay outside.
+  function observations(f,useIdentity=true){
+    return f.boxes.slice(0,f.count).map(({x,y,w,h,score,kind,look})=>({x,y,w,h,score,kind:kind??'',look:useIdentity?look??null:null}))
+      .sort((a,b)=>b.score-a.score||a.x-b.x||a.y-b.y||a.w-b.w||a.h-b.h||a.kind.localeCompare(b.kind)||compareLook(a.look,b.look));
+  }
+  // 499: integer point kernel. The upstream selector and coordinate scale are proxies.
+  function b2(prev,b,video=true,cell){
+    if(!b) return prev;
+    const x=Math.round(b.x),y=Math.round(b.y);
+    const {w,h,col,row}=cell??{w:Math.max(1,Math.round(b.w/5)),h:Math.max(1,Math.round(b.h/3)),col:6,row:2};
+    if(!prev?.x) return {x,y};
+    if(b.score<10) return prev;
+    const fast=Math.abs(x-prev.x)+Math.abs(y-prev.y)>Math.floor(Math.max(w,h)/2);
+    const a=video?141:fast?115:192;
+    const ema=(p,q)=>Math.floor((p*a+q*(256-a))/256);
+    const out={x:ema(prev.x,x),y:ema(prev.y,y)};
+    const cx=x+w*(col-6),cy=y+h*(row-2),hw=Math.ceil(w/2),hh=Math.ceil(h/2);
+    if(Math.abs(x-cx)<=hw&&Math.abs(y-cy)<=hh){
+      out.x=clamp(out.x,cx-hw,cx+hw); out.y=clamp(out.y,cy-hh,cy+hh);
+    }
+    return out;
+  }
+  function affinity(p,b,token){
+    if(p.kind!==b.kind) return Infinity;
+    if(token&&b.look!=null&&token.look!==b.look) return Infinity;
+    const dx=Math.abs(b.x-p.x),dy=Math.abs(b.y-p.y);
+    const overlap=(a,c,delta)=>clamp((a+c)/2-delta,0,Math.min(a,c));
+    const area=overlap(p.w,b.w,dx)*overlap(p.h,b.h,dy);
+    const iou=area/(p.w*p.h+b.w*b.h-area);
+    return Math.hypot(dx/p.w,dy/p.h)+.32*(1-iou)+.5*(Math.abs(Math.log(b.w/p.w))+Math.abs(Math.log(b.h/p.h)))+.1*(1-b.score/100);
+  }
+  // Optional Sony/Nikon-inspired policies. Defaults reproduce v3.2 exactly.
+  //   switchHold:  new candidate must beat the current target for N consecutive
+  //                frames before the tracker switches (Nikon blocked-shot response).
+  //   switchMargin: required affinity advantage to count as "beating" it.
+  //   robustVel:   median-of-recent-raw velocity plus a motion-significance gate
+  //                (Sony M-estimator / FC motion event).
+  //   blocked:     1..5 convenience level mapping to switchHold = blocked-1.
+  function tracker(width,height,{hold=350,ttl=110,minScore=30,confirm=3,stabilizer,weak=false,
+      switchHold=0,switchMargin=0.06,robustVel=false,blocked=0,holdOnPred=false,identityGate=false,useIdentity=true}={}){
+    check(int(hold,0,2000)&&int(ttl,0,2000)&&int(minScore,1,100)&&int(confirm,1,20),'追踪参数超出范围');
+    if(blocked>0)switchHold=Math.max(switchHold,Math.min(4,blocked-1));
+    check(int(switchHold,0,8)&&Number.isFinite(switchMargin)&&switchMargin>=0,'保持参数超出范围');
+    let last=null,pending=null,seq=-1,stamp=-1,session=0,memory=null,switchCount=0;
+    // Same window as reacquisition: 900–2900 ms from the last tagged capture.
+    // Keep observations raw. Neither prediction nor a missing tag renews this clock.
+    const recent=(track,t)=>track?.token&&t<=track.token.until?track.token:null;
+    const remember=(b,captured,prior)=>useIdentity&&b.look!=null?{look:b.look,until:captured+hold+900}:prior;
+    const motion=stabilizer?.motion();
+    const floor=Math.max(1,Math.ceil(.55*minScore));
+    let strongTime=-Infinity;
+    function predict(t){
+      const dt=clamp(t-last.time,0,hold);
+      const span=Math.min(dt,160)+Math.max(0,dt-160)*.65;
+      return {...last.box,x:clamp(last.box.x+last.vx*span,0,width),y:clamp(last.box.y+last.vy*span,0,height)};
+    }
+    return function step({t,captured,seq:s,manual,preferred},boxes){
+      let reason='',accepted=null;
+      if(manual){last=null;pending=null;memory=null;}
+      if(last && t-last.time>hold){memory=last;last=null;pending=null;}
+      if(memory&&t-memory.time>hold+900) memory=null;
+      const active=recent(last??memory,t);
+      const aff=(a,b)=>affinity(a,b,active);
+      if(s<=seq||captured<=stamp) reason='重复或乱序';
+      else {
+        seq=s; stamp=captured;
+        if(t-captured>ttl) reason='检测超龄';
+        else if(manual){
+          accepted=boxes.filter(b=>inside(manual,b)).sort((a,b)=>dist(a,manual)-dist(b,manual))[0];
+          reason=accepted?'手动选点':'选点未命中';
+        }else if(last){
+          const p=predict(captured);
+          let cost=.87+Math.min(.55,(captured-last.time)*.0016);
+          for(const b of boxes){
+            const c=aff(p,b);
+            if(b.score<minScore&&!(weak&&boxes.length===1&&b.score>=floor&&captured-strongTime<=Math.min(hold,180)&&c<.48))continue;
+            if(c<cost){cost=c;accepted=b;}
+          }
+          reason=accepted?'连续匹配':!boxes.length?'检测为空':boxes[0].score<minScore?'置信度低':'拒绝跳变';
+          // Sony top-hold / Nikon lock-on: keep the current target unless a new
+          // one wins by switchMargin for switchHold consecutive frames.
+          if(switchHold>0&&accepted){
+            // Identity-gated hold: never hold onto a target we cannot identify
+            // (the cross_equal experiment showed position-only hold locks onto
+            // the wrong person). Without `look`, this reduces to v3.2 selection.
+            const holdOk=!identityGate||(active&&boxes.some(b=>b.look===active.look));
+            if(holdOk){
+            const valid=boxes.filter(b=>b.score>=minScore||(weak&&b.score>=floor));
+            const ref=holdOnPred?p:last.raw;
+            const cur=valid.slice().sort((a,b)=>aff(ref,a)-aff(ref,b))[0];
+            if(cur&&cur!==accepted&&aff(ref,cur)<0.85){
+              const curCost=aff(p,cur),accCost=aff(p,accepted);
+              if(curCost-accCost>=switchMargin){
+                switchCount++;
+                if(switchCount<switchHold){accepted=cur;reason='保持当前目标';}
+                else{switchCount=0;reason='确认切换';}
+              }else{switchCount=0;accepted=cur;reason='保持当前目标';}
+            }else if(cur===accepted){switchCount=0;}
+            }
+          }
+        }else{
+          let b=preferred??boxes[0];
+          if(memory){
+            const elapsed=Math.min(800,captured-memory.time);
+            const pred={...memory.box,x:memory.box.x+elapsed*memory.vx,y:memory.box.y+elapsed*memory.vy};
+            let best=1.38;
+            b=null;
+            for(const candidate of boxes){
+              const cost=aff(pred,candidate);
+              if(candidate.score>=minScore&&cost<best){best=cost;b=candidate;}
+            }
+          }
+          const trial=recent(pending,t);
+          const bridge=weak&&!memory&&pending&&captured-pending.start<=Math.max(200,confirm*55)&&captured-pending.t<=125;
+          const partial=bridge&&boxes.length===1&&b&&b.score>=floor&&affinity(pending.b,b,trial)<.62;
+          if(!b||b.score<minScore&&!partial){
+            if(!bridge||boxes.length>0)pending=null;
+            reason=pending?'短缺帧 · 等待确认':b?'置信度低':!boxes.length?'检测为空':'等待原主体';
+          }
+          else {
+            const valid=pending&&captured-pending.t<=Math.max(120,ttl)&&affinity(pending.b,b,trial)<1.2;
+            const strong=b.score>=minScore;
+            const token=remember(b,captured,valid?trial:active);
+            pending={b,token,n:valid?pending.n+1:1,t:captured,start:valid?pending.start:captured,strong:(valid?pending.strong:0)+Number(strong)};
+            if(pending.n>=confirm&&strong&&pending.strong>=Math.ceil(confirm*.66)){accepted=b;reason=session?'重新捕获':'初次锁定';}
+            else reason=`候选确认 ${Math.min(pending.n,confirm)}/${confirm}`+(strong?'':' · 等强观测');
+          }
+        }
+      }
+      let lockCount=last?.lockCount??0;
+      if(accepted&&last){
+        const r=aff(predict(captured),accepted);
+        lockCount=(accepted.score>=minScore&&r<0.85)?lockCount+1:0;
+      }
+      if(accepted){
+        // tracker() also accepts direct callers that bypass observations().
+        if(!useIdentity&&accepted.look!=null)accepted={...accepted,look:null};
+        const token=pending?.token??remember(accepted,captured,active);
+        pending=null;memory=null;
+        if(!last||accepted.score>=minScore)strongTime=captured;
+        if(accepted.score<minScore&&!manual)reason='低分续跟';
+        const still=motion?.(accepted,captured,!last);
+        if(!last){session++;last={time:captured,box:accepted,vx:0,vy:0,raw:accepted,hist:[{t:captured,x:accepted.x,y:accepted.y}],token,lockCount:1};}
+        else {
+          const dt=captured-last.time,p=predict(captured);
+          const speed=Math.hypot(last.vx,last.vy)*33/last.box.w;
+          const gain=1-Math.exp(-dt/(still?155:speed>.04?23:68));
+          const next={...accepted};
+          if(still)Object.assign(p,{x:last.box.x,y:last.box.y});
+          for(const k of ['x','y','w','h']) next[k]=p[k]+gain*(accepted[k]-p[k]);
+          let vx,vy,hist=last.hist??[{t:last.time,x:last.raw.x,y:last.raw.y}];
+          if(robustVel){
+            hist=hist.concat([{t:captured,x:accepted.x,y:accepted.y}]).slice(-4);
+            const med=(k,cap)=>{
+              const vs=[];
+              for(let i=1;i<hist.length;i++){const d=hist[i].t-hist[i-1].t;if(d>0)vs.push(clamp((hist[i][k]-hist[i-1][k])/d,-cap,cap));}
+              if(!vs.length)return 0;
+              vs.sort((a,b)=>a-b);
+              const span=hist[hist.length-1][k]-hist[0][k];
+              return Math.abs(span)<2?0:vs[vs.length>>1];
+            };
+            vx=med('x',width/650);vy=med('y',height/650);
+          }else{
+            const vel=(k,v,cap)=>v+(1-Math.exp(-dt/75))*(clamp((accepted[k]-last.raw[k])/dt,-cap,cap)-v);
+            vx=vel('x',last.vx,width/650);vy=vel('y',last.vy,height/650);
+          }
+          last={time:captured,box:next,raw:accepted,vx,vy,hist,token,lockCount};
+          if(still){last.vx=last.vy=0;reason+=' · 静止抑抖';}
+        }
+      }
+      if(!last) return {state:'REACQUIRE',reason:memory?'保持超时 · '+reason:reason,box:null,age:null,session:null,lockCount:0,identity:null};
+      const age=t-last.time,box=predict(t);
+      if(!accepted) box.score*=Math.max(0,1-age/Math.max(1,hold));
+      return {state:accepted?'TRACK':'COAST',reason,age,session,box,observed:accepted??null,lockCount:last.lockCount??0,identity:recent(last,t)?.look??null};
+    };
+  }
+  // 443 §6.2: arithmetic shift and positive-side rounding, including even spans.
+  function center(x,w,n){const a=2*x+w-n;return ((a+(a>0?1:0))>>1)+(n>>1);}
+  function qualify(f,target,W,H){
+    const p=f.pd,b=target.box;
+    if(!p) return {code:null,reason:'无 PD 快照'};
+    if(f.frame!==p.frame) return {code:null,reason:'PD 帧号不符'};
+    if(p.gate) return {code:p.gate,reason:p.gate===1?'镜头或相机状态':'光圈或曝光限制'};
+    if(!p.supported) return {code:4,reason:'形态或模式不支持'};
+    if(!b||target.state!=='TRACK') return {code:null,reason:'等待有效主体'};
+    const [l,t,w,h]=p.pas;
+    const x=Math.max(l,Math.floor((b.x-b.w/2)*41/W)),y=Math.max(t,Math.floor((b.y-b.h/2)*19/H));
+    const r=Math.min(l+w,Math.ceil((b.x+b.w/2)*41/W)),d=Math.min(t+h,Math.ceil((b.y+b.h/2)*19/H));
+    if(x>=r||y>=d) return {code:null,reason:'与 PAS 无交集'};
+    const col=center(x,r-x,41),row=center(y,d-y,19),idx=row*41+col;
+    let hits=0;
+    for(let j=y;j<d;j++) for(let i=x;i<r;i++) hits+=Number(p.map[j*41+i]);
+    const pass=p.map[idx]==='1';
+    return {code:pass?0:3,reason:pass?'中心格覆盖':'中心格无覆盖',rect:[x,y,r-x,d-y],idx,ratio:hits/((r-x)*(d-y))};
+  }
+  function run(data,opts={}){
+    const {width:W,height:H,frames}=validate(data);
+    let step=tracker(W,H,opts);
+    const transition=opts.smooth?.transition(W,H,opts.blendMs??150);
+    let old=null;
+    return frames.map(f=>{
+      const boxes=observations(f,opts.useIdentity);
+      const input={t:f.t,seq:f.seq,captured:f.captured,manual:f.manual};
+      if(opts.camera && f.ai){
+        if(f.ai.reset){step=tracker(W,H,opts);old=null;}
+        input.preferred=opts.camera.preference(f,boxes,opts.minScore??30);
+      }
+      const pick=f.manual?boxes.filter(b=>inside(f.manual,b)).sort((a,b)=>dist(a,f.manual)-dist(b,f.manual))[0]:boxes[0];
+      old=b2(f.manual?null:old,pick,f.video??true,f.cell);
+      const next=step(input,boxes);
+      const result={t:f.t,b2:old,v3:next.box,...next,pd:qualify(f,next,W,H)};
+      if(opts.camera&&f.ai)opts.camera.focus(f,result,W,H);
+      if(transition)transition(f,result);
+      return result;
+    });
+  }
+  function metrics(data,rows,key){
+    const errs=[],recover=[]; let missing=0,outside=0,wrong=0,visible=0,seen=0,back=null,hidden=false,returns=0;
+    rows.forEach((row,i)=>{
+      const f=data.frames[i],g=f.truth,p=row[key];
+      if(!g) return;
+      seen++;
+      if(p) errs.push(dist(p,g));else missing++;
+      if(g.visible===false){hidden=true;back=null;return;}
+      visible++;
+      if(hidden){back=f.t;returns++;hidden=false;}
+      if(!p||!inside(p,g)){
+        outside++;
+        if(p&&f.distractors?.some(b=>inside(p,b))) wrong++;
+      }
+      else if(back!=null&&(key==='b2'||row.state==='TRACK')){recover.push(f.t-back);back=null;}
+    });
+    errs.sort((a,b)=>a-b);
+    return {p95:errs[Math.ceil(.95*errs.length)-1]??null,missing,seen,visible,outside,wrong,returns,recovered:recover.length,
+      ms:recover.length?recover.reduce((a,b)=>a+b,0)/recover.length:null};
+  }
+  return {run,tracker,metrics,validate,b2,qualify,center,observations};
+})();
+if(typeof module!=='undefined') module.exports=AF;
+
+;
+'use strict';
+const Scenes=(()=>{
+  const names=['双人交叉','移动遮挡','长时丢失','高速折返','重复与延迟帧','手动换人','低光漏检','覆盖与光圈门','静止微抖'];
+  function make(scene=0,fps=30,seed=538){
+    let s=seed>>>0;
+    const rand=()=>((s=(Math.imul(1664525,s)+1013904223)>>>0)/4294967296);
+    const frames=[],width=1280,height=720;
+    const map=Array.from({length:779},(_,j)=>j%41<2||j%41>38||j<41||j>=738?'0':'1').join('');
+    const box=(x,y,w,h)=>({x,y,w,h});
+    let pause=null;
+    for(let i=0;i<fps*6;i++){
+      const t=1000*i/fps,u=t/6000;
+      let a=box(180+900*u,346+Math.sin(u*6)*30,120,214);
+      let b=box(1110-900*u,392-22*Math.sin(u*5),140,239);
+      let visible=true,second=scene===0||scene===1||scene===2||scene===5;
+      if(scene===1||scene===2){
+        b=box(950-150*u,483,158,260);
+        visible=t<2350||t>=(scene===1?2620:3200);
+      }
+      if(scene===3) a=box(170+940*(1-Math.abs((u*4)%2-1)),380+Math.sin(12*u)*47,95,165);
+      if(scene===5){a.x=210+280*u;b.x=1030-280*u;}
+      if(scene===8) a=box(640,360,126,210);
+      const noise=scene===6?17:scene===8?12:5;
+      function detect(src,score){
+        return {x:Math.round(src.x+(rand()-.5)*2*noise),y:Math.round(src.y+(rand()-.5)*2*noise),w:Math.round(src.w*(.98+.04*rand())),h:Math.round(src.h*(.98+.04*rand())),score:Math.round(score),kind:'person'};
+      }
+      let boxes=[];
+      if(visible&&(scene!==6||rand()>.22))boxes.push(detect(a,scene===6?8+rand()*60:75+rand()*14));
+      if(second) boxes.push(detect(b,scene===0&&t>1250&&t<4350?91+rand()*7:55+rand()*13));
+      if(rand()<.5)boxes.reverse();
+      let seq=i,captured=t;
+      if(scene===4){
+        if(t>=1700&&t<2220){
+          pause??=frames[i-1]; ({seq,captured,boxes}=pause);
+        }
+        if(t>=3500&&t<4050){const prior=frames[i-Math.round(fps*.2)];captured=t-200;boxes=prior.boxes;}
+      }
+      const count=boxes.length,switched=scene===5&&t>=3000;
+      const pd={frame:i,gate:0,supported:true,pas:[1,1,39,17],map};
+      if(scene===7){
+        if(t>=1000&&t<2000)pd.gate=2;
+        if(t>=2000&&t<3000)pd.map='0'.repeat(779);
+        if(t>=3000&&t<4000)pd.frame--;
+        if(t>=4000&&t<5000)pd.supported=false;
+      }
+      const f={t,frame:i,seq,captured,count,boxes,pd,video:true,truth:{...(switched?b:a),visible},distractors:second?[switched?a:b]:[]};
+      if(scene===5&&i===fps*3)f.manual={x:b.x,y:b.y};
+      frames.push(f);
+    }
+    return {width,height,frames};
+  }
+  return {make,names};
+})();
+if(typeof module!=='undefined') module.exports=Scenes;
+
+;
+'use strict';
+// Offline reader for published detection snapshots. No hardware access.
+const CameraAI=(()=>{
+  const af=typeof module==='undefined'?AF:require('./engine');
+  const scenes=typeof module==='undefined'?Scenes:require('./scenes');
+  const size=0x204;
+  const uint=(x,max=0xffffffff)=>Number.isInteger(x)&&x>=0&&x<=max;
+  const inBox=(b,p)=>Math.abs(b.x-p.x)<=b.w/2&&Math.abs(b.y-p.y)<=b.h/2;
+  function check(ok,msg){if(!ok)throw Error(msg);}
+  const hex=bytes=>Array.from(bytes,v=>v.toString(16).padStart(2,'0')).join('');
+  function decode(bytes,source='B'){
+    if(typeof bytes==='string'){
+      check(/^[a-f0-9]{1032}$/i.test(bytes),'发布块需要 1032 个十六进制字符');
+      bytes=Uint8Array.from(bytes.match(/../g),x=>parseInt(x,16));
+    }
+    check(bytes instanceof Uint8Array&&bytes.byteLength===size,'每块长度应为 516 字节');
+    check(source==='A'||source==='B','请选择 A 暂存块或 B 发布快照');
+    const v=new DataView(bytes.buffer,bytes.byteOffset,size);
+    const half=k=>v.getUint16(k,true),word=k=>v.getUint32(k,true);
+    const seq=word(0),frameId=word(4),w=half(8),h=half(10),count=half(0x1ec),mode=word(0x1f0);
+    check(w>0&&h>0&&w<=4096&&h<=4096&&count<=40,'AI 尺寸或 count 超出范围');
+    const ready=source==='B'||bytes[0x200]===1,boxes=[];
+    if(ready)for(let i=0;i<count;i++){
+      const k=12+i*12,cls=bytes[k],x=half(k+2),y=half(k+4),r=half(k+6),d=half(k+8),score=bytes[k+10];
+      if(cls<1||cls>17||score<1||score>100||r<=x||d<=y||r>w||d>h)continue;
+      boxes.push({x:(x+r)/2,y:(y+d)/2,w:r-x,h:d-y,score,kind:`M${mode}/C${cls}`});
+    }
+    return {seq,frameId,w,h,count,mode,ready,boxes};
+  }
+  // Sidecar measurements use the same AI canvas and both identifiers.
+  function prepare(raw){
+    if(raw?.format!=='s5-ai204-v1'){
+      af.validate(raw);return {...raw,frames:raw.frames.map(({ai,...f})=>f)};
+    }
+    const {width:W,height:H,source,frames}=raw;
+    check(uint(W,32767)&&uint(H,32767)&&W&&H&&['A','B'].includes(source)&&Array.isArray(frames)&&frames.length>0&&frames.length<=30000,'AI 序列头无效');
+    let prev=null,serial=0;
+    const out=frames.map((f,i)=>{
+      try{
+        const d=decode(f.block,source);
+        const area=f.viewport??raw.viewport;
+        check(Array.isArray(area)&&area.length===4&&area.every(Number.isFinite),'请指定 AI 画布在回放图上的 viewport');
+        const [left,top,width,height]=area;
+        check(left>=0&&top>=0&&width>0&&height>0&&left+width<=W&&top+height<=H,'viewport 越界');
+        const sx=width/d.w,sy=height/d.h;
+        const map=b=>({...b,x:left+b.x*sx,y:top+b.y*sy,w:b.w*sx,h:b.h*sy});
+        const delta=prev?(d.seq-prev.seq)>>>0:1;
+        const fresh=d.ready&&delta>0&&delta<0x80000000&&(!prev||f.captured>prev.captured);
+        const reset=!!(fresh&&prev&&prev.mode!==d.mode);
+        const why=!d.ready?'A 未就绪':!fresh?'缓存或乱序':!d.count?'空发布':!d.boxes.length?'无有效框':'新发布';
+        if(fresh){serial++;prev={seq:d.seq,mode:d.mode,captured:f.captured};}
+        const boxes=fresh?d.boxes.map(map):[];
+        const ai={seq:d.seq,frameId:d.frameId,mode:d.mode,count:d.count,w:d.w,h:d.h,why,reset,source,faces:[],choice:null};
+        const sync=o=>fresh&&o&&o.seq===d.seq&&o.frameId===d.frameId;
+        const sel=f.selection;
+        if(sync(sel)&&uint(sel.col,12)&&uint(sel.row,4)&&uint(sel.score,100)&&sel.score>0&&[sel.baseX,sel.baseY,sel.dx,sel.dy].every(Number.isFinite)&&sel.dx>0&&sel.dy>0){
+          // A calibrated transform is required. 13x5 is not a full-screen box raster.
+          const x=sel.baseX+(sel.col-6)*sel.dx,y=sel.baseY+(sel.row-2)*sel.dy;
+          if(x>=0&&x<=d.w&&y>=0&&y<=d.h)ai.choice={x:left+x*sx,y:top+y*sy,score:sel.score};
+        }
+        if(sync(f.parts)&&Array.isArray(f.parts.faces)){
+          check(f.parts.faces.length<=40,'人脸观测过多');
+          for(const b of f.parts.faces){
+            if(!b||![b.x,b.y,b.w,b.h].every(Number.isFinite)||b.w<=0||b.h<=0||b.x-b.w/2<0||b.y-b.h/2<0||b.x+b.w/2>d.w||b.y+b.h/2>d.h||!uint(b.score,100)||b.score<50)continue;
+            const face=map({x:b.x,y:b.y,w:b.w,h:b.h,score:b.score});
+            const eye=b.eye;
+            if(eye&&eye.valid===true&&Number.isFinite(eye.x)&&Number.isFinite(eye.y)&&inBox(b,eye))face.eye={x:left+eye.x*sx,y:top+eye.y*sy};
+            ai.faces.push(face);
+          }
+        }
+        const {t,captured,frame,pd,truth,distractors,manual,video}=f;
+        return {t,captured,frame,pd,truth,distractors,manual,video,ai,seq:serial,count:boxes.length,boxes};
+      }catch(e){throw Error(`第 ${i+1} 帧 · ${e.message}`);}
+    });
+    return af.validate({width:W,height:H,frames:out});
+  }
+  function preference(f,boxes,threshold){
+    const p=f.ai.choice;
+    if(!p||p.score<threshold)return;
+    const hit=boxes.filter(b=>b.score>=threshold&&inBox(b,p));
+    if(hit.length===1)return hit[0];
+  }
+  function focus(f,r,W,H){
+    const b=r.observed;
+    r.focus=r.v3;r.part=r.v3?'预测':'等待';
+    if(!b)return;
+    r.part='主体';
+    const faces=f.ai.faces.filter(q=>inBox(b,q)&&q.w<=b.w&&q.h<=b.h);
+    if(!faces.length)return;
+    const face=faces[0];
+    if(faces.length!==1||f.boxes.filter(o=>inBox(o,face)).length!==1){r.part='归属不明 · 主体';return;}
+    const eye=face.eye&&inBox(b,face.eye)&&f.boxes.filter(o=>inBox(o,face.eye)).length===1?face.eye:null;
+    const part=eye??face;
+    const x=r.v3.x+(part.x-b.x)*r.v3.w/b.w,y=r.v3.y+(part.y-b.y)*r.v3.h/b.h;
+    if(x<0||x>W||y<0||y>H)return;
+    r.part=eye?'眼位':'人脸';
+    const scale=eye ? 0.3 : 1;
+    r.focus={x,y,w:face.w*r.v3.w/b.w*scale,h:face.h*r.v3.h/b.h*scale};
+    r.pd=af.qualify(f,{state:'TRACK',box:r.focus},W,H);
+  }
+  function fromBinary(bytes,hz){
+    check(bytes.length>0&&bytes.length%size===0&&bytes.length<=size*30000&&Number.isFinite(hz)&&hz>0,'需要连续的 516 字节 B 快照，最多 30000 块');
+    const {w:width,h:height}=decode(bytes.subarray(0,size));
+    return {format:'s5-ai204-v1',source:'B',width,height,viewport:[0,0,width,height],assumedHz:hz,
+      frames:Array.from({length:bytes.length/size},(_,i)=>({t:i*1000/hz,captured:i*1000/hz,block:hex(bytes.subarray(i*size,(i+1)*size))}))};
+  }
+  function demo(hz=30,scene=0,seed=538){
+    const d=scenes.make(scene,hz,seed),w=320,h=240;
+    const frames=d.frames.map(f=>{
+      const bytes=new Uint8Array(size),v=new DataView(bytes.buffer),faces=[];
+      const seq=f.seq+100,frameId=f.seq+400;
+      v.setUint32(0,seq,true);v.setUint32(4,frameId,true);v.setUint16(8,w,true);v.setUint16(10,h,true);
+      v.setUint16(0x1ec,f.count,true);v.setUint32(0x1f0,2,true);bytes[0x1f4]=1;
+      f.boxes.forEach((b,i)=>{
+        const k=12+i*12,x=b.x/4,y=b.y/3,bw=b.w/4,bh=b.h/3;
+        bytes[k]=1;bytes[k+10]=b.score;
+        [x-bw/2,y-bh/2,x+bw/2,y+bh/2].forEach((z,j)=>v.setUint16(k+2+j*2,Math.round(z),true));
+        if(f.t<4100||f.t>=4800)faces.push({x,y:y-bh*.25,w:bw*.44,h:bh*.3,score:85,eye:{x:x-bw*.09,y:y-bh*.28,valid:f.t<1400||f.t>=2100}});
+      });
+      const {t,captured,frame,pd,truth,distractors,manual}=f;
+      const pick=af.observations(f)[0];
+      const selection=pick?{seq,frameId,baseX:160,baseY:120,dx:320/13,dy:48,col:Math.floor(pick.x*13/d.width),row:Math.floor(pick.y*5/d.height),score:70}:undefined;
+      return {t,captured,frame,pd,truth,distractors,manual,block:hex(bytes),parts:{seq,frameId,faces},selection};
+    });
+    return {format:'s5-ai204-v1',source:'B',width:d.width,height:d.height,viewport:[0,0,d.width,d.height],frames};
+  }
+  return {decode,prepare,preference,focus,fromBinary,demo};
+})();
+if(typeof module!=='undefined')module.exports=CameraAI;
+
+;
+'use strict';
+const Stability=(()=>{
+  const af=typeof module==='undefined'?AF:require('./engine');
+  // Estimate net motion from two time windows. Bound the history for dense streams.
+  function motion(){
+    let history=[],still=false;
+    return function update(b,t,reset){
+      if(reset){history=[];still=false;}
+      history.push({x:b.x,y:b.y,t});
+      while(history.length>80||history[0].t<t-460)history.shift();
+      if(history.length<6||t-history[0].t<240)return still=false;
+      const mid=(t+history[0].t)/2;
+      const older=history.filter(v=>v.t<mid),recent=history.slice(older.length);
+      if(Math.min(older.length,recent.length)<2)return still=false;
+      const avg=(list,k)=>list.reduce((sum,v)=>sum+v[k],0)/list.length;
+      const drift=Math.hypot(...['x','y'].map(k=>avg(recent,k)-avg(older,k)));
+      const scale=Math.min(b.w,b.h);
+      if(Math.hypot(b.x-avg(older,'x'),b.y-avg(older,'y'))>.18*scale)return still=false;
+      const noise=Math.sqrt(history.reduce((sum,v,i)=>i?sum+(v.x-history[i-1].x)**2+(v.y-history[i-1].y)**2:0,0)/(history.length-1));
+      still=drift<Math.min(scale*(still ? .105 : .08),Math.max(.012*scale,noise*(still ? .95 : .72)));
+      return still;
+    };
+  }
+  // Only smooth the offset inside a moving subject. Expired features are never
+  // reported as fresh eye/face measurements and predictions cannot qualify PD.
+  function transition(W,H,time){
+    let prev=null;
+    return (f,row)=>{
+      const b=row.v3,goal=row.focus;
+      if(!b||!goal){prev=null;return;}
+      const want={x:(goal.x-b.x)/b.w,y:(goal.y-b.y)/b.h};
+      const dt=f.t-(prev?.t??f.t);
+      const reset=!prev||prev.session!==row.session||f.manual||f.ai?.reset||dt>250;
+      let x=want.x,y=want.y;
+      if(!reset&&time>0){
+        const dx=want.x-prev.x,dy=want.y-prev.y;
+        const length=Math.hypot(dx,dy);
+        const gain=Math.min(1,.30*dt/(time*Math.max(.00001,length)));
+        x=prev.x+gain*dx;y=prev.y+gain*dy;
+        if(gain<1){
+          row.transition=true;
+          row.focus={...goal,x:Math.max(0,Math.min(W,b.x+x*b.w)),y:Math.max(0,Math.min(H,b.y+y*b.h))};
+          row.pd=af.qualify(f,{state:row.state,box:row.focus},W,H);
+        }
+      }
+      prev={x,y,t:f.t,session:row.session};
+    };
+  }
+  function stats(rows,frames){
+    let peak=-1,at=0,first=null;
+    rows.forEach((row,i)=>{
+      if(row.state==='TRACK'&&first===null)first=row.t-rows[0].t;
+      const p=row.focus??row.v3,prior=rows[i-1],q=prior?.focus??prior?.v3;
+      if(!p||!q||row.session!==prior.session||frames[i].ai?.reset||frames[i].manual)return;
+      row.focusStep=Math.hypot(p.x-q.x,p.y-q.y);
+      if(row.focusStep>peak){peak=row.focusStep;at=i;}
+    });
+    return {peak,at,first};
+  }
+  return {motion,transition,stats};
+})();
+if(typeof module!=='undefined')module.exports=Stability;
+
+;
+'use strict';
+// The browser adapter and scoring layer are not part of the A53 budget.
+const NativeLab=(()=>{
+  const node=typeof module!=='undefined';
+  const af=node?require('../engine'):AF, camera=node?require('../camera'):CameraAI;
+  const stability=node?require('../stability'):Stability;
+  const model=node?require('node:fs').readFileSync(__dirname+'/selector.wasm'):
+    Uint8Array.from(atob(CORE_DATA),s=>s.charCodeAt(0));
+  const mod=new WebAssembly.Module(model);
+  const states=['REACQUIRE','TRACK','COAST'];
+  const reasons=['空发布','参数或快照异常','暂存块未就绪','重复或乱序发布','重复或乱序图像','检测超龄',
+    '没有合格框','类别或位置不符','等待连续确认','完成锁定','连续匹配','候选难以区分','位置突变','手动选中','选点无有效框','源时间未更新','空发布 · 暂存确认次数',
+    '短时重捕 · 等待第二个合格框','实验重捕 · 两次确认','未满足重捕条件 · 常规确认','候选预览 · 仍待确认','发布不连续 · 恢复常规确认'];
+  const defaults={hold:350,ttl:110,minScore:30,confirm:3,minSide:4,margin:10,maxGap:180,protect:true,shock:true,bridge:true,sparse:false,preview:true};
+  const clamp=(x,a,b)=>Math.max(a,Math.min(x,b));
+  const hex=bytes=>Array.from(bytes,v=>v.toString(16).padStart(2,'0')).join('');
+  const unpack=s=>Uint8Array.from(s.match(/../g),v=>parseInt(v,16));
+  const check=(ok,msg)=>{if(!ok)throw Error(msg);};
+  function kernel(){
+    const e=new WebAssembly.Instance(mod).exports, stateBytes=e.state_bytes(), outBytes=e.out_bytes();
+    const base=e.__heap_base.value, block=base+stateBytes, input=block+516, out=input+48;
+    const mem=new Uint8Array(e.memory.buffer), args=new Uint32Array(mem.buffer,input,12), result=new Int32Array(mem.buffer,out,28);
+    check(outBytes===112&&stateBytes<=256,'内核 ABI 不匹配');
+    function step(bytes,words,save=false){
+      check(bytes.length===516&&words.length===12,'输入长度异常');
+      mem.set(bytes,block); args.set(words); result.fill(-7);
+      e.af_step(base,block,input,out);
+      const [status,why,fresh,scanned,valid,weak,tiny,other,far,eligible,hits,session,age,cls,x,y,w,h,reset,chosen]=result;
+      const top=[];
+      for(let j=20;j<26;j+=2)if(result[j]>=0)top.push({slot:result[j],cost:result[j+1]});
+      const r={state:states[status],reason:reasons[why],why,fresh,scanned,valid,weak,tiny,other,far,eligible,hits,session,
+        age:status?age:null,cls,x:x/256,y:y/256,w,h,reset,chosen,top,reliable:result[26],uncertain:result[27]};
+      if(save)r.vector={block:hex(bytes),input:hex(mem.subarray(input,out)),output:hex(mem.subarray(out,out+outBytes)),state:hex(mem.subarray(base,block))};
+      return r;
+    }
+    return {step,stateBytes,outBytes};
+  }
+
+  function encode(boxes,width,height,seq,frame,mode=2){
+    check(boxes.length<=40,'超过原生 40 条上限，未截断输入');
+    const b=new Uint8Array(516),v=new DataView(b.buffer);
+    v.setUint32(0,seq,true);v.setUint32(4,frame,true);
+    v.setUint16(8,width,true);v.setUint16(10,height,true);
+    v.setUint16(492,boxes.length,true);v.setUint32(496,mode,true);b[512]=1;
+    boxes.forEach(({x,y,w,h,score,cls},i)=>{
+      const k=12+12*i;b[k]=cls??1;b[k+10]=score;
+      [x-w/2,y-h/2,x+w/2,y+h/2].forEach((p,j)=>v.setUint16(k+2+2*j,clamp(Math.round(p),0,j%2?height:width),true));
+    });
+    return b;
+  }
+  // Adapt legacy JSON without providing an oracle. Frame IDs refer to detector
+  // publications. The synthetic class dictionary has no per-person entries.
+  function asBlocks(raw){
+    if(raw?.format==='s5-ai204-v1')return raw;
+    const {frames,width,height}=af.validate(raw);
+    const scale=Math.min(320/width,240/height),w=Math.max(1,Math.round(width*scale)),h=Math.max(1,Math.round(height*scale));
+    const kinds=new Map();
+    for(const f of frames){
+      check(f.count<=40,'超过原生 40 条上限，未截断输入');
+      check(f.seq<=0xffffffff,'发布序号应为 32 位无符号整数');
+      for(const b of f.boxes.slice(0,f.count))kinds.set(b.kind??'',0);
+    }
+    check(kinds.size<=17,'旧 JSON 的类别超过 17 种');
+    [...kinds.keys()].sort().forEach((k,i)=>kinds.set(k,i+1));
+    const out=frames.map(f=>{
+      const boxes=f.boxes.slice(0,f.count).map(b=>({x:b.x*w/width,y:b.y*h/height,w:b.w*w/width,h:b.h*h/height,score:b.score,cls:kinds.get(b.kind??'')}));
+      const {t,captured,frame,manual,truth,distractors,pd}=f;
+      return {t,captured,frame,manual,truth,distractors,pd,block:hex(encode(boxes,w,h,f.seq,f.seq))};
+    });
+    return {format:'s5-ai204-v1',source:'B',width,height,viewport:[0,0,width,height],frames:out,converted:true};
+  }
+  function prepare(raw){
+    const source=asBlocks(raw),data=camera.prepare(source);
+    const origin=Math.floor(source.frames.reduce((n,f)=>Math.min(n,f.captured),Infinity));
+    // Use recording-relative milliseconds. A new recording gets a new state.
+    let previous=null;
+    data.frames.forEach((f,i)=>{
+      const src=source.frames[i],view=src.viewport??source.viewport;
+      check(src.captured>=origin && src.t-origin<=0xffffffff,'时间超出单段回放范围，请拆分序列');
+      f.bytes=unpack(src.block); f.viewport=view;
+      f.resetView=previous!=null && view.some((v,k)=>v!==previous[k]);previous=view;
+      f.now=Math.round(f.t-origin); f.stamp=Math.round(f.captured-origin);
+    });
+    return {...data,source};
+  }
+  function slotBox(f,slot){
+    const k=12+slot*12, b=f.bytes, u=p=>b[k+p]+256*b[k+p+1];
+    return project(f,{x:(u(2)+u(6))/2,y:(u(4)+u(8))/2,w:u(6)-u(2),h:u(8)-u(4),cls:b[k],score:b[k+10]});
+  }
+  function project(f,b){
+    const [left,top,w,h]=f.viewport,sx=w/f.ai.w,sy=h/f.ai.h;
+    return {x:left+b.x*sx,y:top+b.y*sy,w:b.w*sx,h:b.h*sy,cls:b.cls,score:b.score};
+  }
+  function argsFor(f,p){
+    const [left,top,w,h]=f.viewport;
+    const manual=f.manual, tap=manual&&manual.x>=left&&manual.x<=left+w&&manual.y>=top&&manual.y<=top+h;
+    const flags=Number(f.ai.source==='A')+2*Number(p.protect)+4*Number(!!tap)+8*Number(f.resetView)+16*Number(p.shock)+32*Number(p.bridge)+64*Number(!!p.sparse)+128*Number(!!p.preview);
+    return [f.now,f.stamp,flags,p.minScore,p.confirm,p.hold,p.ttl,tap?Math.round(2*f.ai.w*(manual.x-left)/w):0,
+      tap?Math.round(2*f.ai.h*(manual.y-top)/h):0,p.minSide,p.margin,p.maxGap];
+  }
+  function run(d,options={}){
+    const k=kernel(),p={...defaults,...options};
+    return d.frames.map(f=>{
+      const r=k.step(f.bytes,argsFor(f,p),!!p.vector);
+      const box=r.session?project(f,r):null;
+      const row={...r,t:f.t,v3:box,box,observed:r.chosen>=0?slotBox(f,r.chosen):null};
+      if(r.why===20)row.preview=slotBox(f,r.top[0].slot);
+      row.pd=af.qualify(f,row,d.width,d.height);
+      return row;
+    });
+  }
+  function reference(d,p={},mode='off'){
+    if(mode==='v34')return run(d,{...p,sparse:false,preview:false});
+    if(mode==='fast')return run(d,{...p,sparse:true});
+    if(mode==='off')return run(d,{...p,protect:false});
+    if(mode==='jump')return run(d,{...p,shock:false});
+    if(mode==='bridge')return run(d,{...p,bridge:false});
+    // Same quantised detections, no look, eyes or external preferred target.
+    const rows=af.run(d,{hold:p.hold??350,confirm:p.confirm??3,minScore:p.minScore??30,ttl:p.ttl??110,
+      camera:{preference:()=>undefined,focus:()=>{}},weak:true,stabilizer:stability,useIdentity:false,blocked:0});
+    return rows;
+  }
+  const inside=(p,b)=>Math.abs(p.x-b.x)<=b.w/2&&Math.abs(p.y-b.y)<=b.h/2;
+  function metrics(d,rows){
+    const m=af.metrics(d,rows,'v3');
+    Object.assign(m,{track:0,coast:0,wait:0,fresh:0,repeated:0,guard:0,hiddenTracks:0,hidden:0,visibleMissing:0,
+      visibleGood:0,visibleTrack:0,frames:rows.length,withBox:0,sourceHits:0,sourceVisible:0,sourceHidden:0,hiddenAccepted:0,
+      pickedRight:0,pickedOther:0,first:null,expired:0,probes:0,previews:0,fast:0,preLock:0,afterLock:0,losses:0});
+    const errors=[];
+    rows.forEach((r,i)=>{
+      const f=d.frames[i],g=f.truth;
+      const {sourceTruth:source,sourceSlot:slot}=d.source.frames[i];
+      if(r.fresh && f.count)m.withBox++;
+      if(source && r.fresh && Number.isInteger(slot)){
+        if(source.visible){
+          m.sourceVisible++;
+          if(slot>=0)m.sourceHits++;
+          if(r.chosen>=0){if(r.chosen===slot)m.pickedRight++;else m.pickedOther++;}
+        }else{
+          m.sourceHidden++;
+          if(r.state==='TRACK')m.hiddenAccepted++;
+        }
+      }
+      if(r.fresh)m.fresh++;
+      if(r.why===17)m.probes++;
+      if(r.preview)m.previews++;
+      if(r.why===18)m.fast++;
+      if(!r.v3){if(m.first===null)m.preLock++;else m.afterLock++;}
+      if(i&&!r.v3&&rows[i-1].v3)m.losses++;
+      if(r.why===5)m.expired++;
+      if([3,4,15].includes(r.why))m.repeated++;
+      if([11,12].includes(r.why))m.guard++;
+      if(r.state==='TRACK'){m.track++;m.first??=r.t-d.frames[0].t;}else if(r.v3)m.coast++;else m.wait++;
+      if(!g)return;
+      if(g.visible===false){m.hidden++;if(r.state==='TRACK')m.hiddenTracks++;return;}
+      if(r.state==='TRACK')m.visibleTrack++;
+      if(!r.v3){m.visibleMissing++;return;}
+      errors.push(Math.hypot(g.x-r.v3.x,g.y-r.v3.y));
+      if(inside(r.v3,g))m.visibleGood++;
+    });
+    errors.sort((a,b)=>a-b);m.visibleP95=errors[Math.ceil(.95*errors.length)-1]??null;
+    return m;
+  }
+  const names=['双人交叉','短暂遮挡','突入与长遮挡','远处小目标','低分与漏检','高速折返','多人同框','旧帧重投','手动换人','重合后折返','短时抢焦'];
+  const info=['同类、同尺寸，交叉时两个框可能完全重合。','目标消失 220 ms，另一个人在远处。','目标消失 800 ms，附近出现同类干扰者。','目标短边从约 16 降至 3 像素，间歇漏检。','约三成发布漏检，另有低分和类别波动。','快速运动后转向，检查位置预测滞后。','首锁后加入 39 个干扰框，检查处理上限。','模拟同一图像重新编号、缓存复用和超过时效的结果。','第 3 秒明确指定另一人。','与双人交叉的检测数据完全一样，但两人重合后折返。','目标被挡 100 ms，附近仅剩同类高分干扰框。'];
+  names.push('原主体返回','同轨换人');
+  info.push('遮挡 300 ms 后原主体返回。紫色点仅供预览，仍需下一份合格检测。',
+    '与「原主体返回」的检测流完全相同。这里返回的是另一人，原目标仍不可见。');
+  function sample(scene=0,{fps=60,hz=30,delay=33,seed=538}={}){
+    check(Number.isInteger(scene)&&names[scene]&&Number.isInteger(fps)&&fps>0&&fps<=120&&hz>0&&hz<=fps&&delay>=0&&delay<=500,'场景参数异常');
+    let seedState=seed>>>0;
+    const rand=()=>((seedState=(Math.imul(1664525,seedState)+1013904223)>>>0)/4294967296);
+    const box=(x,y,w=120,h=212)=>({x,y,w,h});
+    const frames=[],width=1280,height=720;
+    function sceneAt(t){
+      const u=t/6000;
+      let a=box(130+1010*u,350+18*Math.sin(u*6)),b=null,visible=true,others=[];
+      if(scene===0||scene===9){
+        if(scene===9)a.x=130+1010*Math.min(u,1-u);
+        if(t>=600)b=box(1270-a.x,a.y);
+      }else if(scene===11||scene===12){
+        a=box(260+600*u,360);visible=t<2000||t>=2300;
+      }else if(scene===10){
+        a=box(300+600*u,360);visible=t<2000||t>=2100;
+        if(!visible)b=box(552,360);
+      }else if(scene===1||scene===2){
+        a=box(300+600*u,360); visible=t<2000||t>=(scene===1?2220:2800);
+        if(scene===1)b=box(1000-45*u,440);
+        else if(t>=2000&&t<3600)b=box(540+.25*Math.max(0,t-2800),360);
+      }else if(scene===3){
+        const size=12+52*Math.abs(2*u-1);a=box(210+800*u,350,size,size*1.7);
+      }else if(scene===5){a=box(180+920*(1-Math.abs(u*4%2-1)),360+40*Math.sin(12*u));}
+      else if(scene===6&&t>=650){
+        for(let j=0;j<39;j++)others.push(box(75+(j%13)*94,105+Math.floor(j/13)*230,64,110));
+      }else if(scene===8){a=box(260+170*u,340);b=box(1040-170*u,375);}
+      if(b)others.unshift(b);
+      return {a,others,visible};
+    }
+    const toAI=(v,score,noise=4,cls=1)=>({x:(v.x+(rand()-.5)*2*noise)/4,y:(v.y+(rand()-.5)*2*noise)/4,
+      w:v.w*(.98+.04*rand())/4,h:v.h*(.98+.04*rand())/4,score,cls});
+    let last=-1,payload,stamp,sourceTruth,sourceSlot,seq=0,tapped=false;
+    const map='1'.repeat(779);
+    for(let i=0;i<fps*6;i++){
+      const t=i*1000/fps+delay, tick=Math.floor(i*hz/fps),publish=tick!==last;
+      if(publish){
+        last=tick;stamp=tick*1000/hz;
+        let source=sceneAt(stamp),boxes=[];
+        if(scene===7&&t>=3400&&t<4050){stamp=Math.max(0,stamp-180);source=sceneAt(stamp);}
+        // Two physically different explanations of the same set of detections.
+        // The detector has no persistent ID. A reversal changes labels only.
+        let {a,others,visible}=source;
+        if(scene===9 && stamp>3000)[a,others]=[others[0],[a]];
+        const miss=(scene===4&&rand()<.30)||(scene===3&&a.w<35&&rand()<.38);
+        if(visible&&!miss)boxes.push(toAI(a,scene===4?Math.round(12+60*rand()):Math.round(80+12*rand()),scene===4?13:4,scene===4&&rand()<.07?2:1));
+        for(const b of others)boxes.push(toAI(b,scene===1||scene===8?68:Math.round(85+8*rand())));
+        const intended=(scene===9&&stamp>3000)||(scene===8&&(tapped||t>=3000))?boxes[1]:visible&&!miss?boxes[0]:null;
+        if(rand()<.5)boxes.reverse();
+        const reuse=scene===7&&t>=1550&&t<2150;
+        if(reuse){
+          const bytes=unpack(payload); new DataView(bytes.buffer).setUint32(0,++seq,true); payload=hex(bytes);
+        }else{
+          payload=hex(encode(boxes,320,180,++seq,tick+5));
+          sourceTruth={...(scene===8&&(tapped||t>=3000)?source.others[0]:source.a),visible:source.visible};
+          sourceSlot=boxes.indexOf(intended);
+          if(scene===12 && stamp>=2300){sourceTruth.visible=false;sourceSlot=-1;}
+        }
+      }
+      const {a,others,visible}=sceneAt(t),change=scene===8&&(tapped||(t>=3000&&publish));
+      const f={t,captured:stamp,frame:i,block:payload,sourceTruth,sourceSlot,truth:{...(change?others[0]:a),visible},distractors:change?[a]:others,
+        pd:{frame:i,gate:0,supported:true,pas:[0,0,41,19],map}};
+      if(scene===12&&t>=2300){f.truth.visible=false;f.distractors=[a];}
+      if(change&&!tapped){
+        f.manual={x:others[0].x,y:others[0].y}; tapped=true;
+      }
+      frames.push(f);
+    }
+    return {format:'s5-ai204-v1',source:'B',width,height,viewport:[0,0,width,height],frames,synthetic:{scene,fps,hz,delay,seed}};
+  }
+  return {kernel,defaults,names,info,sample,run,reference,metrics,prepare,encode,slotBox,hex,unpack,argsFor};
+})();
+if(typeof module!=='undefined')module.exports=NativeLab;
+
+;
+'use strict';
+(()=>{
+const $=id=>document.getElementById(id),L=NativeLab;
+const mint='#57e6be',amber='#ffbc75',blue='#83befd';
+const params=[['hold','预测输出时限',100,750,25,' ms'],['ttl','检测有效期',20,250,5,' ms'],
+  ['minScore','最低检测分',1,100,1,''],['minSide','最短边 · 检测画布',1,24,1,' px'],
+  ['confirm','锁定所需新观测',1,7,1,' 次'],['margin','首两名代价差门槛',0,32,1,'']];
+const text=(id,s)=>$(id).textContent=s;
+const value=(n,places=1)=>Number.isFinite(n)?n.toFixed(places):'—';
+const tableRow=cells=>'<tr>'+cells.map((s,j)=>`<${j?'td':'th'}>${s}</${j?'td':'th'}>`).join('')+'</tr>';
+let d,rows,ref,index=0,plot,custom=false,events=[],playing=false,handle,origin=0,clock=0,undo=[];
+const opts=()=>{
+  const p={protect:$('protect').checked,shock:$('shock').checked,bridge:$('bridge').checked,sparse:$('fast').checked};
+  for(const [id,,,,,unit] of params){p[id]=Number($(id).value);$(id+'Out').value=p[id]+unit;}
+  return p;
+};
+for(const [id,label,min,max,step] of params){
+  $('ranges').insertAdjacentHTML('beforeend',`<label><span class="rowend">${label}<output id="${id}Out"></output></span><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${L.defaults[id]}"></label>`);
+  $(id).oninput=calculate;
+}
+L.names.forEach((name,i)=>$('scene').add(new Option(name,i)));
+const bench=[['内核映像',BENCH.imageBytes+' B'],['单轨状态',BENCH.stateBytes+' B'],['样本最深栈',BENCH.stackBytes+' B'],['单次最多指令',BENCH.maxInstructions.toLocaleString('en-US')]];
+$('budget').innerHTML=bench.map(([s,n])=>`<div><small>${s}</small><span class="number">${n}</span></div>`).join('');
+text('tested',`同源 C 编译为 ARM64 和 WebAssembly，${BENCH.frames} 次调用的状态与输出逐字节相同。指令数来自仿真，尚未测量机内时延。`);
+text('quick',`固定状态 ${BENCH.stateBytes} B · 样本栈峰值 ${BENCH.stackBytes} B · 无堆分配`);
+$('benchTable').innerHTML='<tr><th>压力样本</th><th>次数</th><th>平均指令</th><th>最多指令</th></tr>'+
+  [['n0','空发布'],['n1','1 条'],['n5','5 条'],['n25','25 条'],['n40','40 条'],['tie40','40 条完全同分'],['reject40','40 条低分'],['tap40','40 条手动选人']].map(([key,label])=>{
+    const g=BENCH.groups[key];return tableRow([label,g.n,Math.round(g.mean),g.max]);
+  }).join('');
+
+function stop(){playing=false;cancelAnimationFrame(handle);text('play','▶ 播放');}
+function seek(i){stop();index=Math.min(rows.length-1,Math.max(0,i));draw();}
+function animate(now){
+  if(!playing)return;
+  clock+=(now-origin)*Number($('speed').value);origin=now;
+  while(index<rows.length-1&&rows[index+1].t<=clock)index++;
+  draw();if(index===rows.length-1)stop();else handle=requestAnimationFrame(animate);
+}
+function calculate(){
+  stop();
+  const p=opts();
+  rows=L.run(d,p);ref=L.reference(d,p,$('ref').value);
+  const m=L.metrics(d,rows),base=L.metrics(d,ref);
+  events=rows.flatMap((r,i)=>[11,12,18,19,20,21].includes(r.why)?[i]:[]);
+  $('event').disabled=!events.length;
+  text('event','下个事件 ↗');
+  const pair=['11','12'].includes($('scene').value);
+  $('twin').hidden=!pair;
+  text('twin',$('scene').value==='11'?'切换为同轨换人':'切换为原主体返回');
+  text('guide',p.confirm!==3?'短时重捕只在常规确认次数为 3 时启用。':p.sparse?'实验已开启，第二个合格框可触发更新。若换人，错误采纳也会提前。':
+    pair?'两段采用同一批检测框。切换身份标注，查看确认提早一次的影响。':'默认显示待确认点，仍按常规条件更新追踪。');
+  $('undo').disabled=!undo.length;
+  const metrics=[['首次输出 / ms',m=>value(m.first,0)],['新观测更新',m=>m.track],['仅预测',m=>m.coast],['无输出',m=>m.wait]];
+  metrics.push(['首锁前 / 后无点',m=>`${m.preLock} / ${m.afterLock}`]);
+  if(m.probes||base.probes)metrics.push(['预览 / 提前采纳',m=>`${m.previews} / ${m.fast}`]);
+  if(m.visible)metrics.push(['可见 P95 / px',m=>value(m.visibleP95)],['可见无点',m=>m.visibleMissing],['可见脱靶',m=>m.outside]);
+  if(m.visible&&d.frames.some(f=>f.distractors?.length))metrics.push(['可见错框',m=>m.wrong]);
+  if(m.sourceHidden&&$('ref').value!=='v32')metrics.push(['遮挡时采纳他框',m=>`${m.hiddenAccepted} / ${m.sourceHidden}`]);
+  if(m.sourceVisible&&$('ref').value!=='v32')metrics.push(['正确采纳 / 有框',m=>`${m.pickedRight} / ${m.sourceHits}`],['可见时选错记录',m=>m.pickedOther]);
+  if(m.returns)metrics.push(['重捕 / ms',m=>m.ms==null?'未恢复':value(m.ms,0)]);
+  $('metrics').innerHTML=`<tr><th>指标</th><th class="gold">对照</th><th class="mint">${p.sparse?'实验':'默认'}</th></tr>`+
+    metrics.map(([s,fn])=>`<tr><th>${s}</th><td class="gold">${fn(base)}</td><td class="mint">${fn(m)}</td></tr>`).join('');
+  text('stats',`可用新发布 ${m.fresh} / ${m.frames}　保护 ${m.guard} 次`);
+  text('sample',(m.sourceVisible?`原目标有框 ${m.sourceHits} / ${m.sourceVisible} 次 · `:'')+
+    (undo.length?'手动选点后仍用原标注':m.seen?`可见 ${m.visible} 帧`:'未提供评分标注'));
+  const errors=[ref,rows].map(list=>list.map((r,i)=>{
+    const g=d.frames[i].truth;return r.v3&&g&&g.visible!==false?Math.hypot(r.v3.x-g.x,r.v3.y-g.y):null;
+  }));
+  const max=Math.ceil(Math.max(1,...errors[0],...errors[1])/10)*10;
+  text('scale',m.seen?`0 – ${max} px · 点击定位`:'无标注 · 仅显示保护时段');
+  plot=document.createElement('canvas');plot.width=1280;plot.height=108;
+  const c=plot.getContext('2d'),x=i=>i*1276/Math.max(1,rows.length-1);
+  c.fillStyle='#20303e';for(let j=1;j<=4;j++)c.fillRect(0,j*21,1280,1);
+  for(const i of events){c.fillStyle=rows[i].why>=18?'#c391ffae':'#487caa8c';c.fillRect(x(i),0,Math.max(6,x(1)),108);}
+  errors.forEach((list,k)=>{
+    c.beginPath();let pen=false;list.forEach((v,i)=>{if(v==null){pen=false;return;}
+      const y=103-98*v/max; if(pen)c.lineTo(x(i),y);else c.moveTo(x(i),y);pen=true;});
+    c.strokeStyle=k?mint:amber;c.lineWidth=k?2.8:4;c.stroke();
+  });
+  draw();
+}
+function draw(){
+  const f=d.frames[index],r=rows[index],info=f.ai;
+  $('seek').value=index;
+  text('frame',`${((r.t-rows[0].t)/1000).toFixed(3)} s　${index+1} / ${rows.length}`);
+  text('status',r.preview?'PREVIEW':r.state);$('status').className='badge '+(r.preview?'waiting':r.state==='TRACK'?'mint':'gold');
+  text('session',r.session?`追踪段 #${r.session}`:'等待重捕');
+  text('reason',r.reason+(r.reset?' · 画布或模式重置':''));
+  text('why',`发布 ${info.seq} · 图像 ${info.frameId} · ${r.age==null?'暂无轨迹':`观测距今 ${r.age} ms`}`);
+  $('why').append(document.createElement('br'),[8,16,17,19,20,21].includes(r.why)?`确认进度 ${r.hits} / ${$('confirm').value} 次`:`稳定观测 ${r.reliable} 次`);
+  text('risk',r.preview?'仅供观察，未采纳该框。':r.why===18?'提前采纳，身份仍未证实。':r.uncertain?'本段遇到歧义，无法确认人物身份。':'');
+  text('pd',r.state==='TRACK'?`PD 预检 · ${r.pd.reason}`:'无新采纳框，跳过 PD 预检');
+  text('count',`扫描 ${r.scanned} · 合格 ${r.eligible}`);
+  $('candidates').innerHTML=Array.from({length:3},(_,i)=>{
+    const t=r.top[i];if(!t)return '<tr><td>—</td><td>—</td><td>—</td><td>—</td></tr>';
+    const b=L.slotBox(f,t.slot),picked=t.slot===r.chosen;
+    return `<tr class="${picked?'pick':''}"><td>${picked?'✓ ':''}#${t.slot+1}</td><td>C${b.cls}</td><td>${b.score}</td><td>${t.cost}</td></tr>`;
+  }).join('');
+  text('cost',r.fresh?`低分 ${r.weak} · 过小 ${r.tiny} · 异类 ${r.other} · 过远 ${r.far} · 无效 ${r.scanned-r.valid}`+
+    (r.top.length>1?`　前两名相差 ${r.top[1].cost-r.top[0].cost}`:''):'本帧不扫描候选，不增加确认次数。');
+  const c=$('screen').getContext('2d'),W=d.width,H=d.height,scale=Math.min(1280/W,720/H),w=W*scale,h=H*scale;
+  const ox=(1280-w)/2,oy=(720-h)/2;
+  c.clearRect(0,0,1280,720);c.save();c.translate(ox,oy);c.beginPath();c.rect(0,0,w,h);c.clip();
+  const bg=c.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#192c3f');bg.addColorStop(.58,'#122332');bg.addColorStop(1,'#0f1b28');c.fillStyle=bg;c.fillRect(0,0,w,h);
+  c.strokeStyle='#7891ac25';c.lineWidth=1.5;c.beginPath();
+  for(let i=1;i<3;i++){c.moveTo(i*w/3,0);c.lineTo(i*w/3,h);c.moveTo(0,i*h/3);c.lineTo(w,i*h/3);}c.stroke();
+  if($('grid').checked&&f.pd&&f.pd.frame===f.frame){
+    const dx=w/41,dy=h/19;
+    for(let i=0;i<779;i++){c.fillStyle=f.pd.map[i]==='1'?'#78a8c214':'#fc92722e';c.fillRect(i%41*dx,Math.floor(i/41)*dy,dx-1,dy-1);}
+    if(r.pd.idx!=null){c.fillStyle=r.pd.code===0?'#57e6be77':'#ff8b6e77';c.fillRect(r.pd.idx%41*dx,Math.floor(r.pd.idx/41)*dy,dx,dy);}
+  }
+  function rect(b,color,dash=[],weight=2){c.strokeStyle=color;c.lineWidth=weight;c.setLineDash(dash);c.strokeRect((b.x-b.w/2)*scale,(b.y-b.h/2)*scale,b.w*scale,b.h*scale);c.setLineDash([]);}
+  // Ghost the last genuine snapshot while the consumer waits. It never votes.
+  let old=index;while(old>0&&rows[old].why===3&&r.t-rows[old].t<200)old--;
+  const boxes=r.fresh?f.boxes:rows[old].fresh?d.frames[old].boxes:[];
+  c.save();if(!r.fresh)c.globalAlpha=.36;
+  for(const b of boxes){
+    const x=b.x*scale,y=b.y*scale,bw=b.w*scale,bh=b.h*scale;
+    const grad=c.createLinearGradient(x,y-bh/2,x,y+bh/2);grad.addColorStop(0,'#92bbdc74');grad.addColorStop(1,'#83befd0b');c.fillStyle=grad;
+    c.beginPath();c.ellipse(x,y-.28*bh,.2*bw,.125*bh,0,0,Math.PI*2);c.fill();
+    c.beginPath();c.roundRect(x-.38*bw,y-.135*bh,.76*bw,.57*bh,[.22*bw,.22*bw,3,3]);c.fill();
+    rect(b,'#7baad49e');
+  }
+  c.restore();
+  for(const [i,t] of r.top.entries()){
+    const b=L.slotBox(f,t.slot),x=(b.x-b.w/2)*scale,y=(b.y-b.h/2)*scale;
+    const color=r.chosen===t.slot?mint:blue;
+    rect(b,color,[],2.6);c.font='bold 19px monospace';
+    const label=`#${t.slot+1}  ${b.score}`,ty=Math.max(22,y-10-i*32),tw=c.measureText(label).width;
+    c.fillStyle='#101c2b';c.fillRect(x,ty-21,tw+14,27);c.fillStyle=color;c.fillText(label,x+7,ty);
+  }
+  if($('truth').checked&&f.truth&&f.truth.visible!==false)rect(f.truth,'#fff9',[8,10],2);
+  if(r.preview){
+    const x=r.preview.x*scale,y=r.preview.y*scale;
+    c.save();c.translate(x,y);c.rotate(Math.PI/4);c.lineWidth=4;c.strokeStyle='#d5adff';c.strokeRect(-15,-15,30,30);c.restore();
+    c.fillStyle='#d5adff';c.font='bold 20px system-ui';c.fillText('待确认',Math.min(w-76,x+32),Math.max(25,y+7));
+  }
+  for(const [list,color] of [[ref,amber],[rows,mint]]){
+    const cur=list[index];if(!cur.v3)continue;
+    const x=cur.v3.x*scale,y=cur.v3.y*scale;
+    c.beginPath();c.moveTo(x,y);
+    for(let i=index-1;i>=0&&i>index-250&&cur.t-list[i].t<720;i--){
+      const p=list[i];if(!p.v3||p.session!==cur.session)break;c.lineTo(p.v3.x*scale,p.v3.y*scale);
+    }
+    c.lineWidth=list===rows?3:5;c.strokeStyle=color;c.stroke();c.beginPath();
+    if(list===rows){c.arc(x,y,16,0,Math.PI*2);c.fillStyle=color;c.fillRect(x-3,y-3,6,6);if(cur.state==='COAST')rect(cur.v3,color,[10,6]);}
+    else{c.moveTo(x-12,y);c.lineTo(x+12,y);c.moveTo(x,y-12);c.lineTo(x,y+12);}c.stroke();
+  }
+  c.restore();c.font='20px monospace';c.fillStyle='#bad1e5';
+  c.fillText(`${info.source}   ${info.w} × ${info.h}   /   ${info.count} BOX   /   ${r.fresh?'NEW':'SKIP'}`,26,43);
+  c.textAlign='right';c.fillText(`M${info.mode}    SEQ ${info.seq}`,1254,43);c.textAlign='left';
+  if($('truth').checked&&f.truth?.visible===false){c.fillStyle=amber;c.fillText('标注 · 主体被遮挡',26,688);}
+  const g=$('graph').getContext('2d');g.clearRect(0,0,1280,108);g.drawImage(plot,0,0);g.fillStyle='#fff';g.fillRect(index*1276/Math.max(1,rows.length-1),0,3,108);
+}
+function load(raw,imported=false){
+  const next=L.prepare(raw);d=next;custom=imported;undo=[];index=0;
+  for(const id of ['fps','hz','delay'])$(id).disabled=custom;
+  if(imported){
+    if(!$('scene').querySelector('[value="local"]'))$('scene').add(new Option('导入的序列','local'));
+    $('scene').value='local';
+  }else $('scene').querySelector('[value="local"]')?.remove();
+  $('seek').max=d.frames.length-1;
+  text('notice',custom?raw.assumedHz?'BIN · 时间为估算值':'本地导入 · 仅使用框':'离线 · 合成输入');
+  text('info',custom?d.source.converted?'已将旧版框量化到检测画布，忽略外部身份标记。':'保留输入中的发布序号、请求帧号、数量与尺寸。':L.info[+$('scene').value]);
+  text('error','');calculate();
+  if(!custom){
+    const scene=+$('scene').value;
+    const target=[.405,.34,.34,.46,.39,.24,.28,.33,.50,.65,.34,.40,.40][scene];
+    const start=Math.floor(target*rows.length);
+    const hit=rows.findIndex((r,i)=>i>=start&&r.fresh&&(r.top.length||r.why===0));
+    const preview=rows.findIndex(r=>r.preview||r.why===18);
+    seek(preview>=0&&(scene===4||scene>=11)?preview:hit<0?start:hit);
+  }
+}
+function scenario(){
+  const fps=+$('fps').value;for(const opt of $('hz').options)opt.disabled=+opt.value>fps;
+  if(+$('hz').value>fps)$('hz').value=String(Math.min(60,fps));
+  if($('scene').value==='local')return;
+  const s=+$('scene').value;
+  $('ref').value=s===10?'jump':s===4||s>=11?($('fast').checked?'v34':'fast'):s===3?'bridge':'off';
+  load(L.sample(s,{fps,hz:+$('hz').value,delay:+$('delay').value}));
+}
+for(const id of ['scene','fps','hz','delay'])$(id).onchange=scenario;
+for(const id of ['protect','shock','bridge','ref'])$(id).onchange=calculate;
+$('fast').onchange=()=>{$('ref').value=$('fast').checked?'v34':'fast';calculate();};
+$('twin').onclick=()=>{
+  const current=index,s=$('scene').value==='11'?12:11;
+  const other=L.sample(s,d.source.synthetic);
+  d.source.frames.forEach((f,i)=>{
+    const o=other.frames[i];
+    if(o.block!==f.block)throw Error('配对检测数据不同');
+    for(const field of ['truth','distractors','sourceTruth','sourceSlot'])f[field]=o[field];
+    d.frames[i].truth=o.truth;d.frames[i].distractors=o.distractors;
+  });
+  d.source.synthetic.scene=s;$('scene').value=String(s);text('info',L.info[s]);calculate();seek(current);
+};
+for(const id of ['truth','grid'])$(id).onchange=draw;
+$('reset').onclick=()=>{for(const [id] of params)$(id).value=L.defaults[id];$('protect').checked=$('shock').checked=$('bridge').checked=true;$('fast').checked=false;$('ref').value='fast';calculate();};
+$('play').onclick=()=>{if(playing){stop();return;}if(index===rows.length-1)index=0;
+  playing=true;origin=performance.now();clock=rows[index].t;text('play','Ⅱ 暂停');handle=requestAnimationFrame(animate);};
+$('seek').oninput=()=>seek(+$('seek').value);$('back').onclick=()=>seek(index-1);$('next').onclick=()=>seek(index+1);
+$('event').onclick=()=>seek(events.find(i=>i>index)??events[0]);
+$('graph').onclick=e=>seek(Math.round(e.offsetX/$('graph').clientWidth*(rows.length-1)));
+$('screen').onclick=e=>{
+  stop();const f=d.frames[index];
+  if(!rows[index].fresh){text('error','没有可用的新检测。请切到有新框的帧再选人。');return;}
+  const s=Math.min(1280/d.width,720/d.height);
+  const x=(1280*e.offsetX/$('screen').clientWidth-(1280-s*d.width)/2)/s,y=(720*e.offsetY/$('screen').clientHeight-(720-s*d.height)/2)/s;
+  if(!f.boxes.some(b=>Math.abs(x-b.x)<=b.w/2&&Math.abs(y-b.y)<=b.h/2)){text('error','选点没有命中当前检测框。');return;}
+  text('error','');undo.push([index,f.manual]);f.manual=d.source.frames[index].manual={x,y};calculate();
+};
+$('undo').onclick=()=>{const [i,old]=undo.pop();d.frames[i].manual=d.source.frames[i].manual=old;index=i;text('error','');calculate();};
+document.onkeydown=e=>{
+  if(['SELECT','INPUT','BUTTON','SUMMARY'].includes(e.target.tagName))return;
+  if(e.code==='Space'){e.preventDefault();$('play').click();}if(e.key==='ArrowRight')seek(index+1);if(e.key==='ArrowLeft')seek(index-1);
+};
+$('open').onclick=()=>$('file').click();
+$('file').onchange=async e=>{
+  const file=e.target.files[0];if(!file)return;
+  try{if(file.size>48000000)throw Error('文件超过 48 MB');
+    load(/\.bin$/i.test(file.name)?CameraAI.fromBinary(new Uint8Array(await file.arrayBuffer()),+$('fps').value):JSON.parse(await file.text()),true);
+  }catch(err){text('error','导入失败　'+err.message);}e.target.value='';
+};
+function save(name,content,type){
+  const a=document.createElement('a');a.download=name;a.href=URL.createObjectURL(new Blob([content],{type}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2500);
+}
+$('save').onclick=()=>save('af-lab-35-input.json',JSON.stringify(d.source),'application/json');
+$('csv').onclick=()=>{
+  const head='t_ms,captured_ms,seq,frame_id,state,reason,fresh,scanned,valid,weak,tiny,other,far,eligible,chosen_slot_1based,reliable,uncertain,session,age_ms,x,y,pd_code,ref,ref_x,ref_y,rank1,cost1,rank2,cost2,rank3,cost3,preview_x,preview_y,fast_enabled,early_accept';
+  const lines=rows.map((r,i)=>{
+    const f=d.frames[i];return [r.t,f.captured,f.ai.seq,f.ai.frameId,r.state,r.reason,r.fresh,r.scanned,r.valid,r.weak,r.tiny,r.other,r.far,r.eligible,
+      r.chosen<0?'':r.chosen+1,r.reliable,r.uncertain,r.session,r.age,r.v3?.x,r.v3?.y,r.pd.code,$('ref').value,ref[i].v3?.x,ref[i].v3?.y,
+      ...[0,1,2].flatMap(j=>r.top[j]?[r.top[j].slot+1,r.top[j].cost]:['','']),r.preview?.x,r.preview?.y,Number($('fast').checked),Number(r.why===18)].join(',');});
+  save('af-lab-35-output.csv','\ufeff'+[head,...lines].join('\r\n'),'text/csv;charset=utf-8');
+};
+let chosenHz=10,chosenDelay=80;
+const cell=(hz,delay,variant)=>TIMING.find(r=>r.hz===hz&&r.delay===delay&&r.variant===variant);
+function detail(){
+  const selected=cell(chosenHz,chosenDelay,'preview'),fast=cell(chosenHz,chosenDelay,'fast');
+  text('timingTitle',`${chosenHz} Hz 检测 · ${chosenDelay} ms 延迟`);
+  $('detail').innerHTML='<tr><th>每 360 帧</th><th class="mint">默认</th><th class="gold">实验</th></tr>'+
+    [['首锁前无点','pre_lock'],['首锁后无点','after_lock'],['正确采纳','correct_updates'],['中心 P95 / px','visible_p95_px'],['整段未锁定','never_locked']]
+      .map(([label,key])=>tableRow([label,...[selected,fast].map(r=>key==='never_locked'?`${r[key]} / 30`:value(r[key],2))])).join('');
+  text('timingNote','P95 仅统计有点且可见的帧。无点帧另列，提前重捕仍有换人风险。');
+  for(const button of $('heat').querySelectorAll('button'))button.setAttribute('aria-pressed',String(+button.dataset.hz===chosenHz&&+button.dataset.delay===chosenDelay));
+}
+function heat(){
+  const key=$('measure').value,variant=$('series').value,delays=[16,33,50,80];
+  const max=Math.max(...TIMING.map(r=>r[key]));
+  const good=key==='correct_updates';
+  $('heat').innerHTML='<tr><th>检测</th>'+delays.map(ms=>`<th>${ms} ms</th>`).join('')+'</tr>'+
+    [10,15,30,60].map(hz=>`<tr><th>${hz} Hz</th>`+delays.map(ms=>{
+      const v=cell(hz,ms,variant)[key],alpha=(.09+.42*v/max).toFixed(3);
+      return `<td><button data-hz="${hz}" data-delay="${ms}" style="background:rgba(${good?'31,174,148':'202,111,51'},${alpha})" aria-label="${hz} Hz，${ms} ms，${value(v,2)}">${value(v)}</button></td>`;
+    }).join('')+'</tr>').join('');
+  text('studyKey',`点选格子查看两组结果。颜色越深，${good?'正确采纳越多。':key==='visible_missing'?'无输出帧越多。':'中心误差越大。'}`);
+  detail();
+}
+$('heat').onclick=e=>{const b=e.target.closest('button');if(!b)return;chosenHz=+b.dataset.hz;chosenDelay=+b.dataset.delay;detail();};
+$('series').onchange=$('measure').onchange=heat;
+heat();
+$('scene').value='11';
+scenario();
+})();
+
+</script></body></html>

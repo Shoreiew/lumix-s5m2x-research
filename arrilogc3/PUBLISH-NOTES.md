@@ -1,8 +1,10 @@
-# 公开仓库副本说明（2026-12-14）
+# 公开仓库副本说明（2026-12-15）
 
-本目录是工作区 **ARRI LogC3 项目**的公开副本，来源与归并范围：
+本目录是工作区 **ARRI LogC3 项目**的公开副本（196 文件 / 约 1.6 MB），来源与归并范围：
 
 - 工作区 `arrilogc3/`（591–636 报告、`paired/`、脚本）——原 `projects/arrilogc3/`
+- 工作区 `arrilogc3/` 新增 **636–664** 报告与 `paired/native659*`、`paired/pixel658*`（2026-12-15）
+- 工作区 `work/emus5m2x/shots/arri_logc3_ram_col_20261215.png` → `images/`
 - 工作区 `analysis/`：`164`、`176`、`543`、`544` 四份 ARRI 报告
 - 工作区 `额外学习文档/ARRILogC3-安装学习指南.md` 与 `arrilog-extract/`（README、49 节点 CSV）
 - 工作区 `work/arrilogport/`、`work/arrilog/post_lut/`、`work/arrigap/` 的**脚本/DCTL/台账**

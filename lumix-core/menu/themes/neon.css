@@ -1,0 +1,13 @@
+/*!
+  name: 霓虹
+  order: 50
+  swatch: #070b14,#0d1424,#00e5ff,#e6f1ff
+*/
+#stage[data-theme="neon"] {
+  --bg:#070b14; --panel:#0d1424; --panel2:#131c31; --line:#1f2c4a;
+  --text:#e6f1ff; --muted:#8fa3c7; --faint:#5b6d92;
+  --accent:#00e5ff; --ink:#031018; --focus:rgba(0,229,255,.28); --sw-off:#24324f;
+  --shadow:0 0 0 1px rgba(0,229,255,.22), 0 0 18px rgba(0,229,255,.08);
+}
+#stage[data-theme="neon"] .row.sel{box-shadow:inset 0 0 0 1px var(--accent), 0 0 14px rgba(0,229,255,.22)}
+#stage[data-theme="neon"] .toast{box-shadow:0 0 16px rgba(0,229,255,.45)}

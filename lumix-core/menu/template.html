@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lumix Core · 功能底座菜单预览</title>
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:#060708;overflow:hidden}
+body{-webkit-font-smoothing:antialiased}
+#stage{
+  --bg:#101113; --panel:#1b1d20; --panel2:#26292e; --line:#2f3339;
+  --text:#eceef1; --muted:#a2a8b0; --faint:#6c727b;
+  --accent:#f08a24; --ink:#1b1205; --focus:rgba(240,138,36,.16); --sw-off:#3b4047;
+  --radius:12px; --row-radius:8px; --edge:1px; --edge-color:var(--line); --shadow:none;
+  --font:"PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",system-ui,sans-serif;
+  position:absolute;left:50%;top:50%;width:960px;height:640px;transform-origin:center center;
+  background:var(--bg);color:var(--text);font-family:var(--font);display:flex;flex-direction:column;overflow:hidden;border-radius:6px}
+
+header{height:64px;flex:none;display:flex;align-items:center;padding:0 22px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px}
+.mark{width:6px;height:30px;border-radius:3px;background:var(--accent)}
+h1{margin:0;font-size:23px;font-weight:600;letter-spacing:.5px;line-height:1.15}
+.brand p{margin:2px 0 0;font-size:12.5px;color:var(--muted);letter-spacing:1px}
+.tag{margin-left:auto;font-size:12.5px;color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:4px 12px;letter-spacing:.5px}
+.cast{display:none;align-items:flex-end;gap:2px;margin-left:auto;height:52px;overflow:hidden}
+.cast svg{display:block;height:42px;width:auto;overflow:visible}
+.cast .sponge{height:52px}
+.cast .squid{height:48px}
+.cast .gary{height:36px}
+#stage[data-theme="spongebob"] .cast{display:flex}
+#stage[data-theme="spongebob"] .tag{margin-left:12px}
+
+main{flex:1;min-height:0;display:flex;gap:8px;padding:14px}
+#rail{position:relative;flex:none;width:132px;background:var(--panel);border:var(--edge) solid var(--edge-color);box-shadow:var(--shadow);border-radius:var(--radius);padding:6px;display:flex;flex-direction:column;gap:3px;overflow-y:auto;scrollbar-width:none}
+#rail::-webkit-scrollbar{display:none}
+.rail-label{flex:none;display:flex;align-items:center;gap:6px;font-size:12.5px;letter-spacing:1px;color:var(--muted);padding:9px 8px 3px;white-space:nowrap}
+.rail-label::after{content:"";flex:1;height:1px;background:var(--line)}
+.rail-label .num{flex:none;font-size:12px;color:var(--faint);letter-spacing:0}
+.tab{all:unset;box-sizing:border-box;position:relative;flex:none;display:flex;align-items:center;gap:8px;
+  height:58px;padding:0 6px 0 10px;border-radius:var(--row-radius);color:var(--text);font-size:15.5px;letter-spacing:.3px;cursor:pointer;white-space:nowrap}
+.tab span{white-space:nowrap}
+.tab svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--muted);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.tab:hover{background:var(--panel2)}
+.tab:hover svg{stroke:var(--text)}
+.tab.on{background:var(--accent);color:var(--ink)}
+.tab.on svg{stroke:var(--ink)}
+
+#listwrap{position:relative;flex:none;width:330px}
+.list-head{position:absolute;left:0;right:0;top:0;height:46px;z-index:2;display:flex;align-items:center;gap:8px;
+  padding:0 20px 0 22px;background:var(--panel);border-radius:var(--radius) var(--radius) 0 0;border-bottom:1px solid var(--line)}
+.list-head h2{margin:0;min-width:0;font-size:18px;font-weight:600;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.list-head .num{margin-left:auto;flex:none;font-size:13px;color:var(--muted);white-space:nowrap}
+#list{height:100%;overflow-y:auto;scrollbar-width:none;background:var(--panel);border:var(--edge) solid var(--edge-color);box-shadow:var(--shadow);border-radius:var(--radius);padding:52px 8px 28px}
+#list::-webkit-scrollbar{display:none}
+#list.fade-top{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 22px);mask-image:linear-gradient(to bottom,transparent,#000 22px)}
+#list.fade-bottom{-webkit-mask-image:linear-gradient(to top,transparent,#000 22px);mask-image:linear-gradient(to top,transparent,#000 22px)}
+#list.fade-top.fade-bottom{-webkit-mask-image:linear-gradient(to bottom,transparent,#000 22px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to bottom,transparent,#000 22px,#000 calc(100% - 22px),transparent)}
+#thumb{position:absolute;right:3px;top:52px;width:3px;border-radius:2px;background:var(--line);pointer-events:none}
+.gh{display:flex;align-items:center;gap:10px;padding:14px 10px 6px;font-size:12.5px;letter-spacing:2px;color:var(--faint)}
+.gh::after{content:"";flex:1;height:1px;background:var(--line)}
+.row{position:relative;display:flex;align-items:center;height:46px;padding:0 12px 0 16px;border-radius:var(--row-radius);cursor:pointer}
+.row .bar{position:absolute;left:0;top:9px;bottom:9px;width:4px;border-radius:2px;background:transparent}
+.row .label{font-size:17.5px;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.row .ctl{margin-left:auto;padding-left:8px;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted);flex:none}
+.row:hover{background:var(--panel2)}
+.row.sel{background:var(--focus)}
+.row.sel .bar{background:var(--accent)}
+.row.sel .label{font-weight:600}
+.sw{position:relative;width:42px;height:24px;border-radius:12px;background:var(--sw-off);transition:background .14s}
+.sw i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.35);transition:left .14s}
+.sw.on{background:var(--accent)}
+.sw.on i{left:21px}
+.choice b{font-weight:500;font-size:16px;color:var(--text)}
+.choice::before{content:"‹";margin-right:9px;color:var(--faint);font-size:18px}
+.choice::after{content:"›";margin-left:9px;color:var(--faint);font-size:18px}
+.go{font-size:14px;color:var(--muted)}
+.go::after{content:"›";margin-left:6px;color:var(--faint);font-size:18px}
+.badge{font-size:12px;padding:2px 9px;border:1px solid var(--line);border-radius:11px;color:var(--faint);letter-spacing:1px}
+.row.plan .label{color:var(--muted)}
+.row.back .label::before{content:"‹ ";color:var(--faint)}
+.val{max-width:158px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14.5px;color:var(--text)}
+.chev{color:var(--faint);font-size:18px;line-height:1}
+.cur{font-size:12px;padding:2px 9px;border-radius:11px;color:var(--text);background:var(--panel2);border:1px solid var(--accent);letter-spacing:1px}
+.swatch{display:flex;gap:3px}
+.swatch i{width:14px;height:14px;border-radius:50%;border:1px solid var(--edge-color)}
+.lang{font-size:10.5px;padding:1px 5px;border:1px solid var(--line);border-radius:4px;color:var(--faint);letter-spacing:.5px}
+
+#preview{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.pv-head{display:flex;align-items:center;gap:10px;height:24px;font-size:13.5px;color:var(--muted);letter-spacing:1px}
+.pv-head .dim{color:var(--faint);font-size:12px}
+.chip{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12.5px;padding:3px 11px;border-radius:12px;background:var(--panel2);color:var(--muted);letter-spacing:1px}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--faint)}
+.chip.rec{color:#ff8f96}
+.chip.rec::before{background:#ff3945}
+.frame{border-radius:var(--radius);overflow:hidden;background:#000;border:var(--edge) solid var(--edge-color);box-shadow:var(--shadow);line-height:0}
+#view{width:100%;height:auto;display:block;cursor:pointer}
+.info{flex:1;min-height:0;display:flex;gap:14px;background:var(--panel);border:var(--edge) solid var(--edge-color);box-shadow:var(--shadow);border-radius:var(--radius);padding:12px 16px;overflow:hidden}
+.info-main{flex:1;min-width:0}
+.stats{flex:none;width:146px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.stat{display:flex;align-items:center;justify-content:space-between;background:var(--panel2);border-radius:8px;padding:7px 11px}
+.stat span{font-size:12.5px;color:var(--muted);letter-spacing:.5px}
+.stat b{font-size:14.5px;font-weight:600}
+.info h2{margin:0 0 4px;font-size:17.5px;line-height:1.25;font-weight:600;letter-spacing:.5px;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.info p{margin:0;font-size:13.5px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
+.info .src{margin-top:6px;font-size:12px;line-height:1.5;color:var(--faint)}
+.info .id{font-size:12px;line-height:1.5;color:var(--faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.toast{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);padding:6px 14px;border-radius:16px;background:var(--accent);color:var(--ink);
+  font-size:13px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+
+footer{height:44px;flex:none;display:flex;align-items:center;gap:20px;padding:0 22px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
+kbd{display:inline-block;min-width:22px;padding:1px 6px;margin-right:4px;border:1px solid var(--line);border-radius:5px;background:var(--panel);
+  font:inherit;font-size:12px;color:var(--text);text-align:center}
+#count{margin-left:auto;color:var(--faint)}
+
+#fs{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#000}
+#stage.fs #fs{display:flex}
+#stage.fs header,#stage.fs main,#stage.fs footer{display:none}
+#fs canvas{width:960px;height:540px;cursor:pointer}
+.fs-chip{position:absolute;left:18px;top:14px;display:flex;align-items:center;gap:6px;font-size:12.5px;letter-spacing:1px;color:#9aa0a8}
+.fs-chip::before{content:"";width:7px;height:7px;border-radius:50%;background:#6c727b}
+.fs-chip.rec{color:#ff8f96}
+.fs-chip.rec::before{background:#ff3945}
+.fs-hint{position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:12.5px;color:#7d838c;letter-spacing:1px}
+/*__THEME_CSS__*/
+#stage[data-accent="orange"]{ --accent:#f08a24; --ink:#1b1205; --focus:rgba(240,138,36,.30); }
+#stage[data-accent="blue"]{ --accent:#2f6fe0; --ink:#ffffff; --focus:rgba(47,111,224,.32); }
+#stage[data-accent="green"]{ --accent:#1b8255; --ink:#ffffff; --focus:rgba(27,130,85,.32); }
+</style>
+</head>
+<body>
+<div id="stage" data-theme="dark">
+  <header>
+    <div class="brand"><span class="mark"></span><div><h1>Lumix Core</h1><p>功能底座 · 菜单预览</p></div></div>
+    <div class="cast" aria-hidden="true">
+      <svg class="sponge" viewBox="0 0 60 72">
+        <path d="M9 8 Q30 4 51 8 L53 30 Q55 34 51 40 L50 56 L10 56 L9 40 Q5 34 7 30 Z" fill="#FFE04A" stroke="#1D2B36" stroke-width="2.4" stroke-linejoin="round"/>
+        <circle cx="15" cy="18" r="2.2" fill="#F2C230"/><circle cx="46" cy="20" r="2.6" fill="#F2C230"/><circle cx="44" cy="44" r="2" fill="#F2C230"/><circle cx="14" cy="44" r="1.8" fill="#F2C230"/>
+        <path d="M12 56 H48 L49 64 H11 Z" fill="#FFFFFF" stroke="#1D2B36" stroke-width="2.2"/>
+        <path d="M11 64 H49 V71 H11 Z" fill="#9B6A3A" stroke="#1D2B36" stroke-width="2.2"/>
+        <path d="M27 56 H33 L31 63 L30 68 L29 63 Z" fill="#E63946" stroke="#1D2B36" stroke-width="1.4"/>
+        <circle cx="22" cy="24" r="7" fill="#FFFFFF" stroke="#1D2B36" stroke-width="2"/><circle cx="38" cy="24" r="7" fill="#FFFFFF" stroke="#1D2B36" stroke-width="2"/>
+        <circle cx="23.5" cy="25" r="3.2" fill="#3A9AD9"/><circle cx="36.5" cy="25" r="3.2" fill="#3A9AD9"/>
+        <circle cx="23.5" cy="25" r="1.5" fill="#1D2B36"/><circle cx="36.5" cy="25" r="1.5" fill="#1D2B36"/>
+        <path d="M17 18 l-2 -3 M22 16 v-3 M27 18 l2 -3 M33 18 l-2 -3 M38 16 v-3 M43 18 l2 -3" stroke="#1D2B36" stroke-width="1.4" stroke-linecap="round"/>
+        <path d="M30 28 q3 6 1 9" fill="none" stroke="#1D2B36" stroke-width="2" stroke-linecap="round"/>
+        <path d="M24 37 Q30 43 40 36" fill="none" stroke="#1D2B36" stroke-width="2" stroke-linecap="round"/>
+        <rect x="27" y="38" width="3.2" height="4.5" fill="#FFFFFF" stroke="#1D2B36" stroke-width="1.2"/><rect x="31" y="38" width="3.2" height="4.5" fill="#FFFFFF" stroke="#1D2B36" stroke-width="1.2"/>
+        <circle cx="20" cy="34" r=".9" fill="#1D2B36"/><circle cx="23" cy="36" r=".9" fill="#1D2B36"/><circle cx="40" cy="34" r=".9" fill="#1D2B36"/><circle cx="37" cy="36" r=".9" fill="#1D2B36"/>
+      </svg>
+      <svg class="patrick" viewBox="0 0 60 60">
+        <path d="M30 4 L38 20 L56 22 L42 34 L46 52 L30 42 L14 52 L18 34 L4 22 L22 20 Z" fill="#FF8FA8" stroke="#8A2E48" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M20 32 L40 32 L42 43 L30 41 L18 43 Z" fill="#78C850" stroke="#8A2E48" stroke-width="1.8" stroke-linejoin="round"/>
+        <circle cx="25" cy="21" r="3.6" fill="#FFFFFF" stroke="#8A2E48" stroke-width="1.8"/><circle cx="35" cy="21" r="3.6" fill="#FFFFFF" stroke="#8A2E48" stroke-width="1.8"/>
+        <circle cx="25.5" cy="21.5" r="1.6" fill="#1D1D1D"/><circle cx="34.5" cy="21.5" r="1.6" fill="#1D1D1D"/>
+        <path d="M20 14 L27 16 M33 16 L40 14" stroke="#8A2E48" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M24 28 Q30 33 36 28" fill="none" stroke="#8A2E48" stroke-width="1.9" stroke-linecap="round"/>
+        <circle cx="30" cy="34" r="1.2" fill="#5E7F34"/><circle cx="24" cy="37" r="1.2" fill="#5E7F34"/><circle cx="36" cy="37" r="1.2" fill="#5E7F34"/>
+      </svg>
+      <svg class="squid" viewBox="0 0 60 72">
+        <path d="M12 54 H48 L50 70 H10 Z" fill="#B07A4E" stroke="#1D3A3A" stroke-width="2.2"/>
+        <path d="M16 12 Q30 2 44 12 L45 30 Q45 44 38 52 L22 52 Q15 44 15 30 Z" fill="#7BCFC8" stroke="#1D3A3A" stroke-width="2.2"/>
+        <circle cx="24" cy="22" r="6.5" fill="#FFF3B0" stroke="#1D3A3A" stroke-width="2"/><circle cx="36" cy="22" r="6.5" fill="#FFF3B0" stroke="#1D3A3A" stroke-width="2"/>
+        <rect x="22" y="19.5" width="4" height="6" fill="#7A2E2E"/><rect x="34" y="19.5" width="4" height="6" fill="#7A2E2E"/>
+        <path d="M18 13 L28 15 M34 15 L42 13" stroke="#1D3A3A" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M28 27 Q25 37 26 43 Q26 48 31 48 Q36 47 35 41 Q34 34 32 27" fill="#8AD8D2" stroke="#1D3A3A" stroke-width="2"/>
+        <path d="M23 50 Q30 46 37 50" fill="none" stroke="#1D3A3A" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+      <svg class="krabs" viewBox="0 0 60 60">
+        <path d="M16 46 l-5 8 M23 49 l-2 8 M37 49 l2 8 M44 46 l5 8" stroke="#B02A2A" stroke-width="2.5" stroke-linecap="round"/>
+        <path d="M14 26 C8 22 4 24 4 28 C4 32 8 33 13 30 M13 30 C8 34 6 38 9 40 C12 42 16 36 16 32" fill="#E84545" stroke="#5E1A1A" stroke-width="2"/>
+        <path d="M46 26 C52 22 56 24 56 28 C56 32 52 33 47 30 M47 30 C52 34 54 38 51 40 C48 42 44 36 44 32" fill="#E84545" stroke="#5E1A1A" stroke-width="2"/>
+        <ellipse cx="30" cy="36" rx="16" ry="13" fill="#E84545" stroke="#5E1A1A" stroke-width="2.2"/>
+        <path d="M22 45 Q30 40 38 45 L36 51 H24 Z" fill="#7FB6E6" stroke="#5E1A1A" stroke-width="1.4"/>
+        <path d="M24 26 Q22 14 22 10 M36 26 Q38 14 38 10" stroke="#B02A2A" stroke-width="2" fill="none"/>
+        <circle cx="22" cy="9" r="5" fill="#FFFFFF" stroke="#5E1A1A" stroke-width="1.8"/><circle cx="38" cy="9" r="5" fill="#FFFFFF" stroke="#5E1A1A" stroke-width="1.8"/>
+        <circle cx="22" cy="9" r="1.8" fill="#1D1D1D"/><circle cx="38" cy="9" r="1.8" fill="#1D1D1D"/>
+        <path d="M26 34 Q30 31 34 34" fill="none" stroke="#5E1A1A" stroke-width="1.6" stroke-linecap="round"/>
+      </svg>
+      <svg class="gary" viewBox="0 0 70 46">
+        <path d="M8 36 Q8 30 16 30 L48 30 Q58 30 58 36 Q58 42 48 42 L14 42 Q8 42 8 36 Z" fill="#FFA6C9" stroke="#5B2A4A" stroke-width="2"/>
+        <circle cx="34" cy="26" r="17" fill="#6C8FE0" stroke="#2E3F7A" stroke-width="2.2"/>
+        <path d="M34 12 A14 14 0 1 1 22 32" fill="none" stroke="#2E3F7A" stroke-width="2"/>
+        <path d="M34 18 A8 8 0 1 1 28 31" fill="none" stroke="#2E3F7A" stroke-width="2"/>
+        <path d="M54 32 Q56 20 55 12 M61 32 Q64 22 66 14" stroke="#FFA6C9" stroke-width="3" fill="none"/>
+        <circle cx="55" cy="10" r="4.5" fill="#FFFFFF" stroke="#5B2A4A" stroke-width="1.6"/><circle cx="66" cy="12" r="4.5" fill="#FFFFFF" stroke="#5B2A4A" stroke-width="1.6"/>
+        <circle cx="56" cy="10" r="1.6" fill="#1D1D1D"/><circle cx="67" cy="12" r="1.6" fill="#1D1D1D"/>
+        <path d="M50 38 Q54 40 58 38" stroke="#5B2A4A" stroke-width="1.5" fill="none"/>
+      </svg>
+    </div>
+    <span class="tag">离线演示 · 未连接机身</span>
+  </header>
+  <main>
+    <nav id="rail" aria-label="功能分类"></nav>
+    <div id="listwrap"><div class="list-head"><h2 id="lh-title"></h2><span id="lh-count" class="num"></span></div><div id="list" role="listbox" aria-label="功能选项"></div><div id="thumb"></div><div id="note" class="toast"></div></div>
+    <section id="preview">
+      <div class="pv-head"><span>取景预览</span><span class="dim">960 × 540 · 样片</span><span id="chip" class="chip">待机</span></div>
+      <div class="frame" id="frame"><canvas id="view" width="1920" height="1080" aria-label="取景预览"></canvas></div>
+      <div class="info">
+        <div class="info-main"><h2 id="d-title"></h2><p id="d-desc"></p><p id="d-src" class="src"></p><p id="d-id" class="id"></p></div>
+        <div class="stats">
+          <div class="stat"><span id="s1-k"></span><b id="s1-v"></b></div>
+          <div class="stat"><span id="s2-k"></span><b id="s2-v"></b></div>
+          <div class="stat"><span id="s3-k"></span><b id="s3-v"></b></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span><kbd>↑</kbd><kbd>↓</kbd>选择</span><span><kbd>←</kbd><kbd>→</kbd>调整</span><span><kbd>SET</kbd>确认</span>
+    <span><kbd>MENU</kbd>返回</span><span><kbd>空格</kbd>半按快门</span><span id="count"></span>
+  </footer>
+  <div id="fs"><span id="fs-chip" class="fs-chip">待机</span><span class="fs-hint">半按快门 · 按 空格 或 MENU 返回菜单</span></div>
+</div>
+<script>
+const NATIVE = __NATIVE__;
+const THEMES = __THEMES__;
+const CORE_B64 = "__CORE__";
+const LAKE_B64 = "__LAKE__";
+
+const ICON = {
+  shoot:'<path d="M4 8h3l1.5-2h7L17 8h3v10H4z"/><circle cx="12" cy="13" r="3"/>',
+  quick:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M9 9v11"/>',
+  top:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 9.5h18M7 7h2M11 7h2"/>',
+  touch:'<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7h6M9 10h6"/><circle cx="12" cy="17" r="1"/>',
+  monitor:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14M15 5v14M3 9.7h18M3 14.3h18"/>',
+  view:'<path d="M4 9V6a2 2 0 0 1 2-2h3M15 4h3a2 2 0 0 1 2 2v3M20 15v3a2 2 0 0 1-2 2h-3M9 20H6a2 2 0 0 1-2-2v-3"/><circle cx="12" cy="12" r="2.6"/>',
+  look:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>'
+};
+const NATIVE_ICONS = ['shoot', 'quick', 'top', 'touch'];
+
+// Extension tabs: the plugin switches and the host's own demo settings.
+const EXT_TABS = [
+  {name:'监看辅助', icon:'monitor', items:[
+    {id:'thirds', label:'三分构图线', type:'toggle', value:true,
+     desc:'在取景画面上叠加横竖各两条参考线，辅助构图。', src:'来源：C 插件 thirds · 离线回放'},
+    {id:'rec_border', label:'录制红框', type:'toggle', value:true,
+     desc:'相机处于录制状态时，在取景四周显示红框。状态未知时不显示。', src:'来源：C 插件 rec_border · 离线回放'},
+    {id:'waveform', label:'波形图', type:'planned', desc:'显示亮度波形，辅助判断曝光分布。', src:'状态：规划中，尚未实现'},
+    {id:'vectorscope', label:'矢量示波器', type:'planned', desc:'显示色彩分布，辅助判断白平衡与饱和度。', src:'状态：规划中，尚未实现'},
+    {id:'falsecolor', label:'假色', type:'planned', desc:'用颜色标出曝光区间。', src:'状态：规划中，尚未实现'}]},
+  {name:'取景预览', icon:'view', items:[
+    {id:'recording', label:'录制状态模拟', type:'choice', options:['待机','录制'], value:0,
+     desc:'切换宿主提供给插件的录制状态，用来检查录制红框。真实相机上由机身状态给出。', src:'来源：菜单宿主 · 仅演示用'},
+    {id:'fullscreen', label:'全屏预览', type:'action', desc:'隐藏菜单，只保留取景画面与叠加层，相当于半按快门关闭菜单。', src:'来源：菜单宿主'}]},
+  {name:'外观', icon:'look', items:[
+    {id:'theme', label:'主题', type:'menu', k:THEMES.map(t => ({id:t.id, label:t.name, type:'theme', swatch:t.swatch,
+       desc:'切换整套菜单外观。主题是独立文件，替换 menu/themes/ 下的文件后重新构建即可。', src:'主题文件：menu/themes/' + t.id + '.css'})),
+     desc:'切换整套菜单外观，共 ' + THEMES.length + ' 套。每套主题是一个独立文件，可以在 menu/themes/ 里替换或新增。', src:'来源：menu/themes/*.css'},
+    {id:'accent', label:'强调色', type:'choice', options:['主题色','橙','蓝','绿'], value:0,
+     desc:'默认使用主题自带的强调色，也可以统一指定为橙、蓝或绿。', src:'来源：菜单宿主'}]}
+];
+const TABS = NATIVE.tabs.map((t, i) => ({kind:'native', name:t.name, tag:t.tag, icon:NATIVE_ICONS[i], rows:t.items, count:t.count, captured:t.captured}))
+  .concat(EXT_TABS.map(t => ({kind:'ext', name:t.name, icon:t.icon, rows:t.items})));
+const byId = {};
+EXT_TABS.forEach(t => t.items.forEach(item => { byId[item.id] = item; }));
+
+const $ = s => document.querySelector(s);
+const stage = $('#stage'), list = $('#list'), rail = $('#rail'), canvas = $('#view'), ctx = canvas.getContext('2d');
+const tabs = [];
+let tab = 0, focus = 0, page = null, stack = [], rowEls = [], wasm = null, noteTimer = 0;
+
+const isExt = row => row.type !== undefined;
+const labelOf = row => isExt(row) ? row.label : (row.n || row.e);
+const esc = text => String(text).replace(/[&<>"]/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;'}[c]));
+function isCurrent(row) {
+  if (isExt(row)) return row.type === 'theme' && stage.dataset.theme === row.id;
+  return !!(page.parent && row.c && row.c[1] === page.parent.v);
+}
+function themeName() {
+  const t = THEMES.find(theme => theme.id === stage.dataset.theme);
+  return t ? t.name : stage.dataset.theme;
+}
+function valueText(row) {
+  if (row.v == null) return null;
+  const hit = row.k && row.k.find(option => option.c && option.c[1] === row.v);
+  return hit ? labelOf(hit) : row.v;
+}
+function command(row) {
+  return row.c ? 'setsetting ' + row.c[0] + '=' + row.c[1] + (row.c2 ? '，' + row.c[0] + '2=' + row.c2 : '') : '';
+}
+
+function note(text) {
+  const el = $('#note');
+  el.textContent = text;
+  el.classList.add('show');
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(() => el.classList.remove('show'), 1800);
+}
+function clearNote() {
+  clearTimeout(noteTimer);
+  const el = $('#note');
+  el.classList.remove('show');
+  // Keep the text while the pill fades out, then empty it.
+  setTimeout(() => { if (!el.classList.contains('show')) el.textContent = ''; }, 220);
+}
+
+function ctlHtml(row) {
+  if (isExt(row)) {
+    if (row.type === 'toggle') return '<span>' + (row.value ? '开' : '关') + '</span><span class="sw' + (row.value ? ' on' : '') + '"><i></i></span>';
+    if (row.type === 'choice') return '<span class="choice"><b>' + row.options[row.value] + '</b></span>';
+    if (row.type === 'action') return '<span class="go">进入</span>';
+    if (row.type === 'menu') return '<span class="val">' + esc(row.id === 'theme' ? themeName() : '') + '</span><span class="chev">›</span>';
+    if (row.type === 'theme') return '<span class="swatch">' + row.swatch.map(c => '<i style="background:' + esc(c) + '"></i>').join('') + '</span>' + (isCurrent(row) ? '<span class="cur">当前</span>' : '');
+    return '<span class="badge">规划中</span>';
+  }
+  if (row.back) return '<span class="go">返回</span>';
+  const lang = row.n || (page.parent && !row.k) ? '' : '<span class="lang">EN</span>';
+  if (row.k) { const v = valueText(row); return lang + (v ? '<span class="val">' + esc(v) + '</span>' : '') + '<span class="chev">›</span>'; }
+  if (page.parent) return lang + (isCurrent(row) ? '<span class="cur">当前</span>' : '');
+  return lang + (row.v != null ? '<span class="val">' + esc(row.v) + '</span>' : '<span class="badge">未接入</span>');
+}
+
+function infoOf(row) {
+  const tabName = TABS[tab].name;
+  if (isExt(row)) return {title: tabName + ' · ' + row.label, desc: row.desc, src: row.src, id: ''};
+  if (row.back) return {title: page.title, desc: '返回上一级菜单。', src: '来源：' + NATIVE.source.xml, id: ''};
+  const head = (page.parent ? page.title : tabName) + ' · ' + labelOf(row);
+  const parts = [];
+  if (row.k) {
+    parts.push((row.f === 'submenu' ? '原厂子页面，共 ' + row.k.length + ' 项。' : '原厂功能，共 ' + row.k.length + ' 个选项。'));
+    const v = valueText(row);
+    parts.push(v ? '采集值：' + v + '。' : '采集时没有当前值。');
+  } else if (page.parent) {
+    if (row.c) parts.push('控制命令：' + command(row) + '。');
+    if (isCurrent(row)) parts.push('采集时为当前值。');
+  } else {
+    parts.push(row.f === 'submenu' ? '原厂子页面。' : '原厂功能。');
+    if (row.f && row.f !== 'submenu' && row.f !== 'select') parts.push('类型：' + row.f + '。');
+    if (row.c) parts.push('控制命令：' + command(row) + '。');
+    parts.push(row.v != null ? '采集值：' + row.v + '。' : '采集时没有当前值。');
+  }
+  if (!parts.length) parts.push('原厂功能。');
+  const src = '来源：' + NATIVE.source.xml + ' · ' + (row.n ? '中文名称' : '英文名称') + ' · 未接入';
+  return {title: head, desc: parts.join(''), src: src, id: 'menu_item_id_' + row.i};
+}
+
+function build() {
+  list.textContent = '';
+  rowEls = [];
+  page.rows.forEach(row => {
+    const el = document.createElement('div');
+    el.className = 'row' + (isExt(row) && row.type === 'planned' ? ' plan' : '') + (row.back ? ' back' : '');
+    el.setAttribute('role', 'option');
+    el.innerHTML = '<span class="bar"></span><span class="label"></span><span class="ctl"></span>';
+    el.querySelector('.label').textContent = row.back ? '返回上一级' : labelOf(row);
+    el.addEventListener('click', () => { focus = page.rows.indexOf(row); clearNote(); adjust(0, true); refresh(); });
+    list.appendChild(el);
+    rowEls.push(el);
+  });
+  list.scrollTop = 0;
+  refresh();
+}
+
+function refresh() {
+  page.rows.forEach((row, i) => {
+    const el = rowEls[i];
+    el.classList.toggle('sel', i === focus);
+    el.setAttribute('aria-selected', i === focus ? 'true' : 'false');
+    el.querySelector('.ctl').innerHTML = ctlHtml(row);
+  });
+  tabs.forEach((el, i) => el.classList.toggle('on', i === tab));
+  $('#lh-title').textContent = page.parent ? page.title : TABS[tab].name;
+  $('#lh-count').textContent = (page.rows.length - (page.parent ? 1 : 0)) + ' 项';
+  const info = infoOf(page.rows[focus]);
+  $('#d-title').textContent = info.title;
+  $('#d-desc').textContent = info.desc;
+  $('#d-src').textContent = info.src;
+  $('#d-id').textContent = info.id;
+  $('#d-id').title = info.id;
+  const recording = byId.recording.value === 1;
+  for (const id of ['chip', 'fs-chip']) {
+    $('#' + id).textContent = recording ? '录制中' : '待机';
+    $('#' + id).classList.toggle('rec', recording);
+  }
+  const plugins = EXT_TABS[0].items.filter(i => i.type === 'toggle');
+  const active = plugins.filter(i => i.value).length;
+  $('#count').textContent = '已启用 ' + active + ' / ' + plugins.length + ' 项插件 · 原厂 ' + NATIVE.stats.items + ' 项未接入';
+  const current = TABS[tab];
+  const tiles = current.kind === 'native'
+    ? [['原厂条目', current.count + ' 项'], ['已接入', '0'], ['采集值', current.captured + ' 项']]
+    : [['录制状态', recording ? '录制中' : '待机'], ['启用插件', active + ' / ' + plugins.length], ['叠加指令', $('#s3-v').textContent]];
+  tiles.forEach((tile, i) => { $('#s' + (i + 1) + '-k').textContent = tile[0]; $('#s' + (i + 1) + '-v').textContent = tile[1]; });
+  const row = rowEls[focus], top = list.scrollTop, height = list.clientHeight;
+  if (row.offsetTop < top + 26) list.scrollTop = row.offsetTop - 26;
+  else if (row.offsetTop + row.offsetHeight > top + height - 26) list.scrollTop = row.offsetTop + row.offsetHeight - height + 26;
+  const tabEl = tabs[tab];
+  if (tabEl.offsetTop < rail.scrollTop + 4) rail.scrollTop = tabEl.offsetTop - 4;
+  else if (tabEl.offsetTop + tabEl.offsetHeight > rail.scrollTop + rail.clientHeight - 4) rail.scrollTop = tabEl.offsetTop + tabEl.offsetHeight - rail.clientHeight + 4;
+  thumb();
+}
+
+function thumb() {
+  const total = list.scrollHeight, height = list.clientHeight, el = $('#thumb');
+  list.classList.toggle('fade-top', list.scrollTop > 2);
+  list.classList.toggle('fade-bottom', list.scrollTop + height < total - 2);
+  const size = Math.max(24, height * height / total);
+  el.style.height = size + 'px';
+  el.style.transform = 'translateY(' + (list.scrollTop / (total - height || 1)) * (height - size - 16) + 'px)';
+}
+list.addEventListener('scroll', thumb);
+
+function draw() {
+  ctx.setTransform(2, 0, 0, 2, 0, 0);
+  ctx.fillStyle = '#000';
+  ctx.fillRect(0, 0, 960, 540);
+  if (img.complete && img.naturalWidth) ctx.drawImage(img, 0, 66, 1280, 720, 0, 0, 960, 540);
+  const host = TABS[tab].kind === 'ext';
+  if (!wasm) { if (host) $('#s3-v').textContent = '—'; return; }
+  const ok = wasm.render(byId.thirds.value ? 1 : 0, byId.rec_border.value ? 1 : 0, byId.recording.value === 1 ? 1 : 0);
+  if (!ok) { note('插件渲染失败，已由核心停用'); return; }
+  let rects = 0;
+  for (let i = 0; i < 2; i++) {
+    const base = wasm.layer(i);
+    if (!base) continue;
+    const u16 = new Uint16Array(wasm.memory.buffer, base, 96);
+    const u32 = new Uint32Array(wasm.memory.buffer, base, 48);
+    const count = new Uint32Array(wasm.memory.buffer, base + 192, 1)[0];
+    rects += count;
+    for (let j = 0; j < count; j++) {
+      const c = u32[j * 3 + 2];
+      ctx.fillStyle = 'rgba(' + (c >>> 24) + ',' + ((c >>> 16) & 255) + ',' + ((c >>> 8) & 255) + ',' + (c & 255) / 255 + ')';
+      ctx.fillRect(u16[j * 6], u16[j * 6 + 1], u16[j * 6 + 2], u16[j * 6 + 3]);
+    }
+  }
+  if (host) $('#s3-v').textContent = rects + ' 条';
+  stage.dataset.ready = '1';
+}
+
+function setTab(i) {
+  tab = i;
+  stack = [];
+  page = {rows: TABS[i].rows, title: TABS[i].name, parent: null};
+  focus = 0;
+  clearNote();
+  build();
+  draw();
+}
+function openSub(row) {
+  stack.push({page: page, focus: focus});
+  page = {rows: [{back: true}].concat(row.k), title: labelOf(row), parent: row};
+  const current = page.rows.findIndex(isCurrent);
+  focus = current > 0 ? current : 1;
+  clearNote();
+  build();
+}
+function goBack() {
+  if (!stack.length) { focus = 0; list.scrollTop = 0; clearNote(); refresh(); return; }
+  const prev = stack.pop();
+  page = prev.page;
+  focus = prev.focus;
+  clearNote();
+  build();
+}
+function move(step) { focus = (focus + step + page.rows.length) % page.rows.length; clearNote(); refresh(); }
+
+function adjust(dir, set) {
+  const row = page.rows[focus];
+  if (isExt(row)) {
+    if (row.type === 'toggle') row.value = !row.value; // left, right and SET all flip a switch
+    else if (row.type === 'choice') row.value = (row.value + (dir === 0 ? 1 : dir) + row.options.length) % row.options.length;
+    else if (row.type === 'action') { setFullscreen(true); return; }
+    else if (row.type === 'theme') { stage.dataset.theme = row.id; refresh(); draw(); return; }
+    else if (row.type === 'menu') { if (set || dir > 0) openSub(row); return; }
+    else { note('规划中，尚未实现'); return; }
+    if (row.id === 'accent') {
+      if (row.value === 0) delete stage.dataset.accent;
+      else stage.dataset.accent = ['orange', 'blue', 'green'][row.value - 1];
+    }
+    refresh();
+    draw();
+    return;
+  }
+  if (row.back) { if (set || dir !== 0) goBack(); return; }
+  if (row.k) { if (set || dir > 0) openSub(row); return; }
+  note('原厂功能未接入，无法修改');
+}
+
+function setFullscreen(on) {
+  if (stage.classList.contains('fs') === on) return;
+  stage.classList.toggle('fs', on);
+  (on ? $('#fs') : $('#frame')).insertBefore(canvas, on ? $('#fs-chip') : null);
+  draw();
+}
+canvas.addEventListener('click', () => setFullscreen(false));
+
+addEventListener('keydown', e => {
+  const k = e.key;
+  if (k === ' ') { setFullscreen(!stage.classList.contains('fs')); e.preventDefault(); return; }
+  if (stage.classList.contains('fs')) {
+    if (k === 'Escape' || k === 'Enter') { setFullscreen(false); e.preventDefault(); }
+    return;
+  }
+  if (k === 'ArrowUp') move(-1);
+  else if (k === 'ArrowDown') move(1);
+  else if (k === 'ArrowLeft') adjust(-1, false);
+  else if (k === 'ArrowRight') adjust(1, false);
+  else if (k === 'Enter') adjust(0, true);
+  else if (k === 'Escape') goBack();
+  else if (k === 'Tab') setTab((tab + (e.shiftKey ? TABS.length - 1 : 1)) % TABS.length);
+  else return;
+  e.preventDefault();
+});
+
+const img = new Image();
+img.addEventListener('load', draw);
+img.src = 'data:image/jpeg;base64,' + LAKE_B64;
+
+let lastKind = null;
+TABS.forEach((t, i) => {
+  if (t.kind !== lastKind) {
+    const head = document.createElement('div');
+    head.className = 'rail-label';
+    head.innerHTML = '<span></span><span class="num"></span>';
+    head.firstChild.textContent = t.kind === 'native' ? '原厂功能' : '扩展功能';
+    head.lastChild.textContent = TABS.filter(x => x.kind === t.kind).length + ' 类';
+    rail.appendChild(head);
+    lastKind = t.kind;
+  }
+  const el = document.createElement('button');
+  el.className = 'tab';
+  el.dataset.tab = i;
+  el.title = t.tag || t.name;
+  el.innerHTML = '<svg viewBox="0 0 24 24">' + ICON[t.icon] + '</svg><span>' + t.name + '</span>';
+  el.addEventListener('click', () => setTab(i));
+  rail.appendChild(el);
+  tabs.push(el);
+});
+
+function fit() {
+  const s = Math.min(innerWidth / 960, innerHeight / 640);
+  stage.style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+}
+addEventListener('resize', fit);
+fit();
+setTab(0);
+
+try {
+  const bytes = Uint8Array.from(atob(CORE_B64), c => c.charCodeAt(0));
+  WebAssembly.instantiate(bytes, {}).then(result => {
+    wasm = result.instance.exports;
+    if (!wasm.setup()) { wasm = null; note('核心初始化失败'); return; }
+    draw();
+  }).catch(() => note('核心加载失败'));
+} catch (err) { note('核心加载失败'); }
+</script>
+</body>
+</html>

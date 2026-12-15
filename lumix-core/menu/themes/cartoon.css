@@ -1,0 +1,42 @@
+/*!
+  name: 卡通
+  order: 30
+  swatch: #fff1b8,#ffffff,#ff5d8f,#2b2d42
+*/
+#stage[data-theme="cartoon"] {
+  --bg:#fff1b8; --panel:#ffffff; --panel2:#ffe66d; --line:#2b2d42;
+  --text:#2b2d42; --muted:#55597a; --faint:#7a7e9c;
+  --accent:#ff5d8f; --ink:#2b2d42; --focus:#ffd0de; --sw-off:#c9cbe0;
+  --radius:18px; --row-radius:14px; --edge:3px; --edge-color:#2b2d42; --shadow:4px 4px 0 #2b2d42;
+  --font:"Yuanti SC","YouYuan","Hiragino Maru Gothic ProN","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+}
+#stage[data-theme="cartoon"] header,
+#stage[data-theme="cartoon"] footer{border-color:var(--edge-color); border-width:var(--edge)}
+#stage[data-theme="cartoon"] h1{font-weight:800}
+#stage[data-theme="cartoon"] .mark{border:var(--edge) solid var(--edge-color); border-radius:8px}
+#stage[data-theme="cartoon"] .tag,
+#stage[data-theme="cartoon"] .chip,
+#stage[data-theme="cartoon"] .stat,
+#stage[data-theme="cartoon"] kbd,
+#stage[data-theme="cartoon"] .badge,
+#stage[data-theme="cartoon"] .cur{border:2px solid var(--edge-color); background:#fff; color:var(--edge-color)}
+#stage[data-theme="cartoon"] kbd{box-shadow:2px 2px 0 var(--edge-color); border-radius:8px; color:var(--edge-color)}
+#stage[data-theme="cartoon"] .chip.rec{color:#d81e4b}
+#stage[data-theme="cartoon"] .tab.on{background:var(--accent); color:var(--ink); box-shadow:3px 3px 0 var(--edge-color)}
+#stage[data-theme="cartoon"] .tab.on::before{display:none}
+#stage[data-theme="cartoon"] .tab.on svg{stroke:var(--ink)}
+#stage[data-theme="cartoon"] .row.sel{background:var(--accent); color:var(--ink); box-shadow:3px 3px 0 var(--edge-color)}
+#stage[data-theme="cartoon"] .row.sel .bar{display:none}
+#stage[data-theme="cartoon"] .row.sel .label{font-weight:800}
+#stage[data-theme="cartoon"] .row.sel .ctl,
+#stage[data-theme="cartoon"] .row.sel .val,
+#stage[data-theme="cartoon"] .row.sel .chev,
+#stage[data-theme="cartoon"] .row.sel .go{color:var(--ink)}
+#stage[data-theme="cartoon"] .sw{width:46px; height:28px; border:2px solid var(--edge-color)}
+#stage[data-theme="cartoon"] .sw i{top:1px; left:1px; border:2px solid var(--edge-color)}
+#stage[data-theme="cartoon"] .sw.on i{left:19px}
+#stage[data-theme="cartoon"] .toast{border:var(--edge) solid var(--edge-color); box-shadow:3px 3px 0 var(--edge-color)}
+#stage[data-theme="cartoon"] .frame{border-width:var(--edge); border-color:var(--edge-color)}
+
+/* Layout: keep the categories on the left, put the viewfinder before the option list. */
+#stage[data-theme="cartoon"] #listwrap{order:3}

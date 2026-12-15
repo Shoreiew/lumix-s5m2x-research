@@ -1,0 +1,1617 @@
+{
+  "fixture": {
+    "initial_slot": 4,
+    "centers": {
+      "2": 600,
+      "4": 900,
+      "0": 1100,
+      "5": 1300
+    },
+    "half_width": 50,
+    "threshold": 60,
+    "five_x": [
+      1190,
+      1000,
+      1000,
+      1000,
+      1000
+    ],
+    "five_previous_x": 1230,
+    "y": 600,
+    "col": 6,
+    "row": 2
+  },
+  "mode1_scores_only": {
+    "stock": [
+      {
+        "point": [
+          1190,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 1,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 590,
+        "after_commit_insns": 263,
+        "history_x": [
+          1190,
+          1230,
+          1230,
+          301,
+          302,
+          303
+        ],
+        "weight": 100
+      },
+      {
+        "point": [
+          1000,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 2,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 593,
+        "after_commit_insns": 266,
+        "history_x": [
+          1000,
+          1190,
+          1230,
+          1230,
+          301,
+          302
+        ],
+        "weight": 100
+      },
+      {
+        "point": [
+          1000,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 3,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 593,
+        "after_commit_insns": 266,
+        "history_x": [
+          1000,
+          1000,
+          1190,
+          1230,
+          1230,
+          301
+        ],
+        "weight": 100
+      },
+      {
+        "point": [
+          1000,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 0,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 597,
+        "after_commit_insns": 270,
+        "history_x": [
+          1000,
+          1000,
+          1000,
+          1190,
+          1230,
+          1230
+        ],
+        "weight": 100
+      },
+      {
+        "point": [
+          1000,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 0,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 597,
+        "after_commit_insns": 270,
+        "history_x": [
+          1000,
+          1000,
+          1000,
+          1000,
+          1190,
+          1230
+        ],
+        "weight": 100
+      }
+    ],
+    "n1b": [
+      {
+        "point": [
+          1190,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 1,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 719,
+        "after_commit_insns": 263,
+        "history_x": [
+          1190,
+          1230,
+          1230,
+          301,
+          302,
+          303
+        ],
+        "weight": 100
+      },
+      {
+        "point": [
+          1047,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 2,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 766,
+        "after_commit_insns": 266,
+        "history_x": [
+          1047,
+          1190,
+          1230,
+          1230,
+          301,
+          302
+        ],
+        "weight": 100
+      },
+      {
+        "point": [
+          1012,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 3,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 766,
+        "after_commit_insns": 266,
+        "history_x": [
+          1012,
+          1047,
+          1190,
+          1230,
+          1230,
+          301
+        ],
+        "weight": 100
+      },
+      {
+        "point": [
+          1003,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 0,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 770,
+        "after_commit_insns": 270,
+        "history_x": [
+          1003,
+          1012,
+          1047,
+          1190,
+          1230,
+          1230
+        ],
+        "weight": 100
+      },
+      {
+        "point": [
+          1001,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 0,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 770,
+        "after_commit_insns": 270,
+        "history_x": [
+          1001,
+          1003,
+          1012,
+          1047,
+          1190,
+          1230
+        ],
+        "weight": 100
+      }
+    ]
+  },
+  "mode0_five": {
+    "stock": [
+      {
+        "point": [
+          1190,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 1,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 590,
+        "after_commit_insns": 263,
+        "history_x": [
+          1190,
+          1230,
+          1230,
+          301,
+          302,
+          303
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1190,
+        "slot": 0,
+        "slot_insns": 75
+      },
+      {
+        "point": [
+          1000,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 2,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 593,
+        "after_commit_insns": 266,
+        "history_x": [
+          1000,
+          1190,
+          1230,
+          1230,
+          301,
+          302
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1000,
+        "slot": 0,
+        "slot_insns": 75
+      },
+      {
+        "point": [
+          1000,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 3,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 593,
+        "after_commit_insns": 266,
+        "history_x": [
+          1000,
+          1000,
+          1190,
+          1230,
+          1230,
+          301
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1000,
+        "slot": 0,
+        "slot_insns": 75
+      },
+      {
+        "point": [
+          1000,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 0,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 597,
+        "after_commit_insns": 270,
+        "history_x": [
+          1000,
+          1000,
+          1000,
+          1190,
+          1230,
+          1230
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1000,
+        "slot": 0,
+        "slot_insns": 75
+      },
+      {
+        "point": [
+          1000,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 0,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 597,
+        "after_commit_insns": 270,
+        "history_x": [
+          1000,
+          1000,
+          1000,
+          1000,
+          1190,
+          1230
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1000,
+        "slot": 0,
+        "slot_insns": 75
+      }
+    ],
+    "n1": [
+      {
+        "point": [
+          1220,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 1,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 675,
+        "after_commit_insns": 263,
+        "history_x": [
+          1220,
+          1230,
+          1230,
+          301,
+          302,
+          303
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1220,
+        "slot": 3,
+        "slot_insns": 82
+      },
+      {
+        "point": [
+          1000,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 2,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 638,
+        "after_commit_insns": 266,
+        "history_x": [
+          1000,
+          1220,
+          1230,
+          1230,
+          301,
+          302
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1000,
+        "slot": 0,
+        "slot_insns": 75
+      },
+      {
+        "point": [
+          1000,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 3,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 667,
+        "after_commit_insns": 266,
+        "history_x": [
+          1000,
+          1000,
+          1220,
+          1230,
+          1230,
+          301
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1000,
+        "slot": 0,
+        "slot_insns": 75
+      },
+      {
+        "point": [
+          1000,
+          600
+        ],
+        "raw": 60,
+        "final": 0,
+        "count": 0,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 670,
+        "after_commit_insns": 269,
+        "history_x": [
+          1000,
+          1000,
+          1000,
+          1220,
+          1230,
+          1230
+        ],
+        "weight": 0,
+        "score_read": 0,
+        "x_read": null,
+        "slot": 4,
+        "slot_insns": 47
+      },
+      {
+        "point": [
+          1000,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 0,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 671,
+        "after_commit_insns": 270,
+        "history_x": [
+          1000,
+          1000,
+          1000,
+          1000,
+          1220,
+          1230
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1000,
+        "slot": 0,
+        "slot_insns": 75
+      }
+    ],
+    "n1o": [
+      {
+        "point": [
+          1220,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 1,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 677,
+        "after_commit_insns": 263,
+        "history_x": [
+          1190,
+          1230,
+          1230,
+          301,
+          302,
+          303
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1220,
+        "slot": 3,
+        "slot_insns": 82
+      },
+      {
+        "point": [
+          1000,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 2,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 640,
+        "after_commit_insns": 266,
+        "history_x": [
+          1000,
+          1190,
+          1230,
+          1230,
+          301,
+          302
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1000,
+        "slot": 0,
+        "slot_insns": 75
+      },
+      {
+        "point": [
+          1000,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 3,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 669,
+        "after_commit_insns": 266,
+        "history_x": [
+          1000,
+          1000,
+          1190,
+          1230,
+          1230,
+          301
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1000,
+        "slot": 0,
+        "slot_insns": 75
+      },
+      {
+        "point": [
+          1000,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 0,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 673,
+        "after_commit_insns": 270,
+        "history_x": [
+          1000,
+          1000,
+          1000,
+          1190,
+          1230,
+          1230
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1000,
+        "slot": 0,
+        "slot_insns": 75
+      },
+      {
+        "point": [
+          1000,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 0,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 673,
+        "after_commit_insns": 270,
+        "history_x": [
+          1000,
+          1000,
+          1000,
+          1000,
+          1190,
+          1230
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1000,
+        "slot": 0,
+        "slot_insns": 75
+      }
+    ],
+    "n1b": [
+      {
+        "point": [
+          1190,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 1,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 719,
+        "after_commit_insns": 263,
+        "history_x": [
+          1190,
+          1230,
+          1230,
+          301,
+          302,
+          303
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1190,
+        "slot": 0,
+        "slot_insns": 75
+      },
+      {
+        "point": [
+          1047,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 2,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 766,
+        "after_commit_insns": 266,
+        "history_x": [
+          1047,
+          1190,
+          1230,
+          1230,
+          301,
+          302
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1047,
+        "slot": 0,
+        "slot_insns": 75
+      },
+      {
+        "point": [
+          1012,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 3,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 766,
+        "after_commit_insns": 266,
+        "history_x": [
+          1012,
+          1047,
+          1190,
+          1230,
+          1230,
+          301
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1012,
+        "slot": 0,
+        "slot_insns": 75
+      },
+      {
+        "point": [
+          1003,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 0,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 770,
+        "after_commit_insns": 270,
+        "history_x": [
+          1003,
+          1012,
+          1047,
+          1190,
+          1230,
+          1230
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1003,
+        "slot": 0,
+        "slot_insns": 75
+      },
+      {
+        "point": [
+          1001,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 0,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 770,
+        "after_commit_insns": 270,
+        "history_x": [
+          1001,
+          1003,
+          1012,
+          1047,
+          1190,
+          1230
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1001,
+        "slot": 0,
+        "slot_insns": 75
+      }
+    ]
+  },
+  "mode0_edges": [
+    {
+      "previous_x": 980,
+      "x": 999,
+      "score": 60,
+      "stock": {
+        "point": [
+          999,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 1,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 590,
+        "after_commit_insns": 263,
+        "history_x": [
+          999,
+          980,
+          980,
+          301,
+          302,
+          303
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 999,
+        "slot": 4,
+        "slot_insns": 67
+      },
+      "n1b": {
+        "point": [
+          985,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 1,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 761,
+        "after_commit_insns": 263,
+        "history_x": [
+          985,
+          980,
+          980,
+          301,
+          302,
+          303
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 985,
+        "slot": 4,
+        "slot_insns": 67
+      }
+    },
+    {
+      "previous_x": 980,
+      "x": 1000,
+      "score": 60,
+      "stock": {
+        "point": [
+          1000,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 1,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 590,
+        "after_commit_insns": 263,
+        "history_x": [
+          1000,
+          980,
+          980,
+          301,
+          302,
+          303
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1000,
+        "slot": 0,
+        "slot_insns": 75
+      },
+      "n1b": {
+        "point": [
+          985,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 1,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 761,
+        "after_commit_insns": 263,
+        "history_x": [
+          985,
+          980,
+          980,
+          301,
+          302,
+          303
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 985,
+        "slot": 4,
+        "slot_insns": 67
+      }
+    },
+    {
+      "previous_x": 980,
+      "x": 1001,
+      "score": 59,
+      "stock": {
+        "point": [
+          1001,
+          600
+        ],
+        "raw": 59,
+        "final": 59,
+        "count": 1,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 590,
+        "after_commit_insns": 263,
+        "history_x": [
+          1001,
+          980,
+          980,
+          301,
+          302,
+          303
+        ],
+        "weight": 100,
+        "score_read": 59,
+        "x_read": null,
+        "slot": 4,
+        "slot_insns": 47
+      },
+      "n1b": {
+        "point": [
+          985,
+          600
+        ],
+        "raw": 59,
+        "final": 59,
+        "count": 1,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 761,
+        "after_commit_insns": 263,
+        "history_x": [
+          985,
+          980,
+          980,
+          301,
+          302,
+          303
+        ],
+        "weight": 100,
+        "score_read": 59,
+        "x_read": null,
+        "slot": 4,
+        "slot_insns": 47
+      }
+    },
+    {
+      "previous_x": 980,
+      "x": 1001,
+      "score": 60,
+      "stock": {
+        "point": [
+          1001,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 1,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 590,
+        "after_commit_insns": 263,
+        "history_x": [
+          1001,
+          980,
+          980,
+          301,
+          302,
+          303
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1001,
+        "slot": 0,
+        "slot_insns": 75
+      },
+      "n1b": {
+        "point": [
+          985,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 1,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 761,
+        "after_commit_insns": 263,
+        "history_x": [
+          985,
+          980,
+          980,
+          301,
+          302,
+          303
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 985,
+        "slot": 4,
+        "slot_insns": 67
+      }
+    },
+    {
+      "previous_x": 980,
+      "x": 1001,
+      "score": 61,
+      "stock": {
+        "point": [
+          1001,
+          600
+        ],
+        "raw": 61,
+        "final": 61,
+        "count": 1,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 590,
+        "after_commit_insns": 263,
+        "history_x": [
+          1001,
+          980,
+          980,
+          301,
+          302,
+          303
+        ],
+        "weight": 100,
+        "score_read": 61,
+        "x_read": 1001,
+        "slot": 0,
+        "slot_insns": 75
+      },
+      "n1b": {
+        "point": [
+          985,
+          600
+        ],
+        "raw": 61,
+        "final": 61,
+        "count": 1,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 761,
+        "after_commit_insns": 263,
+        "history_x": [
+          985,
+          980,
+          980,
+          301,
+          302,
+          303
+        ],
+        "weight": 100,
+        "score_read": 61,
+        "x_read": 985,
+        "slot": 4,
+        "slot_insns": 67
+      }
+    },
+    {
+      "previous_x": 1020,
+      "x": 999,
+      "score": 60,
+      "stock": {
+        "point": [
+          999,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 1,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 590,
+        "after_commit_insns": 263,
+        "history_x": [
+          999,
+          1020,
+          1020,
+          301,
+          302,
+          303
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 999,
+        "slot": 4,
+        "slot_insns": 67
+      },
+      "n1b": {
+        "point": [
+          1015,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 1,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 763,
+        "after_commit_insns": 263,
+        "history_x": [
+          1015,
+          1020,
+          1020,
+          301,
+          302,
+          303
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1015,
+        "slot": 0,
+        "slot_insns": 75
+      }
+    },
+    {
+      "previous_x": 1020,
+      "x": 1000,
+      "score": 60,
+      "stock": {
+        "point": [
+          1000,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 1,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 590,
+        "after_commit_insns": 263,
+        "history_x": [
+          1000,
+          1020,
+          1020,
+          301,
+          302,
+          303
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1000,
+        "slot": 0,
+        "slot_insns": 75
+      },
+      "n1b": {
+        "point": [
+          1015,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 1,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 763,
+        "after_commit_insns": 263,
+        "history_x": [
+          1015,
+          1020,
+          1020,
+          301,
+          302,
+          303
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1015,
+        "slot": 0,
+        "slot_insns": 75
+      }
+    },
+    {
+      "previous_x": 1020,
+      "x": 1001,
+      "score": 60,
+      "stock": {
+        "point": [
+          1001,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 1,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 590,
+        "after_commit_insns": 263,
+        "history_x": [
+          1001,
+          1020,
+          1020,
+          301,
+          302,
+          303
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1001,
+        "slot": 0,
+        "slot_insns": 75
+      },
+      "n1b": {
+        "point": [
+          1015,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 1,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 763,
+        "after_commit_insns": 263,
+        "history_x": [
+          1015,
+          1020,
+          1020,
+          301,
+          302,
+          303
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1015,
+        "slot": 0,
+        "slot_insns": 75
+      }
+    },
+    {
+      "previous_x": 1180,
+      "x": 1199,
+      "score": 60,
+      "stock": {
+        "point": [
+          1199,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 1,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 590,
+        "after_commit_insns": 263,
+        "history_x": [
+          1199,
+          1180,
+          1180,
+          301,
+          302,
+          303
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1199,
+        "slot": 0,
+        "slot_insns": 75
+      },
+      "n1b": {
+        "point": [
+          1185,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 1,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 761,
+        "after_commit_insns": 263,
+        "history_x": [
+          1185,
+          1180,
+          1180,
+          301,
+          302,
+          303
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1185,
+        "slot": 0,
+        "slot_insns": 75
+      }
+    },
+    {
+      "previous_x": 1180,
+      "x": 1200,
+      "score": 60,
+      "stock": {
+        "point": [
+          1200,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 1,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 590,
+        "after_commit_insns": 263,
+        "history_x": [
+          1200,
+          1180,
+          1180,
+          301,
+          302,
+          303
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1200,
+        "slot": 3,
+        "slot_insns": 82
+      },
+      "n1b": {
+        "point": [
+          1185,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 1,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 761,
+        "after_commit_insns": 263,
+        "history_x": [
+          1185,
+          1180,
+          1180,
+          301,
+          302,
+          303
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1185,
+        "slot": 0,
+        "slot_insns": 75
+      }
+    },
+    {
+      "previous_x": 1180,
+      "x": 1201,
+      "score": 60,
+      "stock": {
+        "point": [
+          1201,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 1,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 590,
+        "after_commit_insns": 263,
+        "history_x": [
+          1201,
+          1180,
+          1180,
+          301,
+          302,
+          303
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1201,
+        "slot": 3,
+        "slot_insns": 82
+      },
+      "n1b": {
+        "point": [
+          1185,
+          600
+        ],
+        "raw": 60,
+        "final": 60,
+        "count": 1,
+        "box": [
+          800,
+          1200,
+          440,
+          760
+        ],
+        "frame_insns": 761,
+        "after_commit_insns": 263,
+        "history_x": [
+          1185,
+          1180,
+          1180,
+          301,
+          302,
+          303
+        ],
+        "weight": 100,
+        "score_read": 60,
+        "x_read": 1185,
+        "slot": 0,
+        "slot_insns": 75
+      }
+    }
+  ]
+}

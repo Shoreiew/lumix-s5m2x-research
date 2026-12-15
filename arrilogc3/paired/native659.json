@@ -1,0 +1,127 @@
+{
+  "chain": "S5M2X V-Log full code -> V-Log record -> V-Gamut linear -> inverse(S1M2E V-Log 3D table) -> shared pre-gate linear -> S1M2E LogC3 3D table -> AWG3 linear -> S1M2E record 89 + black 95 -> LogC3 full code",
+  "sources": {
+    "s5m2x_vlog_record_117": "work/compress_pr_app.bin @0x1D130B0",
+    "s1m2e_rec89": "work/s1m2e_base/decrypted/S1M2E/_views/app.bin @0x1E8BBC0 sha256=7c0845dd803e58fa83ae8aa15724bb36c0637fdfd2752ff727defbc5d0afc779",
+    "vlog_table_sha256": "ef4eeb30ee7252e9f2e2104320aed6072168ff52b87d21cb19963729eed67141",
+    "logc_table_sha256": "3d8d19f5273344eb1132e372508baf515771ceb0e85ba328b18ff132b81d67c2"
+  },
+  "node_inverse": {
+    "unique_exact": 4232,
+    "conservative_reject": 681,
+    "total": 4913,
+    "note": "matches 608; 1 known collision 4639/4640"
+  },
+  "random_camera_linear_5000": {
+    "unique": 5000,
+    "native_vs_table_true_code": {
+      "mean": 3.234390533179976e-14,
+      "p95": 1.1368683772161603e-13,
+      "p99": 2.2737367544323206e-13,
+      "max": 3.836930773104541e-13
+    },
+    "standard_vs_native_code": {
+      "mean": 14.831291128254511,
+      "p95": 49.45805220523338,
+      "p99": 107.78065389758608,
+      "max": 198.94146081059142
+    },
+    "old33_vs_native_code": {
+      "mean": 15.291620439563781,
+      "p95": 50.891427566246165,
+      "p99": 106.8949819586141,
+      "max": 199.91182137643244
+    },
+    "dE00_standard_vs_native": {
+      "mean": 4.728731585332126,
+      "p95": 12.504556535547971,
+      "max": 24.69644295108574
+    },
+    "dE00_old33_vs_native": {
+      "mean": 4.792211162675971,
+      "p95": 12.567891149750258,
+      "max": 24.84276351173521
+    }
+  },
+  "macbeth24": {
+    "native_vs_std_code": {
+      "mean": 6.227971239786612,
+      "p95": 22.211128417951375,
+      "p99": 32.031579773954796,
+      "max": 32.524051660484815
+    },
+    "old33_vs_native_code": {
+      "mean": 6.480882662906804,
+      "p95": 22.315958601760155,
+      "p99": 32.39303567649554,
+      "max": 33.21247449362704
+    },
+    "dE00_std_vs_native": {
+      "mean": 3.5625202942175576,
+      "max": 9.778535257027073
+    },
+    "dE00_old33_vs_native": {
+      "mean": 3.6186946817192394,
+      "max": 9.728375212967457
+    }
+  },
+  "cubes": {
+    "full_33": {
+      "n": 33,
+      "video": false,
+      "unique": 18579,
+      "flat": 595,
+      "outside": 16763,
+      "cube_err_vs_math_on_random": {
+        "mean": 0.7978881376942175,
+        "p95": 2.616709105668267,
+        "p99": 9.436745811081174,
+        "max": 43.86547522831921
+      },
+      "sha256": "3d1ad84797b7d6ddf03ad9edc3c295ea5966432b7bc31459f01c12fd2dda15bd"
+    },
+    "full_17": {
+      "n": 17,
+      "video": false,
+      "unique": 2492,
+      "flat": 102,
+      "outside": 2319,
+      "cube_err_vs_math_on_random": {
+        "mean": 3.812539241448395,
+        "p95": 14.552055370227505,
+        "p99": 33.95212120838821,
+        "max": 92.02978452439582
+      },
+      "sha256": "d40381bf9e68119b3a84130eab746175b9a355b1a175e795e9b35aa52afcc051"
+    },
+    "video_17": {
+      "n": 17,
+      "video": true,
+      "unique": 2497,
+      "flat": 102,
+      "outside": 2314,
+      "cube_err_vs_math_on_random": {
+        "mean": 3.8586527738013077,
+        "p95": 14.662467850443738,
+        "p99": 34.47329405184295,
+        "max": 93.4947741010739
+      },
+      "sha256": "86421cac38f0400129399f53829288a87da91315629e0ee62b13d629129d777e"
+    },
+    "video_33": {
+      "n": 33,
+      "video": true,
+      "unique": 18586,
+      "flat": 595,
+      "outside": 16756,
+      "cube_err_vs_math_on_random": {
+        "mean": 0.7922037340331805,
+        "p95": 2.6164908268461695,
+        "p99": 9.493217556539465,
+        "max": 45.545774225288994
+      },
+      "sha256": "e8270a4c8cfbbc27a46c5e7ad1d4c4a6d52695b93aa3c520ee1a7f91e2f64a83"
+    }
+  },
+  "note": "dE00 uses ARRI official LogC3-to-Gamma24 Rec709 D65 Classic 33 LUT + approximate Gamma 2.4 EOTF; relative comparison only. No real camera data used; see report 659 for assumptions/boundaries."
+}

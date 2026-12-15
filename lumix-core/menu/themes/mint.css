@@ -1,0 +1,10 @@
+/*!
+  name: 薄荷
+  order: 60
+  swatch: #eef7f1,#ffffff,#0b7a4f,#1c2b23
+*/
+#stage[data-theme="mint"] {
+  --bg:#eef7f1; --panel:#ffffff; --panel2:#e2f1e8; --line:#c9e0d2;
+  --text:#1c2b23; --muted:#55705f; --faint:#7f9a8b;
+  --accent:#0b7a4f; --ink:#ffffff; --focus:rgba(11,122,79,.26); --sw-off:#c5d8cd;
+}

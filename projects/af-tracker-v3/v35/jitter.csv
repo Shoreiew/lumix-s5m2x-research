@@ -1,0 +1,10 @@
+case,ordered_pairs,prior_eligible,preview,early,preview_pd_pass,stale_accept,control_diff
+clean,94,30,30,30,0,0,0
+wrap,94,30,30,30,0,0,0
+source-skip,94,30,30,30,0,0,0
+publication-skip,94,30,0,0,0,0,0
+cache,94,30,30,30,0,0,0
+two-first,94,30,0,0,0,0,0
+two-second,94,30,0,0,0,0,0
+weak-second,94,30,0,0,0,0,0
+weak-neighbor,94,30,0,0,0,0,0

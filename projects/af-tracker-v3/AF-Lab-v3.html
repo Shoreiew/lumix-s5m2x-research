@@ -1,0 +1,368 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AF Lab · 追焦回放</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1016;color:#ecf1f5;font:14px/1.6 system-ui,sans-serif;--green:#54ecd1;--gold:#ffb761;color-scheme:dark}main{max-width:1280px;padding:18px 3vw;margin:auto}header,nav,.line,.tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.line{justify-content:space-between}h1{font-size:21px;margin:0;letter-spacing:.5px}h2{font-size:15px;margin:0 0 12px}small,.muted,p{color:#a5b6c7}small{font-size:12px}b,.mint{color:var(--green)}.gold{color:var(--gold)}button,select{border:1px solid #32404b;border-radius:7px;font:inherit;color:inherit;padding:6px 12px;background:#17202b;cursor:pointer}button:hover,select:hover{border-color:var(--green)}#play{color:#001e1a;background:var(--green);font-weight:700;min-width:86px}input{accent-color:var(--green);margin:0}input[type=range]{width:100%;cursor:pointer}nav{margin:18px 0}section,aside{border:1px solid #263441;border-radius:13px;background:#111922;padding:16px;min-width:0}article{display:grid;grid-template-columns:minmax(0,1fr) 308px;gap:16px}canvas{display:block;width:100%;background:#0a1018;border-radius:8px}#screen{aspect-ratio:16/9;cursor:crosshair}#graph{height:78px;margin-top:8px;cursor:pointer}.tools{margin-top:12px}.tools span,td,output,#status{font:14px ui-monospace,monospace;font-variant-numeric:tabular-nums}#seek{margin-top:14px}#legend{display:flex;gap:15px;flex-wrap:wrap;font-size:13px;margin-bottom:10px}aside label{display:block;margin:14px 0 0}hr{border:0;border-top:1px solid #2a3743;margin:18px 0}output{color:#daebf7}#status{font-weight:700;font-size:19px}p{margin:6px 0;font-size:13px}table{border-collapse:collapse;width:100%;text-align:right}td,th{padding:6px 4px}th{font-weight:400;color:#bfcedc}th:first-child{text-align:left}tr+tr{border-top:1px solid #22303e}details{margin:15px 0;color:#afc3d5}summary{cursor:pointer}#error{color:#ff906d}#notice{margin-left:auto}#frame{margin-left:auto}.sub{font:12px ui-monospace,monospace;letter-spacing:1.5px;color:#93acca}button:disabled{opacity:.5}#file{display:none}@media(max-width:860px){article{grid-template-columns:1fr}#notice{margin-left:0}section{padding:10px}main{padding:14px}#frame{margin-left:0}header{gap:14px}nav{gap:6px}button,select{padding:5px 9px}#legend{gap:9px}}
+</style>
+<main>
+<header><h1><b>◎ AF LAB</b>　追焦回放 <span class="sub">V3.0</span></h1><div class="line"><button id="open">导入 JSON</button><input id="file" type="file" accept=".json"><button id="save">保存输入</button><button id="csv">导出 CSV ↓</button></div></header>
+<nav><select id="scene" aria-label="测试场景"></select><select id="fps" aria-label="更新频率"><option>24 Hz</option><option selected>30 Hz</option><option>60 Hz</option><option>120 Hz</option></select><label><input type="checkbox" id="grid" checked> PD 网格</label><label><input type="checkbox" id="truth" checked> 评分标注</label><small id="notice">本地合成序列 · 不连接相机</small></nav>
+<p id="error" role="alert"></p>
+<article><section><div id="legend"><strong class="mint">◉ v3 追踪点</strong><strong class="gold">＋ B2 代理</strong><span class="muted">□ 检测框与分数</span><span>┄ 目标标注</span></div>
+<canvas id="screen" width="1280" height="720" aria-label="追焦轨迹和检测框"></canvas>
+<input type="range" min="0" value="0" id="seek" aria-label="逐帧定位"><div class="tools"><button id="play">播放</button><button id="back" aria-label="上一帧">◀</button><button id="next" aria-label="下一帧">▶</button><select id="speed" aria-label="回放速度"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option></select><span id="frame"></span></div>
+<hr><div class="line"><strong>中心误差 · px</strong><small id="scale"></small></div><canvas id="graph" width="1280" height="120" aria-label="两种算法的逐帧误差"></canvas>
+<p>点击检测框可手动换人。空格播放或暂停，方向键逐帧查看。更换场景可复位选点。</p>
+</section>
+<aside><div class="line"><b id="status"></b><small id="lock"></small></div><p id="reason"></p><p id="pd"></p><hr>
+<div class="line"><strong>追踪参数</strong><button id="reset">恢复默认</button></div><div id="ranges"></div><hr>
+<h2>全段评分</h2><table id="results"></table><p id="hint"></p></aside></article>
+<details><summary>模型范围与数据格式</summary><p>输入为每帧的检测框，程序不从视频中识别人脸。B2 代理取最高分候选，再按 v2.1 的整数权重平滑。v3 通过几何与速度关联，超过保持时间就停止输出，并再用 900 ms 的运动记忆筛选重捕候选。无法保证长时间遮挡后的身份。</p><p>使用 443 记录的 41×19 统计网格与中心取整规则。预检只描述主体矩形与 PAS 相交后的中心覆盖。热区百分比表示交集内有效格占比。缺少当前帧数据时不推断相位可用性。未模拟镜头、离焦量或真实合焦时间。</p><p>保存输入可获取 JSON 样例。width、height 为像素尺寸，frames 每项包含递增毫秒 t、检测序号 seq、检测时间 captured、候选数 count 和 boxes。每个框用中心 x、y、宽 w、高 h、整数 score（0–100）和可选 kind 表示。可省略 truth、distractors、pd 和 manual。标注仅供显示与评分。手动选点会改变被追踪的人，评分仍使用原标注。</p><p>P95 只统计有输出和标注的帧，含遮挡期。脱靶包含可见时无输出或落在标注框外的帧。错跟指可见时脱靶并落入标注干扰框。重捕耗时从重新可见到点回到目标框，v3 还需恢复 TRACK。所有分数均为二维坐标指标。</p></details>
+</main>
+<script>
+// Detector coordinates are pixels, measured at box centers. No file or device I/O.
+'use strict';
+const AF = (() => {
+  const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+  const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+  const inside=(p,b)=>Math.abs(p.x-b.x)<=b.w/2 && Math.abs(p.y-b.y)<=b.h/2;
+  function check(ok,msg){ if(!ok) throw new Error(msg); }
+  const int=(n,lo,hi)=>Number.isSafeInteger(n)&&n>=lo&&n<=hi;
+  function validate(d){
+    check(d&&int(d.width,1,32767)&&int(d.height,1,32767),'画布尺寸应为 1–32767 的整数');
+    check(Array.isArray(d.frames)&&int(d.frames.length,1,30000),'需要 1–30000 帧');
+    const pt=b=>b&&Number.isFinite(b.x)&&Number.isFinite(b.y)&&b.x>=0&&b.x<=d.width&&b.y>=0&&b.y<=d.height;
+    const box=b=>pt(b)&&b.w>0&&b.h>0&&Number.isFinite(b.w)&&Number.isFinite(b.h)&&b.w<=d.width&&b.h<=d.height;
+    let t=-1;
+    d.frames.forEach((f,i)=>{
+      const ok=(v,k)=>check(v,`第 ${i+1} 帧的 ${k} 无效`);
+      ok(f&&Number.isFinite(f.t)&&f.t>=0&&f.t>t&&f.t<1e12,'t 时间顺序'); t=f.t;
+      ok(int(f.seq,0,Number.MAX_SAFE_INTEGER)&&Number.isFinite(f.captured)&&f.captured>=0&&f.captured<=t,'seq / captured');
+      ok(Array.isArray(f.boxes)&&int(f.count,0,Math.min(128,f.boxes.length)),'count / boxes');
+      for(const b of f.boxes.slice(0,f.count)) ok(box(b)&&int(b.score,0,100)&&(b.kind==null||typeof b.kind==='string'),'候选框');
+      if(f.manual!=null) ok(pt(f.manual),'manual');
+      if(f.truth!=null) ok(box(f.truth)&&(f.truth.visible==null||typeof f.truth.visible==='boolean'),'truth');
+      if(f.distractors!=null) ok(Array.isArray(f.distractors)&&f.distractors.length<=128&&f.distractors.every(box),'distractors');
+      if(f.video!=null) ok(typeof f.video==='boolean','video');
+      if(f.cell!=null) ok(int(f.cell.col,0,12)&&int(f.cell.row,0,4)&&int(f.cell.w,1,32767)&&int(f.cell.h,1,32767),'cell');
+      if(f.pd!=null){
+        const p=f.pd;
+        ok(int(f.frame,0,Number.MAX_SAFE_INTEGER)&&int(p.frame,0,Number.MAX_SAFE_INTEGER),'PD 帧号');
+        ok(int(p.gate,0,2)&&typeof p.supported==='boolean','gate / supported');
+        ok(typeof p.map==='string'&&/^[01]{779}$/.test(p.map),'PD 覆盖图');
+        ok(Array.isArray(p.pas)&&p.pas.length===4&&p.pas.every(Number.isInteger),'PAS');
+        const [x,y,w,h]=p.pas; ok(x>=0&&y>=0&&w>0&&h>0&&x+w<=41&&y+h<=19,'PAS 边界');
+      }
+    });
+    return d;
+  }
+  // Only allow fields available at inference. The scoring labels stay outside.
+  function observations(f){
+    return f.boxes.slice(0,f.count).map(({x,y,w,h,score,kind})=>({x,y,w,h,score,kind:kind??''}))
+      .sort((a,b)=>b.score-a.score||a.x-b.x||a.y-b.y||a.w-b.w||a.h-b.h||a.kind.localeCompare(b.kind));
+  }
+  // 499: integer point kernel. The upstream selector and coordinate scale are proxies.
+  function b2(prev,b,video=true,cell){
+    if(!b) return prev;
+    const x=Math.round(b.x),y=Math.round(b.y);
+    const {w,h,col,row}=cell??{w:Math.max(1,Math.round(b.w/5)),h:Math.max(1,Math.round(b.h/3)),col:6,row:2};
+    if(!prev?.x) return {x,y};
+    if(b.score<10) return prev;
+    const fast=Math.abs(x-prev.x)+Math.abs(y-prev.y)>Math.floor(Math.max(w,h)/2);
+    const a=video?141:fast?115:192;
+    const ema=(p,q)=>Math.floor((p*a+q*(256-a))/256);
+    const out={x:ema(prev.x,x),y:ema(prev.y,y)};
+    const cx=x+w*(col-6),cy=y+h*(row-2),hw=Math.ceil(w/2),hh=Math.ceil(h/2);
+    if(Math.abs(x-cx)<=hw&&Math.abs(y-cy)<=hh){
+      out.x=clamp(out.x,cx-hw,cx+hw); out.y=clamp(out.y,cy-hh,cy+hh);
+    }
+    return out;
+  }
+  function affinity(p,b){
+    if(p.kind!==b.kind) return Infinity;
+    const dx=Math.abs(b.x-p.x),dy=Math.abs(b.y-p.y);
+    const overlap=(a,c,delta)=>clamp((a+c)/2-delta,0,Math.min(a,c));
+    const area=overlap(p.w,b.w,dx)*overlap(p.h,b.h,dy);
+    const iou=area/(p.w*p.h+b.w*b.h-area);
+    return Math.hypot(dx/p.w,dy/p.h)+.32*(1-iou)+.5*(Math.abs(Math.log(b.w/p.w))+Math.abs(Math.log(b.h/p.h)))+.1*(1-b.score/100);
+  }
+  function tracker(width,height,{hold=350,ttl=110,minScore=30,confirm=3}={}){
+    check(int(hold,0,2000)&&int(ttl,0,2000)&&int(minScore,1,100)&&int(confirm,1,20),'追踪参数超出范围');
+    let last=null,pending=null,seq=-1,stamp=-1,session=0,memory=null;
+    function predict(t){
+      const dt=clamp(t-last.time,0,hold);
+      const span=Math.min(dt,160)+Math.max(0,dt-160)*.65;
+      return {...last.box,x:clamp(last.box.x+last.vx*span,0,width),y:clamp(last.box.y+last.vy*span,0,height)};
+    }
+    return function step({t,captured,seq:s,manual},boxes){
+      let reason='',accepted=null;
+      if(manual){last=null;pending=null;memory=null;}
+      if(last && t-last.time>hold){memory=last;last=null;pending=null;}
+      if(memory&&t-memory.time>hold+900) memory=null;
+      if(s<=seq||captured<=stamp) reason='重复或乱序';
+      else {
+        seq=s; stamp=captured;
+        if(t-captured>ttl) reason='检测超龄';
+        else if(manual){
+          accepted=boxes.filter(b=>inside(manual,b)).sort((a,b)=>dist(a,manual)-dist(b,manual))[0];
+          reason=accepted?'手动选点':'选点未命中';
+        }else if(last){
+          const p=predict(captured);
+          let cost=.87+Math.min(.55,(captured-last.time)*.0016);
+          for(const b of boxes){
+            if(b.score<minScore) continue;
+            const c=affinity(p,b);
+            if(c<cost){cost=c;accepted=b;}
+          }
+          reason=accepted?'连续匹配':!boxes.length?'检测为空':boxes[0].score<minScore?'置信度低':'拒绝跳变';
+        }else{
+          let b=boxes[0];
+          if(memory){
+            const elapsed=Math.min(800,captured-memory.time);
+            const pred={...memory.box,x:memory.box.x+elapsed*memory.vx,y:memory.box.y+elapsed*memory.vy};
+            let best=1.38;
+            b=null;
+            for(const candidate of boxes){
+              const cost=affinity(pred,candidate);
+              if(candidate.score>=minScore&&cost<best){best=cost;b=candidate;}
+            }
+          }
+          if(!b||b.score<minScore){pending=null; reason=b?'置信度低':!boxes.length?'检测为空':'等待原主体';}
+          else {
+            const valid=pending&&captured-pending.t<=Math.max(120,ttl)&&affinity(pending.b,b)<1.2;
+            pending={b,n:valid?pending.n+1:1,t:captured};
+            if(pending.n>=confirm){accepted=b;reason=session?'重新捕获':'初次锁定';}
+            else reason=`候选确认 ${pending.n}/${confirm}`;
+          }
+        }
+      }
+      if(accepted){
+        pending=null;memory=null;
+        if(!last){session++;last={time:captured,box:accepted,vx:0,vy:0,raw:accepted};}
+        else {
+          const dt=captured-last.time,p=predict(captured);
+          const speed=Math.hypot(last.vx,last.vy)*33/last.box.w;
+          const gain=1-Math.exp(-dt/(speed>.04?23:68));
+          const next={...accepted};
+          for(const k of ['x','y','w','h']) next[k]=p[k]+gain*(accepted[k]-p[k]);
+          const vel=(k,v,cap)=>v+(1-Math.exp(-dt/75))*(clamp((accepted[k]-last.raw[k])/dt,-cap,cap)-v);
+          last={time:captured,box:next,raw:accepted,vx:vel('x',last.vx,width/650),vy:vel('y',last.vy,height/650)};
+        }
+      }
+      if(!last) return {state:'REACQUIRE',reason:memory?'保持超时 · '+reason:reason,box:null,age:null,session:null};
+      const age=t-last.time,box=predict(t);
+      if(!accepted) box.score*=Math.max(0,1-age/Math.max(1,hold));
+      return {state:accepted?'TRACK':'COAST',reason,age,session,box};
+    };
+  }
+  // 443 §6.2: arithmetic shift and positive-side rounding, including even spans.
+  function center(x,w,n){const a=2*x+w-n;return ((a+(a>0?1:0))>>1)+(n>>1);}
+  function qualify(f,target,W,H){
+    const p=f.pd,b=target.box;
+    if(!p) return {code:null,reason:'无 PD 快照'};
+    if(f.frame!==p.frame) return {code:null,reason:'PD 帧号不符'};
+    if(p.gate) return {code:p.gate,reason:p.gate===1?'镜头或相机状态':'光圈或曝光限制'};
+    if(!p.supported) return {code:4,reason:'形态或模式不支持'};
+    if(!b||target.state!=='TRACK') return {code:null,reason:'等待有效主体'};
+    const [l,t,w,h]=p.pas;
+    const x=Math.max(l,Math.floor((b.x-b.w/2)*41/W)),y=Math.max(t,Math.floor((b.y-b.h/2)*19/H));
+    const r=Math.min(l+w,Math.ceil((b.x+b.w/2)*41/W)),d=Math.min(t+h,Math.ceil((b.y+b.h/2)*19/H));
+    if(x>=r||y>=d) return {code:null,reason:'与 PAS 无交集'};
+    const col=center(x,r-x,41),row=center(y,d-y,19),idx=row*41+col;
+    let hits=0;
+    for(let j=y;j<d;j++) for(let i=x;i<r;i++) hits+=Number(p.map[j*41+i]);
+    const pass=p.map[idx]==='1';
+    return {code:pass?0:3,reason:pass?'中心格覆盖':'中心格无覆盖',rect:[x,y,r-x,d-y],idx,ratio:hits/((r-x)*(d-y))};
+  }
+  function run(data,opts={}){
+    const {width:W,height:H,frames}=validate(data),step=tracker(W,H,opts);
+    let old=null;
+    return frames.map(f=>{
+      const boxes=observations(f);
+      const input={t:f.t,seq:f.seq,captured:f.captured,manual:f.manual};
+      const pick=f.manual?boxes.filter(b=>inside(f.manual,b)).sort((a,b)=>dist(a,f.manual)-dist(b,f.manual))[0]:boxes[0];
+      old=b2(f.manual?null:old,pick,f.video??true,f.cell);
+      const next=step(input,boxes);
+      return {t:f.t,b2:old,v3:next.box,...next,pd:qualify(f,next,W,H)};
+    });
+  }
+  function metrics(data,rows,key){
+    const errs=[],recover=[]; let missing=0,outside=0,wrong=0,visible=0,seen=0,back=null,hidden=false,returns=0;
+    rows.forEach((row,i)=>{
+      const f=data.frames[i],g=f.truth,p=row[key];
+      if(!g) return;
+      seen++;
+      if(p) errs.push(dist(p,g));else missing++;
+      if(g.visible===false){hidden=true;back=null;return;}
+      visible++;
+      if(hidden){back=f.t;returns++;hidden=false;}
+      if(!p||!inside(p,g)){
+        outside++;
+        if(p&&f.distractors?.some(b=>inside(p,b))) wrong++;
+      }
+      else if(back!=null&&(key==='b2'||row.state==='TRACK')){recover.push(f.t-back);back=null;}
+    });
+    errs.sort((a,b)=>a-b);
+    return {p95:errs[Math.ceil(.95*errs.length)-1]??null,missing,seen,visible,outside,wrong,returns,recovered:recover.length,
+      ms:recover.length?recover.reduce((a,b)=>a+b,0)/recover.length:null};
+  }
+  return {run,tracker,metrics,validate,b2,qualify,center,observations};
+})();
+if(typeof module!=='undefined') module.exports=AF;
+
+</script><script>
+'use strict';
+const Scenes=(()=>{
+  const names=['双人交叉','移动遮挡','长时丢失','高速折返','重复与延迟帧','手动换人','低光漏检','覆盖与光圈门','静止微抖'];
+  function make(scene=0,fps=30,seed=538){
+    let s=seed>>>0;
+    const rand=()=>((s=(Math.imul(1664525,s)+1013904223)>>>0)/4294967296);
+    const frames=[],width=1280,height=720;
+    const map=Array.from({length:779},(_,j)=>j%41<2||j%41>38||j<41||j>=738?'0':'1').join('');
+    const box=(x,y,w,h)=>({x,y,w,h});
+    let pause=null;
+    for(let i=0;i<fps*6;i++){
+      const t=1000*i/fps,u=t/6000;
+      let a=box(180+900*u,346+Math.sin(u*6)*30,120,214);
+      let b=box(1110-900*u,392-22*Math.sin(u*5),140,239);
+      let visible=true,second=scene===0||scene===1||scene===2||scene===5;
+      if(scene===1||scene===2){
+        b=box(950-150*u,483,158,260);
+        visible=t<2350||t>=(scene===1?2620:3200);
+      }
+      if(scene===3) a=box(170+940*(1-Math.abs((u*4)%2-1)),380+Math.sin(12*u)*47,95,165);
+      if(scene===5){a.x=210+280*u;b.x=1030-280*u;}
+      if(scene===8) a=box(640,360,126,210);
+      const noise=scene===6?17:scene===8?12:5;
+      function detect(src,score){
+        return {x:Math.round(src.x+(rand()-.5)*2*noise),y:Math.round(src.y+(rand()-.5)*2*noise),w:Math.round(src.w*(.98+.04*rand())),h:Math.round(src.h*(.98+.04*rand())),score:Math.round(score),kind:'person'};
+      }
+      let boxes=[];
+      if(visible&&(scene!==6||rand()>.22))boxes.push(detect(a,scene===6?8+rand()*60:75+rand()*14));
+      if(second) boxes.push(detect(b,scene===0&&t>1250&&t<4350?91+rand()*7:55+rand()*13));
+      if(rand()<.5)boxes.reverse();
+      let seq=i,captured=t;
+      if(scene===4){
+        if(t>=1700&&t<2220){
+          pause??=frames[i-1]; ({seq,captured,boxes}=pause);
+        }
+        if(t>=3500&&t<4050){const prior=frames[i-Math.round(fps*.2)];captured=t-200;boxes=prior.boxes;}
+      }
+      const count=boxes.length,switched=scene===5&&t>=3000;
+      const pd={frame:i,gate:0,supported:true,pas:[1,1,39,17],map};
+      if(scene===7){
+        if(t>=1000&&t<2000)pd.gate=2;
+        if(t>=2000&&t<3000)pd.map='0'.repeat(779);
+        if(t>=3000&&t<4000)pd.frame--;
+        if(t>=4000&&t<5000)pd.supported=false;
+      }
+      const f={t,frame:i,seq,captured,count,boxes,pd,video:true,truth:{...(switched?b:a),visible},distractors:second?[switched?a:b]:[]};
+      if(scene===5&&i===fps*3)f.manual={x:b.x,y:b.y};
+      frames.push(f);
+    }
+    return {width,height,frames};
+  }
+  return {make,names};
+})();
+if(typeof module!=='undefined') module.exports=Scenes;
+
+</script><script>
+'use strict';
+const $=id=>document.getElementById(id),mint='#54ecd1',gold='#ffb761';
+let data,rows,index=0,playing=false,clock=0,lastTime=0,manual=false;
+const params=[['hold','保持时长',75,800,25,350,' ms'],['minScore','最低置信度',1,80,1,30,''],['confirm','连续确认',1,8,1,3,' 帧'],['ttl','检测时效',10,400,10,110,' ms']];
+for(const [id,name,min,max,step,v] of params){
+  $('ranges').insertAdjacentHTML('beforeend',`<label for="${id}"><div class="line">${name}<output id="${id}Val"></output></div><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${v}"></label>`);
+  $(id).oninput=calculate;
+}
+Scenes.names.forEach((n,i)=>$('scene').add(new Option(n,i)));
+function calculate(){
+  const opts={};
+  params.forEach(([id,,,,,unit])=>{$(id+'Val').value=$(id).value+unit;opts[id]=+$(id).value;});
+  rows=AF.run(data,opts);
+  const both=['b2','v3'].map(k=>AF.metrics(data,rows,k));
+  const lines=[['P95 / px',m=>m.p95?.toFixed(1)??'—'],['无输出',m=>m.missing],['可见时脱靶',m=>m.visible?m.outside:'—'],['错跟',m=>data.frames.some(f=>f.distractors)?m.wrong:'—'],['重捕 / ms',m=>m.ms==null?(m.returns?'未恢复':'—'):Math.round(m.ms)]];
+  $('results').innerHTML=both[0].seen?'<tr><th>指标</th><th class="gold">B2 代理</th><th class="mint">v3</th></tr>'+lines.map(([s,fn])=>`<tr><th>${s}</th>${both.map(m=>`<td>${fn(m)}</td>`).join('')}</tr>`).join(''):'无评分标注';
+  $('hint').textContent=`${both[0].seen} 帧有标注，${both[0].visible} 帧可见。`+(manual?'手动换人后仍按原标注评分。':'P95 只计有点帧。');
+  const errors=['b2','v3'].map(k=>rows.map((r,i)=>{const g=data.frames[i].truth,p=r[k];return g&&p?Math.hypot(g.x-p.x,g.y-p.y):null;}));
+  const max=Math.ceil(Math.max(1,...errors.flat())/10)*10;
+  $('scale').textContent=both[0].seen?`0 – ${max} px　·　点击定位`:'未提供 truth';
+  const bg=document.createElement('canvas');bg.width=1280;bg.height=120;
+  const c=bg.getContext('2d');
+  for(let i=1;i<5;i++){c.fillStyle='#27313d';c.fillRect(0,i*24,1280,1);}
+  errors.forEach((arr,j)=>{c.beginPath();let on=false;arr.forEach((v,i)=>{if(v==null){on=false;return;}const x=i*1279/Math.max(1,rows.length-1),y=115-108*v/max;on?c.lineTo(x,y):c.moveTo(x,y);on=true;});c.lineWidth=3;c.strokeStyle=j?mint:gold;c.stroke();});
+  calculate.plot=bg;draw();
+}
+function draw(){
+  const r=rows[index],f=data.frames[index],{width:W,height:H}=data;
+  $('seek').value=index;$('frame').textContent=`${((f.t-rows[0].t)/1000).toFixed(3)} s　${index+1} / ${rows.length}`;
+  $('status').textContent=r.state;$('status').style.color=r.state==='TRACK'?mint:gold;
+  $('lock').textContent=r.session?`锁定段 ${r.session}`:'等待候选';
+  $('reason').textContent=r.reason+(r.age==null?'':`　观测距今 ${Math.round(r.age)} ms`);
+  $('pd').textContent=`PD 预检 ${r.pd.code??'—'} · ${r.pd.reason}`+(r.pd.rect?` ${Math.round(r.pd.ratio*100)}%`:'');
+  const c=$('screen').getContext('2d'),s=Math.min(1280/W,720/H),ox=(1280-W*s)/2,oy=(720-H*s)/2;
+  c.clearRect(0,0,1280,720);c.save();c.translate(ox,oy);c.beginPath();c.rect(0,0,W*s,H*s);c.clip();
+  const bg=c.createLinearGradient(0,0,0,720);bg.addColorStop(0,'#172b3c');bg.addColorStop(1,'#101b24');c.fillStyle=bg;c.fillRect(0,0,W*s,H*s);
+  if($('grid').checked){
+    const dx=W*s/41,dy=H*s/19;
+    for(let j=0;j<779;j++){
+      const valid=f.pd&&f.pd.frame===f.frame;
+      c.fillStyle=valid?(f.pd.map[j]==='1'?'#8dbbcd12':'#ff845010'):'#7586970c';
+      c.fillRect(j%41*dx,Math.floor(j/41)*dy,Math.max(0,dx-1),Math.max(0,dy-1));
+    }
+    if(r.pd.rect){const [x,y,w,h]=r.pd.rect;c.fillStyle='#54ecd121';c.fillRect(x*dx,y*dy,w*dx,h*dy);const n=r.pd.idx;c.fillStyle=r.pd.code===0?'#54ecd14a':'#ff885c6a';c.fillRect(n%41*dx,Math.floor(n/41)*dy,dx,dy);}
+  }
+  c.font='20px monospace';
+  function rect(b,color,dash=false){c.strokeStyle=color;c.lineWidth=2;c.setLineDash(dash?[9,7]:[]);c.strokeRect((b.x-b.w/2)*s,(b.y-b.h/2)*s,b.w*s,b.h*s);c.setLineDash([]);}
+  for(const b of AF.observations(f)){
+    const x=b.x*s,y=b.y*s,w=b.w*s,h=b.h*s;
+    c.fillStyle='#9bb5c629';c.beginPath();c.ellipse(x,y-.27*h,.21*w,.13*h,0,0,Math.PI*2);c.fill();c.beginPath();c.roundRect(x-.37*w,y-.11*h,.74*w,.54*h,[.17*w,.17*w,5,5]);c.fill();
+    rect(b,'#8aa4ba');c.fillStyle='#bfcede';c.fillText(''+b.score,x-w/2,y-h/2-10);
+  }
+  if($('truth').checked&&f.truth) rect(f.truth,'#ffffffbd',true);
+  if(r.v3)rect(r.v3,mint,r.state==='COAST');
+  for(const [k,color] of [['b2',gold],['v3',mint]]){
+    c.lineWidth=3;c.strokeStyle=color;c.beginPath();let on=false;
+    for(let i=index;i>=0&&rows[i].t>=r.t-700&&i>index-240;i--){const p=rows[i][k];if(!p||k==='v3'&&r.session!==rows[i].session)break;on?c.lineTo(p.x*s,p.y*s):c.moveTo(p.x*s,p.y*s);on=true;}
+    c.stroke();if(!r[k])continue;
+    const x=r[k].x*s,y=r[k].y*s;c.lineWidth=4;c.beginPath();
+    if(k==='v3'){c.arc(x,y,16,0,2*Math.PI);c.fillStyle=mint;c.fillRect(x-3,y-3,6,6);}
+    else {c.moveTo(x-14,y);c.lineTo(x+14,y);c.moveTo(x,y-14);c.lineTo(x,y+14);}c.stroke();
+  }
+  c.restore();c.fillStyle='#c2d0df';c.fillText(`AF-C    ${f.count} BOX   /   SEQ ${f.seq}`,24,40);c.fillText(f.truth?.visible===false&&$('truth').checked?'目标被遮挡':'',24,684);
+  const g=$('graph').getContext('2d');g.clearRect(0,0,1280,120);g.drawImage(calculate.plot,0,0);g.fillStyle='#fff';g.fillRect(index*1276/Math.max(1,rows.length-1),0,3,120);
+}
+function stop(){playing=false;$('play').textContent='播放';}
+function seek(i){stop();index=Math.max(0,Math.min(i,rows.length-1));draw();}
+function tick(now){
+  if(!playing)return;
+  clock+=(now-lastTime)*Number($('speed').value);lastTime=now;
+  while(index+1<rows.length&&clock>=rows[index+1].t)index++;
+  draw();if(index===rows.length-1)stop();else requestAnimationFrame(tick);
+}
+$('play').onclick=()=>{if(playing){stop();return;}if(index===rows.length-1) index=0;clock=rows[index].t;lastTime=performance.now();playing=true;$('play').textContent='暂停';requestAnimationFrame(tick);};
+function load(d,custom=false){
+  AF.validate(d);stop();manual=false;data=d;index=custom?0:Math.floor(d.frames.length*.33);
+  $('seek').max=d.frames.length-1;$('fps').disabled=custom;$('notice').textContent=custom?'已载入本地 JSON':'本地合成序列 · 不连接相机';$('error').textContent='';calculate();
+}
+function scenario(){if($('scene').value==='custom')return;if($('scene').length>Scenes.names.length)$('scene').remove(Scenes.names.length);load(Scenes.make(+$('scene').value,parseInt($('fps').value)));}
+$('scene').onchange=$('fps').onchange=scenario;
+$('seek').oninput=e=>seek(+e.target.value);$('back').onclick=()=>seek(index-1);$('next').onclick=()=>seek(index+1);
+$('grid').onchange=$('truth').onchange=draw;
+$('reset').onclick=()=>{for(const [id,,,,,] of params)$(id).value=$(id).defaultValue;calculate();};
+$('graph').onclick=e=>seek(Math.round(e.offsetX/$('graph').clientWidth*(rows.length-1)));
+$('screen').onclick=e=>{
+  const {width:W,height:H}=data,s=Math.min(1280/W,720/H),x=(1280*e.offsetX/$('screen').clientWidth-(1280-W*s)/2)/s,y=(720*e.offsetY/$('screen').clientHeight-(720-H*s)/2)/s;
+  const f=data.frames[index];if(!AF.observations(f).some(b=>Math.abs(x-b.x)<=b.w/2&&Math.abs(y-b.y)<=b.h/2))return;
+  stop();f.manual={x,y};manual=true;calculate();
+};
+document.onkeydown=e=>{if(['INPUT','SELECT'].includes(e.target.tagName))return;if(e.code==='Space'){e.preventDefault();$('play').click();}if(e.key==='ArrowRight')seek(index+1);if(e.key==='ArrowLeft')seek(index-1);};
+$('open').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const file=e.target.files[0];if(!file)return;try{
+  if(file.size>48000000)throw Error('文件超过 48 MB');load(JSON.parse(await file.text()),true);
+  if($('scene').length===Scenes.names.length)$('scene').add(new Option('导入序列','custom'));$('scene').value='custom';
+}catch(err){$('error').textContent='无法导入　'+err.message;}e.target.value='';};
+function save(name,str){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([str],{type:'application/octet-stream'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);}
+$('save').onclick=()=>save('af-input.json',JSON.stringify(data));
+$('csv').onclick=()=>save('af-output.csv','\ufefft_ms,seq,state,reason,session,age_ms,b2_x,b2_y,v3_x,v3_y,pd_code,pd_reason,pd_index,pd_ratio\r\n'+rows.map((r,i)=>[r.t,data.frames[i].seq,r.state,r.reason,r.session,r.age,r.b2?.x,r.b2?.y,r.v3?.x,r.v3?.y,r.pd.code,r.pd.reason,r.pd.idx,r.pd.ratio].join(',')).join('\r\n'));
+scenario();
+
+</script></html>

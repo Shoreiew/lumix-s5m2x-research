@@ -1,0 +1,10 @@
+/*!
+  name: 浅色
+  order: 20
+  swatch: #e7e9ed,#ffffff,#f08a24,#1a1c20
+*/
+#stage[data-theme="light"] {
+  --bg:#e7e9ed; --panel:#ffffff; --panel2:#f0f1f4; --line:#d5d9df;
+  --text:#1a1c20; --muted:#59606a; --faint:#8b919a;
+  --accent:#f08a24; --ink:#1b1205; --focus:rgba(240,138,36,.30); --sw-off:#c3c8cf;
+}

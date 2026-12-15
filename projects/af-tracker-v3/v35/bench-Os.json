@@ -1,0 +1,120 @@
+{
+  "stateBytes": 96,
+  "outBytes": 112,
+  "frames": 740,
+  "stackBytes": 160,
+  "imageBytes": 3740,
+  "maxInstructions": 11947,
+  "groups": {
+    "n0": {
+      "n": 12,
+      "min": 604,
+      "mean": 622.3333333333334,
+      "max": 624
+    },
+    "n1": {
+      "n": 12,
+      "min": 776,
+      "mean": 962.4166666666666,
+      "max": 1012
+    },
+    "n5": {
+      "n": 12,
+      "min": 1125,
+      "mean": 1375.4166666666667,
+      "max": 1511
+    },
+    "n25": {
+      "n": 12,
+      "min": 2969,
+      "mean": 3889.3333333333335,
+      "max": 4067
+    },
+    "n40": {
+      "n": 12,
+      "min": 4363,
+      "mean": 5795.416666666667,
+      "max": 6017
+    },
+    "tie40": {
+      "n": 10,
+      "min": 10321,
+      "mean": 11703.0,
+      "max": 11947
+    },
+    "reverse40": {
+      "n": 10,
+      "min": 4205,
+      "mean": 5810.2,
+      "max": 6079
+    },
+    "tap40": {
+      "n": 10,
+      "min": 5198,
+      "mean": 5226.8,
+      "max": 5230
+    },
+    "reject40": {
+      "n": 10,
+      "min": 2059,
+      "mean": 2077.0,
+      "max": 2079
+    },
+    "repeat40": {
+      "n": 10,
+      "min": 551,
+      "mean": 917.0,
+      "max": 4205
+    },
+    "timeline": {
+      "n": 348,
+      "min": 551,
+      "mean": 778.7959770114943,
+      "max": 1144
+    },
+    "gap": {
+      "n": 15,
+      "min": 648,
+      "mean": 848.5333333333333,
+      "max": 1018
+    },
+    "baselineReturn": {
+      "n": 84,
+      "min": 551,
+      "mean": 878.4642857142857,
+      "max": 1067
+    },
+    "previewReturn": {
+      "n": 84,
+      "min": 551,
+      "mean": 896.6666666666666,
+      "max": 1077
+    },
+    "fastReturn": {
+      "n": 84,
+      "min": 551,
+      "mean": 897.5,
+      "max": 1077
+    },
+    "edge": {
+      "n": 15,
+      "min": 489,
+      "mean": 760.7333333333333,
+      "max": 1004
+    }
+  },
+  "instructionLimit": 20000,
+  "timeoutUs": 2000000,
+  "target": "AArch64 Cortex-A53",
+  "unicorn": "2.1.4",
+  "verified": "output+state",
+  "signature": {
+    "selector.c": "05f1238806c16416",
+    "selector.wasm": "6d1c7f402cc0567e",
+    "vectors.js": "5c34ea3fd38589f8",
+    "lab.js": "c7853b26b2bd1391"
+  },
+  "optimization": "Os",
+  "clang": "Homebrew clang version 23.1.5",
+  "lld": "Homebrew LLD 23.1.5 (compatible with GNU linkers)"
+}

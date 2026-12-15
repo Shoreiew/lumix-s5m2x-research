@@ -59,7 +59,7 @@ L4  fully decrypt the firmware                      ✅  offline; keys withheld 
 | Emulator | ✅ first screen, live view, subsystems | home-grown QEMU `s5m2` model (9.2.4); boot chain / storage / USB / lens / audio / sensor / ICC lines closed and merged into one unified build; unified binary regresses 5 PASS / 0 FAIL / 1 SKIP; console is ttyUSI0 `0xE700010`, `uid=0` shell |
 | Recovery channel | ⚠️ **split** | still none for `compress_pr` / `loader1`; a factory `.upd` early-boot full-partition reflash channel can rescue Linux / rootfs / `program` bricks (`0x11D3BE710`, zero version threshold) |
 | Service mode / EL3 | ✅ verified | `0x9B`/`0x9C`/`0x5C` RAM access; **`0x48` 64-bit address read (4 B/read)**; EL3 stub entry `0x0820CC2C`; 55 MiB RTOS-state window mapped |
-| Reports | ✅ 585 public | 579 main series (126–286, 372–379, 442–808) + 6 af-research (000–004b) + 1 tutorial (ram-patch-tutorial); 1–125 are earlier internal records, not published |
+| Reports | ✅ 602 public | 596 main series (126–286, 372–379, 442–825) + 6 af-research (000–004b) + 1 tutorial (ram-patch-tutorial); 1–125 are earlier internal records, not published |
 
 ---
 
@@ -479,6 +479,29 @@ product DTS; the `pvc_mass_storage` gadget (PID `0x2834`) never matches the serv
 
 ---
 
+### 3.20 Batch 14 (2026-12-15): hardware PDAF positioning, AF Lab, and the feature base
+
+- **A12-W on hardware: FULL 16:9 59.94p recording works** (361 baseline = T0[46]=10 + SDM10 h1v3 16:9 window + map/TG/VdOut):
+  live view and recording normal, file is full 1920x1080; C/D batches (eSM63 alias) corrupt the image / fatal on the body.
+  -> [docs/809](docs/809-A12W真机-AB批通过-CD批花屏-20261214.md)
+- **True PDAF is still not achieved, but the root-cause chain is complete** (810/811): PD data travels the **fill chain**
+  (eSM42/row66/67 -> SDM18 h2), while the 361 patch only changes the **file chain** (eSM46/row109/110 -> SDM10 h1):
+  the file is 1080p but PD=0. 810 records 10 paths and 15 hardware failures; 812-820 provide the hardware runbook,
+  open-item ledger (L01-L113: 90 closed / 23 need hardware) and offline preflight (848 PASS / 0 FAIL).
+  -> [docs/810](docs/810-真机PDAF定位总报告-20261214.md), [docs/819](docs/819-上机实测执行单-v2-20261215.md), [docs/820](docs/820-离线收口与上机就绪清单-20261215.md)
+- **443 delivery package gains chapters 119/120**: 119 = PD/PDAF consumer-side chain (f_entry -> product -> End -> StatPas -> CE -> PD -> AF, §119.0-§119.44);
+  120 = full parameter review and second deep dive (20,883/20,883 master RIDs, 1,334/1,334 version RIDs; 1,414 functions / 375,694 instructions decompiled;
+  59 open, 93 safely skipped, 0 version-open); attachments at `delivery/443-参数复核-20261215/` (4,682 files / 51.8 MB).
+- **AF Lab v3.3-v3.5** (821-824): borrows Sony/Nikon identity holding and blocked-response levels; offline A/B shows hold strategies
+  cost heavily in same-class crossing scenarios (v3.2 -> hold2 p95 35 -> 625 px), so outputs are advisory only and do not replace in-camera slot selection.
+- **S1M2E comparison** (824/825): S1M2E's "full-width 60p" is **h=1**, not h=2; event 0x11 / state 0x2004 upstream matches S5.
+- **Feature base `lumix-core/`** (new top level): offline plugin host + single-file Chinese menu (1140 factory items, 8 themes,
+  device-side menu and emulator OSD safe-area experiments). -> [lumix-core/README.md](lumix-core/README.md)
+- **`arrilogc3/` extended to 636-664**: S1M2E full-system emulator milestones (first screen, init/finit, PSM, P0 alarm closure)
+  and the S5M2X in-camera ARRI LogC3 menu (RAM-injection milestone). -> [arrilogc3/README.md](arrilogc3/README.md)
+
+---
+
 ## 4. Two write primitives
 
 | | **Primitive A — update container** | **Primitive B — config import** |
@@ -561,18 +584,25 @@ admission policies, transports and device-tree `status` strings — not in explo
 ├── README.EN.md              English version (this file)
 ├── README.zh-CN.md           compatibility redirect to README.md
 ├── LICENSE                   MIT for code, CC BY-NC 4.0 for documentation
-├── arrilogc3/                native ARRI LogC3 research (promoted to top level on 2026-12-14)
+├── arrilogc3/                native ARRI LogC3 / S1M2E research (promoted to top level on 2026-12-14)
 │   ├── README.md / PUBLISH-NOTES.md   project overview / publish notes and excluded items
-│   ├── 164 / 176 / 543 / 544-*.md     background & design reports; 591..636-*.md project reports
-│   ├── paired/               609-636 alignment plans/scripts/data (DCTL/CSV/Python)
+│   ├── 164 / 176 / 543 / 544-*.md     background & design reports; 591..664-*.md project reports
+│   ├── paired/               609-664 alignment plans/scripts/data (DCTL/CSV/Python)
 │   ├── ARRILogC3-安装学习指南.md + arrilog-extract/  install routes / gamma knots
 │   ├── tools/                arrilogport / post_lut / arrigap scripts and DCTLs
+│   ├── images/               ARRI-menu RAM-injection screenshot
 │   └── emu/                  emulator ARRI patch configs and restore text
+├── lumix-core/               S5M2X feature base (new top-level project, 2026-12-15)
+│   ├── README.md / PUBLISH-NOTES.md   overview / publish notes and excluded items
+│   ├── core.c / plugins/ / Makefile   plugin host, rule-of-thirds and rec-border prototypes
+│   ├── menu/                 single-file Chinese menu HTML (1140 factory items + 8 themes), build/verify scripts, shots/
+│   └── device/               device-side menu C sources/tools/font licence; images/overlay6-8 = OSD safe-area experiments
 ├── delivery/
-│   └── 443-S5M2X_V27-20261214/   443 delivery package (498 files / ~48.7 MB, deep-dive merged 2026-12-14): one full report (ch. 117/118 + 7-domain text),
-│                                   one master XLSX (38 sheets: 20,883 rows + 15 deep-dive sheets), one graph with deep-dive view, QA/audit, register dumps, 36_... evidence
+│   ├── 443-S5M2X_V27-20261214/   443 delivery package (498 files / ~48.9 MB, updated 2026-12-15): one full report (53,223 lines: ch. 117-120 + 7-domain text),
+│   │                               one master XLSX (38 sheets), one graph with deep-dive view, QA/audit, register dumps, 36_... evidence
+│   └── 443-参数复核-20261215/     full parameter review + decompilation attachments (4,682 files / 51.8 MB): 20,883 RID review CSVs, XLSX, 1,414-function pseudocode
 ├── docs/
-│   ├── README.md             Chinese series index (thirteen batches, 585 reports)
+│   ├── README.md             Chinese series index (fourteen batches, 602 reports)
 │   ├── INDEX.md              classified index: one-liners, key findings, sizes, evidence, status
 │   ├── UPDATE-CHECKLIST.md   the five steps every new report must go through
 │   ├── 127..173-*.md         batches 1–2 (44 Chinese reports)
@@ -587,10 +617,13 @@ admission policies, transports and device-tree `status` strings — not in explo
 │   ├── af-research/          full AF project: 000–004b + af-global/ (51 docs) + docs/ series + visual/tools/evidence
 │   ├── ai-recognition/       AI scene recognition 470–490 + bound volume + XLSX tables + HTML maps + sections/data/tools
 │   ├── 517-外置AI识别-总方案.md  external-AI AF master plan (merges R14–R27 and af-global 12/32/33)
-│   └── 455..808-*.md         batch 13 (407 Chinese reports: rescue chain / USB-C console / emulator closure / 60p PDAF / native AF; duplicate numbers across workstreams)
-├── projects/                 project material (organised 2026-12-14, 8 projects; arrilogc3 promoted to top level)
+│   ├── 455..808-*.md         batch 13 (407 Chinese reports: rescue chain / USB-C console / emulator closure / 60p PDAF / native AF; duplicate numbers across workstreams)
+│   └── 809..825-*.md         batch 14 (17 Chinese reports: hardware PDAF positioning / A12-W hardware run / AF Lab v3.3-3.5 / S1M2E comparison)
+├── projects/                 project material (organised 2026-12-15, 10 projects; arrilogc3 promoted to top level)
 │   ├── README.md             project index
 │   ├── 60pPDAF-handoff-20261210/  60p (h1v3) PDAF handoff: reports, deep RE, v54-v71 probes, ledgers, mode7 patch tables
+│   ├── af-tracker-v3/        AF Lab offline AF software v3.0-v3.5 (replay HTML + sources/tests/matrices/benchmarks)
+│   ├── af-native-s5x27/      in-camera native AF N1/N1-O/N1-B experiments and slot-selection review (ASM/scripts/JSON)
 │   ├── handover/             project handover docs (all-project, H1/H2/H3, 60pPDAF archive, hardware SOP)
 │   ├── oh-l2/                OpenHarmony L2 display/service-layer port study
 │   ├── openharmony/          OpenHarmony protocol-stack / bus prototype and acceptance
@@ -684,6 +717,7 @@ lives in [docs/UPDATE-CHECKLIST.md](docs/UPDATE-CHECKLIST.md).
 | 2026-12-14 | Full 443 refresh + 9 projects | **443 delivery package fully replaced**: `delivery/443-S5M2X_V27-20261214/` (500 files / ~47 MB, incl. the 2026-12-13 deep-dive additions 35/36, chapter 118, 20,883-row canonical table; three EEPROM/firmware/parameter-block files withheld for compliance, see `PUBLISH-NOTES.md`); **project archive** `projects/`: 60pPDAF handoff, arrilogc3, handover, oh-l2, openharmony, camprof, win-service-handoff, v5-package-docs, misc-learning; new `visual/h1_h2_oversampling.gif`. Whole repo re-sanitised (home paths / drive paths / build accounts / public address / external labels); report 808 also re-synced (new section 34: R26 AFPB/STAT.AF attribution experiment); zero broken `.md` links. | `2b9edc8` |
 | 2026-12-14 | Deep dive merged into single files | **All 2026-12-13 deep-dive material merged into the three main files**: chapter 118 full text + §118.10 seven-domain text in the single full report (51,592 lines / 3.4 MB); 15 deep-dive sheets merged into the master XLSX (38 sheets total); deep-dive view merged into the single graph HTML (11.3 MB); the three separate supplement files removed; `36_全面深挖20261213/` kept as raw evidence. Published copy: 498 files / ~48.7 MB, zero broken `.md` links, scan CLEAN. | `be6b0f8` |
 | 2026-12-14 | arrilogc3 promoted to top level | **All ARRI LogC3 project files consolidated into top-level `arrilogc3/`**: former `projects/arrilogc3/` (86 files) + `analysis/164/176/543/544` reports + `ARRILogC3-安装学习指南.md` + `arrilog-extract/` + `tools/` (arrilogport / post_lut / arrigap scripts and DCTLs) + `emu/` (emulator patch configs). Large LUTs, third-party ARRI packages and `.bin` firmware records stay local (see `arrilogc3/PUBLISH-NOTES.md`); `projects/` goes from 9 to 8 entries. Zero broken `.md` links, scan CLEAN. | `35133ec` |
+| 2026-12-15 | 809–825 (17) + 443 update + new projects | **Hardware PDAF positioning dossier (810) and A12-W hardware run (809)**: FULL 16:9 59.94p recording works, PDAF root cause (PD on fill chain vs 361 file chain); runbook/ledger/offline closure (813–820); **AF Lab v3.3–v3.5** and Sony/Nikon comparison (821–824); **S1M2E comparison** (824/825); round11 handover/post-mortem (822/823). **443 package gains chapters 119/120** + `delivery/443-参数复核-20261215/` (4,682 files / 51.8 MB); `arrilogc3/` adds 636–664; new top-level `lumix-core/` and `projects/af-tracker-v3/`, `projects/af-native-s5x27/`. Whole repo re-sanitised; zero broken `.md` links, scan CLEAN. | `PENDING` |
 | 2026-12-14 | 455–808 (407) + 3 updates | **60p/FULL16:9 PDAF campaign** (534–808: earliest break, v7–v8 probes, registration-row / row-identity / fatal chains, P6/P2/P3 hardware runs, full dossier 788 and feasible path 796); **USB-C debug console on hardware** (511/512); **emulator seven lines and unified build** (519–527/530/535); **native ARRI LogC3** (543/544/591/592); camprof (578–581); **in-camera native AF N1/N1-B** (799–806); rescue-chain wrap-up (455–468). Published copies sanitised (home paths, drive paths, build accounts, external IDs); zero key material, zero broken `.md` links. Drift exemption: `analysis/README.md` / `analysis/INDEX.md` are local working indexes (same names, different files, not synced); `443` stays the trimmed public edition with the `delivery/` pointer. | `0fac2c9` |
 
 ---
