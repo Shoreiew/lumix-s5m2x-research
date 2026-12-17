@@ -73,3 +73,7 @@ credentials*
 !lumix-core/images/**/*hwkey*.png
 !delivery/443-S5M2X_V27-20261215/**/*.bin
 !delivery/443-S5M2X_V27-20261215/36_全面深挖20261213/02_核心系统/evidence/dtb_key_props.csv
+
+# CamTop：预编译的相机端只读小工具是 App 运行必需资源（非固件/非密钥材料）
+!CamTop性能监测软件/源码/tools/*.elf
+!CamTop性能监测软件/软件/CamTop.app/Contents/Resources/*.elf
