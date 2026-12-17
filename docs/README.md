@@ -1,8 +1,10 @@
 # 研究文档索引（十四批：2026-12-01 / 12-02 前段 / 12-02 后段 / 12-02 晚间 / 12-03 第五批 / 12-03 第六批 / 12-03 第八批 / 12-03 第九批 / 12-03 第十批 / 12-04 第十一批 / 12-07 第十二批 / 12-09～14 第十三批 / 12-15 第十四批）
 
 本目录收录对 **Panasonic LUMIX DC-S5M2X**（平台码 MC8223X，固件 V2.7，对照 V2.1 / V2.6 与全部 13 个公开版本）
-的 **602 份中文研究报告**（主系列 596 份 + `af-research/` 对焦专题 6 份），外加本索引。研究以**纯离线静态分析**为主（UPD 解包、解密、LZ4/gzip 解压、
+的 **596 份主系列中文研究报告**；原 `af-research/` 对焦专题（6 份）与 `ai-recognition/` AI 识别专题已提升为仓库根目录一级目录（[`../af-research/`](../af-research/README.md)、[`../ai-recognition/`](../ai-recognition/README.md)），外加本索引。研究以**纯离线静态分析**为主（UPD 解包、解密、LZ4/gzip 解压、
 squashfs 解树、Capstone 反汇编、逐字节差分），辅以有限的**只读**实测（USB PTP）与 **QEMU 模拟器**动态验证。
+
+> **2026-12-18 目录调整：** `docs/af-research/` → 根目录 `af-research/`、`docs/ai-recognition/` → 根目录 `ai-recognition/`；原 `docs/517-外置AI识别-总方案.md` 归入 `../ai-recognition/`。本索引中的 AF/AI 链接已改为 `../af-research/`、`../ai-recognition/`；`docs/` 保留 596 份主系列编号报告。两个根目录专题的导航见各自 README。
 
 - **第一批 2026-12-01（30 份）**：127、128、130–156、158 —— 固件容器、密钥、解包、追焦、色彩、攻击面。
 - **第二批 2026-12-02 前段（14 份）**：160–173 —— 模拟器、AI 模型格式与工具链、跨平台移植、使用手册。
@@ -319,16 +321,16 @@ squashfs 解树、Capstone 反汇编、逐字节差分），辅以有限的**只
 |---:|---|---|
 | 265 | [低区450MiB未归因内存真相](265-低区450MiB未归因内存真相.md) | 低区 720.875 MiB 的 7 个所有者 + 6 个洞；308 点真机扫描后真实内容 ≈67.693 MiB（15.0%）、`0xFA` 填充 9 MiB、其余 ≈374 MiB 是 0/F/伪值；SMU 池从 `0x4_2D0E0000` 才开始；`0x4_2` 可读，253 的“安全世界”标注是错的 |
 
-### af-research 子系列（000–004b，6 份）
+### af-research 子系列（000–004b，6 份；现位于根目录 `af-research/`）
 
 | # | 报告 | 主题 |
 |---:|---|---|
-| 000 | [项目总览与路线图](af-research/000-项目总览与路线图.md) | 21 份收编、三层验证口径、候选 A（`18_eep_fix +0x56A0` 80→65）、P0–P3 |
-| 001 | [索尼尼康对焦系统对比](af-research/001-索尼尼康对焦系统对比.md) | 索尼 A7III 函数级、尼康 Z6 模块级、S1R2/S5M2X 函数级；S5M2X 是 DFD-first 异类 |
-| 002 | [四方对焦原理与优化](af-research/002-四方对焦原理与优化.md) | 物理、测量权、仲裁、三层优化（同帧优先级 / 参数三件套 / 13×5→41×19） |
-| 003 | [四个为什么](af-research/003-四个为什么.md) | mode 18 vs mode 23；四类门控；`0x388100` 资格检查；13×5 是几何选择层 |
-| 004 | [尼康对焦运作逻辑](af-research/004-尼康对焦运作逻辑.md) | Z6 3.80 eg 模块：基址 `0x10000000`、277 条任务清单、AF dump 链 |
-| 004b | [尼康AF任务入口](af-research/004b-尼康AF任务入口.md) | dec 容器布局钉死；ex1620 不是任务创建者；三个入口仍未找到 |
+| 000 | [项目总览与路线图](../af-research/000-项目总览与路线图.md) | 21 份收编、三层验证口径、候选 A（`18_eep_fix +0x56A0` 80→65）、P0–P3 |
+| 001 | [索尼尼康对焦系统对比](../af-research/001-索尼尼康对焦系统对比.md) | 索尼 A7III 函数级、尼康 Z6 模块级、S1R2/S5M2X 函数级；S5M2X 是 DFD-first 异类 |
+| 002 | [四方对焦原理与优化](../af-research/002-四方对焦原理与优化.md) | 物理、测量权、仲裁、三层优化（同帧优先级 / 参数三件套 / 13×5→41×19） |
+| 003 | [四个为什么](../af-research/003-四个为什么.md) | mode 18 vs mode 23；四类门控；`0x388100` 资格检查；13×5 是几何选择层 |
+| 004 | [尼康对焦运作逻辑](../af-research/004-尼康对焦运作逻辑.md) | Z6 3.80 eg 模块：基址 `0x10000000`、277 条任务清单、AF dump 链 |
+| 004b | [尼康AF任务入口](../af-research/004b-尼康AF任务入口.md) | dec 容器布局钉死；ex1620 不是任务创建者；三个入口仍未找到 |
 
 > 子系列另有文本证据 `af-research/evidence/`、只读脚本 `af-research/tools/`、
 > `af-research/work/why4/` 反汇编 dump 与 `af-research/work/nikondeep/` 任务清单。
@@ -337,10 +339,10 @@ squashfs 解树、Capstone 反汇编、逐字节差分），辅以有限的**只
 
 - **只想搞清“450 MiB 去哪了”**：[265](265-低区450MiB未归因内存真相.md) ① → ② → ⑤；
   再看 [255](255-SMU内存分配完整解析.md) / [253](253-DRAM可访问地图重绘.md) 的旧口径。
-- **想理解追焦为什么不行的**：[af-research/003](af-research/003-四个为什么.md) → [002](af-research/002-四方对焦原理与优化.md) →
+- **想理解追焦为什么不行的**：[af-research/003](../af-research/003-四个为什么.md) → [002](../af-research/002-四方对焦原理与优化.md) →
   [194](194-协同对焦判定逻辑.md) / [238](238-S1R2与S5M2X对焦机制对比.md)。
-- **想看索尼/尼康怎么做的**：[af-research/001](af-research/001-索尼尼康对焦系统对比.md) →
-  [af-research/004](af-research/004-尼康对焦运作逻辑.md) → [004b](af-research/004b-尼康AF任务入口.md)。
+- **想看索尼/尼康怎么做的**：[af-research/001](../af-research/001-索尼尼康对焦系统对比.md) →
+  [af-research/004](../af-research/004-尼康对焦运作逻辑.md) → [004b](../af-research/004b-尼康AF任务入口.md)。
 - **想看动画**：[pdaf-explained.html](../visual/pdaf-explained.html)（更正版单页）→
   [memory-8g-explained.html](../visual/memory-8g-explained.html)（15 幕）。
 
@@ -431,13 +433,13 @@ squashfs 解树、Capstone 反汇编、逐字节差分），辅以有限的**只
 | 454 | [loader1与USB救砖说法核验](454-loader1与USB救砖说法核验.md) | loader1 整份 128 KiB 内 USB 控制器/字符串 0 命中；USB 救砖只可能在 BootROM Mode 4 且需签名；我们的桩走 SD |
 | — | [ram-patch-tutorial](ram-patch-tutorial.md) | RAM 插桩调试交互教程：地址换算、三态判据、写桩七条铁律 |
 
-## 专题全集：af-research 与 AI 识别（2026-12-10 上传）
+## 专题全集：af-research 与 AI 识别（2026-12-10 上传；2026-12-18 提升为根目录一级目录）
 
 | 目录 | 内容 |
 |---|---|
-| [`af-research/`](af-research/) | 对焦项目全集：000–004b 主报告 + [`af-global/`](af-research/af-global/)（51 份：框架、照片/视频链路、松下/索尼/尼康对比、优化方案、复核台账）+ [`docs/`](af-research/docs/)（对焦系列 14/16/18–27、221/222/226/227、534/536、research 调研笔记）+ [`visual/`](af-research/visual/) 2 张图 + `tools/` 只读脚本 + `evidence/` + `work/` 纯文本证据（127 份 md/txt/csv，1.6 MB；不含固件与第三方代码） |
-| [`ai-recognition/`](ai-recognition/) | AI 识别全景 470–490：端到端流水线、模型本体、算力延迟、准确度、训练配方、自研路线、交接链路、失败闭环、人脸/认人、优化路线；含 **589 KB 合订本**、5 张 XLSX 数据表、4 张图谱 HTML、`sections/`、`data/`、`tools/` |
-| [`517-外置AI识别-总方案.md`](517-外置AI识别-总方案.md) | 外挂 AI 对焦总方案：合并 R14–R27 与 af-global 12/32/33，结论「外部 AI 决定对谁、相机原生 AF 决定对准」 |
+| [`af-research/`](../af-research/) | 对焦项目全集：000–004b 主报告 + [`af-global/`](../af-research/af-global/)（51 份：框架、照片/视频链路、松下/索尼/尼康对比、优化方案、复核台账）+ [`docs/`](../af-research/docs/)（对焦系列 14/16/18–27、221/222/226/227、534/536、research 调研笔记）+ [`visual/`](../af-research/visual/) 2 张图 + `tools/` 只读脚本 + `evidence/` + `work/` 纯文本证据（127 份 md/txt/csv，1.6 MB；不含固件与第三方代码） |
+| [`ai-recognition/`](../ai-recognition/) | AI 识别全景 470–490：端到端流水线、模型本体、算力延迟、准确度、训练配方、自研路线、交接链路、失败闭环、人脸/认人、优化路线；含 **589 KB 合订本**、5 张 XLSX 数据表、4 张图谱 HTML、`sections/`、`data/`、`tools/` |
+| [`517-外置AI识别-总方案.md`](../ai-recognition/517-外置AI识别-总方案.md) | 外挂 AI 对焦总方案：合并 R14–R27 与 af-global 12/32/33，结论「外部 AI 决定对谁、相机原生 AF 决定对准」 |
 
 ## 第十二批阅读路线
 
@@ -571,7 +573,7 @@ squashfs 解树、Capstone 反汇编、逐字节差分），辅以有限的**只
 | 571 | [60pPDAF-C1按指针补丁也崩溃-第四次崩溃与结论](571-60pPDAF-C1按指针补丁也崩溃-第四次崩溃与结论-20261211.md) | 相机 warm 重启后补丁/探针仍在（E1/G2/T0\[46\]/v8.1/v7.22 洞均保留）； |
 | 572 | [60pPDAF-D1成功修复注册链-快照eSM46-builder取SDM7](572-60pPDAF-D1成功修复注册链-快照eSM46-builder取SDM7-20261211.md) | SDM7 file 0x20C3A20 192B ← h1v3 P-A payload（h=1,v=3,Hact6064,Vact1136,+8E=1,+A0=0x0F,+A2/A4=4/4,+AC=0x48,+B0/B… |
 | 573 | [60pPDAF-层A与msg全0-30p正常](573-60pPDAF-层A与msg全0-30p正常-20261211.md) | E1+E2 → G2 NOP → v8.1 → v8.0p → D1（SDM7 h1v3 + map7 + VdOut7） → v8.2（f1/f2 采样） |
-| 574 | [60pPDAF-收工记录-D1+v82+v83结果与矛盾点](574-60pPDAF-收工记录-D1%2Bv82%2Bv83结果与矛盾点-20261212.md) | SDM7 192B ← h1v3 P-A、map\[7\]=0x03、VdOut\[7\] 44B；T0\[46\] 保持 7、TG(7) 原厂； |
+| 574 | [60pPDAF-收工记录-D1+v82+v83结果与矛盾点](574-60pPDAF-收工记录-D1+v82+v83结果与矛盾点-20261212.md) | SDM7 192B ← h1v3 P-A、map\[7\]=0x03、VdOut\[7\] 44B；T0\[46\] 保持 7、TG(7) 原厂； |
 | 575 | [60pPDAF-v84序号配对-层A零非差异-msg才是关键](575-60pPDAF-v84序号配对-层A零非差异-msg才是关键-20261212.md) | sf2 0x8CBE98（fill builder 拷贝层 A/写 msg 前；x20=层 A、x19=msg/层 B） |
 | 576 | [60pPDAF-v86v87-顺序假设证伪](576-60pPDAF-v86v87-顺序假设证伪-20261212.md) | 站点：minit 0x89C328（layer A memset 前）、gwrite 0x89B81C（G2 后）、fentry 0x8CBDA0（fill builder 入口）； |
 | 577 | [60pPDAF-v88R-60p配对全零-计数规则瑕疵](577-60pPDAF-v88R-60p配对全零-计数规则瑕疵-20261212.md) | E1+E2 → G2 NOP → D1 → v8.8R（minit 0x89C328 / gwrite 0x89B81C / fentry 0x8CBDA0，在线配对计数） |
@@ -704,7 +706,7 @@ squashfs 解树、Capstone 反汇编、逐字节差分），辅以有限的**只
 | 677 | [VG3结果-0x1D3AE300输出0](677-VG3结果-0x1D3AE300输出0-20261213.md) | > 2026-12-13；真机 S5M2X V2.7；361 基线；V-G3 hook 0x7F2960；60p 30s。 |
 | 678 | [f0c根因-SDM选择错误](678-f0c根因-SDM选择错误-20261213.md) | 0x89B73C ldr x25,\[x19,#0x1B0\] ; x25 = ctx+0x1B0 = 当前 SDM |
 | 679 | [VH设计](679-VH设计.md) | 纯离线构建/验收，未连相机、不改业务码。产物 work/s9port/probe/v834/。 |
-| 680 | [VH结果-90%非h1v3](680-VH结果-90%25非h1v3-20261213.md) | > 2026-12-13；真机 S5M2X V2.7；361 基线；V-H hook 0x89B740；60p 30s。 |
+| 680 | [VH结果-90%非h1v3](680-VH结果-90%非h1v3-20261213.md) | > 2026-12-13；真机 S5M2X V2.7；361 基线；V-H hook 0x89B740；60p 30s。 |
 | 681 | [VI设计](681-VI设计.md) | 纯离线构建/验收，未连相机、不改业务码。产物 work/s9port/probe/v835/。 |
 | 682 | [VI结果-eSM42才是h2v2主路径](682-VI结果-eSM42才是h2v2主路径-20261213.md) | > 2026-12-13；真机 S5M2X V2.7；361 基线（T0\[46\]=10）；V-I hook 0x89F368；60p 30s。 |
 | 683 | [VJ设计](683-VJ设计.md) | 纯离线构建/验收，未连相机、不改业务码。产物 work/s9port/probe/v836/。 |
@@ -826,7 +828,7 @@ squashfs 解树、Capstone 反汇编、逐字节差分），辅以有限的**只
 | 745c | [P6风险闭环](745c-P6风险闭环-20261213.md) | work/p6v841/、work/p6733b/ceunicorn.py（Unicorn 2.1.4 本轮重跑），并核 733b/736a/736b/737a/738a/738d/733e/729d/728g/345/… |
 | 745d | [P3与包ABI闭环](745d-P3与包ABI闭环-20261213.md) | 纯离线：只读 work/compressprapp.bin（36,160,000 B，sha 75a4946f…）、rtosx27.bin、work/s5m2xv27unpack/06compresspr.bin、wor… |
 | 746 | [未闭环项闭环结果](746-未闭环项闭环结果-20261213.md) | > 2026-12-13；汇总 745a–745d。纯离线。 > 结论：能离线闭环的已闭环；剩余 5 项必须相机只读/10s。P6 单独不能 PDAF，需 P2/P3 补 eSM42 PD 行。 |
-| 747 | [拼接方案-P6+P2](747-拼接方案-P6%2BP2-20261213.md) | P2 单独 v842 在 MP4 FULL 1080p59.94 10s 录制时报错 “请关闭相机，然后重新打开”： - 补丁 APPLIED（126B 全中）； |
+| 747 | [拼接方案-P6+P2](747-拼接方案-P6+P2-20261213.md) | P2 单独 v842 在 MP4 FULL 1080p59.94 10s 录制时报错 “请关闭相机，然后重新打开”： - 补丁 APPLIED（126B 全中）； |
 | 748 | [VK1结果-拼接证据](748-VK1结果-拼接证据-20261213.md) | > 2026-12-13；真机只读 V-K1（v840c）；MP4 FULL 1080p59.94 30s。 > 计数非原子，invariant 报错；以下用 0-vs-N/主成分，不采用个位数差。 |
 | 749 | [P2真机fatal结果](749-P2真机fatal结果-20261213.md) | > 2026-12-13；真机 S5M2X V2.7；P2/RD-05 v842；MP4 FULL 1080p59.94 10s。 > 结果：录制报错 “请关闭相机，然后重新打开”； |
 | 750a | [fatal错误串与xref](750a-fatal错误串与xref-20261213.md) | ◆ 错误串找到了，且是明文：fatal 文案在 OSD 资源 26osdover.bin 的 UTF-16LE 多语言文本库里。简体中文「请关闭相机，⏎然后重新打开」@file 0xD64228； |

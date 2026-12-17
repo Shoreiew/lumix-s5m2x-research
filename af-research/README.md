@@ -1,5 +1,7 @@
 # af-research 子系列：S5M2X 对焦系统独立研究
 
+> **2026-12-18：** 本专题已从 `af-research/` 提升为仓库根目录一级目录 `af-research/`；主系列编号报告仍在 `docs/`。目录内相对链接保持有效；跨目录引用请用 `../docs/`、`../projects/`。
+
 > 对象：Panasonic LUMIX DC-S5M2X（MC8223X，Socionext SC2006B / Milbeaut M20V）
 > 固件基线：V2.7（`compress_pr_app.bin`，36,160,000 B，加载基址 `0x1_1CA36000`）
 > 对照：S1R2 V1.6（同一棵 AF 源码树的不同代编译产物）
@@ -8,7 +10,7 @@
 这是主系列之外的**对焦专题子系列**：把散在 `analysis/` 里的对焦材料收编成一个可以独立阅读、
 独立复现的项目，并把结论推进到“能改、能验证、能回滚”的 L1 层。
 本目录只收录 **000–004b 六份新报告**；af-research 项目另收编的 21 份对焦报告里，与主系列重复的
-（133 / 134 / 143 / 148 / 154 / 221 / 222 / 226 / 227 / 238 / 239 等）已经在主 `docs/` 目录发布，
+（133 / 134 / 143 / 148 / 154 / 221 / 222 / 226 / 227 / 238 / 239 等）已经在 `docs/` 目录发布，
 这里不重复收录。
 
 ## 一分钟结论
@@ -36,7 +38,7 @@
 ## 目录
 
 ```
-docs/af-research/
+af-research/
 ├── 000-项目总览与路线图.md
 ├── 001-索尼尼康对焦系统对比.md
 ├── 002-四方对焦原理与优化.md
@@ -85,4 +87,4 @@ QEMU/gdb 物理内存读写链路（eep 参数块未在运行时定位），L3 �
 - 想复现 003 的结论：`work/why4/README.md` → `evidence.csv` → `repro.ps1`（需要本地解包固件）。
 - 想核对尼康任务清单：`work/nikondeep/task_table.csv` + `EVIDENCE.md`。
 
-> 维护约定：本子系列与主系列共用 [../UPDATE-CHECKLIST.md](../UPDATE-CHECKLIST.md) 的五步流程。
+> 维护约定：本子系列与主系列共用 [../UPDATE-CHECKLIST.md](../docs/UPDATE-CHECKLIST.md) 的五步流程。

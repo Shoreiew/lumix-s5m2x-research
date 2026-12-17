@@ -61,7 +61,7 @@ L4  fully decrypt the firmware                      ✅  offline; keys withheld 
 | Emulator | ✅ first screen, live view, subsystems | home-grown QEMU `s5m2` model (9.2.4); boot chain / storage / USB / lens / audio / sensor / ICC lines closed and merged into one unified build; unified binary regresses 5 PASS / 0 FAIL / 1 SKIP; console is ttyUSI0 `0xE700010`, `uid=0` shell |
 | Recovery channel | ⚠️ **split** | still none for `compress_pr` / `loader1`; a factory `.upd` early-boot full-partition reflash channel can rescue Linux / rootfs / `program` bricks (`0x11D3BE710`, zero version threshold) |
 | Service mode / EL3 | ✅ verified | `0x9B`/`0x9C`/`0x5C` RAM access; **`0x48` 64-bit address read (4 B/read)**; EL3 stub entry `0x0820CC2C`; 55 MiB RTOS-state window mapped |
-| Reports | ✅ 602 public | 596 main series (126–286, 372–379, 442–825) + 6 af-research (000–004b) + 1 tutorial (ram-patch-tutorial); 1–125 are earlier internal records, not published |
+| Reports | ✅ 602 public | 596 main series (`docs/`: 126–286, 372–379, 442–825) + 6 af-research (root `af-research/`: 000–004b) + 1 tutorial (ram-patch-tutorial); 1–125 are earlier internal records, not published |
 
 ---
 
@@ -375,17 +375,17 @@ product DTS; the `pvc_mass_storage` gadget (PID `0x2834`) never matches the serv
 - **1080p60 full-frame has no PDAF because of horizontal merging, not silicon**: mode 18
   (3042×1718, h=2, v=2) adds the left/right half-pixels away; the same sensor already has mode 23
   (6084×1352, h=1, v=3, 60p) with field-identical timing (HD=616 / VD=2600).
-  → [docs/af-research/003](docs/af-research/003-四个为什么.md)
+  → [af-research/003](af-research/003-四个为什么.md)
 - **13×5 is not a 12:1 downsample of the 779 PD points**: `0x3915B0` is a pure geometric leaf
   function (box → rectangle), and S1R2 has an instruction-for-instruction identical copy.
-  → [docs/af-research/003](docs/af-research/003-四个为什么.md)
+  → [af-research/003](af-research/003-四个为什么.md)
 - **The two 4-byte patches are not "PDAF-first"**: they make the PD area get built even when DFD is
-  available; `0x374450` itself is not bypassed. → [docs/af-research/003](docs/af-research/003-四个为什么.md)
+  available; `0x374450` itself is not bypassed. → [af-research/003](af-research/003-四个为什么.md)
 - **Nikon Z6 3.80**: the eg module is loaded at `0x10000000 + offset`; the dec container is
   `0x20 sig + 0x20 spaces + 0x40 dir + 4×32 B entries + 0xD0 payload`; the task manifest has 277
   entries of 28 B; ex1620 is not the task creator and the PDAF/CONTAF/AFLENS entries remain unfound.
-  → [docs/af-research/004](docs/af-research/004-尼康对焦运作逻辑.md),
-  [004b](docs/af-research/004b-尼康AF任务入口.md)
+  → [af-research/004](af-research/004-尼康对焦运作逻辑.md),
+  [004b](af-research/004b-尼康AF任务入口.md)
 
 ### 3.17 Batch 10: the aperture gate, the SD-boot master report, and no software recovery for `compress_pr`
 
@@ -632,13 +632,23 @@ admission policies, transports and device-tree `status` strings — not in explo
 │   ├── 软件/                CamTop.app (v2.3 / build 15), CamTop-Mac.zip
 │   ├── 文档/                SMU/RTOS memory, performance impact, 443 task-identity notes
 │   └── 预览/                real sampling chart and UI previews
+├── af-research/              AF research topic (promoted from docs/ to top level, 2026-12-18)
+│   ├── README.md / 000–004b   overview, Sony/Nikon comparison, four whys, Nikon AF task entry
+│   ├── af-global/            51 framework/comparison/plan/review documents
+│   ├── docs/                 AF series 14/16/18–27, 221/222/226/227, 534/536, research notes
+│   └── visual/ tools/ evidence/ work/   images, read-only scripts, text evidence and working notes
+├── ai-recognition/           AI recognition / Sony AF topic (promoted from docs/ to top level, 2026-12-18)
+│   ├── README.md / 470–499, 514–516   AI recognition panorama, Sony AF port/simulation/patches
+│   ├── 517-外置AI识别-总方案.md   external-AI AF master plan (moved from docs/, 2026-12-18)
+│   ├── AI识别全景-合订本.md + 478/482/488/489 map HTMLs + 5 XLSX tables
+│   └── sections/ data/ evidence/ tools/
 ├── delivery/
 │   └── 443-S5M2X_V27-20261215/   the only 443 delivery folder (5,180 files / ~101.3 MB, merged 2026-12-15): one full report (53,223 lines: ch. 117-120 + 7-domain text),
 │                                   one master XLSX (38 sheets), one graph with deep-dive view, QA/audit, register dumps, 36_... evidence
 │                                   └─ 37_参数复核20261215/  full parameter review + decompilation (report/CSV/XLSX, 1,414-function pseudocode; merged in)
 ├── docs/
-│   ├── README.md             Chinese series index (fourteen batches, 602 reports)
-│   ├── INDEX.md              classified index: one-liners, key findings, sizes, evidence, status
+│   ├── README.md             Chinese series index (fourteen batches, 596 reports; AF/AI moved to top level)
+│   ├── INDEX.md              classified index: one-liners, key findings, sizes, evidence, status (with root AF/AI topic links)
 │   ├── UPDATE-CHECKLIST.md   the five steps every new report must go through
 │   ├── 127..173-*.md         batches 1–2 (44 Chinese reports)
 │   ├── 174..201-*.md         batch 3 (27 Chinese reports)
@@ -649,9 +659,6 @@ admission policies, transports and device-tree `status` strings — not in explo
 │   ├── 265-*.md              batch 9 (low-memory ledger; real data ≈68 MiB of 450 MiB)
 │   ├── 268..286-*.md         batch 10 (11 Chinese reports)
 │   ├── 372..379-*.md         batch 11 (7 Chinese reports; 374 stays local)
-│   ├── af-research/          full AF project: 000–004b + af-global/ (51 docs) + docs/ series + visual/tools/evidence
-│   ├── ai-recognition/       AI scene recognition 470–490 + bound volume + XLSX tables + HTML maps + sections/data/tools
-│   ├── 517-外置AI识别-总方案.md  external-AI AF master plan (merges R14–R27 and af-global 12/32/33)
 │   ├── 455..808-*.md         batch 13 (407 Chinese reports: rescue chain / USB-C console / emulator closure / 60p PDAF / native AF; duplicate numbers across workstreams)
 │   └── 809..825-*.md         batch 14 (17 Chinese reports: hardware PDAF positioning / A12-W hardware run / AF Lab v3.3-3.5 / S1M2E comparison)
 ├── projects/                 project material (organised 2026-12-15, 10 projects; arrilogc3 promoted to top level)
