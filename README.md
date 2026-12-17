@@ -690,6 +690,7 @@ Linux / rootfs / `program` 砖有一条 RTOS 早期的原厂 `.upd` 全分区通
 | 2026-12-17 | `arrilogc3` 665–667 + `s1m2e_1to1/` | **S5M2X 内建 ARRI LogC3（S1M2E 原生 1:1）真机通过**：665 原生实现对照与数据缺口；666 可上机包 + 真机执行/首拍；**667 改造教程（怎么改）** + `s1m2e_1to1/` 复现包（CSV→prepare_data.py 重建 .bin，SHA 校验）。数据链：set54 rec27/28 variantC、S1M2E 原生 TDL id9、CC0/CC2、20 项 UI、E0C 选择。同曝光三脚架 Standard→ARRI 验证 log 响应；无 S1M2E 实拍参照，边界（图标仍 HLG 2100）已注明。`.md` 断链 0、扫描 CLEAN。 | `4f50fd8` |
 | 2026-12-18 | `CamTop性能监测软件/` | **CamTop 2.3（build 15）源码 + 可运行 App 公开**：macOS 原生只读监视器——RTOS 三核 + Linux CPU3、508 任务逐核/功能分组、SMU 1000 槽账本 + RTOS 内存/任务栈、5 Hz 高频采样自动出图、各核峰值 Top3 任务（TSK 编号 + 中文业务 + busy%）、SMU/RTOS 内存面板；`源码/`（Swift + build.py + 相机端 readmem/camrec 工具源码与预编译）+ `软件/`（CamTop.app、CamTop-Mac.zip）+ 文档 + 预览。只读 `/dev/exmem`，不含固件/dump/密钥；`Tests.swift` 依赖的本地夹具未随包发布。`.md` 断链 0、扫描 CLEAN。 | `64100e0` |
 | 2026-12-18 | AF / AI 专题提升为根目录 + 相关文档梳理 | **`docs/af-research/` → `af-research/`、`docs/ai-recognition/` → `ai-recognition/`**（243 / 141 文件，各约 4.3 MB）；`517-外置AI识别-总方案.md` 从 `docs/` 归入 `ai-recognition/`；根 README 目录树/报告计数、`docs/README.md`、`docs/INDEX.md`、两专题 README、`projects/handover/README.md` 及全仓库相对链接同步（`.md` 断链 0、扫描 CLEAN）；`docs/` 保留 596 份主系列编号报告。 | `a63c4bf` |
+| 2026-12-18 | 交付包改名并提升到根目录 | **`delivery/443-S5M2X_V27-20261215/` → 根目录 `S5M2X_V27_字节级全量交付包/`**：去掉 `delivery/` 层；根 README（目录树/引用）、`docs/README.md`、`docs/INDEX.md`、`docs/UPDATE-CHECKLIST.md`、`docs/443-…`、CamTop 文档、`.gitignore` 例外及交付包内 4 条跨级 docs 链接同步（`.md` 断链 0、扫描 CLEAN）。 | `59eade8` |
 
 ---
 
