@@ -4,8 +4,6 @@
 
 [中文版说明（默认）](README.md)
 
-> **Tool:** [CamTop performance monitor](CamTop性能监测软件/README.md) — native macOS read-only monitor for RTOS CPU0–2 + Linux CPU3, per-task breakdown (508 tasks), SMU/RTOS memory, 5 Hz high-frequency sampling with charts, and per-core peak Top-3 tasks with Chinese business labels. Source and runnable app in `CamTop性能监测软件/` (v2.3 / build 15; read-only `/dev/exmem`, no camera writes).
-
 ---
 
 ## 1. What this project is

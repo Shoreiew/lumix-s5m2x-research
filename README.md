@@ -7,8 +7,6 @@
 
 [English README](README.EN.md)
 
-> **工具：** [CamTop 性能监测软件](CamTop性能监测软件/README.md) —— macOS 原生只读监视器：RTOS 三核+Linux CPU3、508 任务逐核/功能分组、SMU/RTOS 内存、5 Hz 高频采样与图表、各核峰值 Top3 中文业务说明；源码与可运行 App 见 `CamTop性能监测软件/`（v2.3 / build 15，只读 `/dev/exmem`，不写相机）。
-
 ---
 
 ## 一、这是什么
