@@ -500,6 +500,23 @@ product DTS; the `pvc_mass_storage` gadget (PID `0x2834`) never matches the serv
 - **`arrilogc3/` extended to 636-664**: S1M2E full-system emulator milestones (first screen, init/finit, PSM, P0 alarm closure)
   and the S5M2X in-camera ARRI LogC3 menu (RAM-injection milestone). -> [arrilogc3/README.md](arrilogc3/README.md)
 
+### 21. Batch 15 (2026-12-17): S5M2X built-in ARRI LogC3 — S1M2E-native 1:1 validated on camera
+
+- **Final data chain**: only gamma **set54 rec27/rec28** are changed to variantC (official rec89 X/Y, Y+95 to
+  compensate black0); the 3D LUT is the **S1M2E native LogC3 17³ table** (TDL id9); CC0/CC2 come from S1M2E
+  LogC3; UI reuses the hidden `code12=Like2100(HLG)` slot; selection is one byte `+0xE0C=0x0c`. Other 19 visible
+  items untouched. -> [665](arrilogc3/665-S5M2X-ARRI-LogC3-原生实现对照与数据缺口-20261217.md),
+  [666](arrilogc3/666-S5M2X-ARRI-LogC3-S1M2E原生1比1-可上机包-20261217.md)
+- **First end-to-end RAM-only camera run**: probe → Stage A (20 writes) → Stage B (7,558 devmem3 commands,
+  60,436 B; rec27/28 + CC10 + TDL read-back PASS) → E0C selection; state
+  `(E0C,E1A,E17,E4FF)=(0x0c,0x10,0x0c,0x00)`.
+- **Same-exposure tripod Standard→ARRI**: meanY 39.8→83.4, p5 3.0→48.1, relative contrast 2.05→0.64,
+  chroma 8.9→4.8, no 255 clipping → consistent with the LogC3 log response. No S1M2E reference photo yet;
+  the icon still says HLG 2100 (known UI boundary).
+- **New how-to**: [667 tutorial](arrilogc3/667-S5M2X-ARRI-LogC3-改造教程-20261217.md) +
+  [`arrilogc3/s1m2e_1to1/`](arrilogc3/s1m2e_1to1/README.md) reproduction pack (`apply_camera.py`,
+  `prepare_data.py`, CSV tables, manifest, runbook; `.bin` files are rebuilt from CSV and SHA-256 checked).
+
 ---
 
 ## 4. Two write primitives
@@ -586,8 +603,9 @@ admission policies, transports and device-tree `status` strings — not in explo
 ├── LICENSE                   MIT for code, CC BY-NC 4.0 for documentation
 ├── arrilogc3/                native ARRI LogC3 / S1M2E research (promoted to top level on 2026-12-14)
 │   ├── README.md / PUBLISH-NOTES.md   project overview / publish notes and excluded items
-│   ├── 164 / 176 / 543 / 544-*.md     background & design reports; 591..664-*.md project reports
+│   ├── 164 / 176 / 543 / 544-*.md     background & design reports; 591..667-*.md project reports
 │   ├── paired/               609-664 alignment plans/scripts/data (DCTL/CSV/Python)
+│   ├── s1m2e_1to1/           2026-12-17 reproduction pack (667 tutorial: apply_camera.py / prepare_data.py / CSV tables)
 │   ├── ARRILogC3-安装学习指南.md + arrilog-extract/  install routes / gamma knots
 │   ├── tools/                arrilogport / post_lut / arrigap scripts and DCTLs
 │   ├── images/               ARRI-menu RAM-injection screenshot
@@ -720,6 +738,7 @@ lives in [docs/UPDATE-CHECKLIST.md](docs/UPDATE-CHECKLIST.md).
 | 2026-12-15 | 809–825 (17) + 443 update + new projects | **Hardware PDAF positioning dossier (810) and A12-W hardware run (809)**: FULL 16:9 59.94p recording works, PDAF root cause (PD on fill chain vs 361 file chain); runbook/ledger/offline closure (813–820); **AF Lab v3.3–v3.5** and Sony/Nikon comparison (821–824); **S1M2E comparison** (824/825); round11 handover/post-mortem (822/823). **443 package gains chapters 119/120** + `delivery/443-S5M2X_V27-20261215/37_参数复核20261215/` (4,682 files / 51.8 MB); `arrilogc3/` adds 636–664; new top-level `lumix-core/` and `projects/af-tracker-v3/`, `projects/af-native-s5x27/`. Whole repo re-sanitised; zero broken `.md` links, scan CLEAN. | `de351fb` |
 | 2026-12-15 | 443 merged into a single delivery folder | **The standalone review attachment is merged into the 443 package**: `delivery/443-S5M2X_V27-20261215/` (**5,180 files / ~101.3 MB**) is now the only delivery folder, containing `37_参数复核20261215/` (review report, 20,883-RID review CSVs, `参数复核.xlsx`, 114 key corrections, 1,414-function / 375,694-instruction pseudocode); the former `delivery/443-S5M2X_V27-20261214/` and `delivery/443-参数复核-20261215/` folders were merged and removed; package README / receiver guide / report / review README and local docs/scripts updated for the merged layout. Zero broken `.md` links, scan CLEAN. | `f717d4b` |
 | 2026-12-14 | 455–808 (407) + 3 updates | **60p/FULL16:9 PDAF campaign** (534–808: earliest break, v7–v8 probes, registration-row / row-identity / fatal chains, P6/P2/P3 hardware runs, full dossier 788 and feasible path 796); **USB-C debug console on hardware** (511/512); **emulator seven lines and unified build** (519–527/530/535); **native ARRI LogC3** (543/544/591/592); camprof (578–581); **in-camera native AF N1/N1-B** (799–806); rescue-chain wrap-up (455–468). Published copies sanitised (home paths, drive paths, build accounts, external IDs); zero key material, zero broken `.md` links. Drift exemption: `analysis/README.md` / `analysis/INDEX.md` are local working indexes (same names, different files, not synced); `443` stays the trimmed public edition with the `delivery/` pointer. | `0fac2c9` |
+| 2026-12-17 | `arrilogc3` 665–667 + `s1m2e_1to1/` | **S5M2X built-in ARRI LogC3 (S1M2E-native 1:1) validated on camera**: 665 comparison/evidence, 666 runnable pack + camera run/first photos, **667 how-to** + `s1m2e_1to1/` reproduction pack (CSV → prepare_data.py → SHA-checked .bin). Data chain: set54 rec27/28 variantC, S1M2E-native TDL id9, CC0/CC2, 20-item UI, E0C selection. Same-exposure tripod Standard→ARRI confirms log response; no S1M2E reference photo, boundaries (HLG 2100 icon) noted. Zero broken .md links; scan CLEAN. | `PENDING` |
 
 ---
 

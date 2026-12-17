@@ -1,0 +1,54 @@
+{
+ "target": "S5M2X V2.7 built-in ARRI LogC3 == S1M2E native ARRI LogC3 (1:1)",
+ "camera": "S5M2X V2.7, Spanish locale (title PA 0x4239F4C98)",
+ "rollback": "power cycle (RAM only); never NAND",
+ "regions": [
+  {
+   "name": "gamma record27 (set54 slot1, variantC)",
+   "pa": "0x41E744790",
+   "len": 208,
+   "file": "data/rec27_logc3_ped0.bin"
+  },
+  {
+   "name": "gamma record28 (set54 slot0, variantC)",
+   "pa": "0x41E744860",
+   "len": 208,
+   "file": "data/rec28_logc3_ped0.bin"
+  },
+  {
+   "name": "CC record10 overlay (LogC3 CC0/CC2)",
+   "pa": "0x41E74C168",
+   "len": 1060,
+   "file": "data/cc_record10_logc3.bin"
+  },
+  {
+   "name": "TDL id9 3 planes contiguous",
+   "pa": "0x41E9018F0",
+   "len": 58956,
+   "file": "data/tdl_id9_native_s1m2e_logc3.bin"
+  },
+  {
+   "name": "TDL combined (aligned 58960; +4B preserve)",
+   "pa": "0x41E9018F0",
+   "len": 58960,
+   "file": "data/tdl_combined.bin"
+  }
+ ],
+ "sha256": {
+  "cc_record10_logc3.bin": "a46b8c50da8114f30b669bca4426c0029147a1b359772a88bac33ca8509341ac",
+  "rec27_logc3_ped0.bin": "2b5b2d43e822e07b8ca1beff53a4b9233f1a3cbad7ba7230ac8b305b19439063",
+  "tdl_id9_native_s1m2e_logc3.bin": "3d8d19f5273344eb1132e372508baf515771ceb0e85ba328b18ff132b81d67c2",
+  "rec28_logc3_ped0.bin": "2b5b2d43e822e07b8ca1beff53a4b9233f1a3cbad7ba7230ac8b305b19439063",
+  "tdl_combined.bin": "b4ee02cd53329c0d4c3ecdb1dd8572ad9289037a9e4c98557c202234f1f6af0a"
+ },
+ "references": {
+  "set54": "gamma_sets.csv set54 p0=28 p1=27",
+  "rec27_refs": [
+   "0x1D0C558"
+  ],
+  "rec28_refs": [
+   "0x1D0C550"
+  ],
+  "t154": "ARRI ctx 0x115CA9380 = variantC 0x91..0x36D"
+ }
+}

@@ -437,6 +437,21 @@ S5M2X V1.1 构建于 06-05 11:45——**相隔 3 分钟，两台机器都已经�
 - **`arrilogc3/` 扩到 636–664**：S1M2E 整机模拟器打通（首屏、init/finit、PSM、P0 告警闭环）与
   S5M2X 机内 ARRI LogC3 栏目（RAM 注入里程碑）。→ [arrilogc3/README.md](arrilogc3/README.md)
 
+### 21. 第十五批（2026-12-17）：S5M2X 内建 ARRI LogC3 —— S1M2E 原生 1:1 真机通过
+
+- **数据链定稿**：gamma 只改 **set54 rec27/rec28** 为 variantC（官方 rec89 X/Y，Y+95 代偿 black0）；
+  3D LUT 用 **S1M2E 原生 LogC3 17³ 表**（TDL id9）；CC0/CC2 用 S1M2E LogC3 原厂值；
+  UI 用原隐藏 `code12=Like2100(HLG)` 槽；选择用 1 字节 `+0xE0C=0x0c`。其它 19 个可见项不动。
+  → [665](arrilogc3/665-S5M2X-ARRI-LogC3-原生实现对照与数据缺口-20261217.md)、
+  [666](arrilogc3/666-S5M2X-ARRI-LogC3-S1M2E原生1比1-可上机包-20261217.md)
+- **真机 RAM-only 首次全链路通过**：probe → Stage A（20 条写）→ Stage B（7,558 条 devmem3，60,436 B；
+  rec27/28 + CC10 + TDL 读回 PASS）→ E0C 选中；state `(E0C,E1A,E17,E4FF)=(0x0c,0x10,0x0c,0x00)`。
+- **同曝光三脚架 Standard→ARRI**：meanY 39.8→83.4、p5 3.0→48.1、相对反差 2.05→0.64、色度 8.9→4.8、
+  无 255 裁剪 → 符合 LogC3 log 响应。仍缺 S1M2E 实拍参照；图标仍显示 HLG 2100（已知 UI 边界）。
+- **新增“怎么改”教程**：[667 改造教程](arrilogc3/667-S5M2X-ARRI-LogC3-改造教程-20261217.md) +
+  [`arrilogc3/s1m2e_1to1/`](arrilogc3/s1m2e_1to1/README.md) 复现包（`apply_camera.py`、`prepare_data.py`、
+  CSV 数据表、manifest、runbook；`.bin` 由 CSV 重建并 SHA-256 校验）。→ [arrilogc3/README.md](arrilogc3/README.md)
+
 ---
 
 ## 四、两条写入原语
@@ -519,8 +534,9 @@ A 是门槛高、范围广的通用写入；B 是门槛为零、但被限制在�
 ├── LICENSE                   代码 MIT，文档 CC BY-NC 4.0
 ├── arrilogc3/                原生 ARRI LogC3 / S1M2E 研究（2026-12-14 提升为一级目录）
 │   ├── README.md / PUBLISH-NOTES.md   项目总览 / 公开副本与未发布清单
-│   ├── 164 / 176 / 543 / 544-*.md     背景与设计报告；591..664-*.md 项目主报告
+│   ├── 164 / 176 / 543 / 544-*.md     背景与设计报告；591..667-*.md 项目主报告
 │   ├── paired/               609–664 对齐计划/脚本/数据（DCTL/CSV/Python）
+│   ├── s1m2e_1to1/           2026-12-17 可复现包（667 改造教程：apply_camera.py / prepare_data.py / data CSV）
 │   ├── ARRILogC3-安装学习指南.md + arrilog-extract/  三条安装路线 / Gamma 节点
 │   ├── tools/                arrilogport / post_lut / arrigap 脚本与 DCTL
 │   ├── images/               ARRI 栏目 RAM 注入截图
@@ -648,6 +664,7 @@ Linux / rootfs / `program` 砖有一条 RTOS 早期的原厂 `.upd` 全分区通
 | 2026-12-15 | 809–825（17 份）+ 443 更新 + 新项目 | **真机 PDAF 定位总报告（810）与 A12-W 真机（809）**：FULL 16:9 59.94p 录制打通、真 PDAF 根因（PD 走 fill 链 vs 361 文件链）；上机执行单/未闭环台账/离线收口（813–820）；**AF Lab v3.3–v3.5** 与索尼/尼康对比（821–824）；**S1M2E 对比**（824/825）；round11 交接/复盘（822/823）。**443 交付包追加第 119/120 章** + 附件 `delivery/443-S5M2X_V27-20261215/37_参数复核20261215/`（4,682 文件 / 51.8 MB）；`arrilogc3/` 新增 636–664；新增一级目录 `lumix-core/` 与 `projects/af-tracker-v3/`、`projects/af-native-s5x27/`。全库重新脱敏（盘符/家目录/构建账号/构建主机/外部标识）；`.md` 断链 0、扫描 CLEAN。 | `de351fb` |
 | 2026-12-15 | 443 合并为唯一交付文件夹 | **原独立复核附件并入 443 交付包**：`delivery/443-S5M2X_V27-20261215/`（**5,180 文件 / 约 101.3 MB**）成为唯一交付文件夹，内含 `37_参数复核20261215/`（复核报告、20,883 RID 逐项复核 CSV、`参数复核.xlsx`、114 条关键更正、1,414 函数 / 375,694 指令伪代码）；原 `delivery/443-S5M2X_V27-20261214/` 与 `delivery/443-参数复核-20261215/` 合并删除；主包 README / README-给接收方 / 报告 / 复核说明统一口径（权威顺序、合并与去重、历史证据保留）；本地 `analysis/443-S5M2X_V27_交付包/37_参数复核20261215/`、AGENTS/analysis 文档与复跑脚本路径同步更新。`.md` 断链 0、扫描 CLEAN。 | `f717d4b` |
 | 2026-12-14 | 455–808（407 份）+ 3 份更新 | **60p/FULL16:9 PDAF 全量战役**（534–808：最早断点、v7–v8 探针、注册行 / 行身份 / fatal 链、P6/P2/P3 上机、全量总文档 788 与可行路径 796）；**USB-C 调试控制台真机打通**（511/512）；**模拟器七线收束与统一构建**（519–527/530/535）；**原生 ARRI LogC3**（543/544/591/592）；camprof（578–581）；**机内原生追焦 N1/N1-B**（799–806）；救援链收尾（455–468）。发布副本统一脱敏（家目录 / 盘符 / 构建账号 / 外部标识），密钥 0 命中、`.md` 断链 0。漂移豁免：`analysis/README.md` / `analysis/INDEX.md` 为本地工作索引（与公开树同名不同文件，不参与同步）；`443` 保持精简公开版 + `delivery/` 完整版指针，不覆盖。 | `0fac2c9` |
+| 2026-12-17 | `arrilogc3` 665–667 + `s1m2e_1to1/` | **S5M2X 内建 ARRI LogC3（S1M2E 原生 1:1）真机通过**：665 原生实现对照与数据缺口；666 可上机包 + 真机执行/首拍；**667 改造教程（怎么改）** + `s1m2e_1to1/` 复现包（CSV→prepare_data.py 重建 .bin，SHA 校验）。数据链：set54 rec27/28 variantC、S1M2E 原生 TDL id9、CC0/CC2、20 项 UI、E0C 选择。同曝光三脚架 Standard→ARRI 验证 log 响应；无 S1M2E 实拍参照，边界（图标仍 HLG 2100）已注明。`.md` 断链 0、扫描 CLEAN。 | `PENDING` |
 
 ---
 

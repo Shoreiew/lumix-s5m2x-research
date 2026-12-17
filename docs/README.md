@@ -43,6 +43,9 @@ squashfs 解树、Capstone 反汇编、逐字节差分），辅以有限的**只
   **AF Lab v3.3–v3.5**（821–824）、**S1M2E 对比**（824/825）与 round11 交接/复盘（822/823）。
   同批更新：443 交付包追加第 **119 / 120 章**；2026-12-15 将原独立复核附件并入交付包 `delivery/443-S5M2X_V27-20261215/37_参数复核20261215/`（唯一交付文件夹）；
   `arrilogc3/` 新增 636–664；新增一级目录 `lumix-core/` 与 `projects/af-tracker-v3/`、`projects/af-native-s5x27/`。
+- **2026-12-17 关联更新（非 docs 编号，`arrilogc3/`）**：**S5M2X 内建 ARRI LogC3（S1M2E 原生 1:1）真机通过** ——
+  新增 665–667 报告与 `arrilogc3/s1m2e_1to1/` 复现包；**667 为“别人怎么改”的改造教程**（set54 rec27/28 variantC、
+  TDL id9 原生 3D 表、CC0/CC2、UI 20 项、E0C 选择；`.bin` 由 CSV 重建）。→ [arrilogc3/README.md](../arrilogc3/README.md)
 
 > 完整分类索引（每份报告的一句话、1–3 条关键结论、大小、证据等级、发布状态、阅读路线）见
 > [INDEX.md](INDEX.md)。
@@ -1001,7 +1004,7 @@ squashfs 解树、Capstone 反汇编、逐字节差分），辅以有限的**只
 与 `docs/` 的编号报告互为索引：
 
 > **一级项目目录**：
-> - [`../arrilogc3/`](../arrilogc3/)：ARRI LogC3 / S1M2E 色彩链路（196 文件 / 约 1.6 MB，含 164/176/543/544/591–664 报告、安装指南、`arrilog-extract/`、对齐脚本、模拟器配置）；
+> - [`../arrilogc3/`](../arrilogc3/)：ARRI LogC3 / S1M2E 色彩链路（208 文件 / 约 2.1 MB，含 164/176/543/544/591–667 报告、安装指南、`arrilog-extract/`、对齐脚本、模拟器配置、`s1m2e_1to1/` 复现包）；
 > - [`../lumix-core/`](../lumix-core/)：S5M2X 功能底座（88 文件 / 约 19.8 MB：插件宿主、中文菜单单文件网页 1140 项 + 8 主题、设备端菜单与模拟器 OSD 实验）。
 
 | 目录 | 内容 |
