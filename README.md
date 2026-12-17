@@ -11,14 +11,65 @@
 
 ## 工具：CamTop 性能监测软件
 
-> **macOS 14+ / Apple Silicon 原生只读监视器** —— 通过 USB-C 调试控制台（`04da:2380`）读取 `/dev/exmem` 与 `/proc`，**不写相机 RAM/NAND/固件/SD**。位于仓库根目录 [`CamTop性能监测软件/`](CamTop性能监测软件/README.md)。
+> **macOS 14+ / Apple Silicon 原生只读性能与内存监视器** —— 通过相机 USB-C 调试控制台（`04da:2380`）读取 `/dev/exmem` 与 `/proc`；**不写相机 RAM / NAND / 固件 / SD 卡**，不触发 PLAY+半快门。位于仓库根目录 [`CamTop性能监测软件/`](CamTop性能监测软件/README.md) ｜ 当前版本 **v2.3（build 15）**。
 
-- **软件**：[CamTop.app](CamTop性能监测软件/软件/CamTop.app) ｜ [CamTop-Mac.zip](CamTop性能监测软件/软件/CamTop-Mac.zip)（v2.3 / build 15）
-- **源码**：[CamTop性能监测软件/源码/](CamTop性能监测软件/源码/)（Source.swift、CamTop.swift、build.py + 相机端 `readmem`/`camrec` 工具源码与预编译）
-- **能力**：RTOS CPU0–2 + Linux CPU3；508 任务逐核/功能分组；**SMU 1000 槽账本 + RTOS 内存/任务栈**；5 Hz 后台高频采样自动出图（CPU / Linux RAM / SMU / RTOS 任务栈）；**各核峰值 Top3 任务带中文业务说明**（TSK1042 主事件循环、TSK1043 raw 文件 worker、TSK2253 PBLM 归约任务2 等）；日志回放 / SD 离线记录。
-- **文档**：[SMU/RTOS 内存快照](CamTop性能监测软件/文档/smu-rtos-memory-20261217.md) · [性能影响回归分析](CamTop性能监测软件/文档/perf-impact-analysis-20261217.md) · [443 交付包任务身份核对](CamTop性能监测软件/文档/task-identity-443-20261217.md)
+### 快速开始
+
+- **软件**：[CamTop.app](CamTop性能监测软件/软件/CamTop.app)（ad-hoc 签名）｜ [CamTop-Mac.zip](CamTop性能监测软件/软件/CamTop-Mac.zip)（约 0.5 MB，SHA-256 `9627962e5274e0b8bcfa99c76137c31898fa910758045b5703ed019bbf6be10f`）
+- **源码**：[CamTop性能监测软件/源码/](CamTop性能监测软件/源码/) ｜ **使用/构建/边界**：[CamTop性能监测软件/README.md](CamTop性能监测软件/README.md)
+- 打开 App → 点「连接相机」（或 `open -n CamTop.app --args --auto-connect`）；先关闭占用 `/dev/cu.usbmodem*` 的终端/串口工具。相机需正常开机并启用 USB-C 调试控制台（`04da:2380`）；无相机时可用「日志回放」查看已有 CSV。
+- 首次打开若被 Gatekeeper 拦截：右键 → 打开，或 `xattr -dr com.apple.quarantine CamTop.app`。
+
+### 功能一览
+
+| 视图 / 功能 | 内容 |
+|---|---|
+| **总览** | 每秒刷新：Linux CPU3 忙碌率、Linux 内存占用/明细、RTOS 三核忙碌率（空闲任务计数 + 约 1 秒滑动窗口）、三核空闲原始计数、负载/线程/运行时长/缓存/缓冲/Swap/CMA/RTOS 时钟；自动写 `CamTop-实时-*.csv` |
+| **任务明细** | 读整张 TCB 池（176 KB，508 任务）：每任务 CPU%、a/b tick、优先级、绑核、栈已用/大小、入口；支持 5/10/30/60 s **单次深度扫描**与**连续记录**；完成后默认为「逐核任务」（CPU0/1/2 分页 Top10 + 其余 + 空闲 + 未归属），可切「功能分组」「任务列表（508）」 |
+| **采样** | 5 Hz（200 ms）/ 2 Hz / 1 Hz；10 / 30 / 60 s / 连续；后台 Task 运行；自动生成 **1200×1040 图表**（2× 导出 2400×2080）和 **20 列 CSV** |
+| **SMU / RTOS 内存** | 按需只读 `SMU_FLAG`/`SMU_USED`（1000 槽）+ TCB 池；显示 SMU 已用/池 7471 MiB、槽数、安全/非安全、attr Top5；RTOS 账本与任务栈实时占用 |
+| **日志回放 / SD 离线** | 实时、任务、任务连续、高频 CSV 回放；SD 离线记录（方案 B）导入后回放 |
+
+### 高频采样：四核 + 内存 + 各核峰值 Top3 同步采集
+
+- **同一采样帧**同时采集：CPU0/1/2（RTOS）+ Linux CPU3、Linux RAM、**SMU 已用 / 槽数 / 安全拆分**、**RTOS 任务栈已用/保留**、**各核 Top3 任务**（相邻两次 TCB 计数器差值，约 200 ms 窗口，与任务扫描同一 busy 公式；排除 idle 与多核 GPU 任务）。
+- 实测 **10 s 采到 51 样本（4.98 Hz）**；带内存/任务汇总的单次采样约 25–55 ms。CSV 列：`time,elapsed_s,linux_cpu3_pct,rtos_cpu0_pct,rtos_cpu1_pct,rtos_cpu2_pct,mem_pct,mem_avail_kb,mem_total_kb,uptime_s,interval_ms,smu_used_mib,smu_active,smu_sec_mib,rtos_stack_used_kib,rtos_stack_res_kib,top0,top1,top2,note`；`topN` 格式 `任务:busy%|任务:busy%|任务:busy%`。
+- 图表：**CPU 四线**、**Linux RAM**、**SMU 已用**（0–8000 MiB，虚线 7471 MiB 池）、**RTOS 任务栈**（0–20 MiB，虚线 17.65 MiB 保留）；两行统计卡（各核/Linux/RAM + SMU 已用/槽/RTOS 账本/任务栈）；另有一排 **「各核峰值 Top3」** 卡片：标出该核最高占用时刻与峰值%，并列出**同一采样点** busy 最高的三个任务（TSK 编号 + 中文业务说明 + busy%）。
+- 实测示例（2026-12-17 23:53 的 30 s 采样，151 样本）：
+
+| 核 | 峰值 | 峰值时刻 | 占用前三（同一采样点） |
+|---|---:|---:|---|
+| CPU0 | 72.9% | 11.8 s | **TSK1042** 20.5% 主事件循环（预览/拍摄状态机）· **TSK1179** 10.5% 其他匿名任务（待证）· **TSK1043** 8.5% raw 文件 worker（DNG/CameraIFD） |
+| CPU1 | 61.2% | 2.4 s | **TSK2266** 17.5% 其他匿名任务（待证）· **TSK2256** 7.5% 其他匿名任务（待证）· **ISPBM0** 4.5% ISP 管线 · Bayer 主控 |
+| CPU2 | 96.5% | 15.0 s | **TSK4285** 41.5% 图形/显示主任务（postboot1）· **TSK4304** 20.8% 菜单/UI（待证）· **ISPBCMN** 11.6% ISP 管线 · Bayer 通用 |
+
+### SMU / RTOS 内存怎么读
+
+- **SMU 是 RTOS 的 `smuc` buffer 分配器**（不是独立处理器）：`SMU_FLAG` PA `0x4_172A6C20`（1000×u32）+ `SMU_USED` PA `0x4_11E4C020`（1000×0x288）；只读账本元数据，不读分配的 buffer 内容。池容量 7471 MiB。
+- 实测快照：**122 / 1000 槽、1792.48 MiB（23.99%）**，非安全 1295.48 / 安全 497.00 MiB；重负载瞬间曾达 ~4.0 GB（271–274 槽）后回落 → 随相机模式动态变化，需在采样中连续观察。主要占用：`NORMAL_MONYC` 584.8、`NORMAL_IMGMAIN` 425.0、`YC` 297.0、`RAW_RCM` 200.0、`LIMITED1G_YC` 108.0、`NORMAL` 94.1 MiB 等。
+- **RTOS 账本**：镜像 1.65 + BSS 54.92 + TCB 0.16 + 栈区 18.81 + compress_pr 34.48 + postboot 14.72 = **124.74 MiB**；固定缓冲 182.27 MiB（video 180 / audio 1.5 / IPC 0.77）；加 SMU 动态 ≈ **2.05 GiB**（不含 Linux 160 MiB、loader1 55 MiB）。508 任务栈 `top−SP` 实测 0.32–0.34 MiB / 保留 17.65 MiB（~1.8–1.9%）。
+- 口径提醒：账本空闲 ≠ Linux 可读空闲（`0x48` 受低 2 GiB 窗口限制）；RTOS 账本为已证实区域合计，不是单一 OS 计数器；任务栈是当前值不是历史最高水位。
+
+### 中文业务标签与 443 交付包核对
+
+- 命名任务按子系统：对焦/AI、ISP 前端/后端/控制（Bayer 主控/通用/校准/统计、固定模式、HDR、LTM、TDNR、RSZ 等）、显示/取景 VIF、传感器、GPU/UI、音频、IPC、外设/中断/定时器、按键/串口/JPEG。
+- 匿名 `TSK####` 只使用有证据的归属：**TSK1042 主事件循环**、**TSK1043 raw 文件 worker（DNG/CameraIFD）**、**TSK1173/2253/4307 PBLM 归约任务 1/2/3（AF 相位检测）**、**TSK4285 图形/显示（postboot1）**、**TSK4304 菜单/UI（待证）**、**TSK2055 传感器 IMS 串行**、**TSK4298 镜像加载/更新（UPD，待证）**、**TSK1119 HJ Shell（自建）**；其余统一「其他匿名任务（待证）」，不冒充已证实业务。
+- 443-S5M2X_V27 交付包核对：匿名 TSK **不在 127 条模板任务表**；236-b 的“子系统”列实为 **TID+155**（另一任务），不是业务；函数清单只覆盖 **6/310** 个匿名入口；577 的“当前任务”读的是 next 数组（580 已勘误），因此 TSK1042/1043/1019/1021/1022 的旧“AF 决策链”标签已撤回。完整记录：[task-identity-443-20261217.md](CamTop性能监测软件/文档/task-identity-443-20261217.md)。
+
+### 源码 / 构建 / 输出 / 安全边界
+
+- **源码**：[`源码/`](CamTop性能监测软件/源码/) —— `Source.swift`（协议/数据/解析/CSV）、`CamTop.swift`（SwiftUI）、`Tests.swift`、`RealCheck.swift`、`build.py`；`tools/` 含相机端 `readmem.c`/`.elf`、`camrec.c`/`.elf`、`camcore.c/.h`、`camhost.c`、`sdprep/import/resolve`、`upload_elf.py`、`analyze_logs.py`、图表生成脚本等。
+- **构建**：macOS 14+ + Xcode Command Line Tools：`cd 源码 && python3 build.py` → `CamTop.app` + `CamTop-Mac.zip`；`CamTop.app/Contents/MacOS/CamTop --offline-check` PASS。公开 `源码/` 已单独重建验证（v2.3 / build 15）。
+- **测试**：`Tests.swift` 为开发期回归；部分用例依赖未随公开包发布的本地夹具/内存 dump（`sd-fixture`、`smu-fixture`、模拟器 TCB dump），应用构建与运行不依赖测试。
+- **输出**（`~/CamTop记录/`）：`CamTop-实时-*.csv`、`CamTop-任务-*.csv`、`CamTop-任务连续-*.csv`、`CamTop-高频-*.csv`、`CamTop-采样图表-*.png`。
+- **只读边界**：仅读 `/dev/exmem`（cached mapping）与 `/proc`；`readmem mem` 只读低 2 GiB 内 SMU 账本与 TCB 池，不读 buffer 内容；不写 NAND/固件/loader/RTOS 代码，不写 SD 卡，不触发 PLAY+半快门；相机端只在 `/tmp`（tmpfs）写临时工具与 `.camtop_tcbprev.bin` 状态；公开包不含固件/dump/密钥。
+- **详细文档**：[SMU/RTOS 内存快照](CamTop性能监测软件/文档/smu-rtos-memory-20261217.md) · [性能影响回归分析](CamTop性能监测软件/文档/perf-impact-analysis-20261217.md) · [443 任务身份核对](CamTop性能监测软件/文档/task-identity-443-20261217.md) ｜ **完整说明**：[CamTop性能监测软件/README.md](CamTop性能监测软件/README.md)
 
 ![CamTop 高频采样图表：四核 + Linux RAM / SMU / RTOS 内存 + 各核峰值 Top3 中文业务](CamTop性能监测软件/预览/freq-chart-real-top3-cn-20261217.png)
+
+| 采样页（SMU / RTOS 内存面板） | 逐核任务（508 任务明细） |
+|---|---|
+| ![CamTop 采样页](CamTop性能监测软件/预览/sampler-memory.png) | ![CamTop 逐核任务](CamTop性能监测软件/预览/core-task-breakdown.png) |
 
 ---
 

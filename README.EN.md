@@ -8,14 +8,65 @@
 
 ## Tool: CamTop performance monitor
 
-> **Native macOS 14+ / Apple Silicon read-only monitor** — reads `/dev/exmem` and `/proc` through the USB-C debug console (`04da:2380`); **never writes camera RAM, NAND, firmware or SD**. Located at the repository root: [`CamTop性能监测软件/`](CamTop性能监测软件/README.md).
+> **Native macOS 14+ / Apple Silicon read-only performance & memory monitor** — reads `/dev/exmem` and `/proc` through the camera USB-C debug console (`04da:2380`); **never writes camera RAM / NAND / firmware / SD**, never triggers PLAY + half-shutter. Located at the repository root: [`CamTop性能监测软件/`](CamTop性能监测软件/README.md) ｜ current version **v2.3 (build 15)**.
 
-- **Software**: [CamTop.app](CamTop性能监测软件/软件/CamTop.app) ｜ [CamTop-Mac.zip](CamTop性能监测软件/软件/CamTop-Mac.zip) (v2.3 / build 15)
-- **Source**: [CamTop性能监测软件/源码/](CamTop性能监测软件/源码/) (Source.swift, CamTop.swift, build.py + camera-side `readmem`/`camrec` tool sources and prebuilt binaries)
-- **Features**: RTOS CPU0–2 + Linux CPU3; 508-task per-core breakdown and functional groups; **SMU 1000-slot ledger + RTOS memory/task stacks**; 5 Hz background sampling with an auto-generated chart (CPU / Linux RAM / SMU / RTOS stack); **per-core peak Top-3 tasks with Chinese business labels** (TSK1042 main event loop, TSK1043 raw-file worker, TSK2253 PBLM reduction task 2, etc.); log replay / SD offline recording.
-- **Docs**: [SMU/RTOS memory snapshot](CamTop性能监测软件/文档/smu-rtos-memory-20261217.md) · [performance impact analysis](CamTop性能监测软件/文档/perf-impact-analysis-20261217.md) · [443 delivery-package task identity audit](CamTop性能监测软件/文档/task-identity-443-20261217.md)
+### Quick start
+
+- **Software**: [CamTop.app](CamTop性能监测软件/软件/CamTop.app) (ad-hoc signed) ｜ [CamTop-Mac.zip](CamTop性能监测软件/软件/CamTop-Mac.zip) (~0.5 MB, SHA-256 `9627962e5274e0b8bcfa99c76137c31898fa910758045b5703ed019bbf6be10f`)
+- **Source**: [CamTop性能监测软件/源码/](CamTop性能监测软件/源码/) ｜ **Usage / build / boundaries**: [CamTop性能监测软件/README.md](CamTop性能监测软件/README.md)
+- Open the app → "连接相机" (Connect), or `open -n CamTop.app --args --auto-connect`; close any terminal/serial tool holding `/dev/cu.usbmodem*`. The camera must be booted normally with the USB-C debug console enabled (`04da:2380`); without a camera, use "日志回放" (log replay) on existing CSVs.
+- If Gatekeeper blocks the first launch: right-click → Open, or `xattr -dr com.apple.quarantine CamTop.app`.
+
+### Feature overview
+
+| View / feature | What it shows |
+|---|---|
+| **Overview** | 1 Hz: Linux CPU3 busy, Linux memory, RTOS CPU0–2 busy (idle-task counters + ~1 s sliding window), raw idle counters, load/threads/uptime/cache/buffers/Swap/CMA/RTOS clock; auto-writes `CamTop-实时-*.csv` |
+| **Task detail** | Full TCB pool (176 KB, 508 tasks): per-task CPU%, a/b ticks, priority, affinity, stack used/size, entry; 5/10/30/60 s **single scan** and **continuous recording**; per-core Top10, functional groups, full 508-task list |
+| **Sampling** | 5 Hz (200 ms) / 2 Hz / 1 Hz; 10 / 30 / 60 s / continuous; background task; auto-generates a **1200×1040 chart** (2× = 2400×2080) and a **20-column CSV** |
+| **SMU / RTOS memory** | On-demand read of `SMU_FLAG`/`SMU_USED` (1000 slots) + TCB pool: SMU used / 7471 MiB pool, slot count, secure/non-secure, attr Top5; RTOS ledger and live task-stack usage |
+| **Log replay / SD offline** | Replay of live, task, continuous-task and high-frequency CSVs; SD offline recording (plan B) import |
+
+### High-frequency sampling: four cores + memory + per-core peak Top-3
+
+- **In the same sampling frame**: CPU0/1/2 (RTOS) + Linux CPU3, Linux RAM, **SMU used / slot count / secure split**, **RTOS task-stack used/reserved**, and **per-core Top-3 tasks** (delta of consecutive TCB counters over a ~200 ms window, same busy formula as the task scan; idle and multi-core GPU tasks excluded).
+- Measured: **51 samples in 10 s = 4.98 Hz**; a memory/task summary frame takes ~25–55 ms. CSV columns: `time,elapsed_s,linux_cpu3_pct,rtos_cpu0_pct,rtos_cpu1_pct,rtos_cpu2_pct,mem_pct,mem_avail_kb,mem_total_kb,uptime_s,interval_ms,smu_used_mib,smu_active,smu_sec_mib,rtos_stack_used_kib,rtos_stack_res_kib,top0,top1,top2,note`; `topN` is `task:busy%|task:busy%|task:busy%`.
+- Chart: **four CPU lines**, **Linux RAM**, **SMU used** (0–8000 MiB, dashed 7471 MiB pool), **RTOS task stack** (0–20 MiB, dashed 17.65 MiB reserved); two rows of stat cards (cores/Linux/RAM + SMU used/slots/RTOS ledger/task stack); plus **"per-core peak Top-3"** cards showing the peak rate & time and the top three tasks at that same sample (TSK name + Chinese business description + busy%).
+- Real example (30 s sample, 151 samples, 2026-12-17 23:53):
+
+| Core | Peak | Time | Top 3 at that sample |
+|---|---:|---:|---|
+| CPU0 | 72.9% | 11.8 s | **TSK1042** 20.5% main event loop (preview/capture state machine) · **TSK1179** 10.5% other anonymous (unverified) · **TSK1043** 8.5% raw-file worker (DNG/CameraIFD) |
+| CPU1 | 61.2% | 2.4 s | **TSK2266** 17.5% other anonymous (unverified) · **TSK2256** 7.5% other anonymous (unverified) · **ISPBM0** 4.5% ISP pipeline · Bayer master |
+| CPU2 | 96.5% | 15.0 s | **TSK4285** 41.5% graphics/display main task (postboot1) · **TSK4304** 20.8% menu/UI (unverified) · **ISPBCMN** 11.6% ISP pipeline · Bayer common |
+
+### How SMU / RTOS memory is read
+
+- **SMU is the RTOS `smuc` buffer allocator** (not a separate processor): `SMU_FLAG` PA `0x4_172A6C20` (1000×u32) + `SMU_USED` PA `0x4_11E4C020` (1000×0x288); only ledger metadata is read, never buffer contents. Pool capacity 7471 MiB.
+- Snapshot: **122 / 1000 slots, 1792.48 MiB (23.99%)**, non-secure 1295.48 / secure 497.00 MiB; under heavy load it briefly reached ~4.0 GB (271–274 slots) and fell back → dynamic with camera mode; watch it continuously in sampling. Largest attrs: `NORMAL_MONYC` 584.8, `NORMAL_IMGMAIN` 425.0, `YC` 297.0, `RAW_RCM` 200.0, `LIMITED1G_YC` 108.0, `NORMAL` 94.1 MiB.
+- **RTOS ledger**: image 1.65 + BSS 54.92 + TCB 0.16 + stack region 18.81 + compress_pr 34.48 + postboot 14.72 = **124.74 MiB**; fixed buffers 182.27 MiB (video 180 / audio 1.5 / IPC 0.77); plus dynamic SMU ≈ **2.05 GiB** (excluding Linux 160 MiB and loader1 55 MiB). 508-task stack `top−SP` measured 0.32–0.34 MiB / 17.65 MiB reserved (~1.8–1.9%).
+- Caveats: ledger free ≠ Linux-readable free (`0x48` is limited to the low 2 GiB window); the RTOS total is a sum of proven regions, not a single OS counter; stack usage is current, not high-water.
+
+### Chinese business labels and the 443 delivery-package audit
+
+- Named tasks use subsystem names: AF/AI, ISP front/back/control (Bayer master/common/calibration/stats, fixed mode, HDR, LTM, TDNR, RSZ, etc.), display/viewfinder VIF, sensor, GPU/UI, audio, IPC, peripherals/IRQ/timer, key/UART/JPEG.
+- Anonymous `TSK####` only use evidence-backed labels: **TSK1042 main event loop**, **TSK1043 raw-file worker (DNG/CameraIFD)**, **TSK1173/2253/4307 PBLM reduction tasks 1/2/3 (AF phase detection)**, **TSK4285 graphics/display (postboot1)**, **TSK4304 menu/UI (unverified)**, **TSK2055 sensor IMS serial**, **TSK4298 image loading/update (UPD, unverified)**, **TSK1119 HJ Shell (self-built)**; everything else is "other anonymous task (unverified)".
+- 443-S5M2X_V27 audit: anonymous TSKs are **not in the 127-template task table**; the 236-b "subsystem" column is actually **TID+155** (another task), not a business; the function list covers only **6/310** anonymous entries; 577's "current task" read the next array (corrected in 580), so the old "AF decision chain" label for TSK1042/1043/1019/1021/1022 was withdrawn. Full notes: [task-identity-443-20261217.md](CamTop性能监测软件/文档/task-identity-443-20261217.md).
+
+### Source / build / outputs / safety boundary
+
+- **Source**: [`源码/`](CamTop性能监测软件/源码/) — `Source.swift` (protocol/data/parsers/CSV), `CamTop.swift` (SwiftUI), `Tests.swift`, `RealCheck.swift`, `build.py`; `tools/` contains camera-side `readmem.c`/`.elf`, `camrec.c`/`.elf`, `camcore.c/.h`, `camhost.c`, `sdprep/import/resolve`, `upload_elf.py`, `analyze_logs.py`, chart generators, etc.
+- **Build**: macOS 14+ + Xcode Command Line Tools: `cd 源码 && python3 build.py` → `CamTop.app` + `CamTop-Mac.zip`; `CamTop.app/Contents/MacOS/CamTop --offline-check` passes. The public `源码/` tree was rebuilt standalone (v2.3 / build 15).
+- **Tests**: `Tests.swift` is the development regression suite; some cases need local fixtures/memory dumps not shipped publicly (`sd-fixture`, `smu-fixture`, emulator TCB dump). App build/run does not depend on tests.
+- **Outputs** (`~/CamTop记录/`): `CamTop-实时-*.csv`, `CamTop-任务-*.csv`, `CamTop-任务连续-*.csv`, `CamTop-高频-*.csv`, `CamTop-采样图表-*.png`.
+- **Read-only boundary**: only `/dev/exmem` (cached mapping) and `/proc`; `readmem mem` reads only the SMU ledger and TCB pool within the low 2 GiB (not buffer contents); no writes to NAND/firmware/loader/RTOS code, no SD writes, no PLAY+half-shutter; on the camera only `/tmp` (tmpfs) receives temporary tools and `.camtop_tcbprev.bin` state; no firmware/dumps/keys are shipped.
+- **Docs**: [SMU/RTOS memory snapshot](CamTop性能监测软件/文档/smu-rtos-memory-20261217.md) · [performance impact analysis](CamTop性能监测软件/文档/perf-impact-analysis-20261217.md) · [443 task identity audit](CamTop性能监测软件/文档/task-identity-443-20261217.md) ｜ **full README**: [CamTop性能监测软件/README.md](CamTop性能监测软件/README.md)
 
 ![CamTop high-frequency chart: four cores + Linux RAM / SMU / RTOS memory + per-core peak Top-3 tasks](CamTop性能监测软件/预览/freq-chart-real-top3-cn-20261217.png)
+
+| Sampling page (SMU / RTOS memory panel) | Per-core tasks (508-task detail) |
+|---|---|
+| ![CamTop sampling page](CamTop性能监测软件/预览/sampler-memory.png) | ![CamTop per-core task breakdown](CamTop性能监测软件/预览/core-task-breakdown.png) |
 
 ---
 
