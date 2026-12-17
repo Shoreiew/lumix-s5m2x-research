@@ -454,6 +454,15 @@ S5M2X V1.1 构建于 06-05 11:45——**相隔 3 分钟，两台机器都已经�
   [`arrilogc3/s1m2e_1to1/`](arrilogc3/s1m2e_1to1/README.md) 复现包（`apply_camera.py`、`prepare_data.py`、
   CSV 数据表、manifest、runbook；`.bin` 由 CSV 重建并 SHA-256 校验）。→ [arrilogc3/README.md](arrilogc3/README.md)
 
+### 22. 第十六批更新（2026-12-18）：CamTop 性能监测软件 v2.3 —— 源码 + 可运行 App 公开
+
+- **新一级目录**：[`CamTop性能监测软件/`](CamTop性能监测软件/README.md) —— macOS 14+ / Apple Silicon 原生**只读**性能与内存监视器：经 USB-C 调试控制台（`04da:2380`）读 `/dev/exmem` 与 `/proc`，不写相机 RAM/NAND/固件/SD。发布 **v2.3（build 15）** 源码（Swift + `build.py` + 相机端 `readmem`/`camrec` 工具源码与预编译）、可运行 [`CamTop.app`](CamTop性能监测软件/软件/CamTop.app) / [`CamTop-Mac.zip`](CamTop性能监测软件/软件/CamTop-Mac.zip)、文档与预览。
+- **功能**：总览（Linux CPU3/内存 + RTOS 三核）；任务明细（508 任务、逐核 Top10/功能分组/单次深度扫描+连续记录）；**采样**（5/2/1 Hz，同一帧同步采四核 + Linux RAM + **SMU 已用/槽数/安全拆分** + **RTOS 任务栈** + **各核 Top3 任务**；自动出 1200×1040 图表与 20 列 CSV；实测 10 s / 51 样本 = 4.98 Hz）；**SMU/RTOS 内存**面板（1000 槽账本 + RTOS 账本 + 任务栈）；日志回放 / SD 离线记录。
+- **峰值 Top3 与中文业务**：每核峰值采样点列出前三任务（TSK 编号 + 中文业务 + busy%）。按 443 交付包入口归属：TSK1042 主事件循环（预览/拍摄状态机）、TSK1043 raw 文件 worker（DNG/CameraIFD）、TSK1173/2253/4307 PBLM 归约任务 1/2/3（AF 相位检测）、TSK4285 图形/显示（postboot1）、TSK4304 菜单/UI（待证）；其余标「其他匿名任务（待证）」。443 复核指出匿名 TSK 不在 127 模板表、236-b“子系统”列实为 TID+155、函数清单仅覆盖 6/310 个匿名入口；577 的 AF 上下文读数因 next-array 已由 580 勘误，TSK1042/1043/1019/1021/1022 的旧“AF 决策链”标签撤回。
+- **SMU/RTOS 内存实测**：SMU 122/1000 槽、1792.48 MiB（23.99%，非安全 1295.48 / 安全 497.00 MiB），重负载瞬间约 4.0 GB；RTOS 账本 = 静态 124.74 + 固定 182.27 + SMU 动态 ≈ 2.05 GiB；任务栈 0.32–0.34 MiB / 17.65 MiB。口径：只读账本元数据、不读 buffer；账本空闲 ≠ Linux 可读空闲（`0x48` 低 2 GiB 窗口）。
+- **界面清理（v2.1 起）**：移除主界面「手动逐核记录」条及操作标记；移除「来源 / 模拟器记录」入口与 `scenes.json` 资源。
+- **验证**：`CamTop.app --offline-check` PASS；公开 `源码/` 在临时目录独立重建 v2.3/build 15 PASS；`.md` 断链 0、合规扫描 CLEAN；`Tests.swift` 依赖的内部夹具/内存 dump 不随包发布（见 [`PUBLISH-NOTES.md`](CamTop性能监测软件/PUBLISH-NOTES.md)）。详细文档：[SMU/RTOS 内存快照](CamTop性能监测软件/文档/smu-rtos-memory-20261217.md)、[性能影响回归分析](CamTop性能监测软件/文档/perf-impact-analysis-20261217.md)、[443 任务身份核对](CamTop性能监测软件/文档/task-identity-443-20261217.md)；预览：[真实采样图表](CamTop性能监测软件/预览/freq-chart-real-top3-cn-20261217.png)、[采样页](CamTop性能监测软件/预览/sampler-memory.png)、[逐核任务](CamTop性能监测软件/预览/core-task-breakdown.png)。
+
 ---
 
 ## 四、两条写入原语
