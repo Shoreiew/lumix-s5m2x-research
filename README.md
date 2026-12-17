@@ -7,7 +7,18 @@
 
 [English README](README.EN.md)
 
-> **工具：** [CamTop 性能监测软件](CamTop性能监测软件/README.md) —— macOS 原生只读监视器：RTOS 三核+Linux CPU3、508 任务逐核/功能分组、SMU/RTOS 内存、5 Hz 高频采样与图表、各核峰值 Top3 中文业务说明；源码与可运行 App 见 `CamTop性能监测软件/`（v2.3 / build 15，只读 `/dev/exmem`，不写相机）。
+---
+
+## 工具：CamTop 性能监测软件
+
+> **macOS 14+ / Apple Silicon 原生只读监视器** —— 通过 USB-C 调试控制台（`04da:2380`）读取 `/dev/exmem` 与 `/proc`，**不写相机 RAM/NAND/固件/SD**。位于仓库根目录 [`CamTop性能监测软件/`](CamTop性能监测软件/README.md)。
+
+- **软件**：[CamTop.app](CamTop性能监测软件/软件/CamTop.app) ｜ [CamTop-Mac.zip](CamTop性能监测软件/软件/CamTop-Mac.zip)（v2.3 / build 15）
+- **源码**：[CamTop性能监测软件/源码/](CamTop性能监测软件/源码/)（Source.swift、CamTop.swift、build.py + 相机端 `readmem`/`camrec` 工具源码与预编译）
+- **能力**：RTOS CPU0–2 + Linux CPU3；508 任务逐核/功能分组；**SMU 1000 槽账本 + RTOS 内存/任务栈**；5 Hz 后台高频采样自动出图（CPU / Linux RAM / SMU / RTOS 任务栈）；**各核峰值 Top3 任务带中文业务说明**（TSK1042 主事件循环、TSK1043 raw 文件 worker、TSK2253 PBLM 归约任务2 等）；日志回放 / SD 离线记录。
+- **文档**：[SMU/RTOS 内存快照](CamTop性能监测软件/文档/smu-rtos-memory-20261217.md) · [性能影响回归分析](CamTop性能监测软件/文档/perf-impact-analysis-20261217.md) · [443 交付包任务身份核对](CamTop性能监测软件/文档/task-identity-443-20261217.md)
+
+![CamTop 高频采样图表：四核 + Linux RAM / SMU / RTOS 内存 + 各核峰值 Top3 中文业务](CamTop性能监测软件/预览/freq-chart-real-top3-cn-20261217.png)
 
 ---
 

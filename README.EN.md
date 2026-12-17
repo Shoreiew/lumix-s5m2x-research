@@ -4,7 +4,18 @@
 
 [中文版说明（默认）](README.md)
 
-> **Tool:** [CamTop performance monitor](CamTop性能监测软件/README.md) — native macOS read-only monitor for RTOS CPU0–2 + Linux CPU3, per-task breakdown (508 tasks), SMU/RTOS memory, 5 Hz high-frequency sampling with charts, and per-core peak Top-3 tasks with Chinese business labels. Source and runnable app in `CamTop性能监测软件/` (v2.3 / build 15; read-only `/dev/exmem`, no camera writes).
+---
+
+## Tool: CamTop performance monitor
+
+> **Native macOS 14+ / Apple Silicon read-only monitor** — reads `/dev/exmem` and `/proc` through the USB-C debug console (`04da:2380`); **never writes camera RAM, NAND, firmware or SD**. Located at the repository root: [`CamTop性能监测软件/`](CamTop性能监测软件/README.md).
+
+- **Software**: [CamTop.app](CamTop性能监测软件/软件/CamTop.app) ｜ [CamTop-Mac.zip](CamTop性能监测软件/软件/CamTop-Mac.zip) (v2.3 / build 15)
+- **Source**: [CamTop性能监测软件/源码/](CamTop性能监测软件/源码/) (Source.swift, CamTop.swift, build.py + camera-side `readmem`/`camrec` tool sources and prebuilt binaries)
+- **Features**: RTOS CPU0–2 + Linux CPU3; 508-task per-core breakdown and functional groups; **SMU 1000-slot ledger + RTOS memory/task stacks**; 5 Hz background sampling with an auto-generated chart (CPU / Linux RAM / SMU / RTOS stack); **per-core peak Top-3 tasks with Chinese business labels** (TSK1042 main event loop, TSK1043 raw-file worker, TSK2253 PBLM reduction task 2, etc.); log replay / SD offline recording.
+- **Docs**: [SMU/RTOS memory snapshot](CamTop性能监测软件/文档/smu-rtos-memory-20261217.md) · [performance impact analysis](CamTop性能监测软件/文档/perf-impact-analysis-20261217.md) · [443 delivery-package task identity audit](CamTop性能监测软件/文档/task-identity-443-20261217.md)
+
+![CamTop high-frequency chart: four cores + Linux RAM / SMU / RTOS memory + per-core peak Top-3 tasks](CamTop性能监测软件/预览/freq-chart-real-top3-cn-20261217.png)
 
 ---
 
