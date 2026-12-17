@@ -4,6 +4,8 @@
 
 [中文版说明（默认）](README.md)
 
+> **Tool:** [CamTop performance monitor](CamTop性能监测软件/README.md) — native macOS read-only monitor for RTOS CPU0–2 + Linux CPU3, per-task breakdown (508 tasks), SMU/RTOS memory, 5 Hz high-frequency sampling with charts, and per-core peak Top-3 tasks with Chinese business labels. Source and runnable app in `CamTop性能监测软件/` (v2.3 / build 15; read-only `/dev/exmem`, no camera writes).
+
 ---
 
 ## 1. What this project is
@@ -615,6 +617,12 @@ admission policies, transports and device-tree `status` strings — not in explo
 │   ├── core.c / plugins/ / Makefile   plugin host, rule-of-thirds and rec-border prototypes
 │   ├── menu/                 single-file Chinese menu HTML (1140 factory items + 8 themes), build/verify scripts, shots/
 │   └── device/               device-side menu C sources/tools/font licence; images/overlay6-8 = OSD safe-area experiments
+├── CamTop性能监测软件/       CamTop performance monitor (new top-level folder, 2026-12-18)
+│   ├── README.md             usage / build / safety boundary
+│   ├── 源码/                Swift sources (Source/CamTop/Tests/RealCheck), build.py, camera-side read-only tools (source + prebuilt)
+│   ├── 软件/                CamTop.app (v2.3 / build 15), CamTop-Mac.zip
+│   ├── 文档/                SMU/RTOS memory, performance impact, 443 task-identity notes
+│   └── 预览/                real sampling chart and UI previews
 ├── delivery/
 │   └── 443-S5M2X_V27-20261215/   the only 443 delivery folder (5,180 files / ~101.3 MB, merged 2026-12-15): one full report (53,223 lines: ch. 117-120 + 7-domain text),
 │                                   one master XLSX (38 sheets), one graph with deep-dive view, QA/audit, register dumps, 36_... evidence
@@ -739,6 +747,7 @@ lives in [docs/UPDATE-CHECKLIST.md](docs/UPDATE-CHECKLIST.md).
 | 2026-12-15 | 443 merged into a single delivery folder | **The standalone review attachment is merged into the 443 package**: `delivery/443-S5M2X_V27-20261215/` (**5,180 files / ~101.3 MB**) is now the only delivery folder, containing `37_参数复核20261215/` (review report, 20,883-RID review CSVs, `参数复核.xlsx`, 114 key corrections, 1,414-function / 375,694-instruction pseudocode); the former `delivery/443-S5M2X_V27-20261214/` and `delivery/443-参数复核-20261215/` folders were merged and removed; package README / receiver guide / report / review README and local docs/scripts updated for the merged layout. Zero broken `.md` links, scan CLEAN. | `f717d4b` |
 | 2026-12-14 | 455–808 (407) + 3 updates | **60p/FULL16:9 PDAF campaign** (534–808: earliest break, v7–v8 probes, registration-row / row-identity / fatal chains, P6/P2/P3 hardware runs, full dossier 788 and feasible path 796); **USB-C debug console on hardware** (511/512); **emulator seven lines and unified build** (519–527/530/535); **native ARRI LogC3** (543/544/591/592); camprof (578–581); **in-camera native AF N1/N1-B** (799–806); rescue-chain wrap-up (455–468). Published copies sanitised (home paths, drive paths, build accounts, external IDs); zero key material, zero broken `.md` links. Drift exemption: `analysis/README.md` / `analysis/INDEX.md` are local working indexes (same names, different files, not synced); `443` stays the trimmed public edition with the `delivery/` pointer. | `0fac2c9` |
 | 2026-12-17 | `arrilogc3` 665–667 + `s1m2e_1to1/` | **S5M2X built-in ARRI LogC3 (S1M2E-native 1:1) validated on camera**: 665 comparison/evidence, 666 runnable pack + camera run/first photos, **667 how-to** + `s1m2e_1to1/` reproduction pack (CSV → prepare_data.py → SHA-checked .bin). Data chain: set54 rec27/28 variantC, S1M2E-native TDL id9, CC0/CC2, 20-item UI, E0C selection. Same-exposure tripod Standard→ARRI confirms log response; no S1M2E reference photo, boundaries (HLG 2100 icon) noted. Zero broken .md links; scan CLEAN. | `4f50fd8` |
+| 2026-12-18 | `CamTop性能监测软件/` | **CamTop 2.3 (build 15) source + runnable app published**: native macOS read-only monitor — RTOS CPU0–2 + Linux CPU3, per-task breakdown/508 tasks, SMU 1000-slot ledger + RTOS memory/task stacks, 5 Hz high-frequency sampling with auto chart, per-core peak Top-3 tasks (TSK name + Chinese business + busy%), SMU/RTOS memory panel; `源码/` (Swift + build.py + camera-side readmem/camrec tool sources & prebuilt binaries) + `软件/` (CamTop.app, CamTop-Mac.zip) + docs + previews. Read-only `/dev/exmem`; no firmware/dumps/keys; local test fixtures used by `Tests.swift` are not shipped. Zero broken `.md` links; scan CLEAN. | `64100e0` |
 
 ---
 
