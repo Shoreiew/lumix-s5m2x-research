@@ -57,6 +57,14 @@ func clockString(_ date: Date?) -> String { date.map { clockFormatter.string(fro
     @Published var memUpdatedAt: Date?
     @Published var memLoading = false
     @Published var memError: String?
+    @Published var accelHW: AccelHWStatus?
+    @Published var accelHWLoading = false
+    @Published var accelHWError: String?
+    @Published var accelHWUpdatedAt: Date?
+    @Published var waitStates: StateSampleResult?
+    @Published var waitLoading = false
+    @Published var waitError: String?
+    @Published var waitUpdatedAt: Date?
     private var job: Task<Void, Never>?
     private var session = 0
 
@@ -235,6 +243,7 @@ func clockString(_ date: Date?) -> String { date.map { clockFormatter.string(fro
                                             stackUsedKiB: mt.map { Double($0.stkUsed) / 1024 },
                                             stackResKiB: mt.map { Double($0.stkRes) / 1024 },
                                             tops: mt?.tops ?? [[], [], []],
+                                            accel: mt?.accel,
                                             note: note)
                     sid += 1
                     try file?.write(contentsOf: Data(freqRowCSV(sample).utf8))
@@ -337,6 +346,120 @@ func clockString(_ date: Date?) -> String { date.map { clockFormatter.string(fro
                     failed = true
                     job = nil
                     status = "读取内存失败：\(message)"
+                }
+            }
+        }
+    }
+
+    /// Read-only MMIO snapshot for GPU2D / CNN / XM6 (separate from sampling).
+    /// Stops live/serial work first, then reconnects if it was running.
+    func refreshAccelHW() {
+        guard !accelHWLoading, !freqSampling, !scanning else { return }
+        let wasRunning = running
+        if wasRunning { stop("正在只读探测 GPU / NPU / DSP 硬件状态…") }
+        else { status = "正在只读探测 GPU / NPU / DSP 硬件状态…" }
+        accelHWLoading = true
+        accelHWError = nil
+        let token = session
+        Task.detached { [self] in
+            do {
+                let port = try cameraPort()
+                try Task.checkCancellation()
+                let console = try Console(path: port)
+                let st = try console.hwStatus()
+                let now = Date()
+                await MainActor.run {
+                    guard session == token else { return }
+                    accelHW = st
+                    accelHWUpdatedAt = now
+                    accelHWLoading = false
+                    accelHWError = nil
+                    failed = false
+                    running = false
+                    job = nil
+                    status = "硬件状态已读取 · 只读 MMIO 快照（\(clockString(now))）"
+                    if wasRunning {
+                        Task { @MainActor [weak self] in
+                            try? await Task.sleep(until: .now + .seconds(0.3), clock: .continuous)
+                            guard let self, self.session == token, !self.running else { return }
+                            self.connect()
+                        }
+                    }
+                }
+            } catch {
+                let message = error.localizedDescription
+                await MainActor.run {
+                    guard session == token else { return }
+                    accelHWLoading = false
+                    accelHWError = message
+                    failed = true
+                    running = false
+                    job = nil
+                    status = "硬件状态探测失败：\(message)"
+                    if wasRunning {
+                        Task { @MainActor [weak self] in
+                            try? await Task.sleep(until: .now + .seconds(0.3), clock: .continuous)
+                            guard let self, self.session == token, !self.running else { return }
+                            self.connect()
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /// Read-only wait/ready/running sampling (readmem states). Stops serial
+    /// work first and reconnects if live monitoring was running.
+    func sampleWaitStates(seconds: Int = 5) {
+        guard !waitLoading, !freqSampling, !scanning else { return }
+        let wasRunning = running
+        if wasRunning { stop("正在只读采样任务等待 / 就绪状态…") }
+        else { status = "正在只读采样任务等待 / 就绪状态…" }
+        waitLoading = true
+        waitError = nil
+        let token = session
+        Task.detached { [self] in
+            do {
+                let port = try cameraPort()
+                try Task.checkCancellation()
+                let console = try Console(path: port)
+                let res = try console.stateSample(seconds: seconds)
+                let now = Date()
+                await MainActor.run {
+                    guard session == token else { return }
+                    waitStates = res
+                    waitUpdatedAt = now
+                    waitLoading = false
+                    waitError = nil
+                    failed = false
+                    running = false
+                    job = nil
+                    status = String(format: "等待/就绪采样完成 · %d 样本 · 平均每采样 运行 %.1f / 就绪 %.1f / 等待 %.1f / 其它 %.1f 任务", res.samples, res.avgRun, res.avgReady, res.avgWait, res.avgOther)
+                    if wasRunning {
+                        Task { @MainActor [weak self] in
+                            try? await Task.sleep(until: .now + .seconds(0.3), clock: .continuous)
+                            guard let self, self.session == token, !self.running else { return }
+                            self.connect()
+                        }
+                    }
+                }
+            } catch {
+                let message = error.localizedDescription
+                await MainActor.run {
+                    guard session == token else { return }
+                    waitLoading = false
+                    waitError = message
+                    failed = true
+                    running = false
+                    job = nil
+                    status = "等待/就绪采样失败：\(message)"
+                    if wasRunning {
+                        Task { @MainActor [weak self] in
+                            try? await Task.sleep(until: .now + .seconds(0.3), clock: .continuous)
+                            guard let self, self.session == token, !self.running else { return }
+                            self.connect()
+                        }
+                    }
                 }
             }
         }
@@ -900,6 +1023,41 @@ struct FreqStatCard: View {
 
 let freqSMU = Color(red: 1.0, green: 0.56, blue: 0.28)
 let freqSTK = Color(red: 0.66, green: 0.86, blue: 0.38)
+let accelGPU = Color(red: 0.72, green: 0.58, blue: 1.0)
+let accelNPU = Color(red: 1.0, green: 0.56, blue: 0.28)
+let accelAF = Color(red: 0.96, green: 0.48, blue: 0.72)
+let accelISP = Color(red: 0.20, green: 0.83, blue: 0.60)
+let accelPB3 = Color(red: 0.26, green: 0.54, blue: 0.98)
+let accelPB1 = Color(red: 0.98, green: 0.66, blue: 0.10)
+let accelPB5 = Color(red: 0.15, green: 0.83, blue: 0.93)
+let accelSensor = Color(red: 0.66, green: 0.86, blue: 0.38)
+let accelAudio = Color(red: 0.62, green: 0.80, blue: 0.96)
+
+struct AccelSpec: Identifiable {
+    let id: String
+    let title: String
+    let hint: String
+    let color: Color
+    let keyPath: KeyPath<AccelTaskTick, Double>
+}
+
+let accelSpecs: [AccelSpec] = [
+    AccelSpec(id: "gpu", title: "GPU / 2D", hint: "GPUS*+GPUU*（5 任务）", color: accelGPU, keyPath: \.gpu),
+    AccelSpec(id: "npu", title: "NPU / AI worker", hint: "IAOPTSK+SCOJTSK（2 任务，CPU 代理）", color: accelNPU, keyPath: \.npu),
+    AccelSpec(id: "af", title: "AF 专用任务", hint: "IAFPTSK+ISPFAM/AS（5 任务，非 NPU）", color: accelAF, keyPath: \.af),
+    AccelSpec(id: "isp", title: "ISP 图像管线", hint: "ISP 任务组（76 任务）", color: accelISP, keyPath: \.isp),
+    AccelSpec(id: "pb3", title: "postboot3 模块", hint: "74 任务（VCL/回放/摄像头，待细分）", color: accelPB3, keyPath: \.pb3),
+    AccelSpec(id: "pb1", title: "postboot1 模块", hint: "7 任务（图形/显示，待细分）", color: accelPB1, keyPath: \.pb1),
+    AccelSpec(id: "pb5", title: "postboot5 模块", hint: "11 任务（待证）", color: accelPB5, keyPath: \.pb5),
+    AccelSpec(id: "sensor", title: "传感器 / 读出", hint: "SEN_*+SRO*（12 任务）", color: accelSensor, keyPath: \.sensor),
+    AccelSpec(id: "audio", title: "音频", hint: "AUD_*（2 任务）", color: accelAudio, keyPath: \.audio),
+]
+
+func hex32(_ v: UInt32?) -> String { v.map { String(format: "0x%08X", $0) } ?? "—" }
+func hwState(_ active: Bool?) -> String {
+    guard let active else { return "—" }
+    return active ? "活跃" : "空闲"
+}
 
 struct FreqChartView: View {
     let samples: [FreqSample]
@@ -916,6 +1074,13 @@ struct FreqChartView: View {
         let stk = samples.compactMap { $0.stackUsedKiB }.map { $0 / 1024.0 }
         let slots = samples.compactMap { $0.smuActive }
         let ledger = smu.map { $0 + 307.01 }
+        let acc = samples.compactMap { $0.accel }
+        let gpuVals = acc.map(\.gpu)
+        let npuVals = acc.map(\.npu)
+        let afVals = acc.map(\.af)
+        let ispVals = acc.map(\.isp)
+        let pb3Vals = acc.map(\.pb3)
+        let pb1Vals = acc.map(\.pb1)
         let avgMem = mm.isEmpty ? 0 : mm.reduce(0, +) / Double(mm.count)
         let peakMem = mm.max() ?? 0
         let iv = samples.map { $0.intervalMs }.filter { $0 > 0 }.sorted()
@@ -949,22 +1114,30 @@ struct FreqChartView: View {
                                  detail: "保留 17.65 MiB", color: freqSTK)
                 }
                 HStack(spacing: 8) {
+                    FreqStatCard(title: "GPU 任务", value: pct(avgOf(gpuVals)), detail: "峰值 \(pct(peakOf(gpuVals)))", color: accelGPU)
+                    FreqStatCard(title: "NPU / AI worker", value: pct(avgOf(npuVals)), detail: "峰值 \(pct(peakOf(npuVals)))", color: accelNPU)
+                    FreqStatCard(title: "AF 专用任务", value: pct(avgOf(afVals)), detail: "峰值 \(pct(peakOf(afVals)))", color: accelAF)
+                    FreqStatCard(title: "ISP 管线", value: pct(avgOf(ispVals)), detail: "峰值 \(pct(peakOf(ispVals)))", color: accelISP)
+                    FreqStatCard(title: "postboot3", value: pct(avgOf(pb3Vals)), detail: "峰值 \(pct(peakOf(pb3Vals)))", color: accelPB3)
+                    FreqStatCard(title: "postboot1", value: pct(avgOf(pb1Vals)), detail: "峰值 \(pct(peakOf(pb1Vals)))", color: accelPB1)
+                }
+                HStack(spacing: 8) {
                     PeakTopCard(core: 0, samples: samples, color: freqC0)
                     PeakTopCard(core: 1, samples: samples, color: freqC1)
                     PeakTopCard(core: 2, samples: samples, color: freqC2)
                 }
                 Canvas { context, size in
                     drawCanvas(&context, size: size)
-                }.frame(height: 636)
+                }.frame(height: 770)
                 Text(footnote(medMs: medMs)).font(.system(size: 10.5)).foregroundStyle(freqSub)
             }
             .padding(24)
         }
-        .frame(width: 1200, height: 1040)
+        .frame(width: 1200, height: 1250)
     }
 
     private func footnote(medMs: Double) -> String {
-        String(format: "采样中位间隔 %.0f ms（≈%.1f Hz）· CPU 占用率按约 1 秒滑动窗口；Linux RAM / SMU / RTOS 任务栈为每采样点同步值 · SMU 池 7471 MiB；RTOS 账本 = 静态 124.7 + 固定 182.3 + SMU；任务栈 = 508 任务 top−SP 合计；Top3 业务说明来自任务名子系统表/443 交付包入口归属（TSK1042/1043/PBLM 等），标（待证）为推断；空白 = 该点无有效读数", medMs, medMs > 0 ? 1000 / medMs : 0)
+        String(format: "采样中位间隔 %.0f ms（≈%.1f Hz）· CPU 占用率按约 1 秒滑动窗口；Linux RAM / SMU / RTOS 任务栈为每采样点同步值 · SMU 池 7471 MiB；RTOS 账本 = 静态 124.7 + 固定 182.3 + SMU；任务栈 = 508 任务 top−SP 合计；GPU/NPU/AF/ISP/postboot3/postboot1 为 RTOS 任务 busy 代理（1 核=100%%，非硬件引擎利用率；DSP 无独立 TCB；NPU/AI=IAOPTSK+SCOJTSK，AF 专用单列）；Top3 业务说明来自任务名子系统表/443 交付包入口归属（TSK1042/1043/PBLM 等），标（待证）为推断；空白 = 该点无有效读数", medMs, medMs > 0 ? 1000 / medMs : 0)
     }
 
     private func drawCanvas(_ context: inout GraphicsContext, size: CGSize) {
@@ -978,7 +1151,8 @@ struct FreqChartView: View {
         let ramTop: CGFloat = 278, ramBottom: CGFloat = 346
         let smuTop: CGFloat = 392, smuBottom: CGFloat = 486
         let stkTop: CGFloat = 532, stkBottom: CGFloat = 606
-        let timeY: CGFloat = 618
+        let accTop: CGFloat = 652, accBottom: CGFloat = 742
+        let timeY: CGFloat = 754
 
         func label(_ s: String, _ x: CGFloat, _ y: CGFloat, _ sz: CGFloat, _ weight: Font.Weight = .regular,
                    _ color: Color = freqSub, _ anchor: UnitPoint = .topLeading) {
@@ -998,13 +1172,15 @@ struct FreqChartView: View {
         label("共 \(samples.last?.smuActive ?? 0) 槽 · 每采样点同步", W, 366, 10.5, .regular, freqSub, .topTrailing)
         label("RTOS 任务栈已用（MiB）/ 保留 17.65 MiB", 0, 504, 12.5, .semibold, freqInk)
         label("508 任务 top−SP 合计", W, 506, 10.5, .regular, freqSub, .topTrailing)
+        label("加速器 / 专用模块任务代理（%）", 0, 624, 12.5, .semibold, freqInk)
+        label("GPU / NPU / AF / ISP / postboot3 / postboot1 · 1 核=100% · 非硬件引擎利用率", W, 626, 10.5, .regular, freqSub, .topTrailing)
 
         // vertical time grid over all four panels
         let tickCount = 6
         for k in 0..<tickCount {
             let idx = Int((Double(k) * Double(n - 1) / Double(tickCount - 1)).rounded())
             let x = xFor(samples[idx].elapsed)
-            for (top, bottom) in [(cpuTop, cpuBottom), (ramTop, ramBottom), (smuTop, smuBottom), (stkTop, stkBottom)] {
+            for (top, bottom) in [(cpuTop, cpuBottom), (ramTop, ramBottom), (smuTop, smuBottom), (stkTop, stkBottom), (accTop, accBottom)] {
                 var p = Path(); p.move(to: CGPoint(x: x, y: top)); p.addLine(to: CGPoint(x: x, y: bottom))
                 context.stroke(p, with: .color(.white.opacity(0.055)), lineWidth: 1)
             }
@@ -1077,6 +1253,32 @@ struct FreqChartView: View {
         context.stroke(resLine, with: .color(freqSTK.opacity(0.55)), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
         label("保留 17.65", plotR - 2, resY - 12, 9.5, .regular, freqSTK, .topTrailing)
         fillSeries(&context, samples.map { $0.stackUsedKiB.map { $0 / 1024 } }, xFor: xFor, yFor: stkY, top: stkTop, bottom: stkBottom, color: freqSTK)
+
+        // ---- GPU / NPU / AF / ISP / postboot3 / postboot1 task proxies (auto scale) ----
+        let accSeries: [(KeyPath<AccelTaskTick, Double>, Color)] = [
+            (\.gpu, accelGPU), (\.npu, accelNPU), (\.af, accelAF), (\.isp, accelISP),
+            (\.pb3, accelPB3), (\.pb1, accelPB1),
+        ]
+        let accValues = samples.compactMap { $0.accel }.flatMap { a in accSeries.map { a[keyPath: $0.0] } }
+        let accMax = accValues.max() ?? 0
+        let accHi = max(5.0, ceil(accMax / 5.0) * 5.0)
+        func accY(_ v: Double) -> CGFloat { accBottom - CGFloat(min(max(v, 0), accHi) / accHi) * (accBottom - accTop) }
+        for f in [0.0, 0.5, 1.0] {
+            let v = accHi * f
+            let y = accY(v)
+            var path = Path(); path.move(to: CGPoint(x: plotL, y: y)); path.addLine(to: CGPoint(x: plotR, y: y))
+            context.stroke(path, with: .color(.white.opacity(f == 0 ? 0.14 : 0.08)), lineWidth: 1)
+            label(String(format: "%.0f%%", v), plotL - 7, y, 10, .regular, freqSub, .trailing)
+        }
+        for (kp, color) in accSeries {
+            var path = Path(); var started = false
+            for (i, s) in samples.enumerated() {
+                guard let a = s.accel else { started = false; continue }
+                let pt = CGPoint(x: xFor(s.elapsed), y: accY(a[keyPath: kp]))
+                if started { path.addLine(to: pt) } else { path.move(to: pt); started = true }
+            }
+            context.stroke(path, with: .color(color), style: StrokeStyle(lineWidth: 2.0, lineCap: .round, lineJoin: .round))
+        }
     }
 
     private func fillSeries(_ context: inout GraphicsContext, _ vals: [Double?], xFor: (Double) -> CGFloat,
@@ -1145,6 +1347,137 @@ struct PeakTopCard: View {
     }
 }
 
+struct AccelTile: View {
+    let spec: AccelSpec
+    let value: Double?
+    let peak: Double?
+    let count: Int?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 5) {
+                Circle().fill(spec.color).frame(width: 6, height: 6)
+                Text(spec.title).font(.system(size: 11.5, weight: .semibold)).foregroundStyle(.primary.opacity(0.92)).lineLimit(1)
+                Spacer(minLength: 2)
+                if let count { Text("\(count) 任务").font(.system(size: 9.5)).foregroundStyle(.secondary) }
+            }
+            Text(value.map { String(format: "%.2f%%", $0) } ?? "—")
+                .font(.system(size: 18, weight: .bold, design: .monospaced)).foregroundStyle(spec.color)
+            Text(spec.hint).font(.system(size: 9.5)).foregroundStyle(.secondary).lineLimit(1)
+            if let peak { Text(String(format: "峰值 %.2f%%", peak)).font(.system(size: 9.5)).foregroundStyle(.secondary).monospacedDigit() }
+        }
+        .padding(8)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(RoundedRectangle(cornerRadius: 8).fill(.white.opacity(0.04)))
+        .overlay(RoundedRectangle(cornerRadius: 8).stroke(spec.color.opacity(0.22), lineWidth: 1))
+    }
+}
+
+struct AccelHardwareView: View {
+    @ObservedObject var monitor: Monitor
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 5) {
+            HStack(spacing: 8) {
+                Label("硬件状态 · 只读 MMIO 快照", systemImage: "bolt.horizontal.circle").font(.callout.weight(.semibold))
+                Button(monitor.accelHWLoading ? "探测中…" : "只读探测 GPU / NPU / DSP") { monitor.refreshAccelHW() }
+                    .buttonStyle(.bordered).controlSize(.small)
+                    .disabled(monitor.accelHWLoading || monitor.freqSampling || monitor.scanning)
+                if let t = monitor.accelHWUpdatedAt { Text("更新 \(clockString(t))").font(.caption2).foregroundStyle(.secondary) }
+                Spacer()
+                if monitor.accelHWLoading { ProgressView().controlSize(.small) }
+            }
+            Text("独立只读探测：GPU2D HI_IDLE_STATE(0x16E00004)、CNN_CTRL1.CACTIVE(0x1D0000C4)、XM6 PSUMON0(0x1D000054)；依据 GPL snidsp/galcore 定义，实验性，未接入采样。")
+                .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            if let hw = monitor.accelHW {
+                if hw.gpuOK {
+                    Text("GPU2D（GC355 级）：\(hwState(hw.gpuActive))" + (hw.gpuActive == true ? " · 非 idle：\(hw.gpuBusyEngines.joined(separator: ","))" : " · 12 引擎全 idle") + " · model \(hex32(hw.gpuModel)) · idle \(hex32(hw.gpuIdle))")
+                        .font(.caption.monospacedDigit()).foregroundStyle(.primary.opacity(0.88))
+                } else {
+                    Text("GPU2D：不可读").font(.caption).foregroundStyle(.secondary)
+                }
+                if hw.npuOK {
+                    Text("NPU / CNN（VeriSilicon VIP）：\(hwState(hw.npuActive)) · CACTIVE=\(hw.npuActive == true ? 1 : 0) · CSYSACK=\(hw.cnnSysAck == true ? 1 : 0) · CNN_CTRL1 \(hex32(hw.cnnCtrl1))")
+                        .font(.caption.monospacedDigit()).foregroundStyle(.primary.opacity(0.88))
+                    Text("DSP / XM6（CEVA）：\(hwState(hw.dspActive)) · core0 \(hw.dspC0Idle == true ? "空闲" : "活跃") / core1 \(hw.dspC1Idle == true ? "空闲" : "活跃") · PSUMON0 \(hex32(hw.psumon))")
+                        .font(.caption.monospacedDigit()).foregroundStyle(.primary.opacity(0.88))
+                    Text("来源 \(hw.dspDevice)（GPU \(hw.gpuDevice)）· 1=idle（CORIDLE=1 空闲，CACTIVE=1 活跃）；单次快照，不是利用率")
+                        .font(.caption2).foregroundStyle(.secondary)
+                } else {
+                    Text("NPU / DSP：不可读").font(.caption).foregroundStyle(.secondary)
+                }
+            } else if let e = monitor.accelHWError {
+                Text("硬件探测失败：\(e)").font(.caption).foregroundStyle(amber).fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text("尚未探测。相机在线时可点按钮读取硬件状态；若 /dev/mem 与 /dev/exmem 均不允许映射，会显示失败而不影响采样与任务监测。")
+                    .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .padding(9)
+        .background(RoundedRectangle(cornerRadius: 8).fill(.white.opacity(0.035)))
+        .overlay(RoundedRectangle(cornerRadius: 8).stroke(.white.opacity(0.07), lineWidth: 1))
+    }
+}
+
+func accelPeaks(_ samples: [FreqSample]) -> [String: Double] {
+    var p: [String: Double] = [:]
+    for s in samples {
+        guard let a = s.accel else { continue }
+        for spec in accelSpecs {
+            p[spec.id] = max(p[spec.id] ?? 0, a[keyPath: spec.keyPath])
+        }
+    }
+    return p
+}
+
+struct AcceleratorPanel: View {
+    @ObservedObject var monitor: Monitor
+    var rows: [TaskRow]? = nil
+    var showHardware: Bool = true
+
+    var body: some View {
+        let samples = monitor.freqSamples
+        let last = samples.last { $0.accel != nil }
+        let scanRows = rows ?? monitor.scan?.rows
+        let scanStats = scanRows.map { accelBreakdown($0) } ?? []
+        let scanMap = Dictionary(uniqueKeysWithValues: scanStats.map { ($0.id, $0) })
+        let useScan = rows != nil || last == nil
+        let peaks = accelPeaks(samples)
+        VStack(alignment: .leading, spacing: 7) {
+            HStack(spacing: 8) {
+                Label("加速器 / 专用模块", systemImage: "cpu").font(.headline)
+                Text("任务代理：RTOS 任务 busy 合计（1 核 = 100%），不是硬件引擎利用率").font(.caption).foregroundStyle(.secondary)
+                Spacer()
+                if let last { Text("最新 \(clockString(last.time))").font(.caption2).foregroundStyle(.secondary) }
+            }
+            let cols = Array(repeating: GridItem(.flexible(minimum: 120), spacing: 8), count: 3)
+            LazyVGrid(columns: cols, spacing: 8) {
+                ForEach(accelSpecs) { spec in
+                    let v: Double? = useScan ? scanMap[spec.id]?.busy : last?.accel.map { $0[keyPath: spec.keyPath] }
+                    let pk: Double? = useScan ? nil : peaks[spec.id]
+                    AccelTile(spec: spec, value: v, peak: pk, count: scanMap[spec.id]?.count)
+                }
+            }
+            Text(sourceNote(useScan: useScan, scanRows: scanRows, last: last, sampleCount: samples.filter { $0.accel != nil }.count))
+                .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            if showHardware { AccelHardwareView(monitor: monitor) }
+        }
+        .padding(10)
+        .background(RoundedRectangle(cornerRadius: 10).fill(.white.opacity(0.045)))
+        .overlay(RoundedRectangle(cornerRadius: 10).stroke(.white.opacity(0.08), lineWidth: 1))
+    }
+
+    private func sourceNote(useScan: Bool, scanRows: [TaskRow]?, last: FreqSample?, sampleCount: Int) -> String {
+        if useScan, let r = scanRows {
+            return "来源：任务扫描（\(r.count) 个有效任务槽）· 以上为 RTOS 任务 busy 合计，不是硬件引擎利用率。GPU=GPUS*/GPUU*（5 任务）；NPU/AI worker=IAOPTSK+SCOJTSK（2）；AF 专用=IAFPTSK+ISPFAM/AS（5，非 NPU）；ISP=ISP 任务组（76）；postboot3=74 任务（VCL/回放/摄像头混合，待细分）；postboot1=7 任务（图形/显示，待细分）；postboot5=11；DSP 无独立 TCB。"
+        }
+        if !useScan, let last {
+            return "来源：高频采样（\(sampleCount) 个带 ACC 的样本，最新 \(clockString(last.time))）；每采样点由 readmem mem 的同一 TCB 差值给出。GPU/NPU/AF/ISP/postboot 均为任务 busy 代理，不是硬件引擎利用率；NPU/AI=IAOPTSK+SCOJTSK，AF 专用单列；DSP 无独立 TCB。"
+        }
+        return "先运行「单次深度扫描」或「开始采样」；GPU/NPU/AF/ISP/postboot3 等显示为任务级 CPU 代理，DSP 需硬件探测（无独立 TCB）。"
+    }
+}
+
 struct SamplerView: View {
     @ObservedObject var monitor: Monitor
     @State private var freqIndex = 0
@@ -1159,6 +1492,7 @@ struct SamplerView: View {
         VStack(alignment: .leading, spacing: 12) {
             controls
             statusArea
+            AcceleratorPanel(monitor: monitor)
             memoryPanel
             if let img = chartImage {
                 chartArea(img)
@@ -1228,7 +1562,7 @@ struct SamplerView: View {
             Image(systemName: "chart.xyaxis.line").font(.system(size: 34)).foregroundStyle(.secondary)
             Text(monitor.freqSampling
                  ? "后台采样中…结束后自动生成图表"
-                 : "点击「开始采样（后台）」：每 200 ms 同步采四核占用率 + RAM + SMU/RTOS 内存；默认 30 秒后自动生成一张图表。")
+                 : "点击「开始采样（后台）」：每 200 ms 同步采四核占用率 + RAM + SMU/RTOS 内存 + 加速器任务代理（GPU/NPU/AF/ISP/postboot3/…）；默认 30 秒后自动生成一张图表。")
                 .font(.callout).foregroundStyle(.secondary).multilineTextAlignment(.center)
         }.frame(maxWidth: .infinity, minHeight: 240)
     }
@@ -1322,8 +1656,8 @@ struct SamplerView: View {
         let url = camTopLogDirectory().appendingPathComponent("CamTop-采样图表-\(stamp).png")
         let dur = samples.last?.elapsed ?? 0
         let hz = dur > 0 ? Double(samples.count - 1) / dur : 0
-        let sub = "\(clockString(samples.first?.time))–\(clockString(samples.last?.time)) · \(String(format: "%.1f", dur)) s · \(samples.count) 个样本 · 实际 ≈\(String(format: "%.1f", hz)) Hz · RTOS CPU0/1/2 + Linux CPU3 + RAM + SMU/RTOS 内存"
-        let view = FreqChartView(samples: samples, title: "高频采样：四核占用率 + RAM / SMU / RTOS 内存", subtitle: sub)
+        let sub = "\(clockString(samples.first?.time))–\(clockString(samples.last?.time)) · \(String(format: "%.1f", dur)) s · \(samples.count) 个样本 · 实际 ≈\(String(format: "%.1f", hz)) Hz · RTOS CPU0/1/2 + Linux CPU3 + RAM + SMU/RTOS 内存 + 加速器任务代理"
+        let view = FreqChartView(samples: samples, title: "高频采样：四核 + RAM / SMU / RTOS 内存 + 加速器任务代理", subtitle: sub)
         let renderer = ImageRenderer(content: view)
         renderer.scale = 2
         guard let cg = renderer.cgImage else { chartMessage = "图表渲染失败"; return }
@@ -1336,6 +1670,107 @@ struct SamplerView: View {
             chartMessage = "已保存 \(url.lastPathComponent)（\(cg.width)×\(cg.height)）"
         } catch {
             chartMessage = "保存图表失败：\(error.localizedDescription)"
+        }
+    }
+}
+
+struct WaitAnalysisView: View {
+    @ObservedObject var monitor: Monitor
+    @State private var seconds = 5
+    @State private var sortBy = 0
+    @State private var keyOnly = false
+
+    static func isKey(_ n: String) -> Bool {
+        if ["IAFPTSK", "IAOPTSK", "SCOJTSK", "ISPFAM0", "ISPFAM1", "ISPFAS0", "ISPFAS1",
+            "TSK1042", "TSK1043", "TSK4285", "GPUS000", "GPUU000"].contains(n) { return true }
+        return n.hasPrefix("ISP") || n.hasPrefix("GPU") || n.hasPrefix("VIF")
+            || n.hasPrefix("SEN_") || n.hasPrefix("SRO")
+    }
+
+    private func busyMap() -> [String: Double] {
+        var d: [String: Double] = [:]
+        if let scan = monitor.scan {
+            for r in scan.rows { if let b = r.busy { d[r.name] = b } }
+        }
+        return d
+    }
+
+    private func sortedTasks() -> [TaskStateStat] {
+        guard let res = monitor.waitStates else { return [] }
+        let base = keyOnly ? res.tasks.filter { Self.isKey($0.name) } : res.tasks
+        return base.sorted { a, b in
+            switch sortBy {
+            case 1: return a.ready > b.ready
+            case 2: return a.run > b.run
+            case 3: return a.wake > b.wake
+            default: return a.wait > b.wait
+            }
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 10) {
+                Picker("采样时长", selection: $seconds) {
+                    Text("3 s").tag(3); Text("5 s").tag(5); Text("10 s").tag(10)
+                }.pickerStyle(.segmented).labelsHidden().frame(width: 180)
+                    .disabled(monitor.waitLoading || monitor.freqSampling || monitor.scanning)
+                Button(monitor.waitLoading ? "采样中…" : "● 只读采样等待 / 就绪状态") { monitor.sampleWaitStates(seconds: seconds) }
+                    .buttonStyle(.borderedProminent).tint(.teal)
+                    .disabled(monitor.waitLoading || monitor.freqSampling || monitor.scanning)
+                if monitor.waitLoading { ProgressView().controlSize(.small) }
+                if let t = monitor.waitUpdatedAt { Text("更新 \(clockString(t))").font(.caption).foregroundStyle(.secondary) }
+                Spacer()
+                Toggle("只看关键任务", isOn: $keyOnly).font(.caption)
+                Picker("排序", selection: $sortBy) {
+                    Text("等待%").tag(0); Text("就绪%").tag(1); Text("运行%").tag(2); Text("唤醒").tag(3)
+                }.pickerStyle(.segmented).labelsHidden().frame(width: 240)
+            }
+            if let res = monitor.waitStates {
+                Text(String(format: "窗口 %.1f s · %d 样本 · %.0f Hz 采样 · 平均每采样：运行 %.1f / 就绪 %.1f / 等待 %.1f / 其它 %.1f 个任务", res.windowMs / 1000, res.samples, res.hz, res.avgRun, res.avgReady, res.avgWait, res.avgOther))
+                    .font(.callout.monospacedDigit()).foregroundStyle(.secondary)
+                let bm = busyMap()
+                let list = sortedTasks()
+                Table(list) {
+                    TableColumn("任务 / 角色") { s in
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text(s.name).font(.callout.monospaced()).foregroundStyle(.primary)
+                            Text(taskBusinessHint(name: s.name)).font(.caption2).foregroundStyle(.secondary).lineLimit(1)
+                        }
+                    }.width(min: 200, ideal: 250)
+                    TableColumn("busy%") { s in
+                        Text(bm[s.name].map { String(format: "%.2f%%", $0) } ?? "—").monospacedDigit().foregroundStyle(mint)
+                    }.width(min: 50, ideal: 60)
+                    TableColumn("非CPU%") { s in
+                        Text(bm[s.name].map { String(format: "%.1f%%", max(0, 100 - $0)) } ?? "—").monospacedDigit().foregroundStyle(.secondary)
+                    }.width(min: 56, ideal: 64)
+                    TableColumn("就绪%") { s in
+                        Text(String(format: "%.1f%%", s.ready)).monospacedDigit().foregroundStyle(amber)
+                    }.width(min: 48, ideal: 56)
+                    TableColumn("等待%") { s in
+                        Text(String(format: "%.1f%%", s.wait)).monospacedDigit().foregroundStyle(Color(red: 1, green: 0.56, blue: 0.28))
+                    }.width(min: 48, ideal: 56)
+                    TableColumn("运行%") { s in
+                        Text(String(format: "%.1f%%", s.run)).monospacedDigit().foregroundStyle(mint)
+                    }.width(min: 48, ideal: 56)
+                    TableColumn("唤醒/s") { s in
+                        Text(String(format: "%.1f", Double(s.wake) * 1000 / max(1, res.windowMs))).monospacedDigit().foregroundStyle(.secondary)
+                    }.width(min: 46, ideal: 54)
+                }.alternatingRowBackgrounds().frame(minHeight: 260)
+                Text("排序按所选列降序；「只看关键任务」= AF/AI worker、AF 统计、TSK1042/1043、postboot1 图形、GPU、ISP、VIF/SEN/SRO。表内 busy% / 非CPU% 来自最近一次任务扫描（没有扫描则显示 —）；非CPU% = 100 − busy%（多核任务可能 >100 → 显示 0）。")
+                    .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            } else if let e = monitor.waitError {
+                Text("等待/就绪采样失败：\(e)").font(.callout).foregroundStyle(amber).fixedSize(horizontal: false, vertical: true)
+            } else if monitor.waitLoading {
+                Text("正在采样：约 \(seconds) 秒；会暂停实时监视/占用串口，完成后自动恢复。").font(.callout).foregroundStyle(.secondary)
+            } else {
+                Text("点击「只读采样等待 / 就绪状态」：约 3–10 秒只读采样 508 任务的 active/current 指针与 TCB 队列链，估计运行 / 就绪 / 等待 / 其它占比及唤醒次数；结合上次扫描的 busy% 计算非CPU%。")
+                    .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
+            Text("口径（推断，需真机逐任务验证）：运行 = active/current 数组 B（0x1_17D295A0，579/580 已验证）命中；就绪 = 在就绪队列等 CPU；等待 = 队列链指向邮箱/信号量/队列等待对象；其它 = 自链/休眠/未分类。状态由 TCB next/prev 队列链 20 Hz 采样推断，不是内核累计等待计时；+0x20 是创建属性（248），不当作状态。低 busy% + 高等待% = 多在等事件/IO；低 busy% + 高就绪% = 在等 CPU 调度；CPU 占用高但任务慢则看 busy 与唤醒节奏。")
+                .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            Text("关于「关直方图等显示功能能提高追焦」：报告库中未找到直接真机 A/B 证据（暂无定论）。可用本页验证：同场景同参数，开直方图采样 10 s → 关直方图采样 10 s；比较 IAFPTSK/IAOPTSK/SCOJTSK 的 wait/ready% 与 wake/s，以及 ISP、postboot1、postboot3、GPU 任务 busy%。若追焦变快，应看到 AF 链等待/就绪或唤醒节奏改善，而不仅是 CPU 占用下降。")
+                .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
     }
 }
@@ -1376,7 +1811,10 @@ struct TaskTableView: View {
             }
             Table(filtered) {
                 TableColumn("名称") { row in
-                    Text(row.name).font(.body.monospaced()).foregroundStyle(row.idle ? .secondary : .primary)
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(row.name).font(.body.monospaced()).foregroundStyle(row.idle ? .secondary : .primary)
+                        Text(taskModuleLabel(row.entry)).font(.caption2).foregroundStyle(.secondary)
+                    }
                 }.width(min: 80, ideal: 96)
                 TableColumn("TID") { Text(String($0.tid & 0xFFFF)).monospacedDigit() }.width(min: 40, ideal: 46)
                 TableColumn("核") { Text($0.core.map { "CPU\($0)" } ?? ($0.multi ? "多核" : "—")) }.width(min: 40, ideal: 46)
@@ -1385,6 +1823,9 @@ struct TaskTableView: View {
                     Text($0.stale ? "变更" : pct($0.busy)).monospacedDigit()
                         .foregroundStyle($0.busy == nil ? Color.secondary : ($0.idle ? Color.secondary : mint))
                 }.width(min: 52, ideal: 60)
+                TableColumn("非CPU%") {
+                    Text(($0.idle || $0.stale) ? "—" : pct($0.offCPU)).monospacedDigit().foregroundStyle(.secondary)
+                }.width(min: 56, ideal: 66)
                 TableColumn("任务栏") { Text($0.a.formatted(.number.grouping(.automatic))).monospacedDigit() }.width(min: 58, ideal: 70)
                 TableColumn("中断栏") { Text($0.b.formatted(.number.grouping(.automatic))).monospacedDigit() }.width(min: 58, ideal: 70)
                 TableColumn("栈") { row in
@@ -1453,15 +1894,21 @@ struct Detail: View {
                         Text("逐核任务").tag(0)
                         Text("功能分组").tag(1)
                         Text("任务列表（508）").tag(2)
-                    }.pickerStyle(.segmented).labelsHidden().frame(width: 300)
+                        Text("加速器").tag(3)
+                        Text("等待分析").tag(4)
+                    }.pickerStyle(.segmented).labelsHidden().frame(width: 460)
                     Spacer()
                 }
                 if tab == 0 {
                     CoreTaskBreakdownView(rows: scan.rows)
                 } else if tab == 1 {
                     GroupBreakdownView(rows: scan.rows)
-                } else {
+                } else if tab == 2 {
                     TaskTableView(rows: scan.rows)
+                } else if tab == 3 {
+                    AcceleratorPanel(monitor: monitor, rows: scan.rows)
+                } else {
+                    WaitAnalysisView(monitor: monitor)
                 }
             } else {
                 VStack(spacing: 10) {
@@ -1782,6 +2229,7 @@ struct Dashboard: View {
                 }
             }
         }.padding(18).background(.white.opacity(0.055), in: RoundedRectangle(cornerRadius: 14))
+        AcceleratorPanel(monitor: monitor)
         if let last = monitor.live.last {
             let r = last.reading
             Text("负载 \(fmt2(r.load1)) / \(fmt2(r.load5)) / \(fmt2(r.load15))   ·   线程 \(r.threads.map(String.init) ?? "—")   ·   运行 \(fmt2(r.uptime)) s   ·   缓存 \(mb(r.memValue("Cached")))   ·   缓冲 \(mb(r.memValue("Buffers")))   ·   空闲 \(mb(r.memValue("MemFree")))   ·   Swap \(mb(r.memValue("SwapFree")))/\(mb(r.memValue("SwapTotal")))   ·   CMA 空闲 \(mb(r.memValue("CmaFree")))   ·   RTOS 时钟 \(monitor.rtos.tickRate.map { String(format: "%.0f tick/s", $0) } ?? "—")")
@@ -1796,7 +2244,7 @@ struct Dashboard: View {
             Text("自动保存 · CSV").font(.caption).foregroundStyle(.secondary)
             Spacer()
         }
-        Text("约每秒采样一次，保留最近 600 个读数并自动写入 CSV 日志。RTOS 为原厂空闲计数估算；要看每个核具体是哪些任务、各占多少 CPU，请切到「任务明细」点「单次深度扫描」，默认显示「逐核任务」（每核 Top 任务）；也可切「功能分组」看对焦/AI、图像管线、主控帧等占比。单次扫描与连续记录都会自动保存任务 CSV，操作结束后可在「日志回放」逐窗口查看。")
+        Text("约每秒采样一次，保留最近 600 个读数并自动写入 CSV 日志。RTOS 为原厂空闲计数估算；要看每个核具体是哪些任务、各占多少 CPU，请切到「任务明细」点「单次深度扫描」，默认显示「逐核任务」（每核 Top 任务）；也可切「功能分组」看对焦/AI、图像管线、主控帧等占比，或切「加速器」看 GPU/NPU/AF/ISP/postboot3 等任务代理与只读硬件状态。单次扫描与连续记录都会自动保存任务 CSV，操作结束后可在「日志回放」逐窗口查看。")
             .font(.callout).foregroundStyle(.secondary).frame(maxWidth: .infinity, alignment: .leading)
     }
 }

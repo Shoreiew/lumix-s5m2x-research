@@ -460,6 +460,7 @@ S5M2X V1.1 构建于 06-05 11:45——**相隔 3 分钟，两台机器都已经�
 - **SMU/RTOS 内存实测**：SMU 122/1000 槽、1792.48 MiB（23.99%，非安全 1295.48 / 安全 497.00 MiB），重负载瞬间约 4.0 GB；RTOS 账本 = 静态 124.74 + 固定 182.27 + SMU 动态 ≈ 2.05 GiB；任务栈 0.32–0.34 MiB / 17.65 MiB。口径：只读账本元数据、不读 buffer；账本空闲 ≠ Linux 可读空闲（`0x48` 低 2 GiB 窗口）。
 - **界面清理（v2.1 起）**：移除主界面「手动逐核记录」条及操作标记；移除「来源 / 模拟器记录」入口与 `scenes.json` 资源。
 - **验证**：`CamTop.app --offline-check` PASS；公开 `源码/` 在临时目录独立重建 v2.3/build 15 PASS；`.md` 断链 0、合规扫描 CLEAN；`Tests.swift` 依赖的内部夹具/内存 dump 不随包发布（见 [`PUBLISH-NOTES.md`](CamTop性能监测软件/PUBLISH-NOTES.md)）。详细文档：[SMU/RTOS 内存快照](CamTop性能监测软件/文档/smu-rtos-memory-20261217.md)、[性能影响回归分析](CamTop性能监测软件/文档/perf-impact-analysis-20261217.md)、[443 任务身份核对](CamTop性能监测软件/文档/task-identity-443-20261217.md)；预览：[真实采样图表](CamTop性能监测软件/预览/freq-chart-real-top3-cn-20261217.png)、[采样页](CamTop性能监测软件/预览/sampler-memory.png)、[逐核任务](CamTop性能监测软件/预览/core-task-breakdown.png)。
+- **2026-12-19 更新（v2.4 / build 16）**：新增**加速器 / 专用模块监测**（9 类任务 busy 代理：GPU 5、NPU-AI worker 2、AF 专用 5、ISP 76、postboot3 74、postboot1 7、postboot5 11、Sensor 12、Audio 2）+ **只读硬件状态探测**（GPU2D HI_IDLE_STATE / CNN CACTIVE / XM6 PSUMON0，`readmem hw`，实验性）+ **等待 / 就绪状态采样**（`readmem states`，20 Hz，active/current B + TCB 队列链 → 运行/就绪/等待/其它 + 唤醒/s）与**非CPU%（100−busy）**；按 248/236-b/443 复核收紧归属（NPU 与 AF 分列、postboot3/1 不再统称 VCL/图形）。详见 [`CamTop性能监测软件/README.md`](CamTop性能监测软件/README.md) 与 [`文档/task-identity-wait-audit-20261219.md`](CamTop性能监测软件/文档/task-identity-wait-audit-20261219.md)。`readmem hw`/`states` 为实验性/推断，真机运行期待验证（构建时相机离线）。
 
 ---
 
@@ -558,9 +559,9 @@ A 是门槛高、范围广的通用写入；B 是门槛为零、但被限制在�
 ├── CamTop性能监测软件/        CamTop 性能监视器（2026-12-18 新增一级目录）
 │   ├── README.md            使用 / 构建 / 安全边界
 │   ├── 源码/                Swift 源码（Source/CamTop/Tests/RealCheck）、build.py、相机端只读工具源码与预编译
-│   ├── 软件/                CamTop.app（v2.3 / build 15）、CamTop-Mac.zip
-│   ├── 文档/                SMU/RTOS 内存、性能影响分析、443 任务身份核对
-│   └── 预览/                真实采样图表与界面预览
+│   ├── 软件/                CamTop.app（v2.4 / build 16）、CamTop-Mac.zip
+│   ├── 文档/                SMU/RTOS 内存、性能影响分析、443 任务身份核对、任务身份与等待分析复核（20261219）
+│   └── 预览/                真实采样图表与界面预览、加速器面板/采样图表
 ├── af-research/              对焦专题（2026-12-18 从 docs/ 提升为一级目录）
 │   ├── README.md / 000–004b   项目总览、索尼尼康对比、四个为什么、尼康 AF 任务入口
 │   ├── af-global/            51 份框架/对比/方案/复核台账

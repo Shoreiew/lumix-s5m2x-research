@@ -2,7 +2,7 @@
 
 macOS 原生只读性能监视器，面向 **Panasonic LUMIX DC-S5M2X（V2.7，SC2006B / Milbeaut M20V）**：通过相机的 USB-C 调试控制台（`04da:2380`）读取 RTOS 三核 + Linux CPU3 的占用率、508 个 RTOS 任务的逐任务占用与栈用量、Linux RAM、**SMU 内存账本**与 **RTOS 内存/任务栈**，并支持后台高频采样与自动出图。
 
-**当前版本：v2.3（build 15）** · macOS 14+ · Apple Silicon（arm64）
+**当前版本：v2.4（build 16）** · macOS 14+ · Apple Silicon（arm64）
 
 > **只读承诺**：只通过 `/dev/exmem`（cached mapping，只读）与 `/proc` 读取；**不写相机 RAM、不写 NAND/固件、不写 SD 卡**；不发送 PLAY+半快门。读取 SMU 账本时只读 `SMU_FLAG`/`SMU_USED` 表，不读分配的 buffer 内容。需要相机正常开机并已启用 USB-C 调试控制台（`04da:2380` → `/dev/cu.usbmodem*`）。相机不在线时可用「日志回放」查看已有 CSV。
 
@@ -13,7 +13,7 @@ macOS 原生只读性能监视器，面向 **Panasonic LUMIX DC-S5M2X（V2.7，S
 | [软件/CamTop.app](软件/CamTop.app) | macOS App（ad-hoc 签名；解压即用 / 直接打开） |
 | [软件/CamTop-Mac.zip](软件/CamTop-Mac.zip) | 同版本压缩包（约 0.5 MB，SHA-256 见下） |
 
-- `CamTop-Mac.zip` SHA-256：`9627962e5274e0b8bcfa99c76137c31898fa910758045b5703ed019bbf6be10f`
+- `CamTop-Mac.zip` SHA-256：`d969f134f128a57dadac259addf5f15069fc590238b17d9fabc34f666e686cfa`
 - 首次打开若被 Gatekeeper 拦：右键 → 打开；或 `xattr -dr com.apple.quarantine CamTop.app`。
 - 启动：双击 `CamTop.app`，点「连接相机」；或命令行 `open -n CamTop.app --args --auto-connect`。
 - 关闭占用 `/dev/cu.usbmodem*` 的终端/串口工具，否则连不上。
@@ -22,10 +22,10 @@ macOS 原生只读性能监视器，面向 **Panasonic LUMIX DC-S5M2X（V2.7，S
 ## 二、功能
 
 ### 1. 总览
-每秒刷新：Linux CPU3 忙碌率、Linux 内存占用/明细、RTOS 三核忙碌率（基于空闲任务计数与约 1 秒滑动窗口）、三核空闲原始计数、负载/线程/运行时长/缓存/缓冲/Swap/CMA/RTOS 时钟速率；自动写 `CamTop-实时-*.csv`。
+每秒刷新：Linux CPU3 忙碌率、Linux 内存占用/明细、RTOS 三核忙碌率（基于空闲任务计数与约 1 秒滑动窗口）、三核空闲原始计数、负载/线程/运行时长/缓存/缓冲/Swap/CMA/RTOS 时钟速率；自动写 `CamTop-实时-*.csv`。v2.4 起另含 **加速器 / 专用模块** 面板（9 类任务代理 + GPU/NPU/DSP 只读硬件探测）。
 
 ### 2. 任务明细（508 个 RTOS 任务）
-读取整张 TCB 池（176 KB，43 页）：每任务 CPU%、a/b tick、优先级、绑核、栈已用/大小、入口地址；支持 5/10/30/60 s **单次深度扫描** 与 **连续记录**。完成后默认显示「逐核任务」（CPU0/1/2 分页 Top10 + 其余 + 空闲 + 未归属），可切「功能分组」「任务列表（508）」。
+读取整张 TCB 池（176 KB，43 页）：每任务 CPU%、**非CPU%**、a/b tick、优先级、绑核、模块（compress_pr/postboot1/3/5，名称下方显示）、栈已用/大小、入口地址；支持 5/10/30/60 s **单次深度扫描** 与 **连续记录**。完成后默认显示「逐核任务」（CPU0/1/2 分页 Top10 + 其余 + 空闲 + 未归属），可切「功能分组」「任务列表（508）」「加速器」（9 类准确归属 + 只读硬件探测）「等待分析」（只读状态采样 20 Hz + 非CPU%）。
 
 ### 3. 采样（后台高频采样 → 自动出图）
 - 频率 **5 Hz（200 ms）/ 2 Hz / 1 Hz**，时长 **10 / 30 / 60 s / 连续**（默认 5 Hz、30 s）；后台 Task 运行，可切页/操作相机。
@@ -34,15 +34,33 @@ macOS 原生只读性能监视器，面向 **Panasonic LUMIX DC-S5M2X（V2.7，S
   - Linux RAM（`MemTotal−MemAvailable`）；
   - **SMU**：已用 MiB、槽数、安全/非安全拆分；
   - **RTOS**：任务栈已用/保留（508 任务 `top−SP` 合计）；
-  - **各核 Top3 任务**：用相邻两次 TCB 计数器差值（约 200 ms 窗口，与任务扫描同一 busy 公式；排除 idle 与多核 GPU 任务）。
-- 结束自动生成 **1200×1040 图表**（2× 导出 2400×2080），页面直接显示：
-  - CPU 四线、Linux RAM、SMU 已用（0–8000 MiB，虚线 7471 MiB 池）、RTOS 任务栈（0–20 MiB，虚线 17.65 MiB 保留）；
-  - 第一行统计卡：各核/Linux/RAM 平均+峰值；第二行：SMU 已用、SMU 槽、RTOS 账本、RTOS 任务栈；
+  - **各核 Top3 任务**：用相邻两次 TCB 计数器差值（约 200 ms 窗口，与任务扫描同一 busy 公式；排除 idle 与多核 GPU 任务）；
+  - **加速器任务代理（v2.4）**：`ACC` 行同步返回 9 类任务 busy 合计（GPU/NPU-AI/AF/ISP/postboot3/postboot1/postboot5/Sensor/Audio）。
+- 结束自动生成 **1200×1250 图表**（2× 导出 2400×2500），页面直接显示：
+  - CPU 四线、Linux RAM、SMU 已用（0–8000 MiB，虚线 7471 MiB 池）、RTOS 任务栈（0–20 MiB，虚线 17.65 MiB 保留）、**加速器任务代理（自动刻度，6 条线：GPU/NPU/AF/ISP/postboot3/postboot1）**；
+  - 第一行统计卡：各核/Linux/RAM 平均+峰值；第二行：SMU 已用、SMU 槽、RTOS 账本、RTOS 任务栈；第三行：GPU/AF/NPU-AI/ISP/postboot3/postboot1 平均+峰值；
   - **各核峰值 Top3 卡片**：标出该核占用率最高的采样点（峰值% + 时间），列出同一采样点 busy 最高的三个任务，每行显示 **TSK 编号 + 中文业务说明 + busy%**。
 - 实测：10 s 采到 51 样本（4.98 Hz），`sampleWithMemory` 单次约 25–55 ms。
-- 输出：`~/CamTop记录/CamTop-高频-<stamp>.csv`（20 列，含 `smu_used_mib,smu_active,smu_sec_mib,rtos_stack_used_kib,rtos_stack_res_kib,top0,top1,top2`）与 `CamTop-采样图表-<stamp>.png`。
+- 输出：`~/CamTop记录/CamTop-高频-<stamp>.csv`（**29 列**，含 `smu_used_mib,smu_active,smu_sec_mib,rtos_stack_used_kib,rtos_stack_res_kib,acc_gpu_pct,acc_npu_pct,acc_af_pct,acc_isp_pct,acc_pb3_pct,acc_pb1_pct,acc_pb5_pct,acc_sensor_pct,acc_audio_pct,top0,top1,top2`）与 `CamTop-采样图表-<stamp>.png`。
 
-### 4. SMU / RTOS 内存（采样页 · 按需刷新）
+### 4. 加速器 / 专用模块（v2.4）
+- **9 类任务代理**：GPU 5（`GPUS000/001`、`GPUU000/001/002`）、NPU/AI worker 2（`IAOPTSK`+`SCOJTSK`）、AF 专用 5（`IAFPTSK`+`ISPFAM0/1`+`ISPFAS0/1`）、ISP 76、postboot3 74、postboot1 7、postboot5 11、Sensor 12、Audio 2。**任务 busy 合计不是硬件引擎利用率**；NPU/DSP 无独立 TCB；NPU-AI 与 AF 分开；postboot3 74 不再统称 VCL，postboot1 7 不再统称图形（均按入口区间、待细分）。
+- **只读硬件状态快照**（按钮「只读探测 GPU / NPU / DSP」；独立 `readmem hw`，不进入高频采样主循环）：GPU2D `HI_IDLE_STATE`（`0x16E00004`，12 引擎 idle bits）+ model；CNN `CNN_CTRL1.CACTIVE`（`0x1D0000C4` bit4）；XM6 `PSUMON0`（`0x1D000054`，CORIDLE0/1 bits 3/19）。依据 GPL `snidsp`/443 `galcore` 定义；优先 `/dev/mem`、回退 `/dev/exmem`，仅读状态寄存器。**实验性；真机读数尚待相机在线验证；失败只显示失败，不影响采样/任务监测。**
+- 真实扫描夹具计数：GPU 5/0.19%、NPU-AI 2/0.28%、AF 5/1.70%、ISP 76/28.73%、postboot3 74/0.00%、postboot1 7/9.31%、postboot5 11/0.07%、Sensor 12/0.68%、Audio 2/0.00%（508=416+7+74+11 模块对账）。详见 [文档/task-identity-wait-audit-20261219.md](文档/task-identity-wait-audit-20261219.md)。
+
+### 5. 等待 / 就绪分析（v2.4）
+- **非CPU% = 100 − busy%**（单核任务；多核 busy 可 >100 → 显示 0）；任务列表新增「非CPU%」列。offCPU 包含等待对象、就绪排队、休眠等，**不等于 wait%**。
+- 任务明细 →「等待分析」→ 选 3/5/10 s →「● 只读采样等待 / 就绪状态」；相机端 `readmem states <ms> [hz]`（默认 20 Hz）只读采样 508 任务：
+  - **运行** = active/current 数组 B `0x1_17D295A0` 命中（+8×core；579/580 验证）；
+  - **就绪** = next/prev 队列链终端在调度器/就绪区 `[0x117D29500,0x117D2A638)` → 等 CPU 调度；
+  - **等待** = 队列链指向邮箱/信号量/队列等待对象（如 IAFPTSK→`0x117DD5710`、IAOPTSK→`0x117DD5750`、SCOJTSK→`0x117DD5690`、TSK1042→`0x117DD1D90`、GPUS000→`0x117DC2090`）；
+  - **其它** = 自链/0/未分类（离线 TCB dump：202 ready / 298 wait / 8 other；8 自链 TSK1001/TSK1044/TSK1119/VIFPVL0/VIFPVE0/VIFPVT0/VIFPVY0/GPUS001）。
+  - 同时给 **唤醒/s**（WAIT/OTHER→READY/RUN 采样迁移计数；20 Hz 下短唤醒可能漏计）。
+  - **证据边界**：`+0x20` 已证实是创建属性（248），不是运行状态；上述状态是 TCB 队列链 **结构推断**，并非内核累计等待计时；离线结果与 236-b 角色一致；**真机逐任务验证待相机在线**。UI 标「推断/需真机验证」。
+- **怎么读**：低 busy + 高 **等待** = 等事件/IO/资源；低 busy + 高 **就绪** = runnable 但等 CPU 调度；高 **其它** = 休眠/未启动（事件驱动常态）。busy% 以空闲计数为准，run% 只是 20 Hz 瞬时采样。
+- **「关直方图等显示功能提高追焦」**：报告库暂无直接真机 A/B 证据；属**待验证假设**。用等待分析做 ABBA：固定场景/曝光/帧率/AF 模式，开/关直方图各采 10 s，比较 IAFPTSK/IAOPTSK/SCOJTSK 的 wait/ready% 与 wake/s、ISP/postboot1/postboot3/GPU busy%，并对照 AF 实际节奏/日志；仅 CPU 降低而 AF 节奏不变不能称“提高追焦性能”。详见审计文档 §2.4。
+
+### 6. SMU / RTOS 内存（采样页 · 按需刷新）
 点「刷新 SMU/RTOS 内存」：只读 `SMU_FLAG`（PA `0x4_172A6C20`，4000 B）+ `SMU_USED`（PA `0x4_11E4C020`，648000 B）+ TCB 池（PA `0x4_17D7D000`，176128 B），约 0.8–3 秒。显示：
 - SMU 已用 / 池 7471 MiB / 百分比 / 槽数 / 非安全·安全 / attr Top5；
 - RTOS 账本：静态 124.7 + 固定缓冲 182.3 + SMU 动态 ≈ 2.05 GiB 量级；任务栈实时占用与最高任务；
@@ -50,7 +68,7 @@ macOS 原生只读性能监视器，面向 **Panasonic LUMIX DC-S5M2X（V2.7，S
 
 > 口径：SMU 是 RTOS 的 `smuc` buffer 分配器，不是独立处理器；“账本空闲”不等于 Linux 可读空闲（`0x48` 受低 2 GiB 窗口限制）；RTOS 账本为已证实区域合计，不是单一 OS 计数器。详见 [文档/smu-rtos-memory-20261217.md](文档/smu-rtos-memory-20261217.md)。
 
-### 5. 日志回放 / SD 离线记录
+### 7. 日志回放 / SD 离线记录
 自动保存的实时/任务/任务连续/高频 CSV 回放；支持从 SD 卡离线记录（方案 B）导入后回放。移除的旧功能：手动逐核记录条、模拟器记录入口/场景资源（v2.1 起）。
 
 ## 三、中文业务说明与证据等级
@@ -59,6 +77,7 @@ macOS 原生只读性能监视器，面向 **Panasonic LUMIX DC-S5M2X（V2.7，S
 - 命名任务按子系统：对焦/AI、ISP 前端/后端/控制（Bayer 主控/通用/校准/统计、固定模式、HDR、LTM、TDNR、RSZ 等）、显示/取景 VIF、传感器、GPU/UI、音频、IPC、外设/中断/定时器、按键/串口/JPEG；
 - 匿名 `TSK####` 只使用有证据的归属：**TSK1042=主事件循环（预览/拍摄状态机）**、**TSK1043=raw 文件 worker（DNG/CameraIFD）**、**TSK1173/2253/4307=PBLM 归约任务1/2/3（AF 相位检测）**、**TSK4285=图形/显示主任务（postboot1）**、**TSK4304=菜单/UI（待证）**、**TSK2055=传感器 IMS 串行任务**、**TSK4298=镜像加载/更新（待证）**、**TSK1119=HJ Shell（自建）**；其余统一「其他匿名任务（待证）」。
 - 依据与边界（含 443-S5M2X_V27 交付包核对、443 指出匿名任务不在 127 模板表、236-b“子系统”列实为 TID+155、577 的 next-array 勘误）：见 [文档/task-identity-443-20261217.md](文档/task-identity-443-20261217.md)。
+- **v2.4 归属修正**：`NPU/AI worker` 仅 IAOPTSK+SCOJTSK（2）；`AF 专用任务` IAFPTSK+ISPFAM0/1+ISPFAS0/1（5，单列，不算 NPU）；postboot3 74 任务（混合 VCL/回放/摄像头，仅 12 名有 VCL 待证提示）不再统称 VCL；postboot1 7（仅 TSK4285 有图形/显示证据）不再统称图形。详见 [文档/task-identity-wait-audit-20261219.md](文档/task-identity-wait-audit-20261219.md)。
 
 > 标「待证」的是推断或仅有间接证据，不应当作已证实业务。
 
@@ -77,8 +96,8 @@ CamTop性能监测软件/
 │                           camhost.c、dfsprobe.c、sdprobe.c、sdprep.py、sdimport.py、exfat_resolve.py、
 │                           upload_elf.py、analyze_logs.py、make_load_chart.swift、make_task_core_chart.swift
 ├── 软件/                   CamTop.app、CamTop-Mac.zip
-├── 文档/                   SMU/RTOS 内存、性能影响分析、443 任务身份核对 等
-└── 预览/                   真实采样图表、采样页、逐核任务图
+├── 文档/                   SMU/RTOS 内存、性能影响分析、443 任务身份核对、任务身份与等待分析复核（20261219）等
+└── 预览/                   真实采样图表、采样页、逐核任务图、加速器面板、加速器采样图表
 ```
 
 **构建（macOS 14+，Xcode Command Line Tools / `swiftc`）**
@@ -100,7 +119,7 @@ clang --target=aarch64-linux-gnu -ffreestanding -nostdlib -static -O2 -fno-pie -
 /opt/homebrew/bin/ld.lld -static -s -o readmem.elf /tmp/readmem.o start.o
 ```
 
-`readmem.elf` 同时被 App 上传到相机 `/tmp/readmem`（只读 `/dev/exmem`）；`mem` 模式在相机内扫描 SMU 表 + TCB 池，只回一行汇总（+ 各核 Top3）。
+`readmem.elf` 同时被 App 上传到相机 `/tmp/readmem`（只读 `/dev/exmem`）；`mem` 模式在相机内扫描 SMU 表 + TCB 池，回一行汇总（+ 各核 Top3 + `ACC` 9 类加速器任务代理）。**v2.4 新增只读模式 `hw`**（独立 MMIO 状态探测：GPU2D/CNN/XM6；尝试 `/dev/mem`→`/dev/exmem`，不写）与 **`states <ms> [hz]`**（20 Hz 采样 active/current 数组 + TCB 队列链，输出 run/ready/wait/other 与 wake；只读 `/dev/exmem`）。两者均为实验性/推断，真机运行期待验证。
 
 **测试**
 
@@ -114,13 +133,16 @@ clang --target=aarch64-linux-gnu -ffreestanding -nostdlib -static -O2 -fno-pie -
 - SMU 已用量随相机模式变化（实测静置约 1.8 GiB，重负载瞬间曾达 ~4.0 GB）；必须在采样中连续观察。
 - 采样率受串口往返限制；界面显示实际 ≈Hz。峰值 Top3 为约 200 ms 窗口的 TCB 计数器差值，idle 与多核 GPU 任务不计入单核 Top3。
 - 业务标签中「待证」为推断；不能将本工具数据当作厂商官方口径。
+- v2.4 的 `readmem hw` 仅 attempt 只读映射 GPU2D `0x16E00000`（0x1000）与 DSP/CNN `0x1D000000`（0x100）状态寄存器；不写任何寄存器、不改变时钟/电源；`readmem states` 仅读取 TCB/current 数组与 RTOS 时钟，不写。硬件探测失败或不可用不影响正常采样。
+- 状态分类为 20 Hz 采样 + TCB 队列链推断，不是内核等待计时；`run/ready/wait/other` 只作排查线索，需结合 busy% 与真机对照。
 
 ## 六、文档与预览
 
 - [文档/smu-rtos-memory-20261217.md](文档/smu-rtos-memory-20261217.md)：SMU 1000 槽表、RTOS 账本与任务栈实时快照
 - [文档/perf-impact-analysis-20261217.md](文档/perf-impact-analysis-20261217.md)：134 窗口任务回归（谁在拉高 CPU）
 - [文档/task-identity-443-20261217.md](文档/task-identity-443-20261217.md)：443 交付包对匿名 TSK 业务归属的核对记录
-- 预览：[真实采样图表（含峰值 Top3 中文业务）](预览/freq-chart-real-top3-cn-20261217.png)、[采样页](预览/sampler-page.png)、[逐核任务](预览/core-task-breakdown.png)
+- [文档/task-identity-wait-audit-20261219.md](文档/task-identity-wait-audit-20261219.md)：加速器归属修正（9 类/508 任务）、TCB 队列链等待/就绪口径、直方图假设与 A/B 方案
+- 预览：[真实采样图表（含峰值 Top3 中文业务）](预览/freq-chart-real-top3-cn-20261217.png)、[采样页](预览/sampler-page.png)、[逐核任务](预览/core-task-breakdown.png)、[加速器面板](预览/accelerator-panel.png)、[加速器采样图表](预览/freq-chart-accelerators.png)
 
 ## 七、许可
 

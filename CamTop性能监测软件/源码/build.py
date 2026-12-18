@@ -17,11 +17,11 @@ for extra in ('readmem.elf', 'camrec.elf'):
     if src.exists():
         (resources / extra).write_bytes(src.read_bytes())
 info = dict(CFBundleName='CamTop', CFBundleExecutable='CamTop', CFBundleIdentifier='local.lumix.camtop',
-            CFBundleVersion='15', CFBundleShortVersionString='2.3', CFBundlePackageType='APPL',
+            CFBundleVersion='16', CFBundleShortVersionString='2.4', CFBundlePackageType='APPL',
             LSMinimumSystemVersion='14.0', NSHighResolutionCapable=True)
 (contents / 'Info.plist').write_bytes(plistlib.dumps(info))
 run(['swiftc', '-O', '-target', 'arm64-apple-macos14.0', 'Source.swift', 'CamTop.swift', '-o', binary], check=True)
 run(['codesign', '--force', '--sign', '-', app], check=True)
 run(['codesign', '--verify', '--strict', app], check=True)
 run(['ditto', '-c', '-k', '--keepParent', app, 'CamTop-Mac.zip'], check=True)
-print('CamTop: built v2.3 (15) · resources:', sorted(p.name for p in resources.iterdir()))
+print('CamTop: built v2.4 (16) · resources:', sorted(p.name for p in resources.iterdir()))

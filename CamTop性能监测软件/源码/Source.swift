@@ -309,6 +309,25 @@ struct TopTask: Equatable {
     let busy: Double
 }
 
+/// Task-level accelerator proxies from one `readmem mem` TCB delta.
+/// Values are sums of RTOS task busy % (one core = 100%), NOT hardware engine
+/// utilization. Fixed keys match the `ACC` line: gpu, npu (IAOPTSK+SCOJTSK),
+/// af (AF-only workers), isp, pb3 (postboot3 mixed), pb1 (postboot1),
+/// pb5, sensor, audio.
+struct AccelTaskTick: Equatable {
+    let gpu: Double
+    let npu: Double
+    let af: Double
+    let isp: Double
+    let pb3: Double
+    let pb1: Double
+    let pb5: Double
+    let sensor: Double
+    let audio: Double
+
+    static let zero = AccelTaskTick(gpu: 0, npu: 0, af: 0, isp: 0, pb3: 0, pb1: 0, pb5: 0, sensor: 0, audio: 0)
+}
+
 struct MemTick {
     let smuUsed: UInt64
     let smuActive: Int
@@ -317,6 +336,7 @@ struct MemTick {
     let stkUsed: UInt64
     let stkRes: UInt64
     let tops: [[TopTask]]
+    let accel: AccelTaskTick?
 }
 
 /// Parses the one-line `readmem mem` output:
@@ -340,7 +360,144 @@ func parseMemTick(_ lines: [String]) -> MemTick? {
             if parts.count == 2, let b = Double(parts[1]) { tops[core].append(TopTask(name: String(parts[0]), busy: b)) }
         }
     }
-    return MemTick(smuUsed: used, smuActive: Int(active), smuNS: ns, smuSec: sec, stkUsed: stk, stkRes: res, tops: tops)
+    var accel: AccelTaskTick?
+    if let line = lines.first(where: { $0.trimmingCharacters(in: .whitespaces).hasPrefix("ACC") }) {
+        accel = parseAccelLine(line)
+    }
+    return MemTick(smuUsed: used, smuActive: Int(active), smuNS: ns, smuSec: sec, stkUsed: stk, stkRes: res, tops: tops, accel: accel)
+}
+
+func parseAccelLine(_ line: String) -> AccelTaskTick? {
+    let parts = line.split(whereSeparator: { $0.isWhitespace })
+    guard parts.first == "ACC" else { return nil }
+    var d: [String: Double] = [:]
+    for tok in parts.dropFirst() {
+        let kv = tok.split(separator: "=", maxSplits: 1)
+        if kv.count == 2, let v = Double(kv[1]) { d[String(kv[0])] = v }
+    }
+    guard d["gpu"] != nil || d["isp"] != nil else { return nil }
+    return AccelTaskTick(gpu: d["gpu"] ?? 0, npu: d["npu"] ?? 0, af: d["af"] ?? 0, isp: d["isp"] ?? 0,
+                         pb3: d["pb3"] ?? 0, pb1: d["pb1"] ?? 0, pb5: d["pb5"] ?? 0,
+                         sensor: d["sensor"] ?? 0, audio: d["audio"] ?? 0)
+}
+
+/// One read-only `readmem hw` snapshot. Raw fields are kept so the UI can show
+/// exactly what was read; the decoded helpers use the GPL snidsp / galcore
+/// definitions documented in readmem.c. This is a status snapshot, not a load
+/// percentage.
+struct AccelHWStatus: Equatable {
+    let time: Date
+    let gpuOK: Bool
+    let gpuIdle: UInt32?
+    let gpuChip: UInt32?
+    let gpuModel: UInt32?
+    let gpuDevice: String
+    let npuOK: Bool
+    let psumon: UInt32?
+    let cnnCtrl1: UInt32?
+    let dspDevice: String
+
+    var gpuActive: Bool? {
+        guard let v = gpuIdle else { return nil }
+        return (v & 0x0FFF) != 0x0FFF
+    }
+    var gpuBusyEngines: [String] {
+        guard let v = gpuIdle else { return [] }
+        let names = ["FE", "DE", "PE", "SH", "PA", "SE", "RA", "TX", "VG", "IM", "FP", "TS"]
+        return names.enumerated().filter { ((v >> $0.offset) & 1) == 0 }.map { $0.element }
+    }
+    var cnnSysAck: Bool? { cnnCtrl1.map { ($0 & 1) == 1 } }
+    var npuActive: Bool? { cnnCtrl1.map { (($0 >> 4) & 1) == 1 } }
+    var dspC0Idle: Bool? { psumon.map { (($0 >> 3) & 1) == 1 } }
+    var dspC1Idle: Bool? { psumon.map { (($0 >> 19) & 1) == 1 } }
+    var dspActive: Bool? {
+        guard let a = dspC0Idle, let b = dspC1Idle else { return nil }
+        return !(a && b)
+    }
+}
+
+func parseHWStatus(_ lines: [String], at: Date = Date()) -> AccelHWStatus? {
+    guard let line = lines.first(where: { $0.trimmingCharacters(in: .whitespaces).hasPrefix("HW") }) else { return nil }
+    let parts = line.split(whereSeparator: { $0.isWhitespace })
+    guard parts.first == "HW" else { return nil }
+    var d: [String: String] = [:]
+    for tok in parts.dropFirst() {
+        let kv = tok.split(separator: "=", maxSplits: 1)
+        if kv.count == 2 { d[String(kv[0])] = String(kv[1]) }
+    }
+    func num(_ k: String) -> UInt32? { d[k].flatMap { UInt32($0) } }
+    let gpuOK = d["gpu_ok"] == "1"
+    let npuOK = d["npu_ok"] == "1"
+    guard gpuOK || npuOK else { return nil }
+    return AccelHWStatus(time: at, gpuOK: gpuOK, gpuIdle: num("gpu_idle"), gpuChip: num("gpu_chip"),
+                         gpuModel: num("gpu_model"), gpuDevice: d["gpu_dev"] ?? "?",
+                         npuOK: npuOK, psumon: num("psumon"), cnnCtrl1: num("cnn_ctrl1"),
+                         dspDevice: d["dsp_dev"] ?? "?")
+}
+
+/// One task's wait/ready/running sample distribution from `readmem states`.
+/// running/ready/wait/other are percentages of samples; wake is a count of
+/// transitions from WAIT/OTHER into READY/RUN. Classification is inferred from
+/// the TCB queue links + active/current array B (see readmem.c); it is a
+/// sampling estimate, not a kernel-maintained wait-time counter.
+struct TaskStateStat: Identifiable {
+    let name: String
+    let run: Double
+    let ready: Double
+    let wait: Double
+    let other: Double
+    let wake: Int
+    var id: String { name }
+}
+
+struct StateSampleResult {
+    let samples: Int
+    let windowMs: Double
+    let hz: Double
+    let avgRun: Double
+    let avgReady: Double
+    let avgWait: Double
+    let avgOther: Double
+    let tasks: [TaskStateStat]
+}
+
+func parseStateSample(_ lines: [String]) -> StateSampleResult? {
+    var samples = 0
+    var windowMs = 0.0, hz = 0.0
+    var avgRun = 0.0, avgReady = 0.0, avgWait = 0.0, avgOther = 0.0
+    var tasks: [TaskStateStat] = []
+    for raw in lines {
+        let t = raw.trimmingCharacters(in: .whitespaces)
+        if t.hasPrefix("STATE ") {
+            var d: [String: String] = [:]
+            for tok in t.split(whereSeparator: { $0.isWhitespace }).dropFirst() {
+                let kv = tok.split(separator: "=", maxSplits: 1)
+                if kv.count == 2 { d[String(kv[0])] = String(kv[1]) }
+            }
+            samples = d["samples"].flatMap(Int.init) ?? 0
+            windowMs = d["ms"].flatMap(Double.init) ?? 0
+            hz = d["hz"].flatMap(Double.init) ?? 0
+            avgRun = d["avg_run"].flatMap(Double.init) ?? 0
+            avgReady = d["avg_ready"].flatMap(Double.init) ?? 0
+            avgWait = d["avg_wait"].flatMap(Double.init) ?? 0
+            avgOther = d["avg_other"].flatMap(Double.init) ?? 0
+        } else if t.hasPrefix("ST ") {
+            let toks = t.split(whereSeparator: { $0.isWhitespace })
+            guard toks.count >= 7 else { continue }
+            let name = String(toks[1])
+            var d: [String: String] = [:]
+            for tok in toks.dropFirst(2) {
+                let kv = tok.split(separator: "=", maxSplits: 1)
+                if kv.count == 2 { d[String(kv[0])] = String(kv[1]) }
+            }
+            guard let run = d["run"].flatMap(Double.init), let ready = d["ready"].flatMap(Double.init),
+                  let wait = d["wait"].flatMap(Double.init), let other = d["other"].flatMap(Double.init),
+                  let wake = d["wake"].flatMap(Int.init) else { continue }
+            tasks.append(TaskStateStat(name: name, run: run, ready: ready, wait: wait, other: other, wake: wake))
+        }
+    }
+    guard samples > 0, !tasks.isEmpty else { return nil }
+    return StateSampleResult(samples: samples, windowMs: windowMs, hz: hz, avgRun: avgRun, avgReady: avgReady, avgWait: avgWait, avgOther: avgOther, tasks: tasks)
 }
 
 // V2.7 full TCB pool. Read-only dump of 43 pages from PA 0x417D7D000;
@@ -405,6 +562,9 @@ struct TaskRow: Identifiable {
     let busy: Double?
     let idle: Bool, stale: Bool
     let status: UInt32, entry: UInt64, size: UInt64, used: UInt64?
+    /// Off-CPU share for a single-core-affinity task: 100 − busy%. For
+    /// multi-core tasks busy% can exceed 100, so this clamps to 0.
+    var offCPU: Double? { busy.map { max(0, 100 - $0) } }
 }
 
 struct Scan {
@@ -546,6 +706,77 @@ func groupBreakdown(_ rows: [TaskRow]) -> GroupBreakdown {
     return GroupBreakdown(groups: groupStats, idle: idleStat, coreBusy: coreBusy, idleBusy: idleBusy,
                           unattributed: unattributed, multiBusy: multiBusy,
                           busyTotal: busyTotal, totalCoreTime: totalCoreTime)
+}
+
+// Entry-range module map from 236-b / the 508-task map. Cross-checked against
+// the real scan fixture: postboot1 7 tasks, postboot3 74, postboot5 11.
+let postboot1EntryRange: Range<UInt64> = 0x11EDB6000..<0x11F3F6000
+let postboot3EntryRange: Range<UInt64> = 0x11F416000..<0x11FBF6000
+let postboot5EntryRange: Range<UInt64> = 0x11FC16000..<0x11FE00000
+
+/// Coarse but evidence-backed entry bucket. Real 508-task fixture:
+/// compress_pr/app 416, postboot1 7, postboot3 74, postboot5 11 (236-b map).
+func taskModuleLabel(_ entry: UInt64) -> String {
+    if postboot1EntryRange.contains(entry) { return "postboot1" }
+    if postboot3EntryRange.contains(entry) { return "postboot3" }
+    if postboot5EntryRange.contains(entry) { return "postboot5" }
+    if entry < 0x11EDB6000 { return "compress_pr" }
+    return "other"
+}
+
+struct AccelInfo: Identifiable {
+    let id: String
+    let title: String
+    let hint: String
+    let busy: Double
+    let count: Int
+    let top: [TaskRow]
+}
+
+/// Task-level accelerator proxies. Not hardware utilization: these are sums of
+/// RTOS task busy % (one core = 100%). GPU tasks are multi-core and included;
+/// postboot1/3/5 are classified by entry address; NPU/DSP have no independent
+/// TCB. Only IAOPTSK + SCOJTSK are AI/scene workers; IAFPTSK + ISPFAM/AS are
+/// AF-only workers and are deliberately NOT labelled NPU.
+func accelCategory(_ row: TaskRow) -> String? {
+    let n = row.name
+    if n == "IAOPTSK" || n == "SCOJTSK" { return "npu" }
+    if n == "IAFPTSK" || n.hasPrefix("ISPFAM") || n.hasPrefix("ISPFAS") { return "af" }
+    switch classifyTask(row) {
+    case .gpu: return "gpu"
+    case .isp: return "isp"
+    case .sensor: return "sensor"
+    case .audio: return "audio"
+    default: break
+    }
+    if postboot3EntryRange.contains(row.entry) { return "pb3" }
+    if postboot1EntryRange.contains(row.entry) { return "pb1" }
+    if postboot5EntryRange.contains(row.entry) { return "pb5" }
+    return nil
+}
+
+func accelBreakdown(_ rows: [TaskRow]) -> [AccelInfo] {
+    let defs: [(String, String, String)] = [
+        ("gpu", "GPU / 2D 图形", "GPUS* + GPUU*（5 任务，多核；248 §6.A）"),
+        ("npu", "NPU / AI worker", "IAOPTSK + SCOJTSK（2 任务；CPU 代理）"),
+        ("af", "AF 专用任务", "IAFPTSK + ISPFAM/AS（5 任务；不是 NPU）"),
+        ("isp", "ISP 图像管线", "ISP 任务组（76 任务，CPU 侧）"),
+        ("pb3", "postboot3 模块", "74 任务（VCL/回放/摄像头混合，待细分）"),
+        ("pb1", "postboot1 模块", "7 任务（图形/显示，待细分）"),
+        ("pb5", "postboot5 模块", "11 任务（待证）"),
+        ("sensor", "传感器 / 读出", "SEN_* + SRO*（12 任务）"),
+        ("audio", "音频", "AUD_*（2 任务）"),
+    ]
+    var grouped: [String: [TaskRow]] = [:]
+    for r in rows where !r.idle && !r.stale && r.busy != nil {
+        if let k = accelCategory(r) { grouped[k, default: []].append(r) }
+    }
+    return defs.map { (id, title, hint) in
+        let g = grouped[id] ?? []
+        let total = g.reduce(0) { $0 + ($1.busy ?? 0) }
+        let top = Array(g.sorted { ($0.busy ?? 0) > ($1.busy ?? 0) }.prefix(3))
+        return AccelInfo(id: id, title: title, hint: hint, busy: total, count: g.count, top: top)
+    }
 }
 
 /// Chinese business description for a task name. Deliberately conservative:
@@ -834,12 +1065,13 @@ struct FreqSample: Identifiable {
     let stackUsedKiB: Double?
     let stackResKiB: Double?
     let tops: [[TopTask]]
+    let accel: AccelTaskTick?
     let note: String
     var cpu: [Double?] { [cpu0, cpu1, cpu2] }
     var memUsedKB: Int { max(0, memTotalKB - memAvailKB) }
 }
 
-let freqLogHeader = "time,elapsed_s,linux_cpu3_pct,rtos_cpu0_pct,rtos_cpu1_pct,rtos_cpu2_pct,mem_pct,mem_avail_kb,mem_total_kb,uptime_s,interval_ms,smu_used_mib,smu_active,smu_sec_mib,rtos_stack_used_kib,rtos_stack_res_kib,top0,top1,top2,note\n"
+let freqLogHeader = "time,elapsed_s,linux_cpu3_pct,rtos_cpu0_pct,rtos_cpu1_pct,rtos_cpu2_pct,mem_pct,mem_avail_kb,mem_total_kb,uptime_s,interval_ms,smu_used_mib,smu_active,smu_sec_mib,rtos_stack_used_kib,rtos_stack_res_kib,acc_gpu_pct,acc_npu_pct,acc_af_pct,acc_isp_pct,acc_pb3_pct,acc_pb1_pct,acc_pb5_pct,acc_sensor_pct,acc_audio_pct,top0,top1,top2,note\n"
 
 func encodeTops(_ xs: [TopTask]) -> String {
     xs.map { "\($0.name):\(String(format: "%.1f", $0.busy))" }.joined(separator: "|")
@@ -865,7 +1097,9 @@ func freqRowCSV(_ s: FreqSample) -> String {
     let t0 = s.tops.indices.contains(0) ? encodeTops(s.tops[0]) : ""
     let t1 = s.tops.indices.contains(1) ? encodeTops(s.tops[1]) : ""
     let t2 = s.tops.indices.contains(2) ? encodeTops(s.tops[2]) : ""
-    return "\(isoString(s.time)),\(String(format: "%.3f", s.elapsed)),\(d(s.linux)),\(d(s.cpu0)),\(d(s.cpu1)),\(d(s.cpu2)),\(String(format: "%.2f", s.memPct)),\(s.memAvailKB),\(s.memTotalKB),\(up),\(String(format: "%.1f", s.intervalMs)),\(smu),\(active),\(sec),\(stk),\(res),\(t0),\(t1),\(t2),\(s.note)\n"
+    let a = s.accel
+    let ac = [a?.gpu, a?.npu, a?.af, a?.isp, a?.pb3, a?.pb1, a?.pb5, a?.sensor, a?.audio].map { d($0) }.joined(separator: ",")
+    return "\(isoString(s.time)),\(String(format: "%.3f", s.elapsed)),\(d(s.linux)),\(d(s.cpu0)),\(d(s.cpu1)),\(d(s.cpu2)),\(String(format: "%.2f", s.memPct)),\(s.memAvailKB),\(s.memTotalKB),\(up),\(String(format: "%.1f", s.intervalMs)),\(smu),\(active),\(sec),\(stk),\(res),\(ac),\(t0),\(t1),\(t2),\(s.note)\n"
 }
 
 func freqCSV(_ samples: [FreqSample]) -> String {
@@ -887,6 +1121,11 @@ func parseFreqLog(_ text: String) -> [FreqSample]? {
         guard let time = val(row, "time").flatMap(parseISODate) else { continue }
         guard let memPct = val(row, "mem_pct").flatMap(Double.init) else { continue }
         func d(_ k: String) -> Double? { val(row, k).flatMap(Double.init) }
+        let accel: AccelTaskTick? = val(row, "acc_gpu_pct") != nil ? AccelTaskTick(
+            gpu: d("acc_gpu_pct") ?? 0, npu: d("acc_npu_pct") ?? 0, af: d("acc_af_pct") ?? 0,
+            isp: d("acc_isp_pct") ?? 0, pb3: d("acc_pb3_pct") ?? 0, pb1: d("acc_pb1_pct") ?? 0,
+            pb5: d("acc_pb5_pct") ?? 0,
+            sensor: d("acc_sensor_pct") ?? 0, audio: d("acc_audio_pct") ?? 0) : nil
         out.append(FreqSample(
             id: n, time: time, elapsed: d("elapsed_s") ?? 0, intervalMs: d("interval_ms") ?? 0,
             cpu0: d("rtos_cpu0_pct"), cpu1: d("rtos_cpu1_pct"), cpu2: d("rtos_cpu2_pct"),
@@ -898,6 +1137,7 @@ func parseFreqLog(_ text: String) -> [FreqSample]? {
             smuSecMiB: d("smu_sec_mib"),
             stackUsedKiB: d("rtos_stack_used_kib"), stackResKiB: d("rtos_stack_res_kib"),
             tops: [parseTops(val(row, "top0")), parseTops(val(row, "top1")), parseTops(val(row, "top2"))],
+            accel: accel,
             note: val(row, "note") ?? ""
         ))
     }
@@ -1380,6 +1620,32 @@ final class Console {
         let flags = try dumpMemory(pa: smuFlagPA, len: 4000, timeout: 20)
         let used = try dumpMemory(pa: smuUsedPA, len: 648000, timeout: timeout)
         return try parseSMU(flags: flags, used: used)
+    }
+
+    /// Experimental read-only MMIO status probe (`readmem hw`), kept separate
+    /// from high-frequency sampling so a denied mapping cannot break sampling.
+    func hwStatus(timeout: TimeInterval = 8.0) throws -> AccelHWStatus {
+        try ensureTool()
+        try Task.checkCancellation()
+        let lines = try runFrame("/tmp/readmem hw", timeout: timeout)
+        guard let status = parseHWStatus(lines) else {
+            let raw = lines.joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
+            throw Failure("硬件状态探测无结果（\(raw.isEmpty ? "readmem hw 未返回 HW 行" : String(raw.prefix(160)))）")
+        }
+        return status
+    }
+
+    /// Read-only wait/ready sampling (`readmem states <ms> <hz>`); ~20 Hz.
+    func stateSample(seconds: Int, hz: Int = 20, timeout: TimeInterval? = nil) throws -> StateSampleResult {
+        try ensureTool()
+        try Task.checkCancellation()
+        let ms = max(500, seconds * 1000)
+        let lines = try runFrame("/tmp/readmem states \(ms) \(hz)", timeout: timeout ?? TimeInterval(seconds + 25))
+        guard let result = parseStateSample(lines) else {
+            let raw = lines.joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
+            throw Failure("等待/就绪采样无结果（\(raw.isEmpty ? "readmem states 未返回 STATE 行" : String(raw.prefix(160)))）")
+        }
+        return result
     }
 
     static func decode(_ lines: [String]) throws -> PoolFrame {

@@ -42,6 +42,8 @@ struct PoolBuilder {
         try testSDHelpers()
         try testGrouping()
         try testCoreBreakdown()
+        try testAccelerators()
+        try testWaitStates()
         try testFreqSampling()
         try testSMUMemory()
         try serialTest()
@@ -143,6 +145,12 @@ struct PoolBuilder {
             let c1: Double? = i < 5 ? nil : (25 + 8 * sin(Double(i) * 0.10 + 1))
             let c2: Double? = i < 5 ? nil : (72 + 10 * sin(Double(i) * 0.08 + 2))
             let lx: Double? = i < 5 ? nil : (8 + 3 * sin(Double(i) * 0.2))
+            let accel: AccelTaskTick? = i < 5 ? nil : AccelTaskTick(
+                gpu: 0.15 + 0.05 * sin(Double(i) * 0.15), npu: 0.3 + 0.2 * sin(Double(i) * 0.09),
+                af: 1.2 + 0.4 * sin(Double(i) * 0.11), isp: 22 + 3 * sin(Double(i) * 0.07),
+                pb3: 0.4 + 0.2 * cos(Double(i) * 0.1), pb1: 12 + 4 * sin(Double(i) * 0.05 + 1),
+                pb5: 0.05 + 0.02 * sin(Double(i) * 0.2),
+                sensor: 0.6 + 0.1 * cos(Double(i) * 0.1), audio: 0.02 + 0.01 * sin(Double(i) * 0.3))
             samples.append(FreqSample(id: i, time: t0.addingTimeInterval(e), elapsed: e, intervalMs: 200,
                                       cpu0: c0, cpu1: c1, cpu2: c2, linux: lx,
                                       memPct: 35.8 + 0.1 * sin(Double(i) * 0.1),
@@ -157,6 +165,7 @@ struct PoolBuilder {
                                         [TopTask(name: "TSK2266", busy: 9.0 + Double(i % 4)), TopTask(name: "TSK2250", busy: 3.5), TopTask(name: "TSK2253", busy: 3.0)],
                                         [TopTask(name: "TSK4285", busy: 35.0 + Double(i % 10)), TopTask(name: "TSK4304", busy: 12.0), TopTask(name: "ISPBCMN", busy: 5.0)],
                                       ],
+                                      accel: accel,
                                       note: i < 5 ? "预热" : "1 秒滑动窗口"))
         }
         let csv = freqCSV(samples)
@@ -171,12 +180,18 @@ struct PoolBuilder {
         precondition(abs((back[99].stackUsedKiB ?? 0) - (samples[99].stackUsedKiB ?? 0)) < 0.01)
         precondition(back[99].tops.count == 3 && back[99].tops[2].first?.name == "TSK4285" && back[99].tops[1].count == 3)
         precondition(back[0].tops[0].isEmpty && back[20].tops[0].count == 3)
+        precondition(back[0].accel == nil && back[99].accel != nil)
+        precondition(csv.contains("acc_gpu_pct") && csv.contains("acc_audio_pct"))
+        precondition(abs((back[20].accel?.isp ?? 0) - (samples[20].accel?.isp ?? 0)) < 0.01)
+        precondition(abs((back[99].accel?.gpu ?? 0) - (samples[99].accel?.gpu ?? 0)) < 0.01)
         let mt = parseMemTick(["MEM smu_used=1879554176 smu_active=122 smu_ns=1358411904 smu_sec=521142272 stk_used=355680 stk_res=18505984",
                                "TOP0 TSK1042=13.7 TSK1043=7.6 TSK1019=7.4",
-                               "TOP2 TSK4285=49.2 TSK4304=12.1 ISPBCMN=6.1"])
+                               "TOP2 TSK4285=49.2 TSK4304=12.1 ISPBCMN=6.1",
+                               "ACC gpu=0.2 npu=0.3 af=1.7 isp=28.7 pb3=0.0 pb1=9.3 pb5=0.1 sensor=0.7 audio=0.0"])
         precondition(mt?.smuUsed == 1_879_554_176 && mt?.smuActive == 122 && mt?.stkUsed == 355_680 && mt?.stkRes == 18_505_984)
         precondition(mt?.tops[0].first?.name == "TSK1042" && mt?.tops[0].first?.busy == 13.7)
         precondition(mt?.tops[1].isEmpty == true && mt?.tops[2].count == 3 && mt?.tops[2].first?.name == "TSK4285")
+        precondition(mt?.accel?.gpu == 0.2 && mt?.accel?.npu == 0.3 && mt?.accel?.af == 1.7 && mt?.accel?.isp == 28.7 && mt?.accel?.pb1 == 9.3)
         precondition(parseMemTick(["MEM ERR open"]) == nil)
         precondition(taskBusinessHint(name: "TSK4285").contains("图形/显示") && taskBusinessHint(name: "TSK1042").contains("主事件循环"))
         precondition(taskBusinessHint(name: "TSK1043").contains("raw 文件") && taskBusinessHint(name: "ISPBM1").contains("ISP"))
@@ -187,11 +202,114 @@ struct PoolBuilder {
         // The live log parser must not mistake this format for a normal live log.
         precondition(parseLiveLog(csv) == nil)
         let subtitle = "2026-12-17 23:15:00–23:15:20 · 20.0 s · 100 个样本 · 实际 ≈5.0 Hz · RTOS CPU0/1/2 + Linux CPU3 + RAM + SMU/RTOS 内存"
-        try render(FreqChartView(samples: samples, title: "高频采样：四核占用率 + RAM / SMU / RTOS 内存", subtitle: subtitle).frame(width: 1200, height: 1040), "freq-chart-preview.png")
+        try render(FreqChartView(samples: samples, title: "高频采样：四核 + RAM / SMU / RTOS 内存 + 加速器任务代理", subtitle: subtitle).frame(width: 1200, height: 1250), "freq-chart-preview.png")
         let m = Monitor()
         m.stop("点击开始采样", error: false)
+        m.accelHW = parseHWStatus(["HW gpu_ok=1 gpu_dev=mem gpu_idle=4094 gpu_chip=0 gpu_model=853 npu_ok=1 dsp_dev=mem psumon=524288 cnn_ctrl1=16"])
+        m.accelHWUpdatedAt = Date()
         try render(SamplerView(monitor: m).frame(width: 1100), "sampler-page.png")
-        print("PASS high-frequency sampling: CSV round-trip 100 samples, chart + sampler render")
+        try render(FreqChartView(samples: samples, title: "高频采样：四核 + RAM / SMU / RTOS 内存 + 加速器任务代理", subtitle: subtitle).frame(width: 1200, height: 1250), "freq-chart-accelerators.png")
+        print("PASS high-frequency sampling: CSV round-trip 100 samples (incl. 9 accelerator columns), chart + sampler render")
+    }
+
+    @MainActor static func testAccelerators() throws {
+        let fixture = URL(fileURLWithPath: "sd-fixture/real-scan-20261217-195549.csv")
+        let text = try String(contentsOf: fixture, encoding: .utf8)
+        guard let windows = parseTaskLog(text), let rows = windows.first?.rows else { throw Failure("fixture") }
+        let stats = accelBreakdown(rows)
+        let m = Dictionary(uniqueKeysWithValues: stats.map { ($0.id, $0) })
+        precondition(stats.count == 9)
+        precondition(m["gpu"]?.count == 5 && abs((m["gpu"]?.busy ?? 0) - 0.19) < 0.06)
+        precondition(m["npu"]?.count == 2 && abs((m["npu"]?.busy ?? 0) - 0.277) < 0.06)
+        precondition(m["af"]?.count == 5 && abs((m["af"]?.busy ?? 0) - 1.696) < 0.1)
+        precondition(m["isp"]?.count == 76 && abs((m["isp"]?.busy ?? 0) - 28.73) < 0.25)
+        precondition(m["pb3"]?.count == 74 && m["pb1"]?.count == 7 && m["pb5"]?.count == 11)
+        precondition(m["sensor"]?.count == 12 && m["audio"]?.count == 2)
+        precondition(m["pb1"]?.top.first?.name == "TSK4285")
+        precondition(accelCategory(rows.first { $0.name == "GPUS000" }!) == "gpu")
+        precondition(accelCategory(rows.first { $0.name == "IAOPTSK" }!) == "npu")
+        precondition(accelCategory(rows.first { $0.name == "SCOJTSK" }!) == "npu")
+        precondition(accelCategory(rows.first { $0.name == "IAFPTSK" }!) == "af")
+        precondition(accelCategory(rows.first { $0.name == "ISPFAM0" }!) == "af")
+        precondition(accelCategory(rows.first { $0.name == "ISPBCMN" }!) == "isp")
+        var mods: [String: Int] = [:]
+        for r in rows { mods[taskModuleLabel(r.entry), default: 0] += 1 }
+        precondition(mods["compress_pr"] == 416 && mods["postboot1"] == 7 && mods["postboot3"] == 74 && mods["postboot5"] == 11)
+        // ACC line -> typed tick; old MEM/TOP-only input has accel == nil.
+        let tick = parseAccelLine("ACC gpu=0.2 npu=0.3 af=1.7 isp=28.7 pb3=0.0 pb1=9.3 pb5=0.1 sensor=0.7 audio=0.0")
+        precondition(tick?.gpu == 0.2 && tick?.npu == 0.3 && tick?.af == 1.7 && tick?.pb3 == 0 && tick?.pb1 == 9.3 && tick?.pb5 == 0.1 && tick?.audio == 0)
+        precondition(parseAccelLine("ACC broken") == nil)
+        // HW status decode: GPU idle bits 0..11; CNN CACTIVE bit4; XM6 CORIDLE0 bit3 / CORIDLE1 bit19.
+        let idle = parseHWStatus(["HW gpu_ok=1 gpu_dev=mem gpu_idle=4095 gpu_chip=0 gpu_model=853 npu_ok=1 dsp_dev=mem psumon=524296 cnn_ctrl1=0"])
+        precondition(idle?.gpuActive == false && idle?.gpuModel == 0x355 && idle?.npuActive == false)
+        precondition(idle?.dspC0Idle == true && idle?.dspC1Idle == true && idle?.dspActive == false)
+        let busy = parseHWStatus(["HW gpu_ok=1 gpu_dev=mem gpu_idle=4094 gpu_chip=0 gpu_model=853 npu_ok=1 dsp_dev=mem psumon=524288 cnn_ctrl1=16"])
+        precondition(busy?.gpuActive == true && busy?.gpuBusyEngines == ["FE"])
+        precondition(busy?.npuActive == true && busy?.cnnSysAck == false)
+        precondition(busy?.dspC0Idle == false && busy?.dspC1Idle == true && busy?.dspActive == true)
+        precondition(parseHWStatus(["HW ERR mmap"]) == nil && parseHWStatus(["no hw line"]) == nil)
+        let mon = Monitor()
+        mon.stop("offline", error: false)
+        mon.accelHW = busy
+        mon.accelHWUpdatedAt = Date()
+        try render(AcceleratorPanel(monitor: mon, rows: rows).frame(width: 900), "accelerator-panel.png")
+        try render(AcceleratorPanel(monitor: Monitor()).frame(width: 900), "accelerator-empty.png")
+        print("PASS accelerators: GPU 5/0.19%, NPU-AI worker 2/0.28%, AF-only 5/1.70%, ISP 76/28.73%, postboot3 74, postboot1 7/9.31%, postboot5 11, sensor 12, audio 2; ACC/HW parse; panel render")
+    }
+
+    @MainActor static func testWaitStates() throws {
+        let fixture = URL(fileURLWithPath: "sd-fixture/real-scan-20261217-195549.csv")
+        let text = try String(contentsOf: fixture, encoding: .utf8)
+        guard let windows = parseTaskLog(text), let rows = windows.first?.rows else { throw Failure("fixture") }
+        // Off-CPU = 100 − busy%; multi-core busy can exceed 100 and clamps to 0.
+        precondition(abs((rows.first { $0.name == "GPUU000" }!.offCPU ?? 0) - 99.81) < 0.02)
+        precondition((rows.first { $0.name == "TSK1002" }!.offCPU ?? 0) >= 0)
+        // Parse states output (20 Hz, 5 s window).
+        let lines = [
+            "STATE samples=100 ms=5000 hz=20 avg_run=3.0 avg_ready=202.4 avg_wait=294.5 avg_other=8.1",
+            "ST IAFPTSK run=1.0 ready=4.0 wait=94.0 other=1.0 wake=6",
+            "ST TSK1042 run=10.0 ready=20.0 wait=70.0 other=0.0 wake=12",
+            "ST SEN_M run=2.0 ready=95.0 wait=2.0 other=1.0 wake=100",
+            "ST GPUS000 run=0.0 ready=0.0 wait=100.0 other=0.0 wake=0",
+        ]
+        guard let parsed = parseStateSample(lines) else { throw Failure("state parse") }
+        precondition(parsed.samples == 100 && parsed.windowMs == 5000 && parsed.hz == 20)
+        precondition(parsed.tasks.count == 4 && abs(parsed.avgWait - 294.5) < 0.01)
+        precondition(parsed.tasks[0].name == "IAFPTSK" && parsed.tasks[0].wait == 94.0 && parsed.tasks[0].wake == 6)
+        precondition(parsed.tasks[3].wait == 100.0 && parsed.tasks[3].run == 0)
+        precondition(parseStateSample(["STATE ERR open"]) == nil)
+        precondition(parseStateSample(["ST bad run=1"]) == nil)
+        // Realistic wait view: use fixture busy%, synthetic state distribution.
+        let stateFor: [(String, Double, Double, Double, Double, Int)] = [
+            ("IAFPTSK", 1.0, 3.0, 94.0, 2.0, 6),
+            ("IAOPTSK", 0.5, 1.5, 96.5, 1.5, 4),
+            ("SCOJTSK", 0.0, 1.0, 98.0, 1.0, 2),
+            ("ISPFAM0", 0.0, 0.0, 100.0, 0.0, 0),
+            ("TSK1042", 12.0, 18.0, 68.0, 2.0, 12),
+            ("TSK1043", 2.0, 6.0, 90.0, 2.0, 8),
+            ("SEN_M", 2.0, 95.0, 2.0, 1.0, 100),
+            ("B2B0M", 3.0, 90.0, 6.0, 1.0, 100),
+            ("GPUS000", 0.0, 0.0, 100.0, 0.0, 0),
+            ("GPUU000", 1.0, 2.0, 97.0, 0.0, 3),
+            ("TSK4285", 8.0, 88.0, 3.0, 1.0, 80),
+            ("ISPBCMN", 4.0, 82.0, 12.0, 2.0, 90),
+            ("VIFPVL0", 5.0, 90.0, 3.0, 2.0, 60),
+            ("IAFPTSK2", 0.0, 0.0, 100.0, 0.0, 0),
+        ]
+        let validNames = Set(rows.map(\.name))
+        let stats = stateFor.filter { validNames.contains($0.0) }.map {
+            TaskStateStat(name: $0.0, run: $0.1, ready: $0.2, wait: $0.3, other: $0.4, wake: $0.5)
+        }
+        let sample = StateSampleResult(samples: 100, windowMs: 5000, hz: 20, avgRun: 3.0, avgReady: 202.4,
+                                       avgWait: 294.5, avgOther: 8.1, tasks: stats)
+        let mon = Monitor()
+        mon.stop("offline", error: false)
+        mon.scan = Scan(clock: 0, seconds: 5, rows: rows, linux: nil, started: Date(), ended: Date())
+        mon.waitStates = sample
+        mon.waitUpdatedAt = Date()
+        try render(WaitAnalysisView(monitor: mon).frame(width: 1100), "wait-analysis.png")
+        try render(Detail(monitor: mon).frame(width: 1100), "detail-accelerators.png")
+        print("PASS wait/ready sampling: state parse (100 samples, 20 Hz, 5 s), off-CPU=100−busy, 4-state decode + wait view render")
     }
 
     @MainActor static func testCoreBreakdown() throws {
