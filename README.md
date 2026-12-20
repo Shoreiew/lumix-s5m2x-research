@@ -559,7 +559,7 @@ A 是门槛高、范围广的通用写入；B 是门槛为零、但被限制在�
 ├── CamTop性能监测软件/        CamTop 性能监视器（2026-12-18 新增一级目录）
 │   ├── README.md            使用 / 构建 / 安全边界
 │   ├── 源码/                Swift 源码（Source/CamTop/Tests/RealCheck）、build.py、相机端只读工具源码与预编译
-│   ├── 软件/                CamTop.app（v2.4 / build 16）、CamTop-Mac.zip
+│   ├── 软件/                CamTop.app（v2.5 / build 17）、CamTop-Mac.zip
 │   ├── 文档/                SMU/RTOS 内存、性能影响分析、443 任务身份核对、任务身份与等待分析复核（20261219）
 │   └── 预览/                真实采样图表与界面预览、加速器面板/采样图表
 ├── af-research/              对焦专题（2026-12-18 从 docs/ 提升为一级目录）
@@ -696,6 +696,7 @@ Linux / rootfs / `program` 砖有一条 RTOS 早期的原厂 `.upd` 全分区通
 | 2026-12-20 | CamTop 直接指标方案 + 录像分析器 | **AF 实际合焦时间 / 追焦成功率 / 视频流畅度 + 显示内容 D0/D1/D2 矩阵方案**：1080p60 清晰度跌落→恢复（合焦时间代理；PTP 可用时 AFStatus `0xFFFE→0x0000`）、移动目标 ROI 清晰帧占比/失焦段（追焦保持率）、`stts` 帧间隔/重复冻结帧/目标位移跳变（流畅度）；新增 `源码/tools/video_focus_analyzer.py`（OpenCV + 自解析 MP4/MOV `stts`），已在 1080p60/4K30 样本（510/270 帧，16.68/33.37 ms）与合成 AF-S（恢复 983/500 ms）/追焦（in-focus 66.7%、位移中位 5.00 px）验证。相机离线、无 HDMI 采集卡/SD 挂载、2380 调试口下 PTP 不可用 → 真机数据待采集；方案见 `CamTop性能监测软件/文档/direct-af-video-measurement-plan-20261220.md`。 | `7ac9fba` |
 | 2026-12-20 | CamTop 等待口径勘误 + CPU 占用复核 | **旧“就绪%”不是等 CPU**：5 段 20 Hz 状态 + 5 次扫描复核发现约 **192 个 `a_ticks=0`/busy=0 任务 Q2=100%**，构成旧“就绪 194.7”的主体；CPU0 活跃任务 Q2 合计 78.6% 仍 > 空闲 60.9% → 不可能是 runnable。撤回“就绪=等 CPU/CPU 排队”解读；AF/AI 高 wait 是对象等待。当前 CPU 未饱和：非空闲 **37.5–44.0% / 10.2–18.7% / 30.9–44.0%**（CPU0/1/2；空闲 56–90%），无持续 CPU 排队证据；SCOJTSK/IAFPTSK wait 100/97%。真正 CPU 等待需 TCB 状态字/就绪队列或 wake→run 延迟（未定位）。报告 `文档/cpu-wait-recheck-20261220.md` + 数据 `文档/ab-histogram-20261220/{analyze_cpu_wait.py,cpu-wait-analysis.txt}`。 | `2397e0a` |
 | 2026-12-20 | CamTop CPU 峰值 + 多核均衡复核 | **1008 个 1 s 实时样本**：CPU0 均值 40.0%（max 55.0）、CPU1 15.5%（max 48.8）、CPU2 39.7%（**max 82.1%**）；CPU2 18 次 >60%、1 次 >80%，无 >90 / 持续满载；**CPU1 在 1005/1008 样本中最低**（亲和 242/141/120/5；GPU multi 0.2%）；CPU2>60% 时 CPU1 也升至均值 28.3%（max 48.8），最高峰 09:03:21 = 47.2/47.3/82.1 → 不是“CPU2 爆满、CPU1 闲置”；峰值窗口与切显示/插 SD 操作重合，需事件标记复测。报告 `文档/cpu-wait-recheck-20261220.md` §6。 | `3dee775` |
+| 2026-12-20 | CamTop 2.5（build 17）逻辑修正 | **Q2 口径落地 + 等待导出 + 串口健壮性**：旧 ready→Q2（`readmem states` 输出 q2，旧 ready 兼容解析）；UI 改 Q2（旧称就绪）、增活跃/休眠列、删“等CPU”文案；等待/Q2 采样导出 CSV+JSON（508 行 + 元数据）；串口 open 20×150ms 重试 + 连接 2.5s echo 探针 + 无响应自动重试；`readmem` 加 `v2.5-q2` 自动重传；逐核 core=亲和掩码/核分工说明；16 项测试 PASS、`--offline-check` PASS；真机验证（21:59–22:00，全显示 ON）：扫描 508/508 CPU0 63.9/CPU1 55.3/CPU2 82.6%，等待/Q2 100 样本 运行 3.0/Q2 177.6/等待 311.6/其它 15.8（活跃 112/休眠 396），导出 508 行 CSV/JSON 成功；zip SHA-256 `1684743516b2d5c02fec3e7a27b9ac7cc43bf0540ebe21ea41824302b693bcb6`。 | `f6ea110` |
 
 ---
 
