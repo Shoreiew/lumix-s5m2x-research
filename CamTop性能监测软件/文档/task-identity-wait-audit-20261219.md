@@ -1,8 +1,8 @@
 # CamTop v2.4 · 任务身份与等待分析复核（2026-12-19）
 
 > 范围：CamTop 的 508 个 RTOS 任务（TCB）身份/归属；加速器监测的类别语法；等待/就绪时间口径。
-> 真机状态：2026-12-19 00:00–00:20 相机未连接（`/dev/cu.usbmodem*` 不存在）。本文的**静态/离线**结论标 ◆；
-> 队列状态分类、MMIO 硬件探测为**推断/实验性**（◇/○），需相机在线后复核；不以推断充当实测。
+> 真机状态：2026-12-19 00:00–00:20 相机未连接；**2026-12-20 08:09–08:12 真机验证已完成**（见 §4：任务扫描、硬件探测、等待采样、5 Hz 采样、CSV/图表）。
+> 本文的**静态/离线**结论标 ◆；**队列状态分类仍是结构推断**（◇），虽已与真机采样及 236-b 角色对照，仍需逐任务复核；不以推断充当实测。
 
 ## 1. 任务身份：508 个 TCB 到底是什么
 
@@ -68,7 +68,7 @@
 - 链终端分类：**202 ready、298 wait、8 other**（8 个自链：TSK1001、TSK1044、TSK1119、VIFPVL0、VIFPVE0、VIFPVT0、VIFPVY0、GPUS001）。
 - 与 236-b 已知角色一致：`SEN_M/B2B0M/IDLE0/TSK1002` → ready（`prev=0x117D295D8/0x117D29DC0`）；
   `IAFPTSK→0x117DD5710`、`IAOPTSK→0x117DD5750`、`SCOJTSK→0x117DD5690`、`TSK1042→0x117DD1D90`、`ISPFAM0→0x117DD52D0`、`GPUS000→0x117DC2090` → wait 对象（与 236-b “IAFPTSK 阻塞于邮箱 IAFMQMB”等一致）。
-- **不确定性**：`+0x20` 已证实是创建属性（248），不是状态；T-Kernel 的运行时状态字未定位，故本方法是**队列链结构推断**，不是内核累计等待计时。`readmem states` 的 next/prev 链属于“就绪/等待队列头”的语义尚未在真机上逐任务验证；需相机在线后用「让 IAFPTSK/IAOPTSK 工作、看状态迁移」等方法复核。UI 已标注“推断/需真机验证”。
+- **不确定性**：`+0x20` 已证实是创建属性（248），不是状态；T-Kernel 的运行时状态字未定位，故本方法是**队列链结构推断**，不是内核累计等待计时。2026-12-20 真机 `readmem states` 已能正常采样（§4），分布与 236-b 角色一致；但“就绪 vs 等待”的队列语义仍需逐任务对照（如让 IAFPTSK/IAOPTSK 工作、看状态迁移）进一步复核。UI 保留“推断/需真机逐任务验证”提示。
 
 ### 2.3 指标解释（等待分析页）
 
@@ -94,8 +94,29 @@
 
 ## 3. 验证状态与产物（v2.4）
 
-- 离线测试：`./test-camtop` 全 PASS（加速器 9 类归属/计数、ACC 9 列 CSV 往返、`parseStateSample`、`readmem` 解析、预览渲染）。
-- 相机离线：`readmem hw`（GPU2D HI_IDLE_STATE / CNN_CTRL1 / XM6 PSUMON0）与 `readmem states` 的**真机运行期验证尚未完成**；UI 标“实验性/推断”。相机连接后应先做：
-  - `/tmp/readmem hw`：确认 `/dev/mem` 或 `/dev/exmem` 可映射、返回的 GPU model 是否为 0x355、PSUMON0/CNN_CTRL1 是否合理；
-  - `/tmp/readmem states 5000 20`：确认输出 508 条 ST 行、run/ready/wait 分布是否合理，并与 236-b 已知角色对照。
+- 离线测试：`./test-camtop` 全 PASS（加速器 9 类归属/计数、ACC 9 列 CSV 往返、`parseStateSample`、`readmem` 解析、预览渲染）；`--offline-check` PASS。
+- **真机验证（2026-12-20 08:09–08:12，见 §4）**：`readmem hw`（GPU2D/CNN/XM6 状态）读到合理值；`readmem states`（100 样本/20 Hz/5 s）正常；5 Hz 采样 51 样本/10.0 s、29 列 CSV、2400×2500 图表正常；加速器 9 类均出真实值。
+- **仍需**：状态分类语义逐任务对照（尤其 wait vs ready 边界）；20 Hz 对短任务 `run%` 低估（如 IAOPTSK busy 0.25% 但 run% 0.0%）；直方图 A/B 尚未执行。
 - 相关文件：`tools/readmem.c`（mem ACC 9 类 / hw / states）、`Source.swift`（AccelTaskTick/AccelHWStatus/TaskStateStat/parse）、`CamTop.swift`（加速器面板/等待分析页/采样图表）、`Tests.swift`。
+
+## 4. 真机验证（2026-12-20 08:09–08:12，DC-S5M2X V2.7，`/dev/cu.usbmodem1102`）
+
+- **环境**：CamTop v2.4 build 16；USB-C 调试控制台在线；只读。`/dev/mem` 可用于 `readmem hw` 的只读 MMIO 映射（`gpu_dev=mem`、`dsp_dev=mem`）。
+- **单次深度扫描**（5 s 窗口）：`有效 508/508`，窗口 5.5 s，Linux CPU3 8.1%，CPU0 38.2% / CPU1 13.1% / CPU2 37.8%；日志 `CamTop-任务-20261220-080944.csv`。加速器（任务 busy 代理）：GPU 0.02%、NPU-AI 0.25%、AF 专用 0.67%、ISP 28.69%、postboot3 0.00%、postboot1 3.13%、postboot5 0.04%、Sensor 0.60%、Audio 0.00%（与 5.5 s 窗口一致；不同窗口数值会变）。
+- **`readmem hw` 真机读数**（08:09:55，来源 `/dev/mem`）：
+  - GPU2D：`HI_IDLE_STATE = 0x7FFFFFFF` → bits 0..11 全 1 = **空闲 / 12 引擎全 idle**；`CHIP_MODEL = 0x00000355`（GC355 级），`GPU_ACTIVE=0`。
+  - NPU/CNN：`CNN_CTRL1 = 0x0000F411` → `CACTIVE=1`（bit4）、`CSYSACK=1`（bit0）→ **活跃**；`DEBUG_OUT=0xF4`（未解释）。
+  - DSP/XM6：`PSUMON0 = 0x00030003` → `CORIDLE0=0`、`CORIDLE1=0`（bit3/bit19）→ **core0 / core1 均活跃**；`LPACK0/1=1, LPACT0/1=1`（bits0/1/16/17）。
+  - 结论：`readmem hw` 的映射与位域解释在真机成立（GPU model 0x355 与 443/209 预期一致）；单次快照不是占空比。
+- **等待 / 就绪采样**（`readmem states 5000 20`，窗口 5.0 s，100 样本，20 Hz）：
+  - 全机平均每采样：**运行 3.0 / 就绪 194.7 / 等待 304.8 / 其它 5.5 个任务**（接近离线 TCB dump 的 202 ready / 298 wait / 8 other；活跃样本中 run≈3 核）。
+  - 代表任务（busy% / 非CPU% / 就绪% / 等待% / 运行% / 唤醒·s⁻¹）：
+    - `IAFPTSK`：0.67 / 99.3 / 3.0 / **97.0** / 0.0 / 0.6
+    - `IAOPTSK`：0.25 / 99.7 / 5.0 / **95.0** / 0.0 / 1.0
+    - `TSK1042`：13.93 / 86.1 / 6.0 / **83.0** / 11.0 / 0.8
+    - `TSK1043`：7.22 / 92.8 / 12.0 / **82.0** / 6.0 / 0.8
+    - `ISPBM0`：3.55 / 96.5 / 4.0 / 93.0 / 3.0 / 1.2；`ISPFS1`：4.97 / 95.0 / 7.0 / 88.0 / 5.0 / 1.0
+    - `ISPBM1`：3.49 / 96.5 / 3.0 / 93.0 / 4.0 / 1.0；`VIFPVL0`：1.54 / 98.5 / 2.0 / 96.0 / 2.0 / 0.6
+  - 解读：AF/AI worker 与主事件循环的 busy% 不高，但 **wait% 很高**（等邮箱/事件），与 236-b 事件驱动描述一致；低 CPU 不等于没工作。`run%` 是 20 Hz 瞬时采样，短任务会低估（IAFPTSK/IAOPTSK run 0% 而 busy 0.67/0.25%）；CPU 判断仍以 busy% 为准。
+  - 残余边界：`SCOJTSK`/GPU 等行也显示在表中但本轮未逐项抄录；状态分类是队列链推断，仍需进一步对照；未做直方图开关 A/B。
+- **5 Hz 高频采样**（10 s，5 Hz，51 样本，实际 ≈5.0 Hz）：图表 2400×2500；CSV `CamTop-高频-20261220-081151.csv` 共 51 行 × **29 列**，9 个 `acc_*` 列均有值（首个样本 `acc_isp_pct=31.30`，末样本 `acc_gpu=0.50, acc_npu=0.00, acc_af=0.50, acc_isp=27.50, acc_pb1=4.70`；完整图表见 `预览/freq-chart-real-20261220.png` 或本机 `~/CamTop记录/`）；图表/页面显示 GPU 平均 0.50%、NPU-AI 0.00%（峰值 2.00%）、AF 0.50%（峰值 2.60%）、ISP 27.50%（峰值 31.50%）、postboot1 4.70%（峰值 5.20%）。

@@ -8,5 +8,5 @@
 - 合规：无密钥、无公网地址、无构建机用户名、无私有仓库名；文档中的内部报告编号仅作来源标注；443 交付包引用的路径以仓库内 `S5M2X_V27_字节级全量交付包/` 为准（本文件夹文档内为简写）。
 - 签名：App 为 ad-hoc 签名（`codesign --sign -`），未做 Apple 公证；首次打开如被 Gatekeeper 拦截，请右键打开或清除 quarantine。
 - 说明：`Tests.swift` 保留作参考；其依赖的部分夹具/dump 不随公开包发布。
-- **v2.4 真机验证状态**：离线测试与 `--offline-check` PASS；`readmem hw`（GPU2D/CNN/XM6 只读 MMIO 状态）与 `readmem states`（等待/就绪状态采样）尚未在真机运行期验证（构建时相机离线），文档/UI 已标实验性/推断；首次上机请先跑 `/tmp/readmem hw` 与 `/tmp/readmem states 5000 20` 并对照审计文档。
+- **v2.4 真机验证状态（2026-12-20 08:09–08:12）**：离线测试与 `--offline-check` PASS；真机通过：5 s 深度扫描 508/508、`readmem hw`（GPU2D idle=0x7FFFFFFF/model=0x355、CNN_CTRL1=0x0000F411 CACTIVE=1、PSUMON0=0x00030003）、`readmem states`（100 样本/20 Hz/5 s，平均每采样 运行 3.0/就绪 194.7/等待 304.8/其它 5.5）、5 Hz 采样 51 样本/10 s、29 列 CSV、2400×2500 图表。状态分类仍为 TCB 队列链推断；直方图 A/B 未做。详见 `文档/task-identity-wait-audit-20261219.md` §4。
 - 产物安全：`readmem.elf`/`camrec.elf` 在相机 `/tmp`（tmpfs）运行；只读 `/dev/exmem`；`readmem mem` 状态文件 `/tmp/.camtop_tcbprev.bin` 仅存在 tmpfs。

@@ -45,7 +45,7 @@ macOS 原生只读性能监视器，面向 **Panasonic LUMIX DC-S5M2X（V2.7，S
 
 ### 4. 加速器 / 专用模块（v2.4）
 - **9 类任务代理**：GPU 5（`GPUS000/001`、`GPUU000/001/002`）、NPU/AI worker 2（`IAOPTSK`+`SCOJTSK`）、AF 专用 5（`IAFPTSK`+`ISPFAM0/1`+`ISPFAS0/1`）、ISP 76、postboot3 74、postboot1 7、postboot5 11、Sensor 12、Audio 2。**任务 busy 合计不是硬件引擎利用率**；NPU/DSP 无独立 TCB；NPU-AI 与 AF 分开；postboot3 74 不再统称 VCL，postboot1 7 不再统称图形（均按入口区间、待细分）。
-- **只读硬件状态快照**（按钮「只读探测 GPU / NPU / DSP」；独立 `readmem hw`，不进入高频采样主循环）：GPU2D `HI_IDLE_STATE`（`0x16E00004`，12 引擎 idle bits）+ model；CNN `CNN_CTRL1.CACTIVE`（`0x1D0000C4` bit4）；XM6 `PSUMON0`（`0x1D000054`，CORIDLE0/1 bits 3/19）。依据 GPL `snidsp`/443 `galcore` 定义；优先 `/dev/mem`、回退 `/dev/exmem`，仅读状态寄存器。**实验性；真机读数尚待相机在线验证；失败只显示失败，不影响采样/任务监测。**
+- **只读硬件状态快照**（按钮「只读探测 GPU / NPU / DSP」；独立 `readmem hw`，不进入高频采样主循环）：GPU2D `HI_IDLE_STATE`（`0x16E00004`，12 引擎 idle bits）+ model；CNN `CNN_CTRL1.CACTIVE`（`0x1D0000C4` bit4）；XM6 `PSUMON0`（`0x1D000054`，CORIDLE0/1 bits 3/19）。依据 GPL `snidsp`/443 `galcore` 定义；优先 `/dev/mem`、回退 `/dev/exmem`，仅读状态寄存器。**2026-12-20 真机验证通过（`/dev/mem`）**：GPU2D `HI_IDLE_STATE=0x7FFFFFFF`（全 idle）、`CHIP_MODEL=0x355`；CNN `CNN_CTRL1=0x0000F411`（`CACTIVE=1`、`CSYSACK=1`，活跃）；XM6 `PSUMON0=0x00030003`（`CORIDLE0/1=0`，core0/1 活跃）。失败只显示失败，不影响采样/任务监测。
 - 真实扫描夹具计数：GPU 5/0.19%、NPU-AI 2/0.28%、AF 5/1.70%、ISP 76/28.73%、postboot3 74/0.00%、postboot1 7/9.31%、postboot5 11/0.07%、Sensor 12/0.68%、Audio 2/0.00%（508=416+7+74+11 模块对账）。详见 [文档/task-identity-wait-audit-20261219.md](文档/task-identity-wait-audit-20261219.md)。
 
 ### 5. 等待 / 就绪分析（v2.4）
@@ -56,7 +56,7 @@ macOS 原生只读性能监视器，面向 **Panasonic LUMIX DC-S5M2X（V2.7，S
   - **等待** = 队列链指向邮箱/信号量/队列等待对象（如 IAFPTSK→`0x117DD5710`、IAOPTSK→`0x117DD5750`、SCOJTSK→`0x117DD5690`、TSK1042→`0x117DD1D90`、GPUS000→`0x117DC2090`）；
   - **其它** = 自链/0/未分类（离线 TCB dump：202 ready / 298 wait / 8 other；8 自链 TSK1001/TSK1044/TSK1119/VIFPVL0/VIFPVE0/VIFPVT0/VIFPVY0/GPUS001）。
   - 同时给 **唤醒/s**（WAIT/OTHER→READY/RUN 采样迁移计数；20 Hz 下短唤醒可能漏计）。
-  - **证据边界**：`+0x20` 已证实是创建属性（248），不是运行状态；上述状态是 TCB 队列链 **结构推断**，并非内核累计等待计时；离线结果与 236-b 角色一致；**真机逐任务验证待相机在线**。UI 标「推断/需真机验证」。
+  - **证据边界**：`+0x20` 已证实是创建属性（248），不是运行状态；上述状态是 TCB 队列链 **结构推断**，并非内核累计等待计时；离线结果与 236-b 角色一致。**2026-12-20 真机 100 样本/20 Hz/5 s：平均每采样 运行 3.0 / 就绪 194.7 / 等待 304.8 / 其它 5.5；IAFPTSK 等待 97.0%/唤醒 0.6/s，IAOPTSK 等待 95.0%/唤醒 1.0/s，TSK1042 等待 83.0%/运行 11.0%/唤醒 0.8/s，ISPBM0 等待 93.0%/唤醒 1.2/s**（与 236-b 角色一致）。分类语义仍属结构推断，UI 保留提示。
 - **怎么读**：低 busy + 高 **等待** = 等事件/IO/资源；低 busy + 高 **就绪** = runnable 但等 CPU 调度；高 **其它** = 休眠/未启动（事件驱动常态）。busy% 以空闲计数为准，run% 只是 20 Hz 瞬时采样。
 - **「关直方图等显示功能提高追焦」**：报告库暂无直接真机 A/B 证据；属**待验证假设**。用等待分析做 ABBA：固定场景/曝光/帧率/AF 模式，开/关直方图各采 10 s，比较 IAFPTSK/IAOPTSK/SCOJTSK 的 wait/ready% 与 wake/s、ISP/postboot1/postboot3/GPU busy%，并对照 AF 实际节奏/日志；仅 CPU 降低而 AF 节奏不变不能称“提高追焦性能”。详见审计文档 §2.4。
 
@@ -119,7 +119,7 @@ clang --target=aarch64-linux-gnu -ffreestanding -nostdlib -static -O2 -fno-pie -
 /opt/homebrew/bin/ld.lld -static -s -o readmem.elf /tmp/readmem.o start.o
 ```
 
-`readmem.elf` 同时被 App 上传到相机 `/tmp/readmem`（只读 `/dev/exmem`）；`mem` 模式在相机内扫描 SMU 表 + TCB 池，回一行汇总（+ 各核 Top3 + `ACC` 9 类加速器任务代理）。**v2.4 新增只读模式 `hw`**（独立 MMIO 状态探测：GPU2D/CNN/XM6；尝试 `/dev/mem`→`/dev/exmem`，不写）与 **`states <ms> [hz]`**（20 Hz 采样 active/current 数组 + TCB 队列链，输出 run/ready/wait/other 与 wake；只读 `/dev/exmem`）。两者均为实验性/推断，真机运行期待验证。
+`readmem.elf` 同时被 App 上传到相机 `/tmp/readmem`（只读 `/dev/exmem`）；`mem` 模式在相机内扫描 SMU 表 + TCB 池，回一行汇总（+ 各核 Top3 + `ACC` 9 类加速器任务代理）。**v2.4 新增只读模式 `hw`**（独立 MMIO 状态探测：GPU2D/CNN/XM6；尝试 `/dev/mem`→`/dev/exmem`，不写）与 **`states <ms> [hz]`**（20 Hz 采样 active/current 数组 + TCB 队列链，输出 run/ready/wait/other 与 wake；只读 `/dev/exmem`）。两者已于 2026-12-20 真机验证（`hw` 读到 GPU model 0x355、CNN/XM6 活跃；`states` 100 样本正常）；`states` 状态分类仍为推断，需逐任务对照。
 
 **测试**
 
@@ -142,7 +142,7 @@ clang --target=aarch64-linux-gnu -ffreestanding -nostdlib -static -O2 -fno-pie -
 - [文档/perf-impact-analysis-20261217.md](文档/perf-impact-analysis-20261217.md)：134 窗口任务回归（谁在拉高 CPU）
 - [文档/task-identity-443-20261217.md](文档/task-identity-443-20261217.md)：443 交付包对匿名 TSK 业务归属的核对记录
 - [文档/task-identity-wait-audit-20261219.md](文档/task-identity-wait-audit-20261219.md)：加速器归属修正（9 类/508 任务）、TCB 队列链等待/就绪口径、直方图假设与 A/B 方案
-- 预览：[真实采样图表（含峰值 Top3 中文业务）](预览/freq-chart-real-top3-cn-20261217.png)、[采样页](预览/sampler-page.png)、[逐核任务](预览/core-task-breakdown.png)、[加速器面板](预览/accelerator-panel.png)、[加速器采样图表](预览/freq-chart-accelerators.png)
+- 预览：[真实采样图表（含峰值 Top3 中文业务）](预览/freq-chart-real-top3-cn-20261217.png)、[采样页](预览/sampler-page.png)、[逐核任务](预览/core-task-breakdown.png)、[加速器面板](预览/accelerator-panel.png)、[加速器采样图表](预览/freq-chart-accelerators.png)、[真机 5 Hz 采样图表（2026-12-20，含加速器）](预览/freq-chart-real-20261220.png)
 
 ## 七、许可
 
