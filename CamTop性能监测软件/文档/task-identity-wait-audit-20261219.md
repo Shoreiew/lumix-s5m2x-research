@@ -92,6 +92,12 @@
 4. 比较：`IAFPTSK / IAOPTSK / SCOJTSK / ISPFAM*` 的 wait%、ready%、wake/s；`ISP*`、`postboot1`（TSK4285 等）、`postboot3`、`GPU` 任务 busy%；以及 AF 实际节奏（AF Lab/日志里的帧间隔/追焦反馈；CamTop 本身只测 CPU/状态，不测对焦距离）。
 5. 判据：若直方图确有影响，应看到关闭后 AF 链 wait/ready 或 wake 节奏改善，且伴随相关显示/ISP/GPU 任务 busy 下降；若仅 CPU 降低而 AF 节奏不变，则不能称“提高追焦性能”。注意 20 Hz 采样的唤醒漏计、缓存/温升、场景变化等混杂；结论必须带 A/B 原始 CSV 与重复轮次。
 
+**2026-12-20 真机 A/B 结果**（ON→OFF→OFF→ON，四轮，每轮 5 s 扫描 + 10 s/20 Hz 状态采样；详见 [ab-histogram-20261220.md](ab-histogram-20261220.md)）：
+- 全机平均状态几乎一致：ON 就绪 194.5–194.8 / 等待 304.7–304.8 / 其它 5.5；OFF 194.4–194.5 / 305.0–305.1 / 其它 5.5（运行均为 3.0）。
+- TSK1042/1043、ISPBM0/ISPFS1/ISPBCMN、VIFPVL0 的 wait/ready/run/wake 基本重合；AF 组 IAFPTSK 的 ON 均值 wait 96.3% vs OFF 98.0%、wake 0.67 vs 0.35/s，但 **ON1b=98.0%/0.4/s 与 OFF 一致**（ON 组内不一致，不能归因直方图）。
+- 5 s 扫描：ISP 基本持平（28.0–28.9%）；AF busy ON1 1.11% vs ON2 0.74%、OFF 0.70–0.77%；CPU2 30.9–42.3% 的轮间波动远大于任何疑似效应；postboot1/TSK4285 波动大且方向不一致。
+- **结论：本次真机 A/B 未发现“关直方图→AF 等待下降/CPU 负载降低”的支持证据**；仅测调度/CPU 代理，不等于 AF 实际对焦速度/准确度；小差异更可能来自场景/AF 状态/操作时序。
+
 ## 3. 验证状态与产物（v2.4）
 
 - 离线测试：`./test-camtop` 全 PASS（加速器 9 类归属/计数、ACC 9 列 CSV 往返、`parseStateSample`、`readmem` 解析、预览渲染）；`--offline-check` PASS。

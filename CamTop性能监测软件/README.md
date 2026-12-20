@@ -59,6 +59,7 @@ macOS 原生只读性能监视器，面向 **Panasonic LUMIX DC-S5M2X（V2.7，S
   - **证据边界**：`+0x20` 已证实是创建属性（248），不是运行状态；上述状态是 TCB 队列链 **结构推断**，并非内核累计等待计时；离线结果与 236-b 角色一致。**2026-12-20 真机 100 样本/20 Hz/5 s：平均每采样 运行 3.0 / 就绪 194.7 / 等待 304.8 / 其它 5.5；IAFPTSK 等待 97.0%/唤醒 0.6/s，IAOPTSK 等待 95.0%/唤醒 1.0/s，TSK1042 等待 83.0%/运行 11.0%/唤醒 0.8/s，ISPBM0 等待 93.0%/唤醒 1.2/s**（与 236-b 角色一致）。分类语义仍属结构推断，UI 保留提示。
 - **怎么读**：低 busy + 高 **等待** = 等事件/IO/资源；低 busy + 高 **就绪** = runnable 但等 CPU 调度；高 **其它** = 休眠/未启动（事件驱动常态）。busy% 以空闲计数为准，run% 只是 20 Hz 瞬时采样。
 - **「关直方图等显示功能提高追焦」**：报告库暂无直接真机 A/B 证据；属**待验证假设**。用等待分析做 ABBA：固定场景/曝光/帧率/AF 模式，开/关直方图各采 10 s，比较 IAFPTSK/IAOPTSK/SCOJTSK 的 wait/ready% 与 wake/s、ISP/postboot1/postboot3/GPU busy%，并对照 AF 实际节奏/日志；仅 CPU 降低而 AF 节奏不变不能称“提高追焦性能”。详见审计文档 §2.4。
+- **2026-12-20 真机 A/B（ON→OFF→OFF→ON，ABBA）：未发现“关直方图→AF 等待下降/CPU 降低”的证据**。每条件 5 s 扫描 + 10 s 20 Hz 状态采样（200 样本）：全机平均状态几乎一致（ON 就绪 194.5–194.8 / 等待 304.7–304.8；OFF 194.4–194.5 / 305.0–305.1）；TSK1042/1043、ISP 前端与 VIF 的 wait/ready/run/wake 基本重合；IAFPTSK ON 均值 wait 96.3% vs OFF 98.0%、wake 0.67 vs 0.35/s，但 **ON1b 为 98.0% / 0.4/s 与 OFF 一致（ON 组内不一致）**；CPU busy 轮间波动（CPU2 30.9–42.3%）远大于任何疑似效应。**结论：本次未观测到关直方图提高追焦链或降低 CPU 负载；仅测调度/CPU 代理，不等于 AF 实际速度/准确度**。详见 [文档/ab-histogram-20261220.md](文档/ab-histogram-20261220.md)（含原始状态/扫描 CSV/脚本）。
 
 ### 6. SMU / RTOS 内存（采样页 · 按需刷新）
 点「刷新 SMU/RTOS 内存」：只读 `SMU_FLAG`（PA `0x4_172A6C20`，4000 B）+ `SMU_USED`（PA `0x4_11E4C020`，648000 B）+ TCB 池（PA `0x4_17D7D000`，176128 B），约 0.8–3 秒。显示：
@@ -142,6 +143,7 @@ clang --target=aarch64-linux-gnu -ffreestanding -nostdlib -static -O2 -fno-pie -
 - [文档/perf-impact-analysis-20261217.md](文档/perf-impact-analysis-20261217.md)：134 窗口任务回归（谁在拉高 CPU）
 - [文档/task-identity-443-20261217.md](文档/task-identity-443-20261217.md)：443 交付包对匿名 TSK 业务归属的核对记录
 - [文档/task-identity-wait-audit-20261219.md](文档/task-identity-wait-audit-20261219.md)：加速器归属修正（9 类/508 任务）、TCB 队列链等待/就绪口径、直方图假设与 A/B 方案
+- [文档/ab-histogram-20261220.md](文档/ab-histogram-20261220.md)：直方图 ON/OFF A/B 实测（ABBA；含原始状态、扫描 CSV、分析脚本与结论）
 - 预览：[真实采样图表（含峰值 Top3 中文业务）](预览/freq-chart-real-top3-cn-20261217.png)、[采样页](预览/sampler-page.png)、[逐核任务](预览/core-task-breakdown.png)、[加速器面板](预览/accelerator-panel.png)、[加速器采样图表](预览/freq-chart-accelerators.png)、[真机 5 Hz 采样图表（2026-12-20，含加速器）](预览/freq-chart-real-20261220.png)
 
 ## 七、许可
