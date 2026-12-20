@@ -61,6 +61,16 @@ macOS 原生只读性能监视器，面向 **Panasonic LUMIX DC-S5M2X（V2.7，S
 - **「关直方图等显示功能提高追焦」**：报告库暂无直接真机 A/B 证据；属**待验证假设**。用等待分析做 ABBA：固定场景/曝光/帧率/AF 模式，开/关直方图各采 10 s，比较 IAFPTSK/IAOPTSK/SCOJTSK 的 wait/ready% 与 wake/s、ISP/postboot1/postboot3/GPU busy%，并对照 AF 实际节奏/日志；仅 CPU 降低而 AF 节奏不变不能称“提高追焦性能”。详见审计文档 §2.4。
 - **2026-12-20 真机 A/B（ON→OFF→OFF→ON，ABBA）：未发现“关直方图→AF 等待下降/CPU 降低”的证据**。每条件 5 s 扫描 + 10 s 20 Hz 状态采样（200 样本）：全机平均状态几乎一致（ON 就绪 194.5–194.8 / 等待 304.7–304.8；OFF 194.4–194.5 / 305.0–305.1）；TSK1042/1043、ISP 前端与 VIF 的 wait/ready/run/wake 基本重合；IAFPTSK ON 均值 wait 96.3% vs OFF 98.0%、wake 0.67 vs 0.35/s，但 **ON1b 为 98.0% / 0.4/s 与 OFF 一致（ON 组内不一致）**；CPU busy 轮间波动（CPU2 30.9–42.3%）远大于任何疑似效应。**结论：本次未观测到关直方图提高追焦链或降低 CPU 负载；仅测调度/CPU 代理，不等于 AF 实际速度/准确度**。详见 [文档/ab-histogram-20261220.md](文档/ab-histogram-20261220.md)（含原始状态/扫描 CSV/脚本）。
 
+### 5.1 直接指标：AF 合焦时间 / 追焦成功率 / 视频流畅度（方案 + 工具）
+
+> 2026-12-20 直方图 A/B 只测了调度/CPU 代理；**AF 实际合焦时间、追焦成功率、视频帧节奏需要录像/PTP 直接测量**。当前相机离线、未接 HDMI 采集卡、未挂载 SD 卡；PTP `04da:2382` 与当前调试固件 `04da:2380` 互斥。方案与工具已就绪，待相机+录像文件到位后采集。
+- **M1 AF-S 合焦时间**：录 1080p59.94p（16.7 ms 分辨率）；目标 ROI 清晰度跌破 `lo` → 连续 ≥`hi` 的恢复时间（median/p90/10 次）；若 PTP 可用则 `0x9405` OneShot + `AFStatus 0xFFFE→0x0000`。
+- **M2 AF-C 追焦保持率**：移动目标模板跟踪 ROI，`in_focus_pct`（清晰帧占比）、失焦段数/最长失焦/重锁时间、跟踪低分帧；每档 3×20 s。若 PTP 可用则加 AFStatus 锁定占比。
+- **M3 视频流畅度**：解析 `stts` 帧间隔（median/min/max/jitter、>1.5× 缺口）、解码帧数、近重复/冻结帧、目标逐帧位移跳变；1080p60 与 4K30。
+- **M4 显示内容梯度**：D0 最少 / D1 标准 / D2 丰富（直方图+水平仪+网格+对焦峰值+斑马纹等），D0→D1→D2→D2→D1→D0（ABBA），其余参数固定；每档做 M1/M2/M3 + CamTop 5 s 扫描/10 s 状态采样。
+- **工具**：[源码/tools/video_focus_analyzer.py](源码/tools/video_focus_analyzer.py)（OpenCV 解码 + 自解析 MP4/MOV `stts`；已用 1080p60/4K30 样本与合成 AF-S/追焦验证：510/270 帧、恢复 983/500 ms、跟踪位移/失焦段）。详见 [文档/direct-af-video-measurement-plan-20261220.md](文档/direct-af-video-measurement-plan-20261220.md)。
+
+
 ### 6. SMU / RTOS 内存（采样页 · 按需刷新）
 点「刷新 SMU/RTOS 内存」：只读 `SMU_FLAG`（PA `0x4_172A6C20`，4000 B）+ `SMU_USED`（PA `0x4_11E4C020`，648000 B）+ TCB 池（PA `0x4_17D7D000`，176128 B），约 0.8–3 秒。显示：
 - SMU 已用 / 池 7471 MiB / 百分比 / 槽数 / 非安全·安全 / attr Top5；
@@ -144,6 +154,7 @@ clang --target=aarch64-linux-gnu -ffreestanding -nostdlib -static -O2 -fno-pie -
 - [文档/task-identity-443-20261217.md](文档/task-identity-443-20261217.md)：443 交付包对匿名 TSK 业务归属的核对记录
 - [文档/task-identity-wait-audit-20261219.md](文档/task-identity-wait-audit-20261219.md)：加速器归属修正（9 类/508 任务）、TCB 队列链等待/就绪口径、直方图假设与 A/B 方案
 - [文档/ab-histogram-20261220.md](文档/ab-histogram-20261220.md)：直方图 ON/OFF A/B 实测（ABBA；含原始状态、扫描 CSV、分析脚本与结论）
+- [文档/direct-af-video-measurement-plan-20261220.md](文档/direct-af-video-measurement-plan-20261220.md)：AF 合焦时间 / 追焦成功率 / 视频流畅度直接测量方案、D0/D1/D2 显示内容矩阵、录像分析工具（待真机）
 - 预览：[真实采样图表（含峰值 Top3 中文业务）](预览/freq-chart-real-top3-cn-20261217.png)、[采样页](预览/sampler-page.png)、[逐核任务](预览/core-task-breakdown.png)、[加速器面板](预览/accelerator-panel.png)、[加速器采样图表](预览/freq-chart-accelerators.png)、[真机 5 Hz 采样图表（2026-12-20，含加速器）](预览/freq-chart-real-20261220.png)
 
 ## 七、许可
