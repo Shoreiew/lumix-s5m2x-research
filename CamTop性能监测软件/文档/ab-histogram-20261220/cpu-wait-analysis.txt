@@ -1,0 +1,69 @@
+SCAN ON1  cpu 37.49/18.69/42.34 linux 8.43 | active 59 | sum busy(active) 93.33
+SCAN OFF1 cpu 41.52/10.20/30.93 linux 5.50 | active 53 | sum busy(active) 78.02
+SCAN OFF2 cpu 44.01/12.77/37.83 linux 8.32 | active 57 | sum busy(active) 88.79
+SCAN ON2  cpu 39.08/12.50/38.77 linux 5.57 | active 55 | sum busy(active) 84.19
+SCAN NOW  cpu 38.08/18.62/44.01 linux 8.46 | active 57 | sum busy(active) 94.68
+
+state runs: 5 x STATE samples=200 ms=10000 hz=20 avg_run=3.0 avg_ready=194.8 avg_wait=304.7 avg_other=5.5
+tasks: 508 active(busy>0.005): 66 dormant(busy<=0.005): 442 | dormant all a_ticks==0: False | active all a_ticks>0: True
+dormant: busy sum 0.007; ready mean 43.5; ready>=90: 192; wait>=90: 248
+dormant ready>=90 & a_ticks==0: 192
+
+== CPU0 active(non-idle) 20 | idle task TSK1002
+  CPU non-idle busy mean 40.04 (range 37.49-44.01); idle 60.92
+   active sum run     99.5   idle-task run=60.7
+   active sum ready  117.9   idle-task ready=39.3
+   active sum wait  1435.6   idle-task wait=0.0
+   active sum other  347.0   idle-task other=0.0
+   active Q2 sum 117.9 vs idle % 60.9  -> IMPOSSIBLE as runnable
+   top CPU consumers (ON2 scan): [('TSK1002', 60.92), ('TSK1042', 13.81), ('TSK1043', 7.06), ('TSK1019', 4.76), ('TSK1149', 2.5), ('TSK1157', 1.98), ('TSK1063', 1.03), ('TSK1062', 0.94)]
+
+== CPU1 active(non-idle) 17 | idle task TSK2003
+  CPU non-idle busy mean 14.56 (range 10.20-18.69); idle 87.50
+   active sum run     98.8   idle-task run=79.4
+   active sum ready   46.6   idle-task ready=20.6
+   active sum wait  1554.6   idle-task wait=0.0
+   active sum other    0.0   idle-task other=0.0
+   active Q2 sum 46.6 vs idle % 87.5  -> ok
+   top CPU consumers (ON2 scan): [('TSK2003', 87.5), ('ISPBM0', 3.5), ('ISPBM1', 3.48), ('TSK2266', 1.64), ('VIFPVL0', 1.55), ('TSK2262', 1.18), ('R2Y0', 0.45), ('IAOPTSK', 0.14)]
+
+== CPU2 active(non-idle) 28 | idle task TSK4004
+  CPU non-idle busy mean 38.77 (range 30.93-44.01); idle 61.23
+   active sum run     99.2   idle-task run=62.6
+   active sum ready   87.2   idle-task ready=37.4
+   active sum wait  2610.5   idle-task wait=0.0
+   active sum other    3.1   idle-task other=0.0
+   active Q2 sum 87.2 vs idle % 61.2  -> IMPOSSIBLE as runnable
+   top CPU consumers (ON2 scan): [('TSK4004', 61.23), ('ISPBCMN', 8.42), ('PERTI00', 5.32), ('TSK4304', 4.83), ('ISPFS1', 4.4), ('ISPFS0', 4.28), ('TSK4285', 2.82), ('TSK4008', 1.04)]
+
+== active tasks by old-ready% (top 20; old-ready is NOT proven CPU wait) ==
+TSK1002   core CPU0 pri 125 oldQ2  39.3  wait   0.0  run 60.7  busy 59.96  wake/s 0.0
+TSK4004   core CPU2 pri 125 oldQ2  37.4  wait   0.0  run 62.6  busy 61.23  wake/s 0.0
+TSK2003   core CPU1 pri 125 oldQ2  20.6  wait   0.0  run 79.4  busy 85.44  wake/s 0.0
+TSK1019   core CPU0 pri  90 oldQ2  15.7  wait  79.4  run  4.9  busy  5.39  wake/s 1.9
+TSK1052   core CPU0 pri  31 oldQ2  15.5  wait  83.8  run  0.7  busy  0.54  wake/s 0.9
+TSK1043   core CPU0 pri  48 oldQ2  12.0  wait  80.5  run  7.5  busy  7.23  wake/s 0.9
+TSK4304   core CPU2 pri  90 oldQ2   8.1  wait  82.9  run  7.7  busy  7.06  wake/s 1.6
+ISPFS0    core CPU2 pri  26 oldQ2   7.7  wait  87.4  run  4.9  busy  4.72  wake/s 1.2
+ISPBCMN   core CPU2 pri  27 oldQ2   7.7  wait  83.9  run  8.4  busy  8.31  wake/s 1.9
+ISPFS1    core CPU2 pri  26 oldQ2   7.3  wait  87.8  run  4.9  busy  4.67  wake/s 1.2
+TSK1064   core CPU0 pri  33 oldQ2   6.3  wait  60.3  run  1.7  busy  0.96  wake/s 1.1
+ISPBM0    core CPU1 pri  26 oldQ2   5.7  wait  91.5  run  2.8  busy  3.48  wake/s 1.3
+TSK1063   core CPU0 pri  33 oldQ2   5.6  wait  59.9  run  1.7  busy  0.99  wake/s 1.0
+TSK2250   core CPU1 pri   4 oldQ2   5.3  wait  90.2  run  4.5  busy  0.02  wake/s 2.0
+ISPBM1    core CPU1 pri  26 oldQ2   5.1  wait  91.3  run  3.6  busy  3.52  wake/s 1.3
+TSK1062   core CPU0 pri  33 oldQ2   5.0  wait  62.2  run  2.5  busy  0.98  wake/s 1.1
+TSK1042   core CPU0 pri  17 oldQ2   4.8  wait  80.7  run 14.5  busy 13.95  wake/s 1.0
+TSK1119   core CPU0 pri  90 oldQ2   3.6  wait   0.0  run  0.1  busy  0.03  wake/s 0.7
+TSK4285   core CPU2 pri 106 oldQ2   3.0  wait  92.4  run  4.6  busy  4.08  wake/s 1.4
+IAOPTSK   core CPU1 pri  52 oldQ2   2.6  wait  95.6  run  1.8  busy  0.32  wake/s 0.7
+
+== event/object-wait examples (high wait%, low busy) ==
+IAFPTSK   oldQ2   1.6 wait  97.0 run  1.4 busy  0.94 wake/s 0.5
+IAOPTSK   oldQ2   2.6 wait  95.6 run  1.8 busy  0.32 wake/s 0.7
+SCOJTSK   oldQ2   0.0 wait 100.0 run  0.0 busy  0.00 wake/s 0.0
+TSK1042   oldQ2   4.8 wait  80.7 run 14.5 busy 13.95 wake/s 1.0
+TSK1043   oldQ2  12.0 wait  80.5 run  7.5 busy  7.23 wake/s 0.9
+ISPBM0    oldQ2   5.7 wait  91.5 run  2.8 busy  3.48 wake/s 1.3
+ISPBCMN   oldQ2   7.7 wait  83.9 run  8.4 busy  8.31 wake/s 1.9
+TSK4285   oldQ2   3.0 wait  92.4 run  4.6 busy  4.08 wake/s 1.4
