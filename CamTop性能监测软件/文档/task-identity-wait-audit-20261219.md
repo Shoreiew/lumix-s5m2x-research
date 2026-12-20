@@ -69,7 +69,7 @@
 - 链终端分类（旧称）：**202 Q2(旧 ready)、298 wait、8 other**（8 个自链：TSK1001、TSK1044、TSK1119、VIFPVL0、VIFPVE0、VIFPVT0、VIFPVY0、GPUS001）。
 - 与 236-b 已知角色一致：`SEN_M/B2B0M/IDLE0/TSK1002` → Q2（`prev=0x117D295D8/0x117D29DC0`；旧称 ready，**不能当就绪**）；
   `IAFPTSK→0x117DD5710`、`IAOPTSK→0x117DD5750`、`SCOJTSK→0x117DD5690`、`TSK1042→0x117DD1D90`、`ISPFAM0→0x117DD52D0`、`GPUS000→0x117DC2090` → wait 对象（与 236-b “IAFPTSK 阻塞于邮箱 IAFMQMB”等一致）。
-- **不确定性**：`+0x20` 已证实是创建属性（248），不是状态；T-Kernel 的运行时状态字未定位，故本方法是**队列链结构推断**，不是内核累计等待计时。2026-12-20 真机 `readmem states` 已能正常采样（§4）；**但 2026-12-20 复核发现旧“READY”不是 CPU 就绪队列（Q2 勘误，见文首与 [cpu-wait-recheck-20261220.md](cpu-wait-recheck-20261220.md)）**：192 个 a_ticks=0/busy=0 任务 Q2=100%；CPU0 活跃任务 Q2 合计 78.6% > 空闲 60.9%，不可能 runnable。`wait%` 对象等待仍可用，但它是事件/IO 等待，不是 CPU 占用。UI 仍用旧标签，以勘误为准。
+- **不确定性**：`+0x20` 已证实是创建属性（248），不是状态；T-Kernel 的运行时状态字未定位，故本方法是**队列链结构推断**，不是内核累计等待计时。2026-12-20 真机 `readmem states` 已能正常采样（§4）；**但 2026-12-20 复核发现旧“READY”不是 CPU 就绪队列（Q2 勘误，见文首与 [cpu-wait-recheck-20261220.md](cpu-wait-recheck-20261220.md)）**：192 个 a_ticks=0/busy=0 任务 Q2=100%；CPU0 活跃任务 Q2 合计 78.6% > 空闲 60.9%，不可能 runnable。`wait%` 对象等待仍可用，但它是事件/IO 等待，不是 CPU 占用。v2.5 起 UI/导出统一改为 Q2（旧称就绪），并删去“等CPU”文案。
 
 ### 2.3 指标解释（等待分析页）
 

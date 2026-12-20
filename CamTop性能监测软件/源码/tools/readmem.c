@@ -350,21 +350,24 @@ static int do_hw(void) {
     return 0;
 }
 
-/* states: read-only wait/ready analysis. Samples the TCB queue links and the
+/* states: read-only wait/Q2 analysis. Samples the TCB queue links and the
  * active/current array B (0x4_17D295A0, verified by 579/580) at ~20 Hz.
- * Classification (inferred, to be validated on real camera):
- *   RUN   = task equals an active/current pointer in B[0..2];
- *   READY = next/prev chain ends in the scheduler/ready-queue region
- *           [0x117D29500, 0x117D2A638) (e.g. 0x117D295D8 / 0x117D29620);
- *   WAIT  = chain ends at a mailbox/semaphore/queue object outside that region
- *           (e.g. IAFPTSK -> 0x117DD5710, IAOPTSK -> 0x117DD5750, TSK1042 -> 0x117DD1D90);
+ * Classification (inferred; revised 2026-12-20 — see cpu-wait-recheck-20261220.md):
+ *   RUN  = task equals an active/current pointer in B[0..2];
+ *   Q2   = next/prev chain ends in [0x117D29500, 0x117D2A638) — formerly labelled
+ *          READY, but recheck showed this is NOT a CPU-ready queue: ~192 tasks
+ *          with a_ticks=0/busy=0 sit at Q2=100%, and Q2 sums exceed idle time on
+ *          CPU0. Treat Q2 as "unclassified wait (old ready)", never as CPU queue;
+ *   WAIT = chain ends at a mailbox/semaphore/queue object outside that region
+ *          (e.g. IAFPTSK -> 0x117DD5710, IAOPTSK -> 0x117DD5750, TSK1042 -> 0x117DD1D90);
  *   OTHER = self-linked / zero / unclassified.
  * TCB +0x20 is a creation attribute (248), NOT a runtime state and not used.
- * Output is a sampling estimate; busy% still comes from the idle counters. */
+ * Output is a sampling estimate; busy% still comes from the idle counters.
+ * CPU-occupancy queueing is NOT measurable from these labels yet. */
 #define ST_TCB_BASE 0x117D7D2B0UL
 #define ST_TCB_END  (0x117D7D2B0UL + 508UL * 0x150UL)
-#define ST_READY_LO 0x117D29500UL
-#define ST_READY_HI 0x117D2A638UL
+#define ST_Q2_LO 0x117D29500UL
+#define ST_Q2_HI 0x117D2A638UL
 
 static u64 st_chain_end(unsigned char *t, u64 start, int use_next) {
     u64 x = start;
@@ -411,7 +414,7 @@ static int do_states(i64 dur_ms, i64 hz) {
             else {
                 u64 tn = st_chain_end(t, va, 1);
                 u64 tp = st_chain_end(t, va, 0);
-                if ((tn >= ST_READY_LO && tn < ST_READY_HI) || (tp >= ST_READY_LO && tp < ST_READY_HI)) st = 1;
+                if ((tn >= ST_Q2_LO && tn < ST_Q2_HI) || (tp >= ST_Q2_LO && tp < ST_Q2_HI)) st = 1;
                 else if ((tn == va && tp == va) || (tn == 0 && tp == 0)) st = 3;
                 else st = 2;
             }
@@ -425,7 +428,7 @@ static int do_states(i64 dur_ms, i64 hz) {
     for (int i = 0; i < 508; i++) for (int k = 0; k < 4; k++) sums[k] += cnt[i][k];
     outs("STATE samples="); out_dec((u64)nsamples); outs(" ms="); out_dec((u64)(nsamples * step));
     outs(" hz="); out_dec((u64)hz);
-    static const char *sk[4] = {"run", "ready", "wait", "other"};
+    static const char *sk[4] = {"run", "q2", "wait", "other"};
     for (int k = 0; k < 4; k++) {
         outs(" avg_"); outs(sk[k]); outs("=");
         out_busy((u32)((10UL * sums[k] + nsamples / 2) / (u64)nsamples));
@@ -463,7 +466,7 @@ int main(i64 argc, char **argv) {
         return do_states(dur, hz);
     }
     if (argc < 5) {
-        outs("usage: readmem probe|dump|hex <dev> <flags> <pa> [len/iters] [flush] | mem | hw | states <ms> [hz]\n");
+        outs("usage: readmem v2.5-q2 probe|dump|hex <dev> <flags> <pa> [len/iters] [flush] | mem | hw | states <ms> [hz]\n");
         return 2;
     }
     const char *mode = argv[1];

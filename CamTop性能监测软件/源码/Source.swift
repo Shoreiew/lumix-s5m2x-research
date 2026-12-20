@@ -435,15 +435,19 @@ func parseHWStatus(_ lines: [String], at: Date = Date()) -> AccelHWStatus? {
                          dspDevice: d["dsp_dev"] ?? "?")
 }
 
-/// One task's wait/ready/running sample distribution from `readmem states`.
-/// running/ready/wait/other are percentages of samples; wake is a count of
-/// transitions from WAIT/OTHER into READY/RUN. Classification is inferred from
-/// the TCB queue links + active/current array B (see readmem.c); it is a
-/// sampling estimate, not a kernel-maintained wait-time counter.
+/// One task's wait/Q2/running sample distribution from `readmem states`.
+/// run/q2/wait/other are percentages of samples; wake counts transitions from
+/// WAIT/OTHER into Q2/RUN. Classification is inferred from the TCB queue links
+/// and active/current array B (see readmem.c); it is a sampling estimate, not a
+/// kernel-maintained wait-time counter.
+/// IMPORTANT (2026-12-20 recheck): q2 is the old "ready" label and is NOT a
+/// CPU-ready queue — it contains ~192 tasks with a_ticks=0/busy=0 and idle
+/// tasks, and its sum exceeds idle time on CPU0. Never read q2 as "waiting for
+/// CPU"; CPU-occupancy queueing is not measurable from these labels yet.
 struct TaskStateStat: Identifiable {
     let name: String
     let run: Double
-    let ready: Double
+    let q2: Double
     let wait: Double
     let other: Double
     let wake: Int
@@ -455,7 +459,7 @@ struct StateSampleResult {
     let windowMs: Double
     let hz: Double
     let avgRun: Double
-    let avgReady: Double
+    let avgQ2: Double
     let avgWait: Double
     let avgOther: Double
     let tasks: [TaskStateStat]
@@ -464,7 +468,7 @@ struct StateSampleResult {
 func parseStateSample(_ lines: [String]) -> StateSampleResult? {
     var samples = 0
     var windowMs = 0.0, hz = 0.0
-    var avgRun = 0.0, avgReady = 0.0, avgWait = 0.0, avgOther = 0.0
+    var avgRun = 0.0, avgQ2 = 0.0, avgWait = 0.0, avgOther = 0.0
     var tasks: [TaskStateStat] = []
     for raw in lines {
         let t = raw.trimmingCharacters(in: .whitespaces)
@@ -478,7 +482,8 @@ func parseStateSample(_ lines: [String]) -> StateSampleResult? {
             windowMs = d["ms"].flatMap(Double.init) ?? 0
             hz = d["hz"].flatMap(Double.init) ?? 0
             avgRun = d["avg_run"].flatMap(Double.init) ?? 0
-            avgReady = d["avg_ready"].flatMap(Double.init) ?? 0
+            // v2.5 readmem emits avg_q2; legacy raw captures use avg_ready.
+            avgQ2 = (d["avg_q2"] ?? d["avg_ready"]).flatMap(Double.init) ?? 0
             avgWait = d["avg_wait"].flatMap(Double.init) ?? 0
             avgOther = d["avg_other"].flatMap(Double.init) ?? 0
         } else if t.hasPrefix("ST ") {
@@ -490,14 +495,15 @@ func parseStateSample(_ lines: [String]) -> StateSampleResult? {
                 let kv = tok.split(separator: "=", maxSplits: 1)
                 if kv.count == 2 { d[String(kv[0])] = String(kv[1]) }
             }
-            guard let run = d["run"].flatMap(Double.init), let ready = d["ready"].flatMap(Double.init),
+            // v2.5 emits q2=; accept legacy ready= from saved raw captures.
+            guard let run = d["run"].flatMap(Double.init), let q2 = (d["q2"] ?? d["ready"]).flatMap(Double.init),
                   let wait = d["wait"].flatMap(Double.init), let other = d["other"].flatMap(Double.init),
                   let wake = d["wake"].flatMap(Int.init) else { continue }
-            tasks.append(TaskStateStat(name: name, run: run, ready: ready, wait: wait, other: other, wake: wake))
+            tasks.append(TaskStateStat(name: name, run: run, q2: q2, wait: wait, other: other, wake: wake))
         }
     }
     guard samples > 0, !tasks.isEmpty else { return nil }
-    return StateSampleResult(samples: samples, windowMs: windowMs, hz: hz, avgRun: avgRun, avgReady: avgReady, avgWait: avgWait, avgOther: avgOther, tasks: tasks)
+    return StateSampleResult(samples: samples, windowMs: windowMs, hz: hz, avgRun: avgRun, avgQ2: avgQ2, avgWait: avgWait, avgOther: avgOther, tasks: tasks)
 }
 
 // V2.7 full TCB pool. Read-only dump of 43 pages from PA 0x417D7D000;
@@ -1509,8 +1515,9 @@ final class Console {
         if skipToolCheck || toolReady { return }
         let checkBody = "if [ -x /tmp/readmem ]; then /bin/busybox wc -c /tmp/readmem; /tmp/readmem 2>&1 | /bin/busybox head -n 1; else echo TOOL_MISSING; fi"
         let check = try runFrame(checkBody, timeout: 10).joined(separator: "\n")
+        // v2.5: require the q2-labelled readmem build; older /tmp/readmem must be replaced.
         if let data = toolData, !check.contains("TOOL_MISSING"),
-           check.contains("\(data.count) /tmp/readmem"), check.contains("usage: readmem") {
+           check.contains("\(data.count) /tmp/readmem"), check.contains("readmem v2.5-q2") {
             toolReady = true
             return
         }
@@ -1527,7 +1534,7 @@ final class Console {
         }
         let finish = "openssl enc -base64 -d -in /tmp/rm.b64 -out /tmp/readmem; chmod +x /tmp/readmem; /bin/busybox wc -c /tmp/readmem; /tmp/readmem 2>&1 | /bin/busybox head -n 1; rm -f /tmp/rm.b64"
         let out = try runFrame(finish, timeout: 15).joined(separator: "\n")
-        guard out.contains("\(data.count) /tmp/readmem"), out.contains("usage: readmem") else {
+        guard out.contains("\(data.count) /tmp/readmem"), out.contains("readmem v2.5-q2") else {
             throw Failure("相机端只读工具部署失败，请重试或重启相机")
         }
         toolReady = true
@@ -1635,7 +1642,7 @@ final class Console {
         return status
     }
 
-    /// Read-only wait/ready sampling (`readmem states <ms> <hz>`); ~20 Hz.
+    /// Read-only wait/Q2 sampling (`readmem states <ms> <hz>`); ~20 Hz.
     func stateSample(seconds: Int, hz: Int = 20, timeout: TimeInterval? = nil) throws -> StateSampleResult {
         try ensureTool()
         try Task.checkCancellation()
@@ -1643,7 +1650,7 @@ final class Console {
         let lines = try runFrame("/tmp/readmem states \(ms) \(hz)", timeout: timeout ?? TimeInterval(seconds + 25))
         guard let result = parseStateSample(lines) else {
             let raw = lines.joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
-            throw Failure("等待/就绪采样无结果（\(raw.isEmpty ? "readmem states 未返回 STATE 行" : String(raw.prefix(160)))）")
+            throw Failure("等待/Q2 采样无结果（\(raw.isEmpty ? "readmem states 未返回 STATE 行" : String(raw.prefix(160)))）")
         }
         return result
     }
@@ -1683,6 +1690,15 @@ final class Console {
         return PoolFrame(clock: clocks, bytes: Array(bytes.prefix(PoolFrame.pages * 4096)), linux: linux)
     }
 
+    /// Cheap liveness probe. A camera whose shell stopped answering (sleep /
+    /// half-open USB) used to leave the UI at "正在识别相机…" for a long tool
+    /// upload timeout; this fails in ~2.5 s with a clear message instead.
+    func probe(timeout: TimeInterval = 2.5) throws {
+        let lines = try runFrame("echo CT_PROBE", timeout: timeout)
+        let ok = lines.contains { $0.trimmingCharacters(in: .whitespacesAndNewlines) == "CT_PROBE" }
+        guard ok else { throw Failure("控制台无响应（echo 探针未返回；请唤醒或重新插拔相机）") }
+    }
+
     private func capture(_ command: String, key: String, timeout: TimeInterval) throws -> [String] {
         let sent = command.withCString { write(fd, $0, command.utf8.count) }
         let disconnected = Failure("串口连接已中断，请重新连接")
@@ -1709,4 +1725,73 @@ final class Console {
         }
         throw Failure("控制台未返回完整数据，请确认串口空闲后重连")
     }
+}
+
+
+/// Opens the camera console with a short retry window. The live loop closes its
+/// fd asynchronously on cancellation; scanning immediately after reconnecting
+/// could otherwise race it and fail with "无法打开控制台".
+func openCameraConsole(_ path: String, attempts: Int = 20, delayMs: UInt64 = 150) async throws -> Console {
+    var lastError: Error?
+    for attempt in 0..<attempts {
+        try Task.checkCancellation()
+        do { return try Console(path: path) } catch {
+            lastError = error
+            if attempt + 1 < attempts {
+                try? await Task.sleep(nanoseconds: delayMs * 1_000_000)
+            }
+        }
+    }
+    let last = lastError?.localizedDescription ?? "未知错误"
+    if last.contains("无法打开") || last.contains("占用") || last.contains("不可用") {
+        throw Failure("无法打开控制台（串口仍被占用：可能上一轮采样未释放或其它串口脚本在运行；已重试 \(attempts) 次）")
+    }
+    throw lastError ?? Failure("无法打开控制台")
+}
+
+/// Export of a wait/Q2 sample to CSV (all 508 tasks + scan busy/core/priority).
+func waitSampleCSV(_ res: StateSampleResult, scan: Scan?, exportedAt: Date) -> String {
+    var byName: [String: TaskRow] = [:]
+    if let scan { for r in scan.rows { byName[r.name] = r } }
+    let header = "name,core,priority,active,busy_pct,run_pct,q2_pct,wait_pct,other_pct,wake_count,wake_per_s\n"
+    var out = "\u{FEFF}" + header
+    let ordered = res.tasks.sorted { $0.wait == $1.wait ? $0.name < $1.name : $0.wait > $1.wait }
+    for t in ordered {
+        let r = byName[t.name]
+        let core = r.map { $0.core.map { "CPU\($0)" } ?? ($0.multi ? "multi" : "-") } ?? ""
+        let active = r?.busy.map { $0 > 0 ? "1" : "0" } ?? ""
+        let busy = r?.busy.map { String(format: "%.3f", $0) } ?? ""
+        let fields = [csvSafe(t.name), core, r.map { String($0.pri) } ?? "", active, busy,
+                      String(format: "%.2f", t.run), String(format: "%.2f", t.q2), String(format: "%.2f", t.wait),
+                      String(format: "%.2f", t.other), String(t.wake),
+                      String(format: "%.3f", Double(t.wake) * 1000 / max(1, res.windowMs))]
+        out += fields.joined(separator: ",") + "\n"
+    }
+    return out
+}
+
+func waitSampleJSON(_ res: StateSampleResult, scan: Scan?, exportedAt: Date) -> String {
+    var byName: [String: TaskRow] = [:]
+    if let scan { for r in scan.rows { byName[r.name] = r } }
+    let tasks: [[String: Any]] = res.tasks.sorted { $0.wait == $1.wait ? $0.name < $1.name : $0.wait > $1.wait }.map { t in
+        let r = byName[t.name]
+        var d: [String: Any] = ["name": t.name, "run": t.run, "q2": t.q2, "wait": t.wait, "other": t.other,
+                                "wake": t.wake, "wake_per_s": Double(t.wake) * 1000 / max(1, res.windowMs)]
+        if let r {
+            d["core"] = r.core.map { "CPU\($0)" } ?? (r.multi ? "multi" : "-")
+            d["priority"] = r.pri
+            if let b = r.busy { d["busy_pct"] = b; d["active"] = b > 0 }
+        }
+        return d
+    }
+    let root: [String: Any] = [
+        "kind": "camtop-wait-sample", "app_version": "2.5",
+        "exported_at": isoString(exportedAt),
+        "window_ms": res.windowMs, "samples": res.samples, "hz": res.hz,
+        "avg_run": res.avgRun, "avg_q2": res.avgQ2, "avg_wait": res.avgWait, "avg_other": res.avgOther,
+        "note": "q2 is the old 'ready' label and is NOT a CPU-ready queue: it includes ~192 tasks with a_ticks=0/busy=0 and idle tasks. Do not read q2 as waiting for CPU. run = B active/current match; wait = object/mailbox chain; CPU-occupancy queueing is not measured by these labels.",
+        "tasks": tasks
+    ]
+    let data = (try? JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys])) ?? Data()
+    return String(decoding: data, as: UTF8.self)
 }

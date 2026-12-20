@@ -266,17 +266,25 @@ struct PoolBuilder {
         precondition((rows.first { $0.name == "TSK1002" }!.offCPU ?? 0) >= 0)
         // Parse states output (20 Hz, 5 s window).
         let lines = [
-            "STATE samples=100 ms=5000 hz=20 avg_run=3.0 avg_ready=202.4 avg_wait=294.5 avg_other=8.1",
-            "ST IAFPTSK run=1.0 ready=4.0 wait=94.0 other=1.0 wake=6",
-            "ST TSK1042 run=10.0 ready=20.0 wait=70.0 other=0.0 wake=12",
-            "ST SEN_M run=2.0 ready=95.0 wait=2.0 other=1.0 wake=100",
-            "ST GPUS000 run=0.0 ready=0.0 wait=100.0 other=0.0 wake=0",
+            "STATE samples=100 ms=5000 hz=20 avg_run=3.0 avg_q2=194.7 avg_wait=294.5 avg_other=8.1",
+            "ST IAFPTSK run=1.0 q2=4.0 wait=94.0 other=1.0 wake=6",
+            "ST TSK1042 run=10.0 q2=20.0 wait=70.0 other=0.0 wake=12",
+            "ST SEN_M run=2.0 q2=95.0 wait=2.0 other=1.0 wake=100",
+            "ST GPUS000 run=0.0 q2=0.0 wait=100.0 other=0.0 wake=0",
         ]
         guard let parsed = parseStateSample(lines) else { throw Failure("state parse") }
         precondition(parsed.samples == 100 && parsed.windowMs == 5000 && parsed.hz == 20)
         precondition(parsed.tasks.count == 4 && abs(parsed.avgWait - 294.5) < 0.01)
         precondition(parsed.tasks[0].name == "IAFPTSK" && parsed.tasks[0].wait == 94.0 && parsed.tasks[0].wake == 6)
         precondition(parsed.tasks[3].wait == 100.0 && parsed.tasks[3].run == 0)
+        precondition(abs(parsed.avgQ2 - 194.7) < 0.01 && parsed.tasks[0].q2 == 4.0)
+        // Saved v2.4 raw captures used avg_ready/ready=; parser must stay compatible.
+        let legacy = [
+            "STATE samples=10 ms=500 hz=20 avg_run=3.0 avg_ready=202.4 avg_wait=294.5 avg_other=8.1",
+            "ST OLD run=1.0 ready=2.0 wait=3.0 other=4.0 wake=5",
+        ]
+        guard let old = parseStateSample(legacy) else { throw Failure("legacy state parse") }
+        precondition(abs(old.avgQ2 - 202.4) < 0.01 && old.tasks[0].q2 == 2.0)
         precondition(parseStateSample(["STATE ERR open"]) == nil)
         precondition(parseStateSample(["ST bad run=1"]) == nil)
         // Realistic wait view: use fixture busy%, synthetic state distribution.
@@ -298,18 +306,25 @@ struct PoolBuilder {
         ]
         let validNames = Set(rows.map(\.name))
         let stats = stateFor.filter { validNames.contains($0.0) }.map {
-            TaskStateStat(name: $0.0, run: $0.1, ready: $0.2, wait: $0.3, other: $0.4, wake: $0.5)
+            TaskStateStat(name: $0.0, run: $0.1, q2: $0.2, wait: $0.3, other: $0.4, wake: $0.5)
         }
-        let sample = StateSampleResult(samples: 100, windowMs: 5000, hz: 20, avgRun: 3.0, avgReady: 202.4,
+        let sample = StateSampleResult(samples: 100, windowMs: 5000, hz: 20, avgRun: 3.0, avgQ2: 194.7,
                                        avgWait: 294.5, avgOther: 8.1, tasks: stats)
         let mon = Monitor()
         mon.stop("offline", error: false)
         mon.scan = Scan(clock: 0, seconds: 5, rows: rows, linux: nil, started: Date(), ended: Date())
         mon.waitStates = sample
         mon.waitUpdatedAt = Date()
+        // Export helpers: CSV includes q2 (not "ready") + scan busy/core; JSON carries metadata.
+        let csv = waitSampleCSV(sample, scan: mon.scan, exportedAt: Date())
+        precondition(csv.contains("q2_pct") && !csv.contains("ready_pct"))
+        precondition(csv.contains("IAFPTSK") && csv.contains("CPU2") && csv.contains("active"))
+        let json = waitSampleJSON(sample, scan: mon.scan, exportedAt: Date())
+        precondition(json.contains("\"avg_q2\"") && json.contains("NOT a CPU-ready queue"))
+        precondition((try? JSONSerialization.jsonObject(with: Data(json.utf8))) != nil)
         try render(WaitAnalysisView(monitor: mon).frame(width: 1100), "wait-analysis.png")
         try render(Detail(monitor: mon).frame(width: 1100), "detail-accelerators.png")
-        print("PASS wait/ready sampling: state parse (100 samples, 20 Hz, 5 s), off-CPU=100−busy, 4-state decode + wait view render")
+        print("PASS wait/Q2 sampling: state parse (q2 + legacy ready), export CSV/JSON, off-CPU=100−busy, 4-state decode + wait view render")
     }
 
     @MainActor static func testCoreBreakdown() throws {
