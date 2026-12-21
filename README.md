@@ -59,7 +59,7 @@ L4  完整解密固件                            ✅  离线完成；密钥不�
 | 恢复通道 | ⚠️ **分两半** | 对 `compress_pr` / `loader1` 仍不存在；RTOS 早期原厂 `.upd` 全分区通道可救 Linux / rootfs / `program` 砖（`0x11D3BE710`，门槛为零） |
 | 服务模式 / EL3 | ✅ 已验证 | `0x9B`/`0x9C`/`0x5C` RAM 读写；**`0x48` 64 位地址读（4 B/次）**；EL3 stub 入口 `0x0820CC2C`；55 MiB RTOS 状态窗口已定位 |
 | **1080p FULL 60p 真 PDAF** | ✅ **2026-12-21 真机通过** | FULL 图像区域 · 1920×1080 全制式（59.94p / 50p / 48p / 47.95p / VFR）原生相位对焦（合焦 + 满幅 + 追焦）；`ims25` 1×3 复用原生，`T0[42..49]=10`，**29 段 172 B** → [1080p-full-60p-pdaf/](1080p-full-60p-pdaf/README.md) |
-| 报告 | ✅ 602 份公开 | 主系列 596 份（`docs/`：126–286、372–379、442–825）+ af-research 6 份（根 `af-research/`：000–004b）+ 教程 1 份（ram-patch-tutorial）；1–125 为更早的内部记录，未公开 |
+| 报告 | ✅ 602 份公开 | 主系列 596 份（`docs/`：126–286、372–379、442–825）+ af-research 6 份（根 `af-research/`：000–004b）+ 教程 1 份（ram-patch-tutorial）+ **第十五批 `1080p-full-60p-pdaf/` 1,724 文件（2026-12-21，不占 docs 编号）**；1–125 为更早的内部记录，未公开 |
 
 ---
 
@@ -464,6 +464,13 @@ S5M2X V1.1 构建于 06-05 11:45——**相隔 3 分钟，两台机器都已经�
 - **界面清理（v2.1 起）**：移除主界面「手动逐核记录」条及操作标记；移除「来源 / 模拟器记录」入口与 `scenes.json` 资源。
 - **验证**：`CamTop.app --offline-check` PASS；公开 `源码/` 在临时目录独立重建 v2.3/build 15 PASS；`.md` 断链 0、合规扫描 CLEAN；`Tests.swift` 依赖的内部夹具/内存 dump 不随包发布（见 [`PUBLISH-NOTES.md`](CamTop性能监测软件/PUBLISH-NOTES.md)）。详细文档：[SMU/RTOS 内存快照](CamTop性能监测软件/文档/smu-rtos-memory-20261217.md)、[性能影响回归分析](CamTop性能监测软件/文档/perf-impact-analysis-20261217.md)、[443 任务身份核对](CamTop性能监测软件/文档/task-identity-443-20261217.md)；预览：[真实采样图表](CamTop性能监测软件/预览/freq-chart-real-top3-cn-20261217.png)、[采样页](CamTop性能监测软件/预览/sampler-memory.png)、[逐核任务](CamTop性能监测软件/预览/core-task-breakdown.png)。
 - **2026-12-19 更新（v2.4 / build 16）**：新增**加速器 / 专用模块监测**（9 类任务 busy 代理：GPU 5、NPU-AI worker 2、AF 专用 5、ISP 76、postboot3 74、postboot1 7、postboot5 11、Sensor 12、Audio 2）+ **只读硬件状态探测**（GPU2D HI_IDLE_STATE / CNN CACTIVE / XM6 PSUMON0，`readmem hw`，实验性）+ **等待 / 就绪状态采样**（`readmem states`，20 Hz，active/current B + TCB 队列链 → 运行/就绪/等待/其它 + 唤醒/s）与**非CPU%（100−busy）**；按 248/236-b/443 复核收紧归属（NPU 与 AF 分列、postboot3/1 不再统称 VCL/图形）。详见 [`CamTop性能监测软件/README.md`](CamTop性能监测软件/README.md) 与 [`文档/task-identity-wait-audit-20261219.md`](CamTop性能监测软件/文档/task-identity-wait-audit-20261219.md)。**2026-12-20 真机验证通过**：`readmem hw` 读到 GPU2D idle=`0x7FFFFFFF`/model `0x355`、CNN_CTRL1=`0x0000F411`（CACTIVE=1）、PSUMON0=`0x00030003`；`readmem states` 100 样本/20 Hz（平均 运行 3.0/就绪 194.7/等待 304.8/其它 5.5）；5 Hz 采样 51 样本/10 s、29 列 CSV、2400×2500 图表；状态分类仍为推断。
+
+### 23. 第十七批（2026-12-21）：FULL 1080p 60p 真 PDAF 达成 —— 复用原生 ims25 1×3 + 29 段 172 B
+
+- **FULL 图像区域 · 1920×1080 全制式（59.94p / 50p / 48p / 47.95p / VFR）原生相位对焦真机通过**：合焦 + 满幅 + 追焦。新根目录 [`1080p-full-60p-pdaf/`](1080p-full-60p-pdaf/README.md)（1,724 文件 / 52 MB）→ 置顶 [FULL_1080P60_TRUE_PDAF_GUIDE_20261221.md](1080p-full-60p-pdaf/FULL_1080P60_TRUE_PDAF_GUIDE_20261221.md)。
+- **为什么成了**：不再移植 S9 #19（S9 的 TG 851/869/1882 + 888B 在 S5M2X 上必花屏+OSD117）；改用本机自带的 **`ims25` 1×3 相位读出**（`SDM[10]`、`map10→0x03`、`T0[42..49]=10`），按 S5M2X 的 7×u16 相位规范补 SDM10 描述符（out1/out2、`+0x70=0x11D3B8340` ÷3 回调）+ OB(24,8) / VdOut10 OB(24,6) + TG linebase 200 + 12 行 param byte7=1；只留 v6 gates 8B（不打 nop1/nop2/a1_pick）。
+- **历史与资料**：`01-成功路径与工具`（7）· `02-离线分析`（246）· `03-阶段报告与总纲`（192）· `04-实验数据与日志`（1,194）· `05-工具脚本`（12）· `06-历史文档-60pPDAF`（65）· `07-af-research-重复文件`（5 组 + MANIFEST）。
+- **PDAF 进度告一段落（2026-12-21 收尾）。**
 
 ---
 
