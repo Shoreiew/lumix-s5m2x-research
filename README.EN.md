@@ -59,6 +59,7 @@ L4  fully decrypt the firmware                      ✅  offline; keys withheld 
 | Emulator | ✅ first screen, live view, subsystems | home-grown QEMU `s5m2` model (9.2.4); boot chain / storage / USB / lens / audio / sensor / ICC lines closed and merged into one unified build; unified binary regresses 5 PASS / 0 FAIL / 1 SKIP; console is ttyUSI0 `0xE700010`, `uid=0` shell |
 | Recovery channel | ⚠️ **split** | still none for `compress_pr` / `loader1`; a factory `.upd` early-boot full-partition reflash channel can rescue Linux / rootfs / `program` bricks (`0x11D3BE710`, zero version threshold) |
 | Service mode / EL3 | ✅ verified | `0x9B`/`0x9C`/`0x5C` RAM access; **`0x48` 64-bit address read (4 B/read)**; EL3 stub entry `0x0820CC2C`; 55 MiB RTOS-state window mapped |
+| **1080p FULL 60p true PDAF** | ✅ **hardware-verified 2026-12-21** | FULL image area · 1920×1080 all rates (59.94p / 50p / 48p / 47.95p / VFR) native phase AF (focus + full frame + tracking); native `ims25` 1×3 + `T0[42..49]=10`, **29 patches / 172 B** → [1080p-full-60p-pdaf/](1080p-full-60p-pdaf/README.md) |
 | Reports | ✅ 602 public | 596 main series (`docs/`: 126–286, 372–379, 442–825) + 6 af-research (root `af-research/`: 000–004b) + 1 tutorial (ram-patch-tutorial); 1–125 are earlier internal records, not published |
 
 ---
@@ -636,6 +637,9 @@ admission policies, transports and device-tree `status` strings — not in explo
 │   ├── af-global/            51 framework/comparison/plan/review documents
 │   ├── docs/                 AF series 14/16/18–27, 221/222/226/227, 534/536, research notes
 │   └── visual/ tools/ evidence/ work/   images, read-only scripts, text evidence and working notes
+├── 1080p-full-60p-pdaf/      ★ FULL 1080p 60p true-PDAF topic (hardware-verified 2026-12-21)
+│   ├── FULL_1080P60_TRUE_PDAF_GUIDE_20261221.md   ★ complete guide (29 patches / 172 B)
+│   ├── 01-成功路径与工具-20261221/ … 06-历史文档-60pPDAF-20261209-15/  07-af-research-重复文件/
 ├── ai-recognition/           AI recognition / Sony AF topic (promoted from docs/ to top level, 2026-12-18)
 │   ├── README.md / 470–499, 514–516   AI recognition panorama, Sony AF port/simulation/patches
 │   ├── 517-外置AI识别-总方案.md   external-AI AF master plan (moved from docs/, 2026-12-18)
@@ -771,6 +775,7 @@ lives in [docs/UPDATE-CHECKLIST.md](docs/UPDATE-CHECKLIST.md).
 | 2026-12-20 | CamTop wait-label correction + CPU occupancy recheck | **The old “ready%” is not CPU-queue waiting**: 5×20 Hz state runs + 5 scans show about **192 tasks with `a_ticks=0`/busy=0 at Q2=100%**, making up most of the old “ready 194.7”; on CPU0 active tasks' old-Q2 sum is 78.6% while idle is 60.9% → impossible as runnable. “ready = waiting for CPU” is withdrawn; AF/AI high wait is object waiting. CPU is not saturated: non-idle **37.5–44.0% / 10.2–18.7% / 30.9–44.0%** (CPU0/1/2; idle 56–90%), no sustained CPU-queue evidence; SCOJTSK/IAFPTSK wait 100/97%. True CPU waiting needs the TCB state word/ready queue or wake→run latency (not yet located). Report `文档/cpu-wait-recheck-20261220.md` + data `文档/ab-histogram-20261220/{analyze_cpu_wait.py,cpu-wait-analysis.txt}`. | `2397e0a` |
 | 2026-12-20 | CamTop CPU-peak + multi-core balance recheck | **1008 one-second realtime samples**: CPU0 mean 40.0% (max 55.0), CPU1 15.5% (max 48.8), CPU2 39.7% (**max 82.1%**); CPU2 >60% in 18 samples, >80% once; never >90 / no sustained saturation; **CPU1 was the lowest core in 1005/1008 samples** (affinity 242/141/120/5; GPU multi ~0.2%); when CPU2>60%, CPU1 also rose to mean 28.3% (max 48.8); peak 09:03:21 = 47.2/47.3/82.1 → not “CPU2 maxed while CPU1 idle”; peak windows coincide with display-toggle/SD operations, needs event-marked retest. Report `文档/cpu-wait-recheck-20261220.md` §6. | `3dee775` |
 | 2026-12-20 | CamTop 2.5 (build 17) logic fixes | **Q2 semantics + wait export + serial robustness**: old ready→Q2 (`readmem states` emits q2; legacy ready still parsed); UI renamed Q2 (old ready), added active/dormant column, removed “ready = waiting for CPU” text; wait/Q2 export CSV+JSON (508 rows + metadata); console-open retry 20×150 ms + 2.5 s echo probe + clear no-response auto-retry; `readmem` tag `v2.5-q2` forces re-upload; per-core caption notes `core` = affinity mask and core roles; 16 tests PASS, `--offline-check` PASS; real-camera check 21:59–22:00 with all display items ON: scan 508/508 CPU0 63.9/CPU1 55.3/CPU2 82.6%, wait/Q2 100 samples run 3.0/Q2 177.6/wait 311.6/other 15.8 (active 112/dormant 396), 508-row CSV/JSON export OK; zip SHA-256 `1684743516b2d5c02fec3e7a27b9ac7cc43bf0540ebe21ea41824302b693bcb6`. | `f6ea110` |
+| 2026-12-21 | 1080p FULL 60p true PDAF + new topic folder | **FULL image area · 1080p all rates (59.94p/50p/48p/47.95p/VFR) native phase AF verified on hardware**: native `ims25` 1×3, `T0[42..49]=10`, SDM10 7×u16 phase subtable, ÷3 callback, OB (24,8)·VdOut10 OB (24,6), TG linebase 200, 12-row param byte7=1; 29 patches / 172 B. New root folder `1080p-full-60p-pdaf/` (1,724 files / ~52 MB): top guide + success path / offline analysis / data / history / af-research duplicates. **PDAF work concluded for now.** | — |
 
 ---
 

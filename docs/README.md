@@ -6,6 +6,8 @@ squashfs 解树、Capstone 反汇编、逐字节差分），辅以有限的**只
 
 > **2026-12-18 目录调整：** `docs/af-research/` → 根目录 `af-research/`、`docs/ai-recognition/` → 根目录 `ai-recognition/`；原 `docs/517-外置AI识别-总方案.md` 归入 `../ai-recognition/`。本索引中的 AF/AI 链接已改为 `../af-research/`、`../ai-recognition/`；`docs/` 保留 596 份主系列编号报告。两个根目录专题的导航见各自 README。
 
+> **2026-12-21 新增（不占 docs/ 编号）：** **FULL 1080p 60p 真 PDAF 已解决**（真机多制式通过）。专题资料在根目录 [`../1080p-full-60p-pdaf/`](../1080p-full-60p-pdaf/README.md)，置顶 [`FULL_1080P60_TRUE_PDAF_GUIDE_20261221.md`](../1080p-full-60p-pdaf/FULL_1080P60_TRUE_PDAF_GUIDE_20261221.md)。该批（round11）的 offline 报告 246 份、阶段报告、实验数据、历史 60pPDAF 文档 65 份、af-research 重复文件已一并收入。**PDAF 进度告一段落。**
+
 - **第一批 2026-12-01（30 份）**：127、128、130–156、158 —— 固件容器、密钥、解包、追焦、色彩、攻击面。
 - **第二批 2026-12-02 前段（14 份）**：160–173 —— 模拟器、AI 模型格式与工具链、跨平台移植、使用手册。
 - **第三批 2026-12-02 后段（27 份）**：174–192、194–201 —— 画质"变差"结案、无恢复通道、S5M2 钥匙、

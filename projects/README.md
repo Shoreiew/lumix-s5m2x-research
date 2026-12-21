@@ -4,7 +4,7 @@
 
 | 目录 | 内容 | 文件 | 大小 |
 |---|---|---:|---:|
-| [60pPDAF-handoff-20261210](60pPDAF-handoff-20261210/) | 60p(h1v3) PDAF 研究交接包（2026-12-10） | 499 | 7.3 MB |
+| [60pPDAF-handoff-20261210](60pPDAF-handoff-20261210/) | 60p(h1v3) PDAF 研究交接包（2026-12-10；**旧方案，最终方案见根目录 [`../1080p-full-60p-pdaf/`](../1080p-full-60p-pdaf/README.md)**） | 499 | 7.3 MB |
 | [af-tracker-v3](af-tracker-v3/) | AF Lab 离线追焦实验软件 v3.0–v3.5（2026-12-14～15；回放 HTML + 源码/测试/矩阵/性能数据） | 86 | 6.4 MB |
 | [af-native-s5x27](af-native-s5x27/) | 机内原生追焦 N1 / N1-O / N1-B 原生试验与选槽复核（2026-12-14～15） | 16 | 0.5 MB |
 | [handover](handover/) | 项目交接文档（2026-12-05～12-11） | 193 | 4.2 MB |
