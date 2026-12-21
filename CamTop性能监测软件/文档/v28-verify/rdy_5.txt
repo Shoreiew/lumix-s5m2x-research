@@ -1,0 +1,9 @@
+RDY RING idx=125 n=3 names=TSK1002,TSK2003,TSK4004
+RDY hist 0=90 1=3 2=315 4=0 6=0 8=192
+RDY state1=3 ring_members=3 equal=1 nonempty_heads=1 ring_errors=0 b_all_state1=1 b_all_in_ring=1 attempts=1
+RDY B 0 TSK1002 state=1 pri=125 rdy=1 run=1
+RDY B 1 TSK2003 state=1 pri=125 rdy=1 run=1
+RDY B 2 TSK4004 state=1 pri=125 rdy=1 run=1
+RDY RDY n=0 names=
+RDY STATE1 n=3 names=TSK1002,TSK2003,TSK4004
+RDY END

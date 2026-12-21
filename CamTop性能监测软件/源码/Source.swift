@@ -396,6 +396,26 @@ struct AccelHWStatus: Equatable {
     let psumon: UInt32?
     let cnnCtrl1: UInt32?
     let dspDevice: String
+    let samples: Int?
+    let windowMs: Double?
+    let gpuBusyPct: Double?
+    let npuBusyPct: Double?
+    let dsp0BusyPct: Double?
+    let dsp1BusyPct: Double?
+    let dspBusyPct: Double?
+
+    init(time: Date, gpuOK: Bool, gpuIdle: UInt32?, gpuChip: UInt32?, gpuModel: UInt32?,
+         gpuDevice: String, npuOK: Bool, psumon: UInt32?, cnnCtrl1: UInt32?, dspDevice: String,
+         samples: Int? = nil, windowMs: Double? = nil, gpuBusyPct: Double? = nil,
+         npuBusyPct: Double? = nil, dsp0BusyPct: Double? = nil, dsp1BusyPct: Double? = nil,
+         dspBusyPct: Double? = nil) {
+        self.time = time; self.gpuOK = gpuOK; self.gpuIdle = gpuIdle; self.gpuChip = gpuChip
+        self.gpuModel = gpuModel; self.gpuDevice = gpuDevice; self.npuOK = npuOK
+        self.psumon = psumon; self.cnnCtrl1 = cnnCtrl1; self.dspDevice = dspDevice
+        self.samples = samples; self.windowMs = windowMs; self.gpuBusyPct = gpuBusyPct
+        self.npuBusyPct = npuBusyPct; self.dsp0BusyPct = dsp0BusyPct
+        self.dsp1BusyPct = dsp1BusyPct; self.dspBusyPct = dspBusyPct
+    }
 
     var gpuActive: Bool? {
         guard let v = gpuIdle else { return nil }
@@ -426,24 +446,25 @@ func parseHWStatus(_ lines: [String], at: Date = Date()) -> AccelHWStatus? {
         if kv.count == 2 { d[String(kv[0])] = String(kv[1]) }
     }
     func num(_ k: String) -> UInt32? { d[k].flatMap { UInt32($0) } }
+    func dbl(_ k: String) -> Double? { d[k].flatMap { Double($0) } }
     let gpuOK = d["gpu_ok"] == "1"
     let npuOK = d["npu_ok"] == "1"
     guard gpuOK || npuOK else { return nil }
     return AccelHWStatus(time: at, gpuOK: gpuOK, gpuIdle: num("gpu_idle"), gpuChip: num("gpu_chip"),
                          gpuModel: num("gpu_model"), gpuDevice: d["gpu_dev"] ?? "?",
                          npuOK: npuOK, psumon: num("psumon"), cnnCtrl1: num("cnn_ctrl1"),
-                         dspDevice: d["dsp_dev"] ?? "?")
+                         dspDevice: d["dsp_dev"] ?? "?",
+                         samples: d["samples"].flatMap(Int.init), windowMs: dbl("ms"),
+                         gpuBusyPct: dbl("gpu_busy_pct"), npuBusyPct: dbl("npu_busy_pct"),
+                         dsp0BusyPct: dbl("dsp0_busy_pct"), dsp1BusyPct: dbl("dsp1_busy_pct"),
+                         dspBusyPct: dbl("dsp_busy_pct"))
 }
 
-/// One task's wait/Q2/running sample distribution from `readmem states`.
-/// run/q2/wait/other are percentages of samples; wake counts transitions from
-/// WAIT/OTHER into Q2/RUN. Classification is inferred from the TCB queue links
-/// and active/current array B (see readmem.c); it is a sampling estimate, not a
-/// kernel-maintained wait-time counter.
-/// IMPORTANT (2026-12-20 recheck): q2 is the old "ready" label and is NOT a
-/// CPU-ready queue — it contains ~192 tasks with a_ticks=0/busy=0 and idle
-/// tasks, and its sum exceeds idle time on CPU0. Never read q2 as "waiting for
-/// CPU"; CPU-occupancy queueing is not measurable from these labels yet.
+/// One task's state sample distribution from `readmem states`.
+/// In v2.8+ (`mode=state43`), `q2` holds genuine CPU-ready percentage
+/// (`state(+0x43)==1 && !in_B`) and `waitObj` holds the last observed TCB +0x18
+/// wait object VA while in `state==2`. Legacy captures (`isState43 == false`)
+/// preserve the old Q2/ready semantics for offline replay compatibility.
 struct TaskStateStat: Identifiable {
     let name: String
     let run: Double
@@ -451,7 +472,17 @@ struct TaskStateStat: Identifiable {
     let wait: Double
     let other: Double
     let wake: Int
+    let waitObj: UInt64?
     var id: String { name }
+    var waitObjHex: String {
+        guard let w = waitObj, w != 0 else { return "—" }
+        return "0x" + String(w, radix: 16, uppercase: false)
+    }
+
+    init(name: String, run: Double, q2: Double, wait: Double, other: Double, wake: Int, waitObj: UInt64? = nil) {
+        self.name = name; self.run = run; self.q2 = q2; self.wait = wait
+        self.other = other; self.wake = wake; self.waitObj = waitObj
+    }
 }
 
 struct StateSampleResult {
@@ -463,12 +494,21 @@ struct StateSampleResult {
     let avgWait: Double
     let avgOther: Double
     let tasks: [TaskStateStat]
+    let isState43: Bool
+
+    init(samples: Int, windowMs: Double, hz: Double, avgRun: Double, avgQ2: Double,
+         avgWait: Double, avgOther: Double, tasks: [TaskStateStat], isState43: Bool = false) {
+        self.samples = samples; self.windowMs = windowMs; self.hz = hz
+        self.avgRun = avgRun; self.avgQ2 = avgQ2; self.avgWait = avgWait
+        self.avgOther = avgOther; self.tasks = tasks; self.isState43 = isState43
+    }
 }
 
 func parseStateSample(_ lines: [String]) -> StateSampleResult? {
     var samples = 0
     var windowMs = 0.0, hz = 0.0
     var avgRun = 0.0, avgQ2 = 0.0, avgWait = 0.0, avgOther = 0.0
+    var isState43 = false
     var tasks: [TaskStateStat] = []
     for raw in lines {
         let t = raw.trimmingCharacters(in: .whitespaces)
@@ -481,9 +521,10 @@ func parseStateSample(_ lines: [String]) -> StateSampleResult? {
             samples = d["samples"].flatMap(Int.init) ?? 0
             windowMs = d["ms"].flatMap(Double.init) ?? 0
             hz = d["hz"].flatMap(Double.init) ?? 0
+            isState43 = (d["mode"] == "state43") || (d["avg_rdy"] != nil)
             avgRun = d["avg_run"].flatMap(Double.init) ?? 0
-            // v2.5 readmem emits avg_q2; legacy raw captures use avg_ready.
-            avgQ2 = (d["avg_q2"] ?? d["avg_ready"]).flatMap(Double.init) ?? 0
+            // v2.8 emits avg_rdy (state43); v2.5 emits avg_q2; v2.4 emits avg_ready.
+            avgQ2 = (d["avg_rdy"] ?? d["avg_q2"] ?? d["avg_ready"]).flatMap(Double.init) ?? 0
             avgWait = d["avg_wait"].flatMap(Double.init) ?? 0
             avgOther = d["avg_other"].flatMap(Double.init) ?? 0
         } else if t.hasPrefix("ST ") {
@@ -495,15 +536,18 @@ func parseStateSample(_ lines: [String]) -> StateSampleResult? {
                 let kv = tok.split(separator: "=", maxSplits: 1)
                 if kv.count == 2 { d[String(kv[0])] = String(kv[1]) }
             }
-            // v2.5 emits q2=; accept legacy ready= from saved raw captures.
-            guard let run = d["run"].flatMap(Double.init), let q2 = (d["q2"] ?? d["ready"]).flatMap(Double.init),
+            // v2.8 emits rdy= + wobj=; v2.5 emits q2=; legacy emits ready=.
+            guard let run = d["run"].flatMap(Double.init),
+                  let q2 = (d["rdy"] ?? d["q2"] ?? d["ready"]).flatMap(Double.init),
                   let wait = d["wait"].flatMap(Double.init), let other = d["other"].flatMap(Double.init),
                   let wake = d["wake"].flatMap(Int.init) else { continue }
-            tasks.append(TaskStateStat(name: name, run: run, q2: q2, wait: wait, other: other, wake: wake))
+            let rawWobj = d["wobj"].flatMap { UInt64($0, radix: 16) }
+            let waitObj = (rawWobj ?? 0) != 0 ? rawWobj : nil
+            tasks.append(TaskStateStat(name: name, run: run, q2: q2, wait: wait, other: other, wake: wake, waitObj: waitObj))
         }
     }
     guard samples > 0, !tasks.isEmpty else { return nil }
-    return StateSampleResult(samples: samples, windowMs: windowMs, hz: hz, avgRun: avgRun, avgQ2: avgQ2, avgWait: avgWait, avgOther: avgOther, tasks: tasks)
+    return StateSampleResult(samples: samples, windowMs: windowMs, hz: hz, avgRun: avgRun, avgQ2: avgQ2, avgWait: avgWait, avgOther: avgOther, tasks: tasks, isState43: isState43)
 }
 
 // V2.7 full TCB pool. Read-only dump of 43 pages from PA 0x417D7D000;
@@ -791,17 +835,23 @@ func accelBreakdown(_ rows: [TaskRow]) -> [AccelInfo] {
 func taskBusinessHint(name n: String) -> String {
     if ["TSK1002", "TSK2003", "TSK4004", "IDLE0", "IDLE1"].contains(n) { return "空闲任务（Idle）" }
     // 443 delivery package: entry-offset evidence (file 0x4EC4B0 / 0x3C9610 / 0x715CC0-DC0 / 0x73DB60 ...).
-    if n == "TSK1042" { return "主事件循环（预览/拍摄状态机）" }
+    if n == "TSK1042" { return "主事件循环 / 电影命令派发" }
     if n == "TSK1043" { return "raw 文件 worker（DNG/CameraIFD）" }
     if n == "TSK1173" { return "PBLM 归约任务1（AF 相位检测）" }
-    if n == "TSK2253" { return "PBLM 归约任务2（AF 相位检测）" }
+    if n == "TSK2253" { return "PBLM 归约任务2（AF PD 相位统计链；非视频）" }
     if n == "TSK4307" { return "PBLM 归约任务3（AF 相位检测）" }
     if n == "TSK2055" { return "传感器 IMS 串行任务（ims_serial_task）" }
     if n == "TSK4298" { return "镜像加载/更新相关（UPD，待证）" }
     if n == "TSK1119" { return "HJ Shell 常驻任务（自建）" }
-    if n == "TSK4304" { return "菜单/UI（待证）" }
-    if n == "TSK4285" { return "图形/显示主任务（postboot1）" }
-    if ["TSK2224", "TSK2227", "TSK2247", "TSK2182", "TSK2226", "TSK2225", "TSK2246", "TSK2185", "TSK2190", "TSK2212", "TSK2223", "TSK2228"].contains(n) { return "postboot3 编码器任务（VCL，待证）" }
+    if n == "TSK4304" { return "菜单态关联（581 模拟器场景，待证）" }
+    if n == "TSK4285" { return "postboot1 图形/显示模块任务（角色待证）" }
+    if n == "TSK1149" { return "AI 主体检测 hd_task_live" }
+    if n == "TSK1019" { return "镜头通道 12 事件主循环" }
+    if n == "TSK2262" { return "lens-data 应用消息循环" }
+    if n == "TSK1128" { return "AF 请求任务入口（IPC/任务驱动）" }
+    if n == "TSK1056" { return "ims 任务泵（取景/显示 plan）" }
+    if n == "TSK2266" { return "消息分派/模式一致性门线索（0x7F1590，待证）" }
+    if ["TSK2224", "TSK2227", "TSK2247", "TSK2182", "TSK2226", "TSK2225", "TSK2246", "TSK2185", "TSK2190", "TSK2212", "TSK2223", "TSK2228"].contains(n) { return "postboot3 模块任务（角色待证）" }
     if n.hasPrefix("VIF") { return "显示/取景接口（VIF）" }
     if n.hasPrefix("ISPBM") { return "ISP 管线 · Bayer 主控" }
     if n == "ISPBCMN" { return "ISP 管线 · Bayer 通用" }
@@ -1515,9 +1565,9 @@ final class Console {
         if skipToolCheck || toolReady { return }
         let checkBody = "if [ -x /tmp/readmem ]; then /bin/busybox wc -c /tmp/readmem; /tmp/readmem 2>&1 | /bin/busybox head -n 1; else echo TOOL_MISSING; fi"
         let check = try runFrame(checkBody, timeout: 10).joined(separator: "\n")
-        // v2.5: require the q2-labelled readmem build; older /tmp/readmem must be replaced.
+        // v2.8: require readmem v2.8-bot (single-process tick, +0x43 states/wobj, hw duty-cycle).
         if let data = toolData, !check.contains("TOOL_MISSING"),
-           check.contains("\(data.count) /tmp/readmem"), check.contains("readmem v2.5-q2") {
+           check.contains("\(data.count) /tmp/readmem"), check.contains("readmem v2.8-bot") {
             toolReady = true
             return
         }
@@ -1534,7 +1584,7 @@ final class Console {
         }
         let finish = "openssl enc -base64 -d -in /tmp/rm.b64 -out /tmp/readmem; chmod +x /tmp/readmem; /bin/busybox wc -c /tmp/readmem; /tmp/readmem 2>&1 | /bin/busybox head -n 1; rm -f /tmp/rm.b64"
         let out = try runFrame(finish, timeout: 15).joined(separator: "\n")
-        guard out.contains("\(data.count) /tmp/readmem"), out.contains("readmem v2.5-q2") else {
+        guard out.contains("\(data.count) /tmp/readmem"), out.contains("readmem v2.8-bot") else {
             throw Failure("相机端只读工具部署失败，请重试或重启相机")
         }
         toolReady = true
@@ -1566,14 +1616,14 @@ final class Console {
             verified = true
         }
         try Task.checkCancellation()
-        let body = "head -n 1 /proc/stat; cat /proc/meminfo; cat /proc/loadavg; cat /proc/uptime; echo CTK; " + rtosReadBody()
-        let sample = try Snapshot(lines: runFrame(body, timeout: timeout))
+        // Single-process readmem tick replaces 9 separate fork+exec calls.
+        let sample = try Snapshot(lines: runFrame("/tmp/readmem tick", timeout: timeout))
         guard sample.rtos != nil else { throw Failure("未收到 RTOS 计数") }
         return sample
     }
 
-    /// One shell frame that returns the normal Linux/RTOS counters plus the
-    /// compact SMU + RTOS-stack summary from `readmem mem` (best effort).
+    /// One single-process call that returns Linux/RTOS counters plus the
+    /// compact SMU + RTOS-stack + Top3 + ACC summary (`readmem tick mem`).
     func sampleWithMemory(timeout: TimeInterval = 5.0) throws -> (Snapshot, MemTick?) {
         try ensureTool()
         if !verified {
@@ -1581,9 +1631,7 @@ final class Console {
             verified = true
         }
         try Task.checkCancellation()
-        let body = "head -n 1 /proc/stat; cat /proc/meminfo; cat /proc/loadavg; cat /proc/uptime; echo CTK; "
-            + rtosReadBody() + "; echo MEM; /tmp/readmem mem"
-        let lines = try runFrame(body, timeout: timeout)
+        let lines = try runFrame("/tmp/readmem tick mem", timeout: timeout)
         let sample = try Snapshot(lines: lines)
         guard sample.rtos != nil else { throw Failure("未收到 RTOS 计数") }
         return (sample, parseMemTick(lines))
@@ -1629,12 +1677,15 @@ final class Console {
         return try parseSMU(flags: flags, used: used)
     }
 
-    /// Experimental read-only MMIO status probe (`readmem hw`), kept separate
-    /// from high-frequency sampling so a denied mapping cannot break sampling.
-    func hwStatus(timeout: TimeInterval = 8.0) throws -> AccelHWStatus {
+    /// Read-only MMIO status / duty-cycle probe (`readmem hw [ms] [hz]`).
+    /// When seconds > 0, polls GPU2D/CNN/XM6 idle registers at `hz` Hz to report
+    /// real hardware busy percentages.
+    func hwStatus(seconds: Int = 0, hz: Int = 500, timeout: TimeInterval? = nil) throws -> AccelHWStatus {
         try ensureTool()
         try Task.checkCancellation()
-        let lines = try runFrame("/tmp/readmem hw", timeout: timeout)
+        let cmd = seconds > 0 ? "/tmp/readmem hw \(seconds * 1000) \(hz)" : "/tmp/readmem hw"
+        let wait = timeout ?? TimeInterval(max(8, seconds + 10))
+        let lines = try runFrame(cmd, timeout: wait)
         guard let status = parseHWStatus(lines) else {
             let raw = lines.joined(separator: " ").trimmingCharacters(in: .whitespacesAndNewlines)
             throw Failure("硬件状态探测无结果（\(raw.isEmpty ? "readmem hw 未返回 HW 行" : String(raw.prefix(160)))）")
@@ -1706,7 +1757,12 @@ final class Console {
         let deadline = ProcessInfo.processInfo.systemUptime + timeout
         var poller = pollfd(fd: fd, events: Int16(POLLIN), revents: 0)
         var buf = [UInt8](repeating: 0, count: 4096)
-        var data = Data()
+        let startMarker = "CTB" + key
+        let endMarker = "CTE" + key
+        var pending = Data()
+        var totalBytes = 0
+        var inFrame = false
+        var frameLines: [String] = []
         while ProcessInfo.processInfo.systemUptime < deadline {
             try Task.checkCancellation()
             let result = poll(&poller, 1, 100)
@@ -1716,11 +1772,26 @@ final class Console {
             let count = read(fd, &buf, buf.count)
             if count < 0 && (errno == EAGAIN || errno == EINTR) { continue }
             guard count > 0 else { throw disconnected }
-            data.append(contentsOf: buf.prefix(count))
-            guard data.count <= 4_600_000 else { throw Failure("控制台输出超出上限，已断开") }
-            let lines = String(decoding: data, as: UTF8.self).replacingOccurrences(of: "\r", with: "").components(separatedBy: "\n").dropLast()
-            if let start = lines.firstIndex(of: "CTB" + key), let end = lines.firstIndex(of: "CTE" + key), end > start {
-                return Array(lines[(start + 1)..<end])
+            totalBytes += count
+            guard totalBytes <= 4_600_000 else { throw Failure("控制台输出超出上限，已断开") }
+            pending.append(contentsOf: buf.prefix(count))
+            // Incremental O(N) newline scan instead of re-decoding the whole buffer.
+            var searchStart = pending.startIndex
+            while let nl = pending[searchStart...].firstIndex(of: 0x0A) {
+                var slice = pending[searchStart..<nl]
+                if slice.last == 0x0D { slice = slice.dropLast() }
+                let line = String(decoding: slice, as: UTF8.self).replacingOccurrences(of: "\r", with: "")
+                searchStart = pending.index(after: nl)
+                if !inFrame {
+                    if line == startMarker { inFrame = true }
+                } else if line == endMarker {
+                    return frameLines
+                } else {
+                    frameLines.append(line)
+                }
+            }
+            if searchStart > pending.startIndex {
+                pending.removeSubrange(pending.startIndex..<searchStart)
             }
         }
         throw Failure("控制台未返回完整数据，请确认串口空闲后重连")
@@ -1749,11 +1820,13 @@ func openCameraConsole(_ path: String, attempts: Int = 20, delayMs: UInt64 = 150
     throw lastError ?? Failure("无法打开控制台")
 }
 
-/// Export of a wait/Q2 sample to CSV (all 508 tasks + scan busy/core/priority).
+/// Export of a task-state sample to CSV (all 508 tasks + scan busy/core/priority).
 func waitSampleCSV(_ res: StateSampleResult, scan: Scan?, exportedAt: Date) -> String {
     var byName: [String: TaskRow] = [:]
     if let scan { for r in scan.rows { byName[r.name] = r } }
-    let header = "name,core,priority,active,busy_pct,run_pct,q2_pct,wait_pct,other_pct,wake_count,wake_per_s\n"
+    let header = res.isState43
+        ? "name,core,priority,active,busy_pct,run_pct,rdy_pct,wait_pct,other_pct,wake_count,wake_per_s,wait_obj\n"
+        : "name,core,priority,active,busy_pct,run_pct,q2_pct,wait_pct,other_pct,wake_count,wake_per_s\n"
     var out = "\u{FEFF}" + header
     let ordered = res.tasks.sorted { $0.wait == $1.wait ? $0.name < $1.name : $0.wait > $1.wait }
     for t in ordered {
@@ -1761,10 +1834,11 @@ func waitSampleCSV(_ res: StateSampleResult, scan: Scan?, exportedAt: Date) -> S
         let core = r.map { $0.core.map { "CPU\($0)" } ?? ($0.multi ? "multi" : "-") } ?? ""
         let active = r?.busy.map { $0 > 0 ? "1" : "0" } ?? ""
         let busy = r?.busy.map { String(format: "%.3f", $0) } ?? ""
-        let fields = [csvSafe(t.name), core, r.map { String($0.pri) } ?? "", active, busy,
+        var fields = [csvSafe(t.name), core, r.map { String($0.pri) } ?? "", active, busy,
                       String(format: "%.2f", t.run), String(format: "%.2f", t.q2), String(format: "%.2f", t.wait),
                       String(format: "%.2f", t.other), String(t.wake),
                       String(format: "%.3f", Double(t.wake) * 1000 / max(1, res.windowMs))]
+        if res.isState43 { fields.append(t.waitObj.map { "0x" + String($0, radix: 16) } ?? "") }
         out += fields.joined(separator: ",") + "\n"
     }
     return out
@@ -1775,8 +1849,14 @@ func waitSampleJSON(_ res: StateSampleResult, scan: Scan?, exportedAt: Date) -> 
     if let scan { for r in scan.rows { byName[r.name] = r } }
     let tasks: [[String: Any]] = res.tasks.sorted { $0.wait == $1.wait ? $0.name < $1.name : $0.wait > $1.wait }.map { t in
         let r = byName[t.name]
-        var d: [String: Any] = ["name": t.name, "run": t.run, "q2": t.q2, "wait": t.wait, "other": t.other,
+        var d: [String: Any] = ["name": t.name, "run": t.run, "wait": t.wait, "other": t.other,
                                 "wake": t.wake, "wake_per_s": Double(t.wake) * 1000 / max(1, res.windowMs)]
+        if res.isState43 {
+            d["rdy"] = t.q2
+            if let w = t.waitObj { d["wait_obj"] = "0x" + String(w, radix: 16) }
+        } else {
+            d["q2"] = t.q2
+        }
         if let r {
             d["core"] = r.core.map { "CPU\($0)" } ?? (r.multi ? "multi" : "-")
             d["priority"] = r.pri
@@ -1784,14 +1864,27 @@ func waitSampleJSON(_ res: StateSampleResult, scan: Scan?, exportedAt: Date) -> 
         }
         return d
     }
-    let root: [String: Any] = [
-        "kind": "camtop-wait-sample", "app_version": "2.5",
+    var root: [String: Any] = [
+        "kind": "camtop-wait-sample", "app_version": "2.8",
+        "mode": res.isState43 ? "state43" : "legacy-q2",
         "exported_at": isoString(exportedAt),
         "window_ms": res.windowMs, "samples": res.samples, "hz": res.hz,
-        "avg_run": res.avgRun, "avg_q2": res.avgQ2, "avg_wait": res.avgWait, "avg_other": res.avgOther,
-        "note": "q2 is the old 'ready' label and is NOT a CPU-ready queue: it includes ~192 tasks with a_ticks=0/busy=0 and idle tasks. Do not read q2 as waiting for CPU. run = B active/current match; wait = object/mailbox chain; CPU-occupancy queueing is not measured by these labels.",
+        "avg_run": res.avgRun, "avg_wait": res.avgWait, "avg_other": res.avgOther,
+        "active_basis": "active/busy_pct/core/priority come from the most recent task scan, not from the wait sample itself; see scan metadata + scan_age_s",
         "tasks": tasks
     ]
+    if res.isState43 {
+        root["avg_rdy"] = res.avgQ2
+        root["note"] = "state43 mode: run = B[0..2] active/current; rdy = TCB +0x43 == 1 and not in B (genuine CPU-ready queue); wait = +0x43 == 2 (event/IO wait, with wait_obj = TCB +0x18); other = dormant(8)/free(0)/suspended(4,6)."
+    } else {
+        root["avg_q2"] = res.avgQ2
+        root["note"] = "q2 is the old 'ready' label and is NOT a CPU-ready queue: it includes ~192 tasks with a_ticks=0/busy=0 and idle tasks. Do not read q2 as waiting for CPU. run = B active/current match; wait = object/mailbox chain; CPU-occupancy queueing is not measured by these labels."
+    }
+    if let scan {
+        root["scan"] = ["started": isoString(scan.started), "ended": isoString(scan.ended),
+                        "seconds": scan.seconds, "clock": scan.clock]
+        root["scan_age_s"] = exportedAt.timeIntervalSince(scan.ended)
+    }
     let data = (try? JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys])) ?? Data()
     return String(decoding: data, as: UTF8.self)
 }

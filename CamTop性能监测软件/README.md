@@ -2,7 +2,7 @@
 
 macOS 原生只读性能监视器，面向 **Panasonic LUMIX DC-S5M2X（V2.7，SC2006B / Milbeaut M20V）**：通过相机的 USB-C 调试控制台（`04da:2380`）读取 RTOS 三核 + Linux CPU3 的占用率、508 个 RTOS 任务的逐任务占用与栈用量、Linux RAM、**SMU 内存账本**与 **RTOS 内存/任务栈**，并支持后台高频采样与自动出图。
 
-**当前版本：v2.5（build 17）** · macOS 14+ · Apple Silicon（arm64）
+**当前版本：v2.8（build 20）** · macOS 14+ · Apple Silicon（arm64）
 
 > **只读承诺**：只通过 `/dev/exmem`（cached mapping，只读）与 `/proc` 读取；**不写相机 RAM、不写 NAND/固件、不写 SD 卡**；不发送 PLAY+半快门。读取 SMU 账本时只读 `SMU_FLAG`/`SMU_USED` 表，不读分配的 buffer 内容。需要相机正常开机并已启用 USB-C 调试控制台（`04da:2380` → `/dev/cu.usbmodem*`）。相机不在线时可用「日志回放」查看已有 CSV。
 
@@ -13,11 +13,13 @@ macOS 原生只读性能监视器，面向 **Panasonic LUMIX DC-S5M2X（V2.7，S
 | [软件/CamTop.app](软件/CamTop.app) | macOS App（ad-hoc 签名；解压即用 / 直接打开） |
 | [软件/CamTop-Mac.zip](软件/CamTop-Mac.zip) | 同版本压缩包（约 0.6 MB，SHA-256 见下） |
 
-- `CamTop-Mac.zip` SHA-256：`1684743516b2d5c02fec3e7a27b9ac7cc43bf0540ebe21ea41824302b693bcb6`
+- `CamTop-Mac.zip` SHA-256：`d4ca1b1c2a52242723520f8f71babc11abf75686a30d8a76fc0fb1e1a59356bf`
 - 首次打开若被 Gatekeeper 拦：右键 → 打开；或 `xattr -dr com.apple.quarantine CamTop.app`。
 - 启动：双击 `CamTop.app`，点「连接相机」；或命令行 `open -n CamTop.app --args --auto-connect`。
 - 关闭占用 `/dev/cu.usbmodem*` 的终端/串口工具，否则连不上。
 - 无相机时可打开已有日志：顶部「日志回放」。
+
+> **v2.8（build 20，2026-12-21）— 真状态 + 就绪队列 + 单进程采样 + 硬件占空比**：① 等待分析改为 **state43 真状态**：`+0x43`（0 空闲/1 就绪·运行/2 等待/4,6 挂起/8 休眠）+ `+0x18` 等待对象；UI 显示 `等CPU%`（state1 且不在 B）与 `等待对象`；`readmem states` 输出 `mode=state43 avg_run/avg_rdy/avg_wait/avg_other` 与 `ST run/rdy/wait/other/wake/wobj`，旧 Q2 日志兼容；② `readmem rdy` 单进程快照 + 自动重试（`attempts=`）；③ `readmem tick [mem]` 单进程取 Linux `/proc` + RTOS 时钟/空闲，替代 9–10 次 fork+exec；④ `readmem hw [ms] [hz]` 500 Hz 轮询：GPU2D 引擎 busy 占空比；CNN/XM6 仅唤醒态（非算力利用率）；⑤ v2.6 `trace` + `trace_analyzer.py`，v2.7 `rdy`。真机验收（2026-12-21 13:53–13:54，低负载）：`tick` CPU **42.6/19.5/34.9%**；`states` 60 样本/2.95 s：**运行 3.0 / 等CPU 6.2 / 等待 306.8 / 休眠·其它 192.0**；`rdy` **5/5 一致**；`trace` 3 s CPU 49.5/17.2/35.8%；`hw` 1500 样本 GPU 0.0%、NPU/DSP 唤醒态 100%（非利用率）。16 项测试 PASS、`--offline-check` PASS；zip SHA-256 `d4ca1b1c2a52242723520f8f71babc11abf75686a30d8a76fc0fb1e1a59356bf`。详见 [文档/v28-真机验证与状态口径-20261221.md](文档/v28-真机验证与状态口径-20261221.md)。
 
 > **v2.5（build 17，2026-12-20）逻辑修正**：① 等待分析旧「就绪%」更正为 **Q2（旧称就绪）**——它不是 CPU 就绪队列，不能读作“等 CPU”；`readmem states` 输出 `q2`/`avg_q2`（仍兼容旧 `ready` 日志）；UI 增加「活跃/休眠」列与说明；② 等待/Q2 采样可**导出 CSV + JSON**（508 任务 + busy/core/priority/active/wake/s + 元数据）；③ 串口健壮性：打开控制台 20×150 ms 重试、连接时 2.5 s echo 探针、无响应时明确提示并自动重试，修复 live→scan 串口交接竞态；`readmem` 加 `v2.5-q2` 版本标记（旧 ELF 自动重传）；④ 逐核任务说明补 `core`=亲和掩码（静态绑核）与核分工；测试覆盖 q2/旧 ready 兼容/导出/等待页渲染。详见 [文档/cpu-wait-recheck-20261220.md](文档/cpu-wait-recheck-20261220.md) 与 [文档/direct-af-video-measurement-plan-20261220.md](文档/direct-af-video-measurement-plan-20261220.md)。
 
@@ -48,11 +50,14 @@ macOS 原生只读性能监视器，面向 **Panasonic LUMIX DC-S5M2X（V2.7，S
 ### 4. 加速器 / 专用模块（v2.4）
 - **9 类任务代理**：GPU 5（`GPUS000/001`、`GPUU000/001/002`）、NPU/AI worker 2（`IAOPTSK`+`SCOJTSK`）、AF 专用 5（`IAFPTSK`+`ISPFAM0/1`+`ISPFAS0/1`）、ISP 76、postboot3 74、postboot1 7、postboot5 11、Sensor 12、Audio 2。**任务 busy 合计不是硬件引擎利用率**；NPU/DSP 无独立 TCB；NPU-AI 与 AF 分开；postboot3 74 不再统称 VCL，postboot1 7 不再统称图形（均按入口区间、待细分）。
 - **只读硬件状态快照**（按钮「只读探测 GPU / NPU / DSP」；独立 `readmem hw`，不进入高频采样主循环）：GPU2D `HI_IDLE_STATE`（`0x16E00004`，12 引擎 idle bits）+ model；CNN `CNN_CTRL1.CACTIVE`（`0x1D0000C4` bit4）；XM6 `PSUMON0`（`0x1D000054`，CORIDLE0/1 bits 3/19）。依据 GPL `snidsp`/443 `galcore` 定义；优先 `/dev/mem`、回退 `/dev/exmem`，仅读状态寄存器。**2026-12-20 真机验证通过（`/dev/mem`）**：GPU2D `HI_IDLE_STATE=0x7FFFFFFF`（全 idle）、`CHIP_MODEL=0x355`；CNN `CNN_CTRL1=0x0000F411`（`CACTIVE=1`、`CSYSACK=1`，活跃）；XM6 `PSUMON0=0x00030003`（`CORIDLE0/1=0`，core0/1 活跃）。失败只显示失败，不影响采样/任务监测。
+- **v2.8 占空比轮询**：`readmem hw <ms> [hz]` 最高 500 Hz；GPU2D `HI_IDLE_STATE` 12 引擎 idle bits → 真实引擎忙占空比；CNN `CACTIVE` / XM6 `CORIDLE` 只是唤醒/电源使能态，**不是算力利用率**（低负载可恒 100%）。真机 3 s/500 Hz（1500 样本）：GPU 0.0%、NPU/DSP 唤醒态 100%；UI 已明确标注“非算力利用率”。单次快照 `readmem hw` 仍保留。
 - 真实扫描夹具计数：GPU 5/0.19%、NPU-AI 2/0.28%、AF 5/1.70%、ISP 76/28.73%、postboot3 74/0.00%、postboot1 7/9.31%、postboot5 11/0.07%、Sensor 12/0.68%、Audio 2/0.00%（508=416+7+74+11 模块对账）。详见 [文档/task-identity-wait-audit-20261219.md](文档/task-identity-wait-audit-20261219.md)。
 
-### 5. 等待 / Q2 分析（v2.4；v2.5 修正口径）
+### 5. 等待 / 状态分析（v2.4 Q2 → v2.8 state43）
+
+> **v2.8 起以 state43 为准（推荐）**：`readmem states` 默认 `mode=state43`，直接读 TCB `+0x43` 状态与 `+0x18` 等待对象，输出 `run / rdy / wait / other + wake/wobj`：`run`=B[0..2] 命中；**`rdy`= +0x43==1 且不在 B（真正等 CPU）**；`wait`=+0x43==2（事件/IO/对象等待）；`other`=0/4/6/8；`rdy` 含空闲任务。`readmem rdy` 单进程快照 + 自动重试（`attempts=`）独立验证：`state1==ready 环成员`、0 环错误、B⊂state1。低负载真机：30 次 13 次一致，state1=3–13、等CPU=0–10；某次 13 就绪/3 运行/10 等CPU（8 个非空闲）。v2.8 验收 60 样本/2.95 s：**平均 3.0 / 6.2 / 306.8 / 192.0**，`rdy` 5/5 一致。详见 [文档/v28-真机验证与状态口径-20261221.md](文档/v28-真机验证与状态口径-20261221.md)。
 - **非CPU% = 100 − busy%**（单核任务；多核 busy 可 >100 → 显示 0）；任务列表新增「非CPU%」列。offCPU 包含等待对象、排队/休眠等，**不等于 wait%**，也不是 CPU 排队时间。
-- 任务明细 →「等待分析」→ 选 3/5/10 s →「● 只读采样等待 / Q2 状态」；结果可点「导出 CSV/JSON」；相机端 `readmem states <ms> [hz]`（默认 20 Hz，v2.5 输出 run/q2/wait/other + wake）只读采样 508 任务：
+- **旧 v2.5 口径（仅读旧日志/历史；v2.8 已由 state43 取代）**：任务明细 →「等待分析」→ 选 3/5/10 s；旧 `readmem states` 输出 run/q2/wait/other + wake，只读采样 508 任务：
   - **运行** = active/current 数组 B `0x1_17D295A0` 命中（+8×core；579/580 验证）；
   - **Q2（旧称“就绪”，2026-12-20 勘误）** = next/prev 链终端在 `[0x117D29500,0x117D2A638)`；**该区间不是 CPU 就绪队列**：含 192 个 `a_ticks=0`、busy=0 的休眠/待激活任务（Q2=100%）+ 3 个 idle + 部分活跃任务；CPU 空闲 56–90% 时其合计却远超空闲 → **不能当作“等 CPU”**。仅作未定等待 Q2；
   - **等待** = 队列链指向邮箱/信号量/队列等待对象（如 IAFPTSK→`0x117DD5710`、IAOPTSK→`0x117DD5750`、SCOJTSK→`0x117DD5690`、TSK1042→`0x117DD1D90`、GPUS000→`0x117DC2090`）；
@@ -60,10 +65,12 @@ macOS 原生只读性能监视器，面向 **Panasonic LUMIX DC-S5M2X（V2.7，S
   - 同时给 **唤醒/s**（WAIT/OTHER→READY/RUN 采样迁移计数；20 Hz 下短唤醒可能漏计）。
   - **证据边界**：`+0x20` 已证实是创建属性（248），不是运行状态；上述状态是 TCB 队列链 **结构推断**，并非内核累计等待计时。**2026-12-20 真机 100 样本/20 Hz/5 s：平均每采样 运行 3.0 / Q2（旧称就绪）194.7 / 等待 304.8 / 其它 5.5；IAFPTSK 等待 97.0%/唤醒 0.6/s，IAOPTSK 等待 95.0%/唤醒 1.0/s，TSK1042 等待 83.0%/运行 11.0%/唤醒 0.8/s，ISPBM0 等待 93.0%/唤醒 1.2/s**（AF/AI 等待是对象等待，不是 CPU 占用）。**Q2 不是就绪（见 [文档/cpu-wait-recheck-20261220.md](文档/cpu-wait-recheck-20261220.md)）；旧“就绪 194.7”撤回**。**v2.5 起 UI/导出统一为 Q2（旧称就绪）并删去“等CPU”文案；新增活跃/休眠列**。
 - **v2.5 导出**：等待/Q2 采样写 `~/CamTop记录/CamTop-等待-<stamp>.csv`（508 行：name,core,priority,active,busy_pct,run_pct,q2_pct,wait_pct,other_pct,wake_count,wake_per_s）与 `.json`（元数据+任务）；不再手工抄表。
-- **怎么读**：低 busy + 高 **等待** = 等事件/IO/对象（非 CPU）；**旧“就绪%”不能读作等 CPU**（Q2 含大量休眠/待激活任务，见勘误）；高 **其它** = 休眠/未启动（事件驱动常态）。busy% 以空闲计数为准，run% = B 指针命中（可信，但 20 Hz 对短任务低估）。当前三核非空闲 37.5–44.0% / 10.2–18.7% / 30.9–44.0%（无核饱和）；**要测 CPU 排队需真正的 TCB 状态字/就绪队列或 wake→run 延迟（当前未定位）**。
+- **怎么读**：低 busy + 高 **等待** = 等事件/IO/对象（非 CPU）；**旧“就绪%”不能读作等 CPU**（Q2 含大量休眠/待激活任务，见勘误）；高 **其它** = 休眠/未启动（事件驱动常态）。busy% 以空闲计数为准，run% = B 指针命中（可信，但 20 Hz 对短任务低估）。当前三核非空闲 37.5–44.0% / 10.2–18.7% / 30.9–44.0%（无核饱和）；**v2.8 已接入 `+0x43` 真状态与 ready 环并由 `rdy` 验证；此前“未定位”已解决（见上）**。
 - **CPU 峰值 / 多核均衡（2026-12-20 追加，1008 个 1 s 实时样本）**：CPU0 均值 40.0%（max 55.0）、CPU1 15.5%（max 48.8）、CPU2 39.7%（**max 82.1%**）；**CPU2 有 18 次 >60%、1 次 >80%**，CPU0/1 从未 >60；无 >90、无持续满载。CPU1 在 **1005/1008** 样本中为最低负载核；亲和 **242/141/120/5**（单核静态绑定；GPU 5 个 multi，busy≈0.2% 可忽略）→ CPU1 余量对 CPU0/2 绑定任务不可用，但当前三核均未饱和。**CPU2>60% 的 18 个样本里 CPU1 也升到均值 28.3%（max 48.8）**，最高峰 09:03:21 = CPU0 47.2 / CPU1 47.3 / CPU2 82.1——不是“CPU2 爆满、CPU1 闲置”；峰值窗口与切换显示/插 SD 等人工操作重合，需事件标记复测才能定因。CPU 占用/多核调度对等待的定量影响仍需真实状态字/就绪队列或 wake→run 延迟。详见报告 §6。
 - **「关直方图等显示功能提高追焦」**：报告库暂无直接真机 A/B 证据；属**待验证假设**。用等待分析做 ABBA：固定场景/曝光/帧率/AF 模式，开/关直方图各采 10 s，比较 IAFPTSK/IAOPTSK/SCOJTSK 的 wait%、wake/s（旧 ready% 已不作 CPU 排队指标）、ISP/postboot1/postboot3/GPU busy%，并对照 AF 实际节奏/日志；仅 CPU 降低而 AF 节奏不变不能称“提高追焦性能”。详见审计文档 §2.4。
 - **2026-12-20 真机 A/B（ON→OFF→OFF→ON，ABBA）：未发现“关直方图→AF 等待下降/CPU 降低”的证据**。每条件 5 s 扫描 + 10 s 20 Hz 状态采样（200 样本）：全机平均状态几乎一致（ON 旧称就绪(Q2) 194.5–194.8 / 等待 304.7–304.8；OFF 194.4–194.5 / 305.0–305.1）；TSK1042/1043、ISP 前端与 VIF 的 wait/Q2/run/wake 基本重合；IAFPTSK ON 均值 wait 96.3% vs OFF 98.0%、wake 0.67 vs 0.35/s，但 **ON1b 为 98.0% / 0.4/s 与 OFF 一致（ON 组内不一致）**；CPU busy 轮间波动（CPU2 30.9–42.3%）远大于任何疑似效应。**结论：本次未观测到关直方图提高追焦链或降低 CPU 负载；仅测调度/CPU 代理，不等于 AF 实际速度/准确度**。详见 [文档/ab-histogram-20261220.md](文档/ab-histogram-20261220.md)（含原始状态/扫描 CSV/脚本）。**口径勘误（2026-12-20）**：旧“就绪%”实为 Q2 未定等待（含 192 个 a_ticks=0 任务），**不是 CPU 排队**；请见 [文档/cpu-wait-recheck-20261220.md](文档/cpu-wait-recheck-20261220.md)。
+
+- **2026-12-21 00:30–00:47 更新（D2 更正）**：21:59 旧“D2（全显示 ON）”与 00:30 录像1 任务签名相关 0.98；只开显示叠加（00:27）活跃 57、CPU 41.9/11.1/46.4%；但拔电池后“显示叠加全开 + 4K30 录像”三次扫描仅 CPU 38–39/32–36/78–83%、活跃 118–120，**没有复现 D2 的 CPU0/1（~64/55）**。→ 旧 D2 归因作废，D2/00:30 的 CPU0/1 来源仍未定位（可能拔电池前录制档位/码率、AF 模式/场景等）。**直接 AF 仍缺；无“关显示提高追焦”的证据，也不能严格说绝对不存在。** 详见 [文档/v28-真机验证与状态口径-20261221.md](文档/v28-真机验证与状态口径-20261221.md) §3。
 
 ### 5.1 直接指标：AF 合焦时间 / 追焦成功率 / 视频流畅度（方案 + 工具）
 
@@ -109,7 +116,7 @@ CamTop性能监测软件/
 │   ├── build.py            打包脚本（swiftc + 资源 + ad-hoc 签名 + zip）
 │   └── tools/              相机端工具源码与预编译：readmem.c/.elf、camrec.c/.elf、camcore.c/.h、
 │                           camhost.c、dfsprobe.c、sdprobe.c、sdprep.py、sdimport.py、exfat_resolve.py、
-│                           upload_elf.py、analyze_logs.py、make_load_chart.swift、make_task_core_chart.swift
+│                           upload_elf.py、analyze_logs.py、make_load_chart.swift、make_task_core_chart.swift、trace_analyzer.py、camera_console.py
 ├── 软件/                   CamTop.app、CamTop-Mac.zip
 ├── 文档/                   SMU/RTOS 内存、性能影响分析、443 任务身份核对、任务身份与等待分析复核（20261219）等
 └── 预览/                   真实采样图表、采样页、逐核任务图、加速器面板、加速器采样图表
@@ -134,7 +141,7 @@ clang --target=aarch64-linux-gnu -ffreestanding -nostdlib -static -O2 -fno-pie -
 /opt/homebrew/bin/ld.lld -static -s -o readmem.elf /tmp/readmem.o start.o
 ```
 
-`readmem.elf` 同时被 App 上传到相机 `/tmp/readmem`（只读 `/dev/exmem`）；`mem` 模式在相机内扫描 SMU 表 + TCB 池，回一行汇总（+ 各核 Top3 + `ACC` 9 类加速器任务代理）。**v2.4 新增只读模式 `hw`**（独立 MMIO 状态探测：GPU2D/CNN/XM6；尝试 `/dev/mem`→`/dev/exmem`，不写）与 **`states <ms> [hz]`**（20 Hz 采样 active/current 数组 + TCB 队列链，输出 run/ready/wait/other 与 wake；只读 `/dev/exmem`）。两者已于 2026-12-20 真机验证（`hw` 读到 GPU model 0x355、CNN/XM6 活跃；`states` 100 样本正常）；`states` 状态分类仍为推断；**旧 ready/Q2 已勘误，不作 CPU 排队（见 cpu-wait-recheck-20261220）**。
+`readmem.elf`（**v2.8-bot，32072 B**）同时被 App 上传到相机 `/tmp/readmem`（只读 `/dev/exmem` 与 `/proc`）；App `ensureTool` 期望 `readmem v2.8-bot`（旧版自动重传）。支持：`probe/dump/hex`、`tick [mem]`（单进程 `/proc`+RTOS 时钟/空闲；`tick mem` 追加 MEM/TOP/ACC）、`mem`、`hw [ms] [hz]`（只读 GPU2D/CNN/XM6；500 Hz 占空轮询）、`states <ms> [hz]`（默认 state43 真状态 + 等待对象）、`trace <ms> [hz]`（200 Hz run-slot）、`rdy`（单进程就绪队列快照 + 自动重试）。`trace_analyzer.py` 分析 trace（每核 busy/Top/p95/周期/抖动/候选交接）。**2026-12-21 真机验收通过**；`states` 旧 Q2 仅用于读旧日志。旧 `hw` 单次快照仍可用。
 
 **测试**
 
@@ -148,11 +155,13 @@ clang --target=aarch64-linux-gnu -ffreestanding -nostdlib -static -O2 -fno-pie -
 - SMU 已用量随相机模式变化（实测静置约 1.8 GiB，重负载瞬间曾达 ~4.0 GB）；必须在采样中连续观察。
 - 采样率受串口往返限制；界面显示实际 ≈Hz。峰值 Top3 为约 200 ms 窗口的 TCB 计数器差值，idle 与多核 GPU 任务不计入单核 Top3。
 - 业务标签中「待证」为推断；不能将本工具数据当作厂商官方口径。
-- v2.4 的 `readmem hw` 仅 attempt 只读映射 GPU2D `0x16E00000`（0x1000）与 DSP/CNN `0x1D000000`（0x100）状态寄存器；不写任何寄存器、不改变时钟/电源；`readmem states` 仅读取 TCB/current 数组与 RTOS 时钟，不写。硬件探测失败或不可用不影响正常采样。
-- 状态分类为 20 Hz 采样 + TCB 队列链推断，不是内核等待计时；`run`（B 命中）与 `busy` 可信；`wait` 为对象/事件等待；**旧 `ready`（现 Q2）不是 CPU 就绪队列，不作 CPU 排队指标**（2026-12-20 勘误；v2.5 已改标签/导出）。
+- `readmem hw [ms] [hz]` 只读映射 GPU2D `0x16E00000`（0x1000）与 DSP/CNN `0x1D000000`（0x100）状态寄存器；不写寄存器、不改时钟/电源。GPU2D 为真实引擎忙占空比；NPU/DSP 仅为唤醒/电源态（低负载可恒 100%，非算力利用率）。硬件探测失败不影响采样。
+- **v2.8 起**状态为 TCB `+0x43` 真状态 + `+0x18` 等待对象；旧 v2.5 及以前 Q2 队列链推断仅用于历史日志。`rdy` 仍非硬件原子（自动重试只返回一致快照；低负载 30 次 13 次一致）；`trace` 的 `?`（CPU2 0.9–1.3%）未定位；`hw` 的 NPU/DSP 仅唤醒态；20 Hz `run%` 对 <50 ms 短任务低估；`tick mem` 首次无前值时 TOP/ACC 为 0。
+- 无 release/deadline → 不能判 deadline miss / 因果；无帧计数器 → 不能判掉帧；无直接 AF 实测；D2 高 CPU0/1 来源未定位；state4/6 真机仍 0。
 
 ## 六、文档与预览
 
+- [文档/v28-真机验证与状态口径-20261221.md](文档/v28-真机验证与状态口径-20261221.md)：**v2.8 真机验收**（state43/rdy/tick/hw）、v2.7 低负载/录像测试、D2 更正、状态口径与边界（原始数据见 `文档/v28-verify/`）
 - [文档/smu-rtos-memory-20261217.md](文档/smu-rtos-memory-20261217.md)：SMU 1000 槽表、RTOS 账本与任务栈实时快照
 - [文档/perf-impact-analysis-20261217.md](文档/perf-impact-analysis-20261217.md)：134 窗口任务回归（谁在拉高 CPU）
 - [文档/task-identity-443-20261217.md](文档/task-identity-443-20261217.md)：443 交付包对匿名 TSK 业务归属的核对记录
@@ -160,7 +169,7 @@ clang --target=aarch64-linux-gnu -ffreestanding -nostdlib -static -O2 -fno-pie -
 - [文档/cpu-wait-recheck-20261220.md](文档/cpu-wait-recheck-20261220.md)：2026-12-20 等待口径勘误 + CPU 占用复核（旧 ready→Q2；5 次扫描 + 5 段状态采样；三核负载、活跃任务、Top 占用；为何 Q2 不是等 CPU）
 - [文档/ab-histogram-20261220.md](文档/ab-histogram-20261220.md)：直方图 ON/OFF A/B 实测（ABBA；含原始状态、扫描 CSV、分析脚本与结论）
 - [文档/direct-af-video-measurement-plan-20261220.md](文档/direct-af-video-measurement-plan-20261220.md)：AF 合焦时间 / 追焦成功率 / 视频流畅度直接测量方案、D0/D1/D2 显示内容矩阵、录像分析工具（待真机）
-- 预览：[真实采样图表（含峰值 Top3 中文业务）](预览/freq-chart-real-top3-cn-20261217.png)、[采样页](预览/sampler-page.png)、[逐核任务](预览/core-task-breakdown.png)、[加速器面板](预览/accelerator-panel.png)、[加速器采样图表](预览/freq-chart-accelerators.png)、[真机 5 Hz 采样图表（2026-12-20，含加速器）](预览/freq-chart-real-20261220.png)
+- 预览：[真实采样图表（含峰值 Top3 中文业务）](预览/freq-chart-real-top3-cn-20261217.png)、[采样页](预览/sampler-page.png)、[逐核任务](预览/core-task-breakdown.png)、[加速器面板](预览/accelerator-panel.png)、[加速器采样图表](预览/freq-chart-accelerators.png)、[等待分析（v2.8 state43 真状态）](预览/wait-analysis.png)、[真机 5 Hz 采样图表（2026-12-20，含加速器）](预览/freq-chart-real-20261220.png)
 
 ## 七、许可
 

@@ -197,7 +197,8 @@ struct PoolBuilder {
         precondition(taskBusinessHint(name: "TSK1043").contains("raw 文件") && taskBusinessHint(name: "ISPBM1").contains("ISP"))
         precondition(taskBusinessHint(name: "TSK4304").contains("菜单") && taskBusinessHint(name: "PERTI00").contains("外设"))
         precondition(taskBusinessHint(name: "TSK2253").contains("PBLM") && taskBusinessHint(name: "TSK1173").contains("PBLM") && taskBusinessHint(name: "TSK4307").contains("PBLM"))
-        precondition(taskBusinessHint(name: "TSK2266").contains("待证") && taskBusinessHint(name: "TSK1019").contains("待证"))
+        precondition(taskBusinessHint(name: "TSK2266").contains("待证") && taskBusinessHint(name: "TSK1019").contains("镜头通道"))
+        precondition(taskBusinessHint(name: "TSK1149").contains("hd_task_live") && taskBusinessHint(name: "TSK2253").contains("PBLM") && taskBusinessHint(name: "TSK4285").contains("待证"))
         precondition(taskBusinessHint(name: "TSK2055").contains("IMS") && taskBusinessHint(name: "TSK2224").contains("postboot3"))
         // The live log parser must not mistake this format for a normal live log.
         precondition(parseLiveLog(csv) == nil)
@@ -311,7 +312,9 @@ struct PoolBuilder {
         let sample = StateSampleResult(samples: 100, windowMs: 5000, hz: 20, avgRun: 3.0, avgQ2: 194.7,
                                        avgWait: 294.5, avgOther: 8.1, tasks: stats)
         let mon = Monitor()
+        mon.waitLoading = true; mon.accelHWLoading = true; mon.memLoading = true
         mon.stop("offline", error: false)
+        precondition(!mon.waitLoading && !mon.accelHWLoading && !mon.memLoading)
         mon.scan = Scan(clock: 0, seconds: 5, rows: rows, linux: nil, started: Date(), ended: Date())
         mon.waitStates = sample
         mon.waitUpdatedAt = Date()
@@ -321,10 +324,29 @@ struct PoolBuilder {
         precondition(csv.contains("IAFPTSK") && csv.contains("CPU2") && csv.contains("active"))
         let json = waitSampleJSON(sample, scan: mon.scan, exportedAt: Date())
         precondition(json.contains("\"avg_q2\"") && json.contains("NOT a CPU-ready queue"))
+        precondition(json.contains("\"scan_age_s\"") && json.contains("\"active_basis\""))
         precondition((try? JSONSerialization.jsonObject(with: Data(json.utf8))) != nil)
+        // v2.8 state43 + wait object attribution + HW 500 Hz duty-cycle parsing.
+        let s43Lines = [
+            "STATE samples=100 ms=5000 hz=20 mode=state43 avg_run=3.0 avg_rdy=1.4 avg_wait=312.0 avg_other=191.6",
+            "ST IAFPTSK run=1.0 rdy=0.5 wait=98.5 other=0.0 wake=12 wobj=117dd5710",
+            "ST TSK1042 run=12.0 rdy=2.0 wait=86.0 other=0.0 wake=40 wobj=117dd1d90",
+            "ST TSK0003 run=0.0 rdy=0.0 wait=0.0 other=100.0 wake=0 wobj=0",
+        ]
+        guard let s43 = parseStateSample(s43Lines) else { throw Failure("state43 parse") }
+        precondition(s43.isState43 && abs(s43.avgQ2 - 1.4) < 0.01 && s43.tasks[0].waitObj == 0x117dd5710)
+        precondition(s43.tasks[0].waitObjHex == "0x117dd5710" && s43.tasks[2].waitObj == nil)
+        let s43CSV = waitSampleCSV(s43, scan: mon.scan, exportedAt: Date())
+        precondition(s43CSV.contains("rdy_pct") && s43CSV.contains("wait_obj") && s43CSV.contains("0x117dd5710"))
+        let s43JSON = waitSampleJSON(s43, scan: mon.scan, exportedAt: Date())
+        precondition(s43JSON.contains("\"mode\" : \"state43\"") && s43JSON.contains("\"avg_rdy\"") && s43JSON.contains("0x117dd5710"))
+        precondition((try? JSONSerialization.jsonObject(with: Data(s43JSON.utf8))) != nil)
+        let hwDuty = parseHWStatus(["HW gpu_ok=1 gpu_dev=mem gpu_idle=4095 gpu_chip=0 gpu_model=853 npu_ok=1 dsp_dev=mem psumon=524296 cnn_ctrl1=1 samples=1500 ms=3002 gpu_busy_pct=18.5 npu_busy_pct=42.3 dsp0_busy_pct=12.0 dsp1_busy_pct=0.0 dsp_busy_pct=12.0"])
+        precondition(hwDuty?.samples == 1500 && hwDuty?.gpuBusyPct == 18.5 && hwDuty?.npuBusyPct == 42.3 && hwDuty?.dspBusyPct == 12.0)
+        mon.waitStates = s43
         try render(WaitAnalysisView(monitor: mon).frame(width: 1100), "wait-analysis.png")
         try render(Detail(monitor: mon).frame(width: 1100), "detail-accelerators.png")
-        print("PASS wait/Q2 sampling: state parse (q2 + legacy ready), export CSV/JSON, off-CPU=100−busy, 4-state decode + wait view render")
+        print("PASS wait/state43 sampling + wobj + HW duty-cycle parse, export CSV/JSON, off-CPU=100−busy, wait view render")
     }
 
     @MainActor static func testCoreBreakdown() throws {
@@ -613,7 +635,7 @@ struct PoolBuilder {
         let console = try Console(path: path, toolData: nil, skipToolCheck: true)
         let port = master
         DispatchQueue.global().async {
-            let idleCmd = "head -n 1 /proc/stat; cat /proc/meminfo; cat /proc/loadavg; cat /proc/uptime; echo CTK; /tmp/readmem hex /dev/exmem 0 0x417d29580 8; /tmp/readmem hex /dev/exmem 0 0x417d87bb8 8; /tmp/readmem hex /dev/exmem 0 0x417d87d08 8; /tmp/readmem hex /dev/exmem 0 0x417d87e58 8; /tmp/readmem hex /dev/exmem 0 0x417d29580 8"
+            let idleCmd = "/tmp/readmem tick"
             let identCmd = "/tmp/readmem hex /dev/exmem 0 0x417d87ab0 0x150; /tmp/readmem hex /dev/exmem 0 0x417d87c00 0x150; /tmp/readmem hex /dev/exmem 0 0x417d87d50 0x150"
             for i in 0..<5 {
                 var command = ""

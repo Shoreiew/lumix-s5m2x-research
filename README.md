@@ -569,7 +569,7 @@ A 是门槛高、范围广的通用写入；B 是门槛为零、但被限制在�
 ├── CamTop性能监测软件/        CamTop 性能监视器（2026-12-18 新增一级目录）
 │   ├── README.md            使用 / 构建 / 安全边界
 │   ├── 源码/                Swift 源码（Source/CamTop/Tests/RealCheck）、build.py、相机端只读工具源码与预编译
-│   ├── 软件/                CamTop.app（v2.5 / build 17）、CamTop-Mac.zip
+│   ├── 软件/                CamTop.app（v2.8 / build 20）、CamTop-Mac.zip
 │   ├── 文档/                SMU/RTOS 内存、性能影响分析、443 任务身份核对、任务身份与等待分析复核（20261219）
 │   └── 预览/                真实采样图表与界面预览、加速器面板/采样图表
 ├── af-research/              对焦专题（2026-12-18 从 docs/ 提升为一级目录）
@@ -708,6 +708,7 @@ Linux / rootfs / `program` 砖有一条 RTOS 早期的原厂 `.upd` 全分区通
 | 2026-12-20 | CamTop CPU 峰值 + 多核均衡复核 | **1008 个 1 s 实时样本**：CPU0 均值 40.0%（max 55.0）、CPU1 15.5%（max 48.8）、CPU2 39.7%（**max 82.1%**）；CPU2 18 次 >60%、1 次 >80%，无 >90 / 持续满载；**CPU1 在 1005/1008 样本中最低**（亲和 242/141/120/5；GPU multi 0.2%）；CPU2>60% 时 CPU1 也升至均值 28.3%（max 48.8），最高峰 09:03:21 = 47.2/47.3/82.1 → 不是“CPU2 爆满、CPU1 闲置”；峰值窗口与切显示/插 SD 操作重合，需事件标记复测。报告 `文档/cpu-wait-recheck-20261220.md` §6。 | `3dee775` |
 | 2026-12-20 | CamTop 2.5（build 17）逻辑修正 | **Q2 口径落地 + 等待导出 + 串口健壮性**：旧 ready→Q2（`readmem states` 输出 q2，旧 ready 兼容解析）；UI 改 Q2（旧称就绪）、增活跃/休眠列、删“等CPU”文案；等待/Q2 采样导出 CSV+JSON（508 行 + 元数据）；串口 open 20×150ms 重试 + 连接 2.5s echo 探针 + 无响应自动重试；`readmem` 加 `v2.5-q2` 自动重传；逐核 core=亲和掩码/核分工说明；16 项测试 PASS、`--offline-check` PASS；真机验证（21:59–22:00，全显示 ON）：扫描 508/508 CPU0 63.9/CPU1 55.3/CPU2 82.6%，等待/Q2 100 样本 运行 3.0/Q2 177.6/等待 311.6/其它 15.8（活跃 112/休眠 396），导出 508 行 CSV/JSON 成功；zip SHA-256 `1684743516b2d5c02fec3e7a27b9ac7cc43bf0540ebe21ea41824302b693bcb6`。 | `f6ea110` |
 | 2026-12-21 | 1080p FULL 60p 真 PDAF 达成（并入 443） | **FULL 图像区域 · 1080p 全制式（59.94p/50p/48p/47.95p/VFR）原生相位对焦真机通过**：`ims25` 1×3 / `T0[42..49]=10` / SDM10 7×u16 相位子表 / ÷3 回调 / OB(24,8)·VdOut10 OB(24,6) / TG linebase 200 / 12 行 param byte7=1；共 29 段 172 B。已并入 443 交付包（不新增目录）：主表 +21 行 `PD2121-*`（20,883→20,904）、03_报告 第 121 章、02_总表 XLSX 同步。 | — |
+| 2026-12-21 | CamTop 2.8（build 20）— state43 真状态/rdy/tick/HW 占空 + 真机验收与 D2 更正 | **v2.5→v2.8**：`readmem states` 改 **state43 真状态**（`+0x43`；`rdy`=state1 且不在 B=真等CPU；`+0x18` 等待对象；`wait`=事件等待；`other`=0/4/6/8；UI `等CPU%`+等待对象；旧 Q2 日志兼容）；`readmem rdy` 单进程快照+自动重试；`readmem tick [mem]` 单进程；`readmem trace`+`trace_analyzer.py`；`readmem hw [ms] [hz]` 500Hz（GPU2D 引擎 busy；NPU/DSP 仅唤醒态，非利用率）。**真机**：v2.8 验收 13:53–13:54 `tick` CPU 42.6/19.5/34.9%、`states` 60样本/2.95s 平均 3.0/6.2/306.8/192.0、`rdy` 5/5 一致、`trace` 3s 49.5/17.2/35.8%；v2.7 低负载 `rdy` 30次13次一致（一次 13就绪/3运行/10等CPU）、trace 5/8s；录像中 CPU2 88–95%，旧 D2（21:59）与录像1 r=0.98，但拔电池后 4K30+叠加全开录像仅 38–39/32–36/78–83%，未复现 D2 CPU0/1 → 来源未定位；直接 AF 未测，无“关显示提高追焦”证据。16测试 PASS、offline-check PASS；zip `d4ca1b1c…`；详见 `CamTop性能监测软件/文档/v28-真机验证与状态口径-20261221.md`。 | — |
 
 ---
 

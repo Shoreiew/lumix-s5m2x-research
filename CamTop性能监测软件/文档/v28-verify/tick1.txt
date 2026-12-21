@@ -1,0 +1,46 @@
+cpu  611 0 606 9120 0 0 0 0 0 0
+MemTotal:         134468 kB
+MemFree:           60476 kB
+MemAvailable:      86700 kB
+Buffers:            7836 kB
+Cached:            16408 kB
+SwapCached:            0 kB
+Active:            17468 kB
+Inactive:          11632 kB
+Active(anon):       4900 kB
+Inactive(anon):      140 kB
+Active(file):      12568 kB
+Inactive(file):    11492 kB
+Unevictable:           0 kB
+Mlocked:               0 kB
+SwapTotal:             0 kB
+SwapFree:              0 kB
+Dirty:                 0 kB
+Writeback:             0 kB
+AnonPages:          4864 kB
+Mapped:             8104 kB
+Shmem:               184 kB
+Slab:              18112 kB
+SReclaimable:       7604 kB
+SUnreclaim:        10508 kB
+KernelStack:        1424 kB
+PageTables:          568 kB
+NFS_Unstable:          0 kB
+Bounce:                0 kB
+WritebackTmp:          0 kB
+CommitLimit:       67232 kB
+Committed_AS:     183200 kB
+VmallocTotal:   263061440 kB
+VmallocUsed:           0 kB
+VmallocChunk:          0 kB
+Percpu:              640 kB
+CmaTotal:          16384 kB
+CmaFree:           16088 kB
+0.09 0.04 0.01 1/86 3284
+103.58 91.40
+CTK
+597f010000000000
+37e6000000000000
+a834010000000000
+67f4000000000000
+597f010000000000

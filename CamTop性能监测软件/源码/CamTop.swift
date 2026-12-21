@@ -80,6 +80,10 @@ func clockString(_ date: Date?) -> String { date.map { clockFormatter.string(fro
         continuous = false
         scanCount = 0
         freqSampling = false
+        // A cancelled auxiliary sample must not leave its loading flag stuck.
+        memLoading = false
+        accelHWLoading = false
+        waitLoading = false
         status = reason
         failed = error
         running = false
@@ -170,6 +174,7 @@ func clockString(_ date: Date?) -> String { date.map { clockFormatter.string(fro
     }
 
     func startHighFreq(intervalMs: Int = 200, durationSec: Int = 30) {
+        guard !freqSampling, !scanning, !memLoading, !accelHWLoading, !waitLoading else { return }
         stop("正在开始高频采样…")
         freqSamples = []
         freqLogPath = nil
@@ -304,6 +309,7 @@ func clockString(_ date: Date?) -> String { date.map { clockFormatter.string(fro
     }
 
     func refreshMemory() {
+        guard !memLoading, !accelHWLoading, !waitLoading, !freqSampling, !scanning else { return }
         let wasRunning = running
         stop("正在读取 SMU / RTOS 内存…")
         memLoading = true
@@ -362,19 +368,19 @@ func clockString(_ date: Date?) -> String { date.map { clockFormatter.string(fro
     /// Read-only MMIO snapshot for GPU2D / CNN / XM6 (separate from sampling).
     /// Stops live/serial work first, then reconnects if it was running.
     func refreshAccelHW() {
-        guard !accelHWLoading, !freqSampling, !scanning else { return }
+        guard !accelHWLoading, !memLoading, !waitLoading, !freqSampling, !scanning else { return }
         let wasRunning = running
         if wasRunning { stop("正在只读探测 GPU / NPU / DSP 硬件状态…") }
         else { status = "正在只读探测 GPU / NPU / DSP 硬件状态…" }
         accelHWLoading = true
         accelHWError = nil
         let token = session
-        Task.detached { [self] in
+        job = Task.detached { [self] in
             do {
                 let port = try cameraPort()
                 try Task.checkCancellation()
                 let console = try await openCameraConsole(port)
-                let st = try console.hwStatus()
+                let st = try console.hwStatus(seconds: 3, hz: 500)
                 let now = Date()
                 await MainActor.run {
                     guard session == token else { return }
@@ -385,7 +391,11 @@ func clockString(_ date: Date?) -> String { date.map { clockFormatter.string(fro
                     failed = false
                     running = false
                     job = nil
-                    status = "硬件状态已读取 · 只读 MMIO 快照（\(clockString(now))）"
+                    if let g = st.gpuBusyPct, let n = st.npuBusyPct, let d = st.dspBusyPct {
+                        status = String(format: "硬件轮询完成（%d 样本）· GPU 引擎忙 %.1f%% · NPU/DSP 唤醒态 %.0f%%/%.0f%%（非算力利用率）", st.samples ?? 0, g, n, d)
+                    } else {
+                        status = "硬件状态已读取 · 只读 MMIO 快照（\(clockString(now))）"
+                    }
                     if wasRunning {
                         Task { @MainActor [weak self] in
                             try? await Task.sleep(until: .now + .seconds(0.3), clock: .continuous)
@@ -420,14 +430,14 @@ func clockString(_ date: Date?) -> String { date.map { clockFormatter.string(fro
     /// work first and reconnects if live monitoring was running.
     /// Q2 is the old "ready" label (not a CPU-ready queue; see 2026-12-20 recheck).
     func sampleWaitStates(seconds: Int = 5) {
-        guard !waitLoading, !freqSampling, !scanning else { return }
+        guard !waitLoading, !memLoading, !accelHWLoading, !freqSampling, !scanning else { return }
         let wasRunning = running
         if wasRunning { stop("正在只读采样任务等待 / Q2 状态…") }
         else { status = "正在只读采样任务等待 / Q2 状态…" }
         waitLoading = true
         waitError = nil
         let token = session
-        Task.detached { [self] in
+        job = Task.detached { [self] in
             do {
                 let port = try cameraPort()
                 try Task.checkCancellation()
@@ -444,7 +454,9 @@ func clockString(_ date: Date?) -> String { date.map { clockFormatter.string(fro
                     failed = false
                     running = false
                     job = nil
-                    status = String(format: "等待/Q2 采样完成 · %d 样本 · 平均每采样 运行 %.1f / Q2(旧称就绪) %.1f / 等待 %.1f / 其它 %.1f 任务", res.samples, res.avgRun, res.avgQ2, res.avgWait, res.avgOther)
+                    status = res.isState43
+                        ? String(format: "状态采样完成（+0x43）· %d 样本 · 平均每采样 运行 %.1f / 等CPU(rdy) %.1f / 等待 %.1f / 休眠·其它 %.1f 任务", res.samples, res.avgRun, res.avgQ2, res.avgWait, res.avgOther)
+                        : String(format: "等待/Q2 采样完成 · %d 样本 · 平均每采样 运行 %.1f / Q2(旧称就绪) %.1f / 等待 %.1f / 其它 %.1f 任务", res.samples, res.avgRun, res.avgQ2, res.avgWait, res.avgOther)
                     if wasRunning {
                         Task { @MainActor [weak self] in
                             try? await Task.sleep(until: .now + .seconds(0.3), clock: .continuous)
@@ -514,6 +526,8 @@ func clockString(_ date: Date?) -> String { date.map { clockFormatter.string(fro
     }
 
     func startScan(seconds: Int, continuous: Bool) {
+        guard !scanning, !continuous, !freqSampling, !memLoading, !accelHWLoading, !waitLoading else { return }
+        let wasRunning = running
         stop(continuous ? "正在准备连续记录…" : "正在准备深度扫描…")
         taskLogPath = nil
         markerLogPath = nil
@@ -586,7 +600,15 @@ func clockString(_ date: Date?) -> String { date.map { clockFormatter.string(fro
                         } else {
                             scanning = false
                             running = false
+                            job = nil
                             status = "扫描完成   ·   时钟 +\(Int(updated.clock))   ·   有效 \(updated.rows.count)/508"
+                            if wasRunning {
+                                Task { @MainActor [weak self] in
+                                    try? await Task.sleep(until: .now + .seconds(0.3), clock: .continuous)
+                                    guard let self, self.session == token, !self.running else { return }
+                                    self.connect()
+                                }
+                            }
                         }
                     }
                     if !continuous { break }
@@ -890,7 +912,7 @@ struct GroupFootnote: View {
                 Text(String(format: "多核 GPU 任务 busy 合计 %.2f%%（绑定 3 核、无法落到单核，计入各核“未归属”）。", multiBusy))
                     .font(.caption).foregroundStyle(.secondary)
             }
-            Text("分类依据：原厂任务名/子系统表（236-b，198 个命名任务）+ 443 交付包入口归属（TSK1042=主事件循环、TSK1043=raw 文件 worker/DNG-CameraIFD、TSK1173/2253/4307=PBLM 归约任务、TSK2055=IMS 串行、TSK4285=postboot1 图形/显示；TSK4304=菜单/UI 待证）。577 的 CPU0 AF 上下文读数因读 next 数组已由 580 勘误，不再作 AF 归属依据。其余 TSK#### 无业务条目，归入“其他匿名任务（待证）”。空闲任务不计入“忙碌构成”；“未归属时钟”为窗口内未落到有效 TCB 槽的核时间。\n注：“CPU0 主控/事件/文件任务组”是原“主控/帧组”的中性命名，含主事件循环、raw 文件 worker 与 3 个匿名任务；不能把该组占用都算成 AF 算法；“对焦/AI 专用任务”只包含按任务名可确认的 AF/AI worker 与 AF 统计任务，NPU/DSP 无独立 TCB。")
+            Text("分类依据：原厂任务名/子系统表（236-b，198 个命名任务）+ 443 交付包入口归属（TSK1042=主事件循环/电影命令派发、TSK1043=raw 文件 worker/DNG-CameraIFD、TSK2253/1173/4307=PBLM 归约任务2/1/3、TSK1019=镜头通道12事件主循环、TSK2262=lens-data 消息循环、TSK1128=AF 请求任务入口、TSK1056=ims 任务泵、TSK1149=AI 主体检测 hd_task_live、TSK2055=IMS 串行）。**TSK4285=postboot1 图形/显示模块任务（角色待证；443 未覆盖，不能写 443 主任务）；TSK4304=菜单态关联（581 模拟器 host 场景，待证）；TSK2266=消息分派/模式一致性门线索（0x7F1590，待证）；TSK1179/2256/4270 等完全匿名。** TSK2253 的 PBLM 证据来自 443 §119.35.2 / 01_PD targets，不是 236-b 的匿名“子系统”列（那是 TID+155）。577 §10.3 的运行时“当前任务/占用率”表读 A(next)，已由 580 降级；不能把 TSK1042/1043/1019 的 run%/busy 当 AF 算法占用；577 §10.2 的 QMP PC 采样仍把 AF 执行器/DFD 服务放在 CPU0 主控帧上下文（具体任务级上下文需复核）。其余 TSK#### 无业务条目，归入“其他匿名任务（待证）”。空闲任务不计入“忙碌构成”；“未归属时钟”为窗口内未落到有效 TCB 槽的核时间。\n注：“CPU0 主控/事件/文件任务组”是中性命名，含主事件循环、raw 文件 worker 与匿名任务；不能把该组占用都算成 AF 算法；“对焦/AI 专用任务”只包含按任务名可确认的 AF/AI worker 与 AF 统计任务，NPU/DSP 无独立 TCB。")
                 .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -1304,7 +1326,7 @@ struct FreqChartView: View {
         }
         for (kp, color) in accSeries {
             var path = Path(); var started = false
-            for (i, s) in samples.enumerated() {
+            for s in samples {
                 guard let a = s.accel else { started = false; continue }
                 let pt = CGPoint(x: xFor(s.elapsed), y: accY(a[keyPath: kp]))
                 if started { path.addLine(to: pt) } else { path.move(to: pt); started = true }
@@ -1411,17 +1433,26 @@ struct AccelHardwareView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
             HStack(spacing: 8) {
-                Label("硬件状态 · 只读 MMIO 快照", systemImage: "bolt.horizontal.circle").font(.callout.weight(.semibold))
-                Button(monitor.accelHWLoading ? "探测中…" : "只读探测 GPU / NPU / DSP") { monitor.refreshAccelHW() }
+                Label("硬件状态与占空比 · 只读 MMIO（500 Hz）", systemImage: "bolt.horizontal.circle").font(.callout.weight(.semibold))
+                Button(monitor.accelHWLoading ? "采样中(3s)…" : "只读测 GPU / NPU / DSP 占空比") { monitor.refreshAccelHW() }
                     .buttonStyle(.bordered).controlSize(.small)
                     .disabled(monitor.accelHWLoading || monitor.freqSampling || monitor.scanning)
                 if let t = monitor.accelHWUpdatedAt { Text("更新 \(clockString(t))").font(.caption2).foregroundStyle(.secondary) }
                 Spacer()
                 if monitor.accelHWLoading { ProgressView().controlSize(.small) }
             }
-            Text("独立只读探测：GPU2D HI_IDLE_STATE(0x16E00004)、CNN_CTRL1.CACTIVE(0x1D0000C4)、XM6 PSUMON0(0x1D000054)；依据 GPL snidsp/galcore 定义，实验性，未接入采样。")
+            Text("独立只读 500 Hz 轮询（3 s）：GPU2D HI_IDLE_STATE(0x16E00004) 反映真实渲染引擎忙碌占空比；CNN_CTRL1.CACTIVE(0x1D0000C4) 与 XM6 PSUMON0(0x1D000054) 仅反映电源/时钟唤醒使能态（低负载可恒 100%，非算力利用率）。")
                 .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             if let hw = monitor.accelHW {
+                if let n = hw.samples, let ms = hw.windowMs {
+                    let g = hw.gpuBusyPct.map { String(format: "%.1f%%", $0) } ?? "—"
+                    let npu = hw.npuBusyPct.map { String(format: "%.0f%%", $0) } ?? "—"
+                    let dsp = hw.dspBusyPct.map { String(format: "%.0f%%", $0) } ?? "—"
+                    let d0 = hw.dsp0BusyPct.map { String(format: "%.0f%%", $0) } ?? "—"
+                    let d1 = hw.dsp1BusyPct.map { String(format: "%.0f%%", $0) } ?? "—"
+                    Text("500 Hz 轮询（\(n) 样本 / \(String(format: "%.1f", ms / 1000)) s）：GPU2D 真实引擎忙 \(g) · NPU 唤醒态 \(npu) · DSP 唤醒态 \(dsp)（core0 \(d0) / core1 \(d1)，非算力占比）")
+                        .font(.callout.weight(.semibold).monospacedDigit()).foregroundStyle(mint)
+                }
                 if hw.gpuOK {
                     Text("GPU2D（GC355 级）：\(hwState(hw.gpuActive))" + (hw.gpuActive == true ? " · 非 idle：\(hw.gpuBusyEngines.joined(separator: ","))" : " · 12 引擎全 idle") + " · model \(hex32(hw.gpuModel)) · idle \(hex32(hw.gpuIdle))")
                         .font(.caption.monospacedDigit()).foregroundStyle(.primary.opacity(0.88))
@@ -1433,7 +1464,7 @@ struct AccelHardwareView: View {
                         .font(.caption.monospacedDigit()).foregroundStyle(.primary.opacity(0.88))
                     Text("DSP / XM6（CEVA）：\(hwState(hw.dspActive)) · core0 \(hw.dspC0Idle == true ? "空闲" : "活跃") / core1 \(hw.dspC1Idle == true ? "空闲" : "活跃") · PSUMON0 \(hex32(hw.psumon))")
                         .font(.caption.monospacedDigit()).foregroundStyle(.primary.opacity(0.88))
-                    Text("来源 \(hw.dspDevice)（GPU \(hw.gpuDevice)）· 1=idle（CORIDLE=1 空闲，CACTIVE=1 活跃）；单次快照，不是利用率")
+                    Text("来源 \(hw.dspDevice)（GPU \(hw.gpuDevice)）· CORIDLE=1 空闲，CACTIVE=1 活跃" + (hw.samples != nil ? " · 高频轮询占空比" : " · 单次快照，不是利用率"))
                         .font(.caption2).foregroundStyle(.secondary)
                 } else {
                     Text("NPU / DSP：不可读").font(.caption).foregroundStyle(.secondary)
@@ -1747,7 +1778,7 @@ struct WaitAnalysisView: View {
                     Text("3 s").tag(3); Text("5 s").tag(5); Text("10 s").tag(10)
                 }.pickerStyle(.segmented).labelsHidden().frame(width: 180)
                     .disabled(monitor.waitLoading || monitor.freqSampling || monitor.scanning)
-                Button(monitor.waitLoading ? "采样中…" : "● 只读采样等待 / Q2 状态") { monitor.sampleWaitStates(seconds: seconds) }
+                Button(monitor.waitLoading ? "采样中…" : "● 只读采样任务状态（+0x43 / 等待对象）") { monitor.sampleWaitStates(seconds: seconds) }
                     .buttonStyle(.borderedProminent).tint(.teal)
                     .disabled(monitor.waitLoading || monitor.freqSampling || monitor.scanning)
                 if monitor.waitLoading { ProgressView().controlSize(.small) }
@@ -1758,7 +1789,7 @@ struct WaitAnalysisView: View {
                 Spacer()
                 Toggle("只看关键任务", isOn: $keyOnly).font(.caption)
                 Picker("排序", selection: $sortBy) {
-                    Text("等待%").tag(0); Text("Q2%").tag(1); Text("运行%").tag(2); Text("唤醒").tag(3)
+                    Text("等待%").tag(0); Text(monitor.waitStates?.isState43 == true ? "等CPU%" : "Q2%").tag(1); Text("运行%").tag(2); Text("唤醒").tag(3)
                 }.pickerStyle(.segmented).labelsHidden().frame(width: 240)
             }
             if let res = monitor.waitStates {
@@ -1766,9 +1797,17 @@ struct WaitAnalysisView: View {
                 let list = sortedTasks()
                 let activeCount = list.filter { (bm[$0.name] ?? 0) > 0 }.count
                 let zeroCount = list.filter { bm[$0.name] != nil && (bm[$0.name] ?? 0) == 0 }.count
-                Text(String(format: "窗口 %.1f s · %d 样本 · %.0f Hz 采样 · 平均每采样：运行 %.1f / Q2（旧称就绪）%.1f / 等待 %.1f / 其它 %.1f 个任务", res.windowMs / 1000, res.samples, res.hz, res.avgRun, res.avgQ2, res.avgWait, res.avgOther))
-                    .font(.callout.monospacedDigit()).foregroundStyle(.secondary)
-                Text("列表内：busy>0 活跃 \(activeCount) 个 · busy=0（休眠/无记账，未细分）\(zeroCount) 个。Q2 不是 CPU 就绪率——多数 Q2=100% 的 busy=0 任务并未在等 CPU。")
+                if res.isState43 {
+                    Text(String(format: "窗口 %.1f s · %d 样本 · %.0f Hz 采样（+0x43 真状态）· 平均每采样：运行 %.1f / 等CPU(rdy) %.1f / 事件等待 %.1f / 休眠·其它 %.1f 个任务", res.windowMs / 1000, res.samples, res.hz, res.avgRun, res.avgQ2, res.avgWait, res.avgOther))
+                        .font(.callout.monospacedDigit()).foregroundStyle(.secondary)
+                } else {
+                    Text(String(format: "窗口 %.1f s · %d 样本 · %.0f Hz 采样 · 平均每采样：运行 %.1f / Q2（旧称就绪）%.1f / 等待 %.1f / 其它 %.1f 个任务", res.windowMs / 1000, res.samples, res.hz, res.avgRun, res.avgQ2, res.avgWait, res.avgOther))
+                        .font(.callout.monospacedDigit()).foregroundStyle(.secondary)
+                }
+                let scanAt = monitor.scan.map { clockString($0.ended) } ?? "无"
+                Text(res.isState43
+                     ? "列表内：busy>0 活跃 \(activeCount) 个 · busy=0 \(zeroCount) 个（来自最近扫描 \(scanAt)）。等CPU(rdy) = state(+0x43)==1 且不在 B[0..2]（真正 CPU 排队）；等待对象 = TCB +0x18（邮箱/信号量/事件标志 VA）。"
+                     : "列表内：busy>0 活跃 \(activeCount) 个 · busy=0（休眠/无记账，未细分）\(zeroCount) 个（来自最近扫描 \(scanAt)）。旧 Q2 不是 CPU 就绪率。")
                     .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 Table(list) {
                     TableColumn("任务 / 角色") { s in
@@ -1779,7 +1818,7 @@ struct WaitAnalysisView: View {
                     }.width(min: 190, ideal: 240)
                     TableColumn("活跃") { s in
                         let b = bm[s.name]
-                        Text(b == nil ? "—" : ((b ?? 0) > 0 ? "活跃" : "休眠"))
+                        Text(b == nil ? "—" : ((b ?? 0) > 0 ? "活跃" : "busy=0"))
                             .font(.caption2)
                             .foregroundStyle(b == nil ? Color.secondary : ((b ?? 0) > 0 ? mint : Color.secondary))
                     }.width(min: 32, ideal: 42)
@@ -1789,9 +1828,9 @@ struct WaitAnalysisView: View {
                     TableColumn("非CPU%") { s in
                         Text(bm[s.name].map { String(format: "%.1f%%", max(0, 100 - $0)) } ?? "—").monospacedDigit().foregroundStyle(.secondary)
                     }.width(min: 52, ideal: 60)
-                    TableColumn("Q2%") { s in
+                    TableColumn(res.isState43 ? "等CPU%" : "Q2%") { s in
                         Text(String(format: "%.1f%%", s.q2)).monospacedDigit().foregroundStyle(amber)
-                    }.width(min: 44, ideal: 52)
+                    }.width(min: 48, ideal: 56)
                     TableColumn("等待%") { s in
                         Text(String(format: "%.1f%%", s.wait)).monospacedDigit().foregroundStyle(Color(red: 1, green: 0.56, blue: 0.28))
                     }.width(min: 44, ideal: 52)
@@ -1801,6 +1840,9 @@ struct WaitAnalysisView: View {
                     TableColumn("唤醒/s") { s in
                         Text(String(format: "%.1f", Double(s.wake) * 1000 / max(1, res.windowMs))).monospacedDigit().foregroundStyle(.secondary)
                     }.width(min: 42, ideal: 50)
+                    TableColumn("等待对象") { s in
+                        Text(s.waitObjHex).font(.caption2.monospaced()).foregroundStyle(.secondary)
+                    }.width(min: 86, ideal: 102)
                 }.alternatingRowBackgrounds().frame(minHeight: 260)
                 Text("排序按所选列降序；「只看关键任务」= AF/AI worker、AF 统计、TSK1042/1043、postboot1 图形、GPU、ISP、VIF/SEN/SRO。busy% / 非CPU% 来自最近一次任务扫描（没有扫描则 —）；非CPU% = 100 − busy%（多核任务 >100 → 0）；「活跃」= busy>0，busy=0 只表示“休眠/无记账”，未细分。")
                     .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
@@ -1815,7 +1857,7 @@ struct WaitAnalysisView: View {
                 Text("点击「只读采样等待 / Q2 状态」：约 3–10 秒只读采样 508 任务的 active/current 指针与 TCB 队列链，估计运行 / Q2（旧称就绪） / 等待 / 其它占比及唤醒次数；结合上次扫描的 busy% 显示活跃/休眠，并计算非CPU%。")
                     .font(.callout).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             }
-            Text("口径（2026-12-20 复核，重要）：运行 = active/current 数组 B（0x1_17D295A0，579/580 已验证）命中，可信；等待 = 链指向邮箱/信号量/队列对象 → 事件/IO 等待（不是 CPU）；Q2（旧称“就绪”）= 链终端在 0x117D29500–0x117D2A638 —— **不是 CPU 就绪队列**：约 192 个 a_ticks=0/busy=0 的休眠/待激活任务 Q2=100%，CPU 空闲 56–90% 时 Q2 合计仍远超空闲，不能读作“等 CPU”。其它 = 自链/休眠/未分类。20 Hz 采样对短任务 run% 低估；+0x20 是创建属性，不当作状态。真正 CPU 排队需 TCB 状态字/就绪队列或 wake→run 延迟（当前未定位）。")
+            Text("口径（v2.8 已接入 +0x43 真状态与 +0x18 等待对象）：运行 = active/current 数组 B（0x1_17D295A0）命中；等CPU(rdy) = TCB +0x43 == 1 且不在 B（真正 CPU 排队）；等待 = +0x43 == 2（事件/IO/同步对象等待，等待对象列显示 TCB +0x18 VA）；休眠·其它 = +0x43 为 0/4/6/8（含休眠 8）。20 Hz run% 对 <50 ms 短任务仍低估，需要毫秒级抢占细节可跑 readmem trace 5000 200。")
                 .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
             Text("显示内容 A/B 提示：保持场景/曝光/帧率/AF 模式不变，按 D2（全开）→ D0（全关）→ D0 → D2 记录；比较 IAFPTSK/IAOPTSK/SCOJTSK 的 wait% 与 wake/s、postboot1/5 与 VIF/ISPFS/ISPBCMN 的 busy%，并看 CPU2 峰值。只有 CPU 峰值升高、AF/AI 等待不变，不能称影响追焦/AI；AF 实际速度/准确度仍需直接指标。")
                 .font(.caption2).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)

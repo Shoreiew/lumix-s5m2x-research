@@ -1,0 +1,1 @@
+HW gpu_ok=1 gpu_dev=mem gpu_idle=2147483647 gpu_chip=50397184 gpu_model=853 npu_ok=1 dsp_dev=mem psumon=196611 cnn_ctrl1=65297 samples=1500 ms=2998 gpu_busy_pct=0.0 npu_busy_pct=100.0 dsp0_busy_pct=100.0 dsp1_busy_pct=100.0 dsp_busy_pct=100.0

@@ -1,0 +1,52 @@
+cpu  612 0 608 9266 0 0 0 0 0 0
+MemTotal:         134468 kB
+MemFree:           60280 kB
+MemAvailable:      86504 kB
+Buffers:            7836 kB
+Cached:            16584 kB
+SwapCached:            0 kB
+Active:            17496 kB
+Inactive:          11804 kB
+Active(anon):       4928 kB
+Inactive(anon):      312 kB
+Active(file):      12568 kB
+Inactive(file):    11492 kB
+Unevictable:           0 kB
+Mlocked:               0 kB
+SwapTotal:             0 kB
+SwapFree:              0 kB
+Dirty:                 0 kB
+Writeback:             0 kB
+AnonPages:          4880 kB
+Mapped:             8104 kB
+Shmem:               360 kB
+Slab:              18124 kB
+SReclaimable:       7604 kB
+SUnreclaim:        10520 kB
+KernelStack:        1424 kB
+PageTables:          568 kB
+NFS_Unstable:          0 kB
+Bounce:                0 kB
+WritebackTmp:          0 kB
+CommitLimit:       67232 kB
+Committed_AS:     183376 kB
+VmallocTotal:   263061440 kB
+VmallocUsed:           0 kB
+VmallocChunk:          0 kB
+Percpu:              640 kB
+CmaTotal:          16384 kB
+CmaFree:           16088 kB
+0.08 0.04 0.01 1/86 3305
+105.12 92.92
+CTK
+6185010000000000
+a2e9000000000000
+7e39010000000000
+57f8000000000000
+6185010000000000
+MEM
+MEM smu_used=1881061632 smu_active=123 smu_ns=1359919360 smu_sec=521142272 stk_used=359360 stk_res=18505984
+TOP0 TSK1042=13.7 TSK1019=8.8 TSK1043=7.6
+TOP1 TSK2250=13.4 VIFPVL0=1.5 TSK2262=1.1
+TOP2 TSK4304=10.9 ISPBCMN=7.3 ISPFS0=5.0
+ACC gpu=0.0 npu=0.4 af=0.4 isp=22.4 pb3=0.0 pb1=0.0 pb5=0.0 sensor=0.6 audio=0.0
