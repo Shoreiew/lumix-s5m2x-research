@@ -1,7 +1,7 @@
 # af-research 子系列：S5M2X 对焦系统独立研究
 
 > **2026-12-18：** 本专题已从 `af-research/` 提升为仓库根目录一级目录 `af-research/`；主系列编号报告仍在 `docs/`。目录内相对链接保持有效；跨目录引用请用 `../docs/`、`../projects/`。
-> **2026-12-21：** FULL 1080p 60p 真 PDAF 已解决（专题收尾）→ 根目录 [`../1080p-full-60p-pdaf/`](../1080p-full-60p-pdaf/README.md)。与 af-research 内容重复的 5 组文件已单独抽到它的 `07-af-research-重复文件/`。
+> **2026-12-21：** FULL 1080p 60p 真 PDAF 已解决（专题收尾）→ 最终方案已并入 443 交付包 [`03_报告` §121](../S5M2X_V27_字节级全量交付包/03_报告/S5M2X_V27_字节级寄存器级全拆解.md)（`PD2121-*` 21 行主表）。
 
 > 对象：Panasonic LUMIX DC-S5M2X（MC8223X，Socionext SC2006B / Milbeaut M20V）
 > 固件基线：V2.7（`compress_pr_app.bin`，36,160,000 B，加载基址 `0x1_1CA36000`）
