@@ -1,0 +1,20 @@
+# Kconfig delta for Panasonic Linux 4.19.124 (DC-S5M2X)
+# Enables standard mainline QCA Rome Bluetooth UART HCI driver (hci_qca)
+# and unlocks SDIO UHS SDR50/SDR104 on mmc0 (QCA9377 Wi-Fi).
+
+# --- Bluetooth (QCA9377 / Rome on /dev/ttyUSI0) ---
+CONFIG_BT=m
+CONFIG_BT_BREDR=y
+CONFIG_BT_RFCOMM=m
+CONFIG_BT_RFCOMM_TTY=y
+CONFIG_BT_BNEP=m
+CONFIG_BT_HIDP=m
+CONFIG_BT_LE=y
+CONFIG_BT_HCIUART=m
+CONFIG_BT_HCIUART_SERDEV=y
+CONFIG_BT_HCIUART_H4=y
+CONFIG_BT_HCIUART_QCA=y
+CONFIG_BT_QCA=m
+
+# --- Wi-Fi SDIO Speed Unlock ---
+# CONFIG_PVC_SELECT_SDIO_SPEED is not set

@@ -82,3 +82,7 @@ credentials*
 !谷歌相机算法/google_hdr_patch/data/*.bin
 !谷歌相机算法/results/isp_tables/*.bin
 !防抖算法/video_isp_patch/data/*.bin
+
+# OpenHarmony：开源自编内核模块的预编译产物（本地模拟器快速启动必需，非厂商固件）
+!OpenHarmony/drivers-and-kernel/phase1-prebuilt-arm64/*.ko
+!OpenHarmony/drivers-and-kernel/phase2-prebuilt-k66-arm64/*.ko

@@ -1,0 +1,129 @@
+busd acceptance | cwd=<workdir>\openharmony\prototype | python=3.12.10 (tags/v3.12.10:0cc8128, Apr  8 2025, 12:21:36) [MSC v.1943 64 bit (AMD64)]
+
+==============================================================================
+A0  adapter 冒烟：旧接口 -> 36B/4KiB 消息 -> 旧接口
+==============================================================================
+  [PASS] PSM 36 B 邮箱 SEND/ACK  | ack_status=0xa5 ack_bytes=36
+  [PASS] DFS 写/读 + 4 KiB 页缓存  | written=8 read=b'hello-sd' cache_hits=0
+  [PASS] USB gadget 传输（usbd 路径）  | reply=b'G:abc'
+  [PASS] USB host 传输（uha 路径）  | reply=b'H:abc'
+  [PASS] Link Wi-Fi up + scan  | ip=b'10.1.2.3' scan_entries=3
+  [PASS] IPCU 共享内存写/读  | shm_read=b'IPCU'
+  [PASS] IPCU 36 B 邮箱 + 中断队列  | mailbox_seq=1 irq_kinds=[1, 2]
+  [PASS] A0 后总线无积压  | pending=0
+
+==============================================================================
+E0  核心自检：帧解码、未知量、故障隔离
+==============================================================================
+  [PASS] E0.1 帧往返字段完整  | wire=29 hdr=22 ver=1.1
+  [PASS] E0.2 CRC 坏帧被拒  | E_CRC
+  [PASS] E0.3 截断帧被拒（不越界）  | E_PROTO
+  [PASS] E0.4 未知 type 安全丢弃且不影响后续  | send_status=E_UNKNOWN_TYPE unknown_type_drops=1
+  [PASS] E0.5 未知 flags 位按 0 处理  | unknown_flag_bits=1
+  [PASS] E0.6 坏字节注入返回错误码  | codes=['E_PROTO', 'E_PROTO', 'E_PROTO', 'E_PROTO', 'E_PROTO']
+  [PASS] E0.7 handler 异常->重启->摘除  | status=quarantined errors=3 restarts=2 err_codes=[15, 15, 15]
+  [PASS] E0.8 故障 endpoint 不影响邻居  | healthy reply=b'echo:still-alive'
+  [PASS] E0.9 handler 超时->重启并恢复  | timeout_reply=E_TIMEOUT timeouts=1 restarts=1 second=b'slow-ok'
+
+==============================================================================
+E1  新增端点零改核心：运行期注册第 5 个 endpoint
+==============================================================================
+  [PASS] E1.1 基线只有 4 个 adapter  | endpoints=4
+  [PASS] E1.2 核心/消息层无具体设备名  | hits={}
+  [PASS] E1.3 adapter_probe 为第 5 个端点  | endpoints=5
+  [PASS] E1.4 probe 能收请求并回响应  | reply=b'PONG:hello'
+  [PASS] E1.5 probe 自身收发计数  | recv=2 sent=2
+  [PASS] E1.6 核心文件 SHA-256 未变  | bus_core.py=2d89ecf52b63e38d; bus_frame.py=37b7ec2999534653
+  [PASS] E1.7 消息层文件 SHA-256 未变  | bus_frame.py=37b7ec2999534653
+  [PASS] E1.8 核心源码仍无设备名  | hits={}
+  [PASS] E1.9 运行期注册后无积压  | pending=0
+
+==============================================================================
+E2  版本兼容：v1 收发、v1.1 尾部扩展、v2 双向、畸形 fuzz
+==============================================================================
+  [PASS] E2.1 v1 端点收发 v1 帧  | reply=(287454020, 1432778632, 0)
+  [PASS] E2.2 v1 端点收到 v1.1 帧（尾部多 8 B）正常处理  | wire_ver=1.1 payload=16B degraded=1
+  [PASS] E2.3 严格 v1 端点明确拒绝 v1.1（带错误码）  | error=E_UNSUPPORTED
+  [PASS] E2.4 v2 端点收到 v1 帧（缺省补齐）不崩  | upgraded=1
+  [PASS] E2.5 v2 端点收到 v2 帧（16 B）正常处理  | upgraded=0 tail=(3735928559,16909060)
+  [PASS] E2.6 v2 帧到 v1 端点：明确 E_VERSION，不崩  | send=E_VERSION err_code=E_VERSION
+  [PASS] E2.7 版本拒绝后 v1 端点仍可用  | reply_ok
+  [PASS] E2.8 2001 条畸形输入 0 崩溃  | injected=2000 decode_errors=2000 crashes=0
+  [PASS] E2.9 v1.1 未知尾部 2000 条 fuzz 0 错误  | delta_recv=2000 errors=0
+  [PASS] E2.10 v2 端点收 2000 条 v1 帧 0 错误  | delta_recv=2000 errors=0
+  [PASS] E2.11 fuzz 后无积压  | pending=0
+
+==============================================================================
+E3  QoS 隔离：bulk 满速灌入时 realtime 的 P99 与 bulk 丢弃上界
+==============================================================================
+  [PASS] E3.1 realtime P99 <= 10 ms  | p99=770.5 us (baseline 430.5 us) max=973.0 us sent=754
+  [PASS] E3.2 realtime 0 丢弃  | dropped=0 recv=1554
+  [PASS] E3.3 bulk 满速灌入（>1 万条）  | attempts=34473 rate=17236 msg/s rejected=0
+  [PASS] E3.4 bulk 确实发生过丢弃（背压生效）  | dropped=31131 recv=3342
+  [PASS] E3.5 bulk 队列深度有界（mailbox<=128, ingress<=256）  | max_mailbox=128/128 max_bulk_ingress=21/256
+  [PASS] E3.6 停止灌入后丢弃不再增长  | at_stop=31131 +0.2s=31131
+  [PASS] E3.7 bulk 收发+丢弃守恒  | recv(3342)+drop(31131)=34473 attempts=34473
+
+==============================================================================
+E4  性能基线：36 B / 1 KiB x 100,000 条
+==============================================================================
+         Python 3.12.10 | Windows-10-10.0.19045-SP0 | Intel64 Family 6 Model 186 Stepping 2, GenuineIntel
+  [PASS] E4.1 36 B x 100k 无丢弃/无错误  | 13.39 us/msg  74682 msg/s  2.69 MB/s(payload)  4.63 MB/s(wire)  (3 轮最好)
+  [PASS] E4.2 1 KiB x 100k 无丢弃/无错误  | 16.06 us/msg  62284 msg/s  63.78 MB/s(payload)  65.40 MB/s(wire)  (3 轮最好)
+  [PASS] E4.3 每字节边际开销（噪声容差 10 us）  | delta=2.67 us / 988 B = 0.0027 us/B（可测）
+  [PASS] E4.4 单条往返延迟（逐条 flush）  | 36B p50=101.7/p99=405.4 us; 1KiB p50=69.2/p99=304.2 us
+
+==============================================================================
+汇总
+==============================================================================
+  PSM 36 B 邮箱 SEND/ACK                                 PASS
+  DFS 写/读 + 4 KiB 页缓存                                  PASS
+  USB gadget 传输（usbd 路径）                               PASS
+  USB host 传输（uha 路径）                                  PASS
+  Link Wi-Fi up + scan                                 PASS
+  IPCU 共享内存写/读                                         PASS
+  IPCU 36 B 邮箱 + 中断队列                                  PASS
+  A0 后总线无积压                                            PASS
+  E0.1 帧往返字段完整                                         PASS
+  E0.2 CRC 坏帧被拒                                        PASS
+  E0.3 截断帧被拒（不越界）                                      PASS
+  E0.4 未知 type 安全丢弃且不影响后续                              PASS
+  E0.5 未知 flags 位按 0 处理                                PASS
+  E0.6 坏字节注入返回错误码                                      PASS
+  E0.7 handler 异常->重启->摘除                              PASS
+  E0.8 故障 endpoint 不影响邻居                               PASS
+  E0.9 handler 超时->重启并恢复                               PASS
+  E1.1 基线只有 4 个 adapter                                PASS
+  E1.2 核心/消息层无具体设备名                                    PASS
+  E1.3 adapter_probe 为第 5 个端点                          PASS
+  E1.4 probe 能收请求并回响应                                  PASS
+  E1.5 probe 自身收发计数                                    PASS
+  E1.6 核心文件 SHA-256 未变                                 PASS
+  E1.7 消息层文件 SHA-256 未变                                PASS
+  E1.8 核心源码仍无设备名                                       PASS
+  E1.9 运行期注册后无积压                                       PASS
+  E2.1 v1 端点收发 v1 帧                                    PASS
+  E2.2 v1 端点收到 v1.1 帧（尾部多 8 B）正常处理                     PASS
+  E2.3 严格 v1 端点明确拒绝 v1.1（带错误码）                         PASS
+  E2.4 v2 端点收到 v1 帧（缺省补齐）不崩                            PASS
+  E2.5 v2 端点收到 v2 帧（16 B）正常处理                          PASS
+  E2.6 v2 帧到 v1 端点：明确 E_VERSION，不崩                     PASS
+  E2.7 版本拒绝后 v1 端点仍可用                                  PASS
+  E2.8 2001 条畸形输入 0 崩溃                                 PASS
+  E2.9 v1.1 未知尾部 2000 条 fuzz 0 错误                      PASS
+  E2.10 v2 端点收 2000 条 v1 帧 0 错误                        PASS
+  E2.11 fuzz 后无积压                                      PASS
+  E3.1 realtime P99 <= 10 ms                           PASS
+  E3.2 realtime 0 丢弃                                   PASS
+  E3.3 bulk 满速灌入（>1 万条）                                PASS
+  E3.4 bulk 确实发生过丢弃（背压生效）                              PASS
+  E3.5 bulk 队列深度有界（mailbox<=128, ingress<=256）         PASS
+  E3.6 停止灌入后丢弃不再增长                                     PASS
+  E3.7 bulk 收发+丢弃守恒                                    PASS
+  E4.1 36 B x 100k 无丢弃/无错误                             PASS
+  E4.2 1 KiB x 100k 无丢弃/无错误                            PASS
+  E4.3 每字节边际开销（噪声容差 10 us）                             PASS
+  E4.4 单条往返延迟（逐条 flush）                                PASS
+
+  checks=48 failed=0
+  results -> <workdir>\openharmony\prototype\acceptance_results.json

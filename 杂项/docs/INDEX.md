@@ -77,7 +77,7 @@
 | af-research 子系列（根目录） | **8 份** | `af-research/` 000–004b + `机内原生精准追焦优化/` 826、853，已发布（另计，不占 126–286 编号） |
 | 公开 Markdown 合计 | **604 份** | 主系列 596（`杂项/docs/`）+ af-research 8（根 `af-research/`）；另 `ai-recognition/` 专题在根目录 |
 | 可视化页面 | **7 个 + 1 GIF + 1 应用菜单** | pdaf（更正版单页）/ memory-8g（15 幕）/ ai-af-dataflow / vlog-cnr / sd-card / system / s1r2-vs-s5m2x；`h1_h2_oversampling.gif`；`lumix-core/menu/Lumix-Core.html`（1140 项原厂菜单 + 8 主题单文件菜单） |
-| 项目资料 | **10 个 / 约 38 MB** | `projects/`：60pPDAF 交接包、handover、oh-l2、openharmony、camprof、win-service-handoff、v5-package-docs、misc-learning、**af-tracker-v3**、**af-native-s5x27**（总索引 `projects/README.md`）；一级目录：`arrilogc3/`、`lumix-core/`、`CamTop性能监测软件/`、`af-research/`（2026-12-18 提升）、`ai-recognition/`（2026-12-18 提升） |
+| 项目资料 | **8 个 / 约 37 MB** | `projects/`：60pPDAF 交接包、handover、camprof、win-service-handoff、v5-package-docs、misc-learning、**af-tracker-v3**、**af-native-s5x27**（总索引 `projects/README.md`）；一级目录：`arrilogc3/`、`lumix-core/`、`CamTop性能监测软件/`、`af-research/`、`ai-recognition/`、`OpenHarmony/`（2026-12-22） |
 | 443 交付包 | **5,180 文件 / 约 101.3 MB** | `S5M2X_V27_字节级全量交付包/`（2026-12-15 合并版，唯一交付文件夹；含 `37_参数复核20261215/`：4,683 文件 / 52.0 MB）；合规排除 3 个文件 |
 | 图 | **16 张** | 166 截图 + 181 / 198 / 218 各一组 SVG/PNG + 202 图 + 219 两张对照图 + sd-card 预览图 + 256 菜单截图 + 第十三批 4 张（521 首屏 / 537 对比 2 张 / 577 任务绑核图） |
 | 报告总大小 | **约 13.2 MB + 0.21 MB** | 主系列 596 份 Markdown ≈ 13.2 MB；af-research 6 份 ≈ 0.21 MB（2026-12-15 第十四批同步后重新统计） |
@@ -1243,7 +1243,7 @@ visual/      pdaf-explained.html、memory-8g-explained.html、
 
 ## 17. 项目资料（projects/，2026-12-15）
 
-> 工作区项目级资料整理为公开副本，共 **10 个项目 / 约 38 MB**。文本统一脱敏；固件本体、EEPROM dump、
+> 工作区项目级资料整理为公开副本，共 **8 个项目 / 约 37 MB**（原 `oh-l2`、`openharmony` 已合并至根目录一级项目 [`OpenHarmony/`](../../OpenHarmony/README.md)）。文本统一脱敏；固件本体、EEPROM dump、
 > 已打补丁固件包、第三方工具本体不发布（各目录 `PUBLISH-NOTES.md` 列明）。总索引：
 > [`../projects/README.md`](../projects/README.md)。
 >
@@ -1257,8 +1257,6 @@ visual/      pdaf-explained.html、memory-8g-explained.html、
 | [handover](../projects/handover/) | 项目交接文档（全项目 / H1/H2/H3 / 60pPDAF 技术档案 / 真机 SOP） | 193 | 4.2 MB |
 | [af-tracker-v3](../projects/af-tracker-v3/) | AF Lab 离线追焦实验软件 v3.0–v3.5（单文件 HTML + 源码/测试/矩阵/性能数据） | 86 | 6.4 MB |
 | [af-native-s5x27](../projects/af-native-s5x27/) | 机内原生追焦 N1/N1-O/N1-B 原生试验与选槽复核（ASM/脚本/JSON；不含 out*/ 固件组件） | 16 | 0.5 MB |
-| [oh-l2](../projects/oh-l2/) | OpenHarmony L2 显示/服务层移植研究（不含 compress_pr 二进制与内部运行目录） | 52 | 0.5 MB |
-| [openharmony](../projects/openharmony/) | OpenHarmony 协议栈/总线原型与验收 | 34 | 0.5 MB |
 | [camprof](../projects/camprof/) | camprof CPU/内存采样数据（577–583-data） | 167 | 18 MB |
 | [win-service-handoff](../projects/win-service-handoff/) | Windows 服务模式只读工具链交接（不含 zadig.exe 与密钥材料） | 17 | 0.1 MB |
 | [v5-package-docs](../projects/v5-package-docs/) | S5M2 V5 打包分发文档（不含 2 个 179 MB 固件包） | 6 | 0.4 MB |

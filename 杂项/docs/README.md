@@ -1023,7 +1023,7 @@ squashfs 解树、Capstone 反汇编、逐字节差分），辅以有限的**只
 
 ## 项目资料（projects/）
 
-2026-12-14 起，工作区里的项目级资料整理进 [`../projects/`](../projects/)（10 个项目 / 约 38 MB），
+2026-12-14 起，工作区里的项目级资料整理进 [`../projects/`](../projects/)（8 个项目），
 与 `杂项/docs/` 的编号报告互为索引：
 
 > **一级项目目录**：
@@ -1036,13 +1036,13 @@ squashfs 解树、Capstone 反汇编、逐字节差分），辅以有限的**只
 | [`af-tracker-v3/`](../projects/af-tracker-v3/) | AF Lab 离线追焦实验软件 v3.0–v3.5：单文件回放 HTML、源码/测试/矩阵/性能数据（配套 821–824） |
 | [`af-native-s5x27/`](../projects/af-native-s5x27/) | 机内原生追焦 N1 / N1-O / N1-B 原生试验与选槽复核：ASM 源码、构建/差分/选槽脚本与 JSON（配套 799/801/805/806/821–824） |
 | [`handover/`](../projects/handover/) | 项目交接文档：全项目交接、H1/H2/H3 三线、60pPDAF 技术档案、真机测试 SOP |
-| [`oh-l2/`](../projects/oh-l2/) | OpenHarmony L2 显示/服务层移植研究（demo/reports/research/scripts） |
-| [`openharmony/`](../projects/openharmony/) | OpenHarmony 协议栈/总线原型、可行性分析、验收结果 |
 | [`camprof/`](../projects/camprof/) | camprof CPU/内存采样数据（577–583-data 的 JSONL/CSV/截图） |
 | [`win-service-handoff/`](../projects/win-service-handoff/) | Windows 服务模式只读工具链交接（探针、只读工具、驱动安装脚本、报告） |
 | [`v5-package-docs/`](../projects/v5-package-docs/) | S5M2 V5 打包分发文档（真机无签名刷写手册、optA 原理、脚本；不含固件） |
 | [`misc-learning/`](../projects/misc-learning/) | 额外学习文档（录制规格入口、救砖/SD 启动总报告、Wi-Fi 认证协议） |
 
+> **2026-12-22：** OpenHarmony 已提升为仓库根目录一级项目 [`../../OpenHarmony/README.md`](../../OpenHarmony/README.md)；原 `projects/openharmony/`、`projects/oh-l2/` 内容合并到新目录，旧目录移除。
+>
 > 每个目录的 `PUBLISH-NOTES.md` 写明来源、脱敏项与未发布的二进制文件；总索引见
 > [`../projects/README.md`](../projects/README.md)。
 

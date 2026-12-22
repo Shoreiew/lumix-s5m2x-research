@@ -1,0 +1,1099 @@
+/dts-v1/;
+
+/ {
+    compatible = "socionext,pvc04v-MC8223X-2ND", "socionext,sc2006";
+    #address-cells = <0x2>;
+    #size-cells = <0x2>;
+    interrupt-parent = <0x1>;
+    model = "Socionext pvc04v MC8223X";
+    cpus {
+        #address-cells = <0x1>;
+        #size-cells = "", "", "", "";
+        cpu@0 {
+            device_type = "cpu";
+            compatible = "arm,cortex-a53";
+            reg = "", "", "", "";
+            enable-method = "psci";
+            status = "disabeld";
+        };
+        cpu@1 {
+            device_type = "cpu";
+            compatible = "arm,cortex-a53";
+            reg = <0x1>;
+            enable-method = "psci";
+            status = "disabeld";
+        };
+        cpu@2 {
+            device_type = "cpu";
+            compatible = "arm,cortex-a53";
+            reg = <0x2>;
+            enable-method = "psci";
+            status = "disabled";
+        };
+        cpu@3 {
+            device_type = "cpu";
+            compatible = "arm,cortex-a53";
+            reg = <0x3>;
+            enable-method = "psci";
+            status = "okay";
+        };
+    };
+    psci {
+        status = "okay";
+        compatible = "arm,psci-0.2";
+        method = "smc";
+    };
+    timer {
+        compatible = "arm,armv8-timer";
+        interrupts = <0x1 0xd 0xf04 0x1 0xe 0xf04 0x1 0xb 0xf04 0x1 0xa 0xf04>;
+    };
+    soc {
+        compatible = "simple-bus";
+        #address-cells = <0x2>;
+        #size-cells = <0x2>;
+        ranges = <0x0 0x0 0x0 0x0 0x0 0xffffffff>;
+        dma-ranges = <0x4 0x0 0x4 0x0 0x4 0x0>;
+        interrupt-controller@d000000 {
+            compatible = "arm,gic-v3";
+            #interrupt-cells = <0x3>;
+            interrupt-controller = <>;
+            #redistributor-regions = <0x1>;
+            reg = <0x0 0xd000000 0x0 0x10000 0x0 0xd080000 0x0 0x80000>;
+            black-list = [00 00 00 00 00 00 00 01 00 00 00 02 00 00 00 03 00 00 00 04 00 00 00 05 00 00 00 06 00 00 00 07 00 00 00 08 00 00 00 09 00 00 00 0a 00 00 00 0b 00 00 00 0c 00 00 00 0d 00 00 00 0e 00 00 00 0f 00 00 00 10 00 00 00 11 00 00 00 12 00 00 00 13 00 00 00 14 00 00 00 15 00 00 00 16 00 00 00 17 00 00 00 18 00 00 00 19 00 00 00 1a 00 00 00 1b 00 00 00 1c 00 00 00 1d 00 00 00 1e 00 00 00 1f 00 00 00 20 00 00 00 21 00 00 00 22 00 00 00 23 00 00 00 24 00 00 00 25 00 00 00 26 00 00 00 27 00 00 00 28 00 00 00 29 00 00 00 2a 00 00 00 2b 00 00 00 2c 00 00 00 2d 00 00 00 2e 00 00 00 2f 00 00 00 30 00 00 00 31 00 00 00 32 00 00 00 33 00 00 00 34 00 00 00 35 00 00 00 36 00 00 00 37 00 00 00 38 00 00 00 39 00 00 00 3a 00 00 00 3b 00 00 00 3c 00 00 00 3d 00 00 00 3e 00 00 00 3f 00 00 00 40 00 00 00 41 00 00 00 42 00 00 00 43 00 00 00 44 00 00 00 45 00 00 00 46 00 00 00 47 00 00 00 48 00 00 00 49 00 00 00 4a 00 00 00 4b 00 00 00 4c 00 00 00 4d 00 00 00 4e 00 00 00 4f 00 00 00 50 00 00 00 51 00 00 00 52 00 00 00 53 00 00 00 54 00 00 00 55 00 00 00 56 00 00 00 57 00 00 00 58 00 00 00 59 00 00 00 5a 00 00 00 5b 00 00 00 5c 00 00 00 5d 00 00 00 5e 00 00 00 5f 00 00 00 60 00 00 00 61 00 00 00 62 00 00 00 63 00 00 00 64 00 00 00 65 00 00 00 66 00 00 00 67 00 00 00 68 00 00 00 69 00 00 00 6a 00 00 00 6b 00 00 00 6c 00 00 00 6d 00 00 00 6e 00 00 00 6f 00 00 00 70 00 00 00 71 00 00 00 72 00 00 00 73 00 00 00 74 00 00 00 75 00 00 00 76 00 00 00 77 00 00 00 78 00 00 00 79 00 00 00 7a 00 00 00 7b 00 00 00 7c 00 00 00 7d 00 00 00 7e 00 00 00 7f 00 00 00 80 00 00 00 81 00 00 00 82 00 00 00 83 00 00 00 84 00 00 00 85 00 00 00 86 00 00 00 87 00 00 00 88 00 00 00 89 00 00 00 8a 00 00 00 8b 00 00 00 8c 00 00 00 8d 00 00 00 8e 00 00 00 8f 00 00 00 90 00 00 00 91 00 00 00 92 00 00 00 93 00 00 00 94 00 00 00 95 00 00 00 96 00 00 00 97 00 00 00 98 00 00 00 99 00 00 00 9a 00 00 00 9b 00 00 00 9c 00 00 00 9d 00 00 00 9e 00 00 00 9f 00 00 00 a0 00 00 00 a1 00 00 00 a2 00 00 00 a3 00 00 00 a4 00 00 00 a5 00 00 00 a6 00 00 00 a7 00 00 00 a8 00 00 00 a9 00 00 00 aa 00 00 00 ab 00 00 00 ac 00 00 00 ad 00 00 00 ae 00 00 00 af 00 00 00 b0 00 00 00 b1 00 00 00 b2 00 00 00 b3 00 00 00 b4 00 00 00 b5 00 00 00 b6 00 00 00 b7 00 00 00 b8 00 00 00 bb 00 00 00 bc 00 00 00 be 00 00 00 bf 00 00 00 c1 00 00 00 c3 00 00 00 c4 00 00 00 c6 00 00 00 c7 00 00 00 c8 00 00 00 c9 00 00 00 ca 00 00 00 cb 00 00 00 cc 00 00 00 cd 00 00 00 ce 00 00 00 cf 00 00 00 d0 00 00 00 d1 00 00 00 d2 00 00 00 d3 00 00 00 d4 00 00 00 d5 00 00 00 d6 00 00 00 d7 00 00 00 d8 00 00 00 d9 00 00 00 da 00 00 00 db 00 00 00 dc 00 00 00 dd 00 00 00 de 00 00 00 df 00 00 00 e0 00 00 00 e1 00 00 00 e2 00 00 00 e3 00 00 00 e4 00 00 00 e5 00 00 00 e6 00 00 00 e7 00 00 00 e8 00 00 00 e9 00 00 00 ea 00 00 00 eb 00 00 00 ec 00 00 00 ed 00 00 00 ee 00 00 00 ef 00 00 00 f0 00 00 00 f1 00 00 00 f2 00 00 00 f3 00 00 00 f4 00 00 00 f5 00 00 00 f6 00 00 00 f7 00 00 00 f8 00 00 00 f9 00 00 00 fa 00 00 00 fb 00 00 00 fc 00 00 00 fd 00 00 00 fe 00 00 00 ff 00 00 01 00 00 00 01 01 00 00 01 02 00 00 01 03 00 00 01 04 00 00 01 05 00 00 01 06 00 00 01 07 00 00 01 08 00 00 01 09 00 00 01 0a 00 00 01 0b 00 00 01 0c 00 00 01 0d 00 00 01 0e 00 00 01 0f 00 00 01 10 00 00 01 11 00 00 01 12 00 00 01 13 00 00 01 14 00 00 01 15 00 00 01 16 00 00 01 17 00 00 01 18 00 00 01 19 00 00 01 1a 00 00 01 1b 00 00 01 1c 00 00 01 1d 00 00 01 1e 00 00 01 1f 00 00 01 20 00 00 01 21 00 00 01 22 00 00 01 23 00 00 01 24 00 00 01 25 00 00 01 26 00 00 01 27 00 00 01 28 00 00 01 29 00 00 01 2a 00 00 01 2b 00 00 01 2c 00 00 01 2d 00 00 01 2e 00 00 01 2f 00 00 01 30 00 00 01 31 00 00 01 33 00 00 01 34 00 00 01 35 00 00 01 36 00 00 01 37 00 00 01 39 00 00 01 3a 00 00 01 3c 00 00 01 3d 00 00 01 3e 00 00 01 3f 00 00 01 40 00 00 01 42 00 00 01 43 00 00 01 44 00 00 01 45 00 00 01 46 00 00 01 47 00 00 01 48 00 00 01 49 00 00 01 4a 00 00 01 4b 00 00 01 4c 00 00 01 4d 00 00 01 4e 00 00 01 4f 00 00 01 50 00 00 01 51 00 00 01 52 00 00 01 53 00 00 01 54 00 00 01 55 00 00 01 56 00 00 01 57 00 00 01 58 00 00 01 59 00 00 01 5a 00 00 01 5b 00 00 01 5c 00 00 01 5d 00 00 01 5e 00 00 01 5f 00 00 01 60 00 00 01 61 00 00 01 62 00 00 01 63 00 00 01 64 00 00 01 65 00 00 01 66 00 00 01 67 00 00 01 68 00 00 01 69 00 00 01 6a 00 00 01 6b 00 00 01 6c 00 00 01 6d 00 00 01 6e 00 00 01 6f 00 00 01 70 00 00 01 71 00 00 01 72 00 00 01 73 00 00 01 74 00 00 01 75 00 00 01 76 00 00 01 77 00 00 01 78 00 00 01 79 00 00 01 7a 00 00 01 7b 00 00 01 7c 00 00 01 7d 00 00 01 7e 00 00 01 7f 00 00 01 80 00 00 01 84 00 00 01 85 00 00 01 86 00 00 01 87 00 00 01 88 00 00 01 89 00 00 01 8a 00 00 01 8b 00 00 01 8c 00 00 01 8d 00 00 01 8e 00 00 01 8f 00 00 01 90 00 00 01 91 00 00 01 92 00 00 01 93 00 00 01 94 00 00 01 95 00 00 01 96 00 00 01 97 00 00 01 98 00 00 01 99 00 00 01 9a 00 00 01 9b 00 00 01 9c 00 00 01 9d 00 00 01 9e 00 00 01 9f];
+            interrupts = <0x1 0x9 0x4>;
+            phandle = <0x1>;
+        };
+        clk@d152000 {
+            compatible = "socionext,milbeaut-m20v-2-ccu";
+            reg = <0x0 0xd152000 0x0 0x3000>;
+            #clock-cells = <0x1>;
+            clocks = <0x2 0x3 0x4>;
+            clock-names = "UCLKXI", "AUMCLKI", "GENCLK";
+            phandle = <0x5>;
+        };
+        reset {
+            compatible = "socionext,milbeaut-m20v-reset";
+            reg = <0x0 0x1ba00200 0x0 0xe00 0x0 0x1bb00e00 0x0 0x80>;
+            reg-names = "exstop", "pcie_apb";
+            #reset-cells = <0x1>;
+            phandle = <0x7>;
+        };
+        timer@e0000a0 {
+            compatible = "socionext,milbeaut-timer";
+            reg = <0x0 0xe000000 0x0 0x20>;
+            interrupts = <0x0 0xe1 0x4>;
+            clocks = <0x5 0x20>;
+            status = "disabled";
+        };
+        updown@e004000 {
+            compatible = "socionext,milbeaut-updown-counter";
+            reg = <0x0 0xe004000 0x0 0x20>;
+            clocks = <0x5 0x20>;
+            clock-names = "mux";
+            interrupts = <0x0 0xf2 0x4>;
+            cms_type = <0x1>;
+            status = "disabled";
+        };
+        updown@e004020 {
+            compatible = "socionext,milbeaut-updown-counter";
+            reg = <0x0 0xe004020 0x0 0x20>;
+            clocks = <0x5 0x20>;
+            clock-names = "mux";
+            interrupts = <0x0 0xf3 0x4>;
+            cms_type = <0x1>;
+            status = "disabled";
+        };
+        updown@e004040 {
+            compatible = "socionext,milbeaut-updown-counter";
+            reg = <0x0 0xe004040 0x0 0x20>;
+            clocks = <0x5 0x20>;
+            clock-names = "mux";
+            interrupts = <0x0 0xf4 0x4>;
+            cms_type = <0x1>;
+            status = "disabled";
+        };
+        updown@e004060 {
+            compatible = "socionext,milbeaut-updown-counter";
+            reg = <0x0 0xe004060 0x0 0x20>;
+            clocks = <0x5 0x20>;
+            clock-names = "mux";
+            interrupts = <0x0 0xf5 0x4>;
+            cms_type = <0x1>;
+            status = "disabled";
+        };
+        updown@e004080 {
+            compatible = "socionext,milbeaut-updown-counter";
+            reg = <0x0 0xe004080 0x0 0x20>;
+            clocks = <0x5 0x20>;
+            clock-names = "mux";
+            interrupts = <0x0 0xf6 0x4>;
+            cms_type = <0x1>;
+            status = "disabled";
+        };
+        updown@e0040a0 {
+            compatible = "socionext,milbeaut-updown-counter";
+            reg = <0x0 0xe0040a0 0x0 0x20>;
+            clocks = <0x5 0x20>;
+            clock-names = "mux";
+            interrupts = <0x0 0xf7 0x4>;
+            cms_type = <0x1>;
+            status = "disabled";
+        };
+        peri_32bus {
+            compatible = "simple-bus";
+            #address-cells = <0x1>;
+            #size-cells = <0x1>;
+            ranges = <0x0 0x0 0x0 0xffffffff>;
+            dma-ranges = <0x0 0x4 0x0 0xffffffff>;
+            hdmac@e100000 {
+                compatible = "socionext,milbeaut-m20v-hdmac";
+                reg = <0xe100000 0x10000>;
+                interrupts = [00 00 00 00 00 00 01 09 00 00 00 04 00 00 00 00 00 00 01 0a 00 00 00 04 00 00 00 00 00 00 01 0b 00 00 00 04 00 00 00 00 00 00 01 0c 00 00 00 04 00 00 00 00 00 00 01 0d 00 00 00 04 00 00 00 00 00 00 01 0e 00 00 00 04 00 00 00 00 00 00 01 0f 00 00 00 04 00 00 00 00 00 00 01 10 00 00 00 04];
+                #dma-cells = <0x1>;
+                priority-rotate = <>;
+                clocks = <0x5 0x25>;
+                status = "disabled";
+                phandle = <0x6>;
+            };
+            hdmac@e110000 {
+                compatible = "socionext,milbeaut-m20v-hdmac";
+                reg = <0xe110000 0x10000>;
+                interrupts = [00 00 00 00 00 00 01 11 00 00 00 04 00 00 00 00 00 00 01 12 00 00 00 04 00 00 00 00 00 00 01 13 00 00 00 04 00 00 00 00 00 00 01 14 00 00 00 04 00 00 00 00 00 00 01 15 00 00 00 04 00 00 00 00 00 00 01 16 00 00 00 04 00 00 00 00 00 00 01 17 00 00 00 04 00 00 00 00 00 00 01 18 00 00 00 04];
+                #dma-cells = <0x1>;
+                priority-rotate = <>;
+                clocks = <0x5 0x25>;
+                status = "disabled";
+                phandle = <0xc>;
+            };
+            hdmac@e120000 {
+                compatible = "socionext,milbeaut-m20v-hdmac";
+                reg = <0xe120000 0x10000>;
+                interrupts = [00 00 00 00 00 00 01 19 00 00 00 04 00 00 00 00 00 00 01 1a 00 00 00 04 00 00 00 00 00 00 01 1b 00 00 00 04 00 00 00 00 00 00 01 1c 00 00 00 04 00 00 00 00 00 00 01 1d 00 00 00 04 00 00 00 00 00 00 01 1e 00 00 00 04 00 00 00 00 00 00 01 1f 00 00 00 04 00 00 00 00 00 00 01 20 00 00 00 04];
+                #dma-cells = <0x1>;
+                priority-rotate = <>;
+                clocks = <0x5 0x25>;
+                status = "disabled";
+            };
+            hdmac@e130000 {
+                compatible = "socionext,milbeaut-m20v-hdmac";
+                reg = <0xe130000 0x10000>;
+                interrupts = [00 00 00 00 00 00 01 21 00 00 00 04 00 00 00 00 00 00 01 22 00 00 00 04 00 00 00 00 00 00 01 23 00 00 00 04 00 00 00 00 00 00 01 24 00 00 00 04 00 00 00 00 00 00 01 25 00 00 00 04 00 00 00 00 00 00 01 26 00 00 00 04 00 00 00 00 00 00 01 27 00 00 00 04 00 00 00 00 00 00 01 28 00 00 00 04];
+                #dma-cells = <0x1>;
+                priority-rotate = <>;
+                clocks = <0x5 0x25>;
+                status = "disabled";
+            };
+        };
+        spi@f000000 {
+            compatible = "socionext,milbeaut-spi";
+            clocks = <0x5 0x29 0x5 0x26>;
+            interrupts = <0x0 0x143 0x4>;
+            reg = <0x0 0xf000000 0x0 0x1000>;
+            #address-cells = <0x1>;
+            #size-cells = "", "", "", "";
+            dmas = <0x6 0x1c 0x6 0x1b>;
+            dma-names = "tx", "rx";
+            fifo-size = <0x80>;
+            num-cs = <0x4>;
+            dma-mode = <0x1>;
+            status = "disabled";
+            spi0@0 {
+                compatible = "socionext,milbeaut-spidev";
+                reg = "", "", "", "";
+                spi-max-frequency = <0x989680>;
+                ssout-cont = <0x2>;
+            };
+            spi1@1 {
+                compatible = "socionext,milbeaut-spidev";
+                reg = <0x1>;
+                spi-max-frequency = <0x989680>;
+                ssout-cont = <0x2>;
+            };
+            spi2@2 {
+                compatible = "socionext,milbeaut-spidev";
+                reg = <0x2>;
+                spi-max-frequency = <0x989680>;
+                ssout-cont = <0x2>;
+            };
+            spi3@3 {
+                compatible = "socionext,milbeaut-spidev";
+                reg = <0x3>;
+                spi-max-frequency = <0x989680>;
+                ssout-cont = <0x2>;
+            };
+        };
+        spi@f001000 {
+            compatible = "socionext,milbeaut-spi";
+            clocks = <0x5 0x2a 0x5 0x27>;
+            interrupts = <0x0 0x144 0x4>;
+            reg = <0x0 0xf001000 0x0 0x1000>;
+            #address-cells = <0x1>;
+            #size-cells = "", "", "", "";
+            dmas = <0x6 0x1e 0x6 0x1d>;
+            dma-names = "tx", "rx";
+            fifo_size = <0x40>;
+            num-cs = <0x4>;
+            dma-mode = <0x1>;
+            status = "disabled";
+            spi0@0 {
+                compatible = "socionext,milbeaut-spidev";
+                reg = "", "", "", "";
+                spi-max-frequency = <0x989680>;
+                ssout-cont = <0x2>;
+            };
+            spi1@1 {
+                compatible = "socionext,milbeaut-spidev";
+                reg = <0x1>;
+                spi-max-frequency = <0x989680>;
+                ssout-cont = <0x2>;
+            };
+            spi2@2 {
+                compatible = "socionext,milbeaut-spidev";
+                reg = <0x2>;
+                spi-max-frequency = <0x989680>;
+                ssout-cont = <0x2>;
+            };
+            spi3@3 {
+                compatible = "socionext,milbeaut-spidev";
+                reg = <0x3>;
+                spi-max-frequency = <0x989680>;
+                ssout-cont = <0x2>;
+            };
+        };
+        spi@f002000 {
+            compatible = "socionext,milbeaut-spi";
+            clocks = <0x5 0x2b 0x5 0x28>;
+            interrupts = <0x0 0x145 0x4>;
+            reg = <0x0 0xf002000 0x0 0x1000>;
+            #address-cells = <0x1>;
+            #size-cells = "", "", "", "";
+            dmas = <0x6 0x20 0x6 0x1f>;
+            dma-names = "tx", "rx";
+            fifo_size = <0x40>;
+            num-cs = <0x4>;
+            dma-mode = <0x1>;
+            status = "disabled";
+            spi0@0 {
+                compatible = "socionext,milbeaut-spidev";
+                reg = "", "", "", "";
+                spi-max-frequency = <0x989680>;
+                ssout-cont = <0x2>;
+            };
+            spi1@1 {
+                compatible = "socionext,milbeaut-spidev";
+                reg = <0x1>;
+                spi-max-frequency = <0x989680>;
+                ssout-cont = <0x2>;
+            };
+            spi2@2 {
+                compatible = "socionext,milbeaut-spidev";
+                reg = <0x2>;
+                spi-max-frequency = <0x989680>;
+                ssout-cont = <0x2>;
+            };
+            spi3@3 {
+                compatible = "socionext,milbeaut-spidev";
+                reg = <0x3>;
+                spi-max-frequency = <0x989680>;
+                ssout-cont = <0x2>;
+            };
+        };
+        i2c@e005000 {
+            compatible = "socionext,m20v-i2c";
+            reg = <0x0 0xe005000 0x0 0x400>;
+            interrupts = <0x0 0xec 0x4>;
+            clocks = <0x5 0x24>;
+            clock-frequency = <0x186a0>;
+            status = "disabled";
+        };
+        i2c@e005400 {
+            compatible = "socionext,m20v-i2c";
+            reg = <0x0 0xe005400 0x0 0x400>;
+            interrupts = <0x0 0xed 0x4>;
+            clocks = <0x5 0x24>;
+            clock-frequency = <0x186a0>;
+            status = "disabled";
+        };
+        i2c@e005800 {
+            compatible = "socionext,m20v-i2c";
+            reg = <0x0 0xe005800 0x0 0x400>;
+            interrupts = <0x0 0xee 0x4>;
+            clocks = <0x5 0x24>;
+            clock-frequency = <0x186a0>;
+            status = "disabled";
+        };
+        i3c-master@e007000 {
+            compatible = "snps,dw-i3c-master-1.00a";
+            reg = <0x0 0xe007000 0x0 0x400>;
+            interrupts = <0x0 0xf0 0x4>;
+            clocks = <0x5 0x2c>;
+            #address-cells = <0x3>;
+            #size-cells = "", "", "", "";
+            i2c-scl-hz = <0x186a0>;
+            status = "disabled";
+        };
+        i3c-master@dff7400 {
+            compatible = "snps,dw-i3c-master-1.00a";
+            reg = <0x0 0xdff7400 0x0 0x400>;
+            interrupts = <0x0 0xf1 0x4>;
+            clocks = <0x5 0x2f>;
+            #address-cells = <0x3>;
+            #size-cells = "", "", "", "";
+            i2c-scl-hz = <0x186a0>;
+            status = "disabled";
+            usbcclogic@1d {
+                compatible = "sni,usbcclogic";
+                reg = <0x1d 0x0 0x0>;
+            };
+        };
+        usio_uart@e700000 {
+            compatible = "socionext,milbeaut-usio-uart";
+            reg = <0x0 0xe700000 0x0 0x10>;
+            interrupts = <0x0 0x131 0x4 0x0 0x13a 0x4>;
+            interrupt-names = "rx", "tx";
+            clocks = <0x5 0x25>;
+            status = "disabled";
+        };
+        usio_uart@e700010 {
+            compatible = "socionext,milbeaut-usio-uart";
+            reg = <0x0 0xe700010 0x0 0x10>;
+            interrupts = <0x0 0x132 0x4 0x0 0x13b 0x4>;
+            interrupt-names = "rx", "tx";
+            clocks = <0x5 0x25>;
+            status = "okay";
+            index = "", "", "", "";
+            uart-flow-enable = <>;
+        };
+        usio_uart@e700020 {
+            compatible = "socionext,milbeaut-usio-uart";
+            reg = <0x0 0xe700020 0x0 0x10>;
+            interrupts = <0x0 0x133 0x4 0x0 0x13c 0x4>;
+            interrupt-names = "rx", "tx";
+            clocks = <0x5 0x25>;
+            status = "disabled";
+        };
+        usio_uart@e700030 {
+            compatible = "socionext,milbeaut-usio-uart";
+            reg = <0x0 0xe700030 0x0 0x10>;
+            interrupts = <0x0 0x134 0x4 0x0 0x13d 0x4>;
+            interrupt-names = "rx", "tx";
+            clocks = <0x5 0x25>;
+            status = "disabled";
+        };
+        usio_uart@e700040 {
+            compatible = "socionext,milbeaut-usio-uart";
+            reg = <0x0 0xe700040 0x0 0x10>;
+            interrupts = <0x0 0x135 0x4 0x0 0x13e 0x4>;
+            interrupt-names = "rx", "tx";
+            clocks = <0x5 0x25>;
+            status = "disabled";
+        };
+        usio_uart@e700050 {
+            compatible = "socionext,milbeaut-usio-uart";
+            reg = <0x0 0xe700050 0x0 0x10>;
+            interrupts = <0x0 0x136 0x4 0x0 0x13f 0x4>;
+            interrupt-names = "rx", "tx";
+            clocks = <0x5 0x25>;
+            status = "disabled";
+        };
+        usio_uart@e700060 {
+            compatible = "socionext,milbeaut-usio-uart";
+            reg = <0x0 0xe700060 0x0 0x10>;
+            interrupts = <0x0 0x137 0x4 0x0 0x140 0x4>;
+            interrupt-names = "rx", "tx";
+            clocks = <0x5 0x25>;
+            status = "disabled";
+        };
+        usio_uart@e700070 {
+            compatible = "socionext,milbeaut-usio-uart";
+            reg = <0x0 0xe700070 0x0 0x10>;
+            interrupts = <0x0 0x138 0x4 0x0 0x141 0x4>;
+            interrupt-names = "rx", "tx";
+            clocks = <0x5 0x25>;
+            status = "disabled";
+        };
+        watchdog@c86c000 {
+            compatible = "arm,sp805", "arm,primecell";
+            reg = <0x0 0xc86c000 0x0 0x1000>;
+            interrupts = <0x0 0xa 0x4>;
+            clocks = <0x5 0x22 0x5 0x23>;
+            clock-names = "wdog_clk", "apb_pclk";
+            status = "disabled";
+        };
+        pinctrl@d151000 {
+            compatible = "socionext,milbeaut-m20v-pinctrl";
+            reg = <0x0 0xd151000 0x0 0x1000 0x0 0xc86f000 0x0 0x1000>;
+            reg-names = "pinctrl";
+            gpio-controller = <>;
+            #gpio-cells = <0x2>;
+            interrupt-controller = <>;
+            #interrupt-cells = <0x2>;
+            interrupts = <0x0 0xbd 0x4 0x0 0xc0 0x4 0x0 0xc2 0x4 0x0 0xc5 0x4>;
+            interrupt-names = "uhs1-1", "uhs1-2", "uhs2-1", "uhs2-2";
+            blacklist = [00 00 ff c0 00 00 c0 f0 00 00 c0 00 00 00 80 01 00 00 80 00 00 00 80 00 00 00 ff f0 00 00 e0 30 00 00 f0 00 00 00 ff 00 00 00 f0 00 00 00 00 00 00 00 f0 00 00 00 fc 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 ff 00 00 00 00 00 00 00 00 00 00 00 00 00];
+            phandle = <0xe>;
+        };
+        pinctrl@dffb000 {
+            compatible = "socionext,milbeaut-m20v-pmc-pinctrl";
+            reg = <0x0 0xdffb000 0x0 0x1000 0x0 0xdff3000 0x0 0x1000>;
+            reg-names = "pinctrl", "exiu";
+            gpio-controller = <>;
+            #gpio-cells = <0x2>;
+            interrupt-controller = <>;
+            #interrupt-cells = <0x2>;
+            interrupts = [00 00 00 00 00 00 01 6c 00 00 00 04 00 00 00 00 00 00 01 6d 00 00 00 04 00 00 00 00 00 00 01 6e 00 00 00 04 00 00 00 00 00 00 01 6f 00 00 00 04 00 00 00 00 00 00 01 70 00 00 00 04 00 00 00 00 00 00 01 71 00 00 00 04 00 00 00 00 00 00 01 72 00 00 00 04 00 00 00 00 00 00 01 73 00 00 00 04 00 00 00 00 00 00 01 74 00 00 00 04 00 00 00 00 00 00 01 75 00 00 00 04 00 00 00 00 00 00 01 76 00 00 00 04 00 00 00 00 00 00 01 77 00 00 00 04 00 00 00 00 00 00 01 78 00 00 00 04 00 00 00 00 00 00 01 79 00 00 00 04 00 00 00 00 00 00 01 7a 00 00 00 04 00 00 00 00 00 00 01 7b 00 00 00 04];
+            interrupt-names = "pin-0", "pin-1", "pin-2", "pin-3", "pin-4", "pin-8", "pin-9", "pin-10", "pin-11", "pin-12", "pin-13", "pin-rsv0", "pin-rsv1", "pin-rsv2", "pin-rsv3", "pin-rsv4";
+            blacklist = <0x0 0xff00 0x0 0xffc0>;
+            status = "disabled";
+        };
+        pcie@1b000000 {
+            compatible = "socionext,milbeaut-pcie-rc", "snps,dw-pcie";
+            device_type = "pci";
+            reg = <0x0 0x1b000000 0x0 0x400000 0x0 0x1a7f0000 0x0 0x10000 0x0 0x1bb00000 0x0 0x100>;
+            reg-names = "dbi", "config", "ctrl";
+            #address-cells = <0x3>;
+            #size-cells = <0x2>;
+            clocks = <0x5 0x2 0x5 0x1>;
+            clock-names = "auxclk", "busclk";
+            resets = <0x7 0x0 0x7 0x1 0x7 0x3 0x7 0x5>;
+            reset-names = "pwr", "soft", "bifu", "dev";
+            num-lanes = <0x4>;
+            num-viewport = <0x4>;
+            bus-range = <0x0 0xff>;
+            ranges = <0x81000000 0x0 0x0 0x0 0x1a7e0000 0x0 0x10000 0x82000000 0x0 0x1a000000 0x0 0x1a000000 0x0 0x7e0000>;
+            interrupts = <0x0 0x182 0x4 0x0 0x183 0x4>;
+            interrupt-names = "msi", "dma";
+            #interrupt-cells = <0x1>;
+            interrupt-map-mask = <0x0 0x0 0x0 0x7>;
+            interrupt-map = [00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 01 00 00 00 08 00 00 00 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 00 00 00 08 00 00 00 02 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 03 00 00 00 08 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 00 00 00 08 00 00 00 00];
+            bifur-node = <0x9>;
+            status = "disabled";
+            legacy-interrupt-controller {
+                interrupt-controller = <>;
+                #interrupt-cells = <0x1>;
+                interrupt-parent = <0x1>;
+                interrupts = <0x0 0x181 0x4>;
+                phandle = <0x8>;
+            };
+        };
+        pcie@1b400000 {
+            compatible = "socionext,milbeaut-pcie-rc-bifur", "snps,dw-pcie";
+            device_type = "pci";
+            reg = <0x0 0x1b400000 0x0 0x400000 0x0 0x1aff0000 0x0 0x10000 0x0 0x1bb00200 0x0 0x100>;
+            reg-names = "dbi", "config", "ctrl";
+            #address-cells = <0x3>;
+            #size-cells = <0x2>;
+            clocks = <0x5 0x2 0x5 0x0>;
+            clock-names = "auxclk", "busclk";
+            resets = <0x7 0x0 0x7 0x2 0x7 0x4 0x7 0x6>;
+            reset-names = "pwr", "soft", "bifu", "dev";
+            num-lanes = <0x2>;
+            num-viewport = <0x4>;
+            ranges = <0x81000000 0x0 0x0 0x0 0x1afe0000 0x0 0x10000 0x82000000 0x0 0x1a800000 0x0 0x1a800000 0x0 0x7e0000>;
+            interrupts = <0x0 0x185 0x4 0x0 0x186 0x4>;
+            interrupt-names = "msi", "dma";
+            #interrupt-cells = <0x1>;
+            interrupt-map-mask = <0x0 0x0 0x0 0x7>;
+            interrupt-map = [00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 01 00 00 00 0a 00 00 00 03 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 02 00 00 00 0a 00 00 00 02 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 03 00 00 00 0a 00 00 00 01 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 04 00 00 00 0a 00 00 00 00];
+            status = "disabled";
+            phandle = <0x9>;
+            legacy-interrupt-controller {
+                interrupt-controller = <>;
+                #interrupt-cells = <0x1>;
+                interrupt-parent = <0x1>;
+                interrupts = <0x0 0x184 0x4>;
+                phandle = <0xa>;
+            };
+        };
+        exs_32bus {
+            compatible = "simple-bus";
+            #address-cells = <0x1>;
+            #size-cells = <0x1>;
+            ranges = <0x0 0x0 0x0 0xfffffffe>;
+            dma-ranges = <0x80000000 0x4 0x0 0x80000000>;
+            mmc0@19830000 {
+                compatible = "socionext,milbeaut-m20v-sdhci-3.0";
+                reg = <0x19830000 0x4000>;
+                interrupts = <0x0 0xba 0x4>;
+                bus-width = <0x4>;
+                clocks = <0x5 0x4 0x5 0x3>;
+                clock-names = "core", "iface";
+                fujitsu,cmd-dat-delay-select = <>;
+                status = "okay";
+                sd-uhs-sdr25 = <>;
+                max-clock-with-jitter = <>;
+            };
+            nand-controller@19800000 {
+                status = "disabled";
+                compatible = "cdns,hp-nfc";
+                reg = <0x19800000 0x10000 0x19000000 0x10000>;
+                reg-names = "reg", "sdma";
+                ecc-sec-size = <0x400>;
+                clocks = <0x5 0xd>;
+                clock-names = "nf_clk";
+                cdns,board-delay-ps = <0x12de>;
+                interrupts = <0x0 0xc7 0x4>;
+                resets = <0x7 0xa>;
+                #address-cells = <0x1>;
+                #size-cells = "", "", "", "";
+                nand@0 {
+                    reg = "", "", "", "";
+                    label = "nand-1";
+                };
+            };
+            emmc@19810000 {
+                compatible = "socionext,mlb01-emmc-5.0";
+                reg = <0x19810200 0x200 0x19810000 0x200>;
+                reg-names = "srs", "hrs";
+                interrupts = <0x0 0xd5 0x4>;
+                clocks = <0x5 0x2e 0x5 0x2d>;
+                clock-names = "core", "iface";
+                max-frequency = <0xbebc200>;
+                bus-width = <0x8>;
+                non-removable = <>;
+                disable-wp = <>;
+                cap-mmc-highspeed = <>;
+                mmc-ddr-1_8v = <>;
+                mmc-hs200-1_8v = <>;
+                mmc-hs400-1_8v = <>;
+                resets = <0x7 0xb>;
+                status = "disabled";
+            };
+        };
+        misc_top@d150000 {
+            compatible = "socionext,misctop-m20v";
+            reg = <0x0 0xd150000 0x0 0x800>;
+            status = "disabled";
+        };
+        ethernet {
+            status = "disabled";
+            compatible = "socionext,ogma";
+            reg = <0x0 0x19840000 0x0 0x4000>;
+            interrupts = <0x0 0xb3 0x4 0x0 0xb4 0x4>;
+            resets = <0x7 0x7>;
+            clocks = <0x5 0xf 0x5 0x10 0x5 0x11 0x5 0x12 0x5 0x14>;
+            clock-names = "NETAUCLK", "NETACLK", "NETPCLK", "NETCLK", "NETRCLK";
+            #address-cells = <0x1>;
+            #size-cells = "", "", "", "";
+            ethernet-phy@1 {
+                device_type = "ethernet-phy";
+                compatible = "ethernet-phy-ieee802.3-c22";
+                reg = <0x1>;
+            };
+        };
+        usb31@19880000 {
+            compatible = "socionext,f_usb31drd_m20v";
+            reg = <0x0 0x1ba60000 0x0 0x20000>;
+            reg-names = "reg-subsys";
+            #address-cells = <0x2>;
+            #size-cells = <0x2>;
+            clocks = <0x5 0x13>;
+            clock-names = "apb_bus";
+            ranges = <>;
+            resets = <0x7 0x8 0x7 0x9>;
+            reset-names = "reset", "hif";
+            dwc3@19880000 {
+                compatible = "snps,dwc3";
+                reg = <0x0 0x19880000 0x0 0x10000>;
+                interrupts = <0x0 0xb9 0x4>;
+                clocks = <0x2 0x5 0x13 0xb>;
+                clock-names = "ref", "bus_early", "suspend";
+                snps,has-lpm-erratum = <0x1>;
+                dr_mode = "peripheral";
+            };
+        };
+        cnn_drv {
+            compatible = "verisilicon,vip-device";
+            ranges = <>;
+            interrupts = <0x0 0x5f 0x4>;
+            dma-ranges = <0x0 0x4 0x0 0xfffffffe>;
+            status = "disabled";
+        };
+        arm_32bus {
+            compatible = "simple-bus";
+            #address-cells = <0x1>;
+            #size-cells = <0x1>;
+            ranges = <0x0 0x0 0x0 0xffffffff>;
+            dma-ranges = <0x0 0x4 0x0 0xfffffffe>;
+            dma-controller@c840000 {
+                status = "disabled";
+                compatible = "socionext,milbeaut-m10v-xdmac";
+                reg = <0xc840000 0x1000>;
+                interrupts = <0x0 0x2 0x4 0x0 0x3 0x4 0x0 0x4 0x4 0x0 0x5 0x4>;
+                #dma-cells = <0x1>;
+                dma-channels = <0x4>;
+            };
+            dma-controller@c850000 {
+                status = "disabled";
+                compatible = "socionext,milbeaut-m10v-xdmac";
+                reg = <0xc850000 0x1000>;
+                interrupts = <0x0 0x6 0x4 0x0 0x7 0x4 0x0 0x8 0x4 0x0 0x9 0x4>;
+                #dma-cells = <0x1>;
+                dma-channels = <0x4>;
+                phandle = <0xd>;
+            };
+        };
+        pwm@e002000 {
+            status = "disabled";
+            compatible = "socionext,milbeaut-pwm";
+            reg = <0x0 0xe002000 0x0 0x400 0x0 0xe180000 0x0 0x10000>;
+            interrupts = <0x0 0xf8 0x4 0x0 0xfc 0x4>;
+            clocks = <0x5 0x20>;
+            base-rate = <0xcdfe60>;
+            #pwm-cells = <0x3>;
+        };
+        pwm@e002400 {
+            status = "disabled";
+            compatible = "socionext,milbeaut-pwm";
+            reg = <0x0 0xe002400 0x0 0x400 0x0 0xe190000 0x0 0x10000>;
+            interrupts = <0x0 0xf9 0x4 0x0 0xfd 0x4>;
+            clocks = <0x5 0x20>;
+            #pwm-cells = <0x3>;
+        };
+        pwm@e002800 {
+            status = "disabled";
+            compatible = "socionext,milbeaut-pwm";
+            reg = <0x0 0xe002800 0x0 0x400 0x0 0xe1a0000 0x0 0x10000>;
+            interrupts = <0x0 0xfa 0x4 0x0 0xfe 0x4>;
+            clocks = <0x5 0x20>;
+            #pwm-cells = <0x3>;
+        };
+        pwm@e002c00 {
+            status = "disabled";
+            compatible = "socionext,milbeaut-pwm";
+            reg = <0x0 0xe002c00 0x0 0x400 0x0 0xe1b0000 0x0 0x10000>;
+            interrupts = <0x0 0xfb 0x4 0x0 0xff 0x4>;
+            clocks = <0x5 0x20>;
+            #pwm-cells = <0x3>;
+        };
+        noc@14c0a000 {
+            compatible = "socionext,noc-m20v";
+            reg = <0x0 0x14c0a000 0x0 0x80 0x0 0x14c0d000 0x0 0x80 0x0 0x14c0e000 0x0 0x80>;
+            reg-names = "bar02", "bar11", "bar12";
+            status = "disabled";
+        };
+        timer64_0@e001000 {
+            compatible = "socionext,milbeaut-timer64";
+            reg = <0x0 0xe001000 0x0 0x400>;
+            clocks = <0x5 0x21>;
+            clock-names = "base";
+            dmas = <0xc 0x28>;
+            dma-names = "rx";
+            status = "disabled";
+        };
+        timer64_1@e001400 {
+            compatible = "socionext,milbeaut-timer64";
+            reg = <0x0 0xe001400 0x0 0x400>;
+            clocks = <0x5 0x21>;
+            clock-names = "base";
+            dmas = <0xc 0x29>;
+            dma-names = "rx";
+            status = "disabled";
+        };
+        timer64_2@e001800 {
+            compatible = "socionext,milbeaut-timer64";
+            reg = <0x0 0xe001800 0x0 0x400>;
+            clocks = <0x5 0x21>;
+            clock-names = "base";
+            dmas = <0xc 0x2a>;
+            dma-names = "rx";
+            status = "disabled";
+        };
+        snrtos0@0 {
+            compatible = "socionext,ipcu-device";
+            reg = <0x0 0xc851000 0x0 0x1000>;
+            status = "disabled";
+            dst-unit = "", "", "", "";
+            dst-mb = "", "", "", "";
+            src-int-ch = <0x8>;
+            dst-int-ch = "", "", "", "";
+            interrupts = <0x0 0x13 0x4>;
+            direction = "send";
+        };
+        snrtos1@0 {
+            compatible = "socionext,ipcu-device";
+            reg = <0x0 0xc852000 0x0 0x1000>;
+            status = "disabled";
+            dst-unit = <0x1>;
+            dst-mb = "", "", "", "";
+            src-int-ch = <0x8>;
+            dst-int-ch = "", "", "", "";
+            interrupts = <0x0 0x23 0x4>;
+            direction = "send";
+        };
+        snrtos2@0 {
+            compatible = "socionext,ipcu-device";
+            reg = <0x0 0xc853000 0x0 0x1000>;
+            status = "disabled";
+            dst-unit = <0x2>;
+            dst-mb = "", "", "", "";
+            src-int-ch = <0x8>;
+            dst-int-ch = "", "", "", "";
+            interrupts = <0x0 0x33 0x4>;
+            direction = "send";
+        };
+        dsp_32bus {
+            compatible = "simple-bus";
+            #address-cells = <0x1>;
+            #size-cells = <0x1>;
+            ranges = <0x0 0x0 0x0 0xfffffffe>;
+            dma-ranges = <0x0 0x4 0x0 0xfffffffe>;
+            xm6_peri {
+                compatible = "socionext,dsp-peri-device";
+                is-xm6 = <0x1>;
+                reg = <0x1d000000 0xcc 0x1c000000 0x80000 0x1c200000 0x10000>;
+                dmas = <0xd 0x0>;
+                dma-names = "your_xdmac";
+                status = "disabled";
+            };
+            cnn_peri {
+                compatible = "socionext,dsp-peri-device";
+                is-xm6 = "", "", "", "";
+                reg = <0x1d000000 0xcc 0x1d04042c 0x4>;
+                status = "disabled";
+            };
+            dsp_ipcu_0 {
+                compatible = "socionext,dsp-ipcu-device";
+                reg = <0x1d001000 0x904>;
+                interrupts = <0x0 0x5b 0x4>;
+                dst-mb = "", "", "", "";
+                src-int-ch = "", "", "", "";
+                dst-int-ch = <0x4>;
+                direction = "send";
+                status = "disabled";
+            };
+            dsp_ipcu_1 {
+                compatible = "socionext,dsp-ipcu-device";
+                interrupts = <0x0 0x5c 0x4>;
+                dst-mb = <0x1>;
+                src-int-ch = <0x4>;
+                dst-int-ch = <0x1>;
+                direction = "recv";
+                status = "disabled";
+            };
+            xm6_ipcu_2 {
+                compatible = "socionext,xm6-ipcu-device";
+                unit = <0x2>;
+                interrupts = <0x0 0x5d 0x4>;
+                status = "disabled";
+            };
+            xm6_ipcu_3 {
+                compatible = "socionext,xm6-ipcu-device";
+                unit = <0x3>;
+                interrupts = <0x0 0x5e 0x4>;
+                status = "disabled";
+            };
+            dsp_ipcu_2 {
+                status = "disabled";
+            };
+            dsp_ipcu_3 {
+                status = "disabled";
+            };
+        };
+        exsint@1ba01010 {
+            compatible = "socionext,exsint-m20v";
+            #address-cells = <0x1>;
+            #size-cells = <0x1>;
+            reg = <0x0 0x1ba01010 0x0 0x4 0x0 0x1ba00020 0x0 0x4>;
+            ret-names = "intstat", "intmsk";
+            interrupts = <0x0 0xd2 0x4>;
+            status = "disabled";
+        };
+        snrtos0@1 {
+            status = "disabled";
+            compatible = "socionext,ipcu-device";
+            dst-unit = "", "", "", "";
+            dst-mb = <0x1>;
+            src-int-ch = <0x9>;
+            dst-int-ch = <0x1>;
+            interrupts = <0x0 0x14 0x4>;
+            direction = "send";
+        };
+        snrtos0@2 {
+            status = "disabled";
+            compatible = "socionext,ipcu-device";
+            dst-unit = "", "", "", "";
+            dst-mb = <0x2>;
+            src-int-ch = <0xa>;
+            dst-int-ch = <0x2>;
+            interrupts = <0x0 0x15 0x4>;
+            direction = "send";
+        };
+        snrtos0@3 {
+            status = "disabled";
+            compatible = "socionext,ipcu-device";
+            dst-unit = "", "", "", "";
+            dst-mb = <0x3>;
+            src-int-ch = <0xb>;
+            dst-int-ch = <0x3>;
+            interrupts = <0x0 0x16 0x4>;
+            direction = "send";
+        };
+        snrtos0@4 {
+            status = "disabled";
+            compatible = "socionext,ipcu-device";
+            dst-unit = "", "", "", "";
+            dst-mb = <0x4>;
+            src-int-ch = <0xc>;
+            dst-int-ch = <0x4>;
+            interrupts = <0x0 0x17 0x4>;
+            direction = "send";
+        };
+        snrtos0@5 {
+            status = "disabled";
+            compatible = "socionext,ipcu-device";
+            dst-unit = "", "", "", "";
+            dst-mb = <0x5>;
+            src-int-ch = <0xd>;
+            dst-int-ch = <0x5>;
+            interrupts = <0x0 0x18 0x4>;
+            direction = "send";
+        };
+        snrtos0@6 {
+            status = "disabled";
+            compatible = "socionext,ipcu-device";
+            dst-unit = "", "", "", "";
+            dst-mb = <0x6>;
+            src-int-ch = <0xe>;
+            dst-int-ch = <0x6>;
+            interrupts = <0x0 0x19 0x4>;
+            direction = "send";
+        };
+        snrtos0@7 {
+            status = "disabled";
+            compatible = "socionext,ipcu-device";
+            dst-unit = "", "", "", "";
+            dst-mb = <0x7>;
+            src-int-ch = <0xf>;
+            dst-int-ch = <0x7>;
+            interrupts = <0x0 0x1a 0x4>;
+            direction = "send";
+        };
+        snrtos1@1 {
+            status = "disabled";
+            compatible = "socionext,ipcu-device";
+            dst-unit = <0x1>;
+            dst-mb = <0x1>;
+            src-int-ch = <0x9>;
+            dst-int-ch = <0x1>;
+            interrupts = <0x0 0x24 0x4>;
+            direction = "send";
+        };
+        snrtos1@2 {
+            status = "disabled";
+            compatible = "socionext,ipcu-device";
+            dst-unit = <0x1>;
+            dst-mb = <0x2>;
+            src-int-ch = <0xa>;
+            dst-int-ch = <0x2>;
+            interrupts = <0x0 0x25 0x4>;
+            direction = "send";
+        };
+        snrtos1@3 {
+            status = "disabled";
+            compatible = "socionext,ipcu-device";
+            dst-unit = <0x1>;
+            dst-mb = <0x3>;
+            src-int-ch = <0xb>;
+            dst-int-ch = <0x3>;
+            interrupts = <0x0 0x26 0x4>;
+            direction = "send";
+        };
+        snrtos1@4 {
+            status = "disabled";
+            compatible = "socionext,ipcu-device";
+            dst-unit = <0x1>;
+            dst-mb = <0x4>;
+            src-int-ch = <0xc>;
+            dst-int-ch = <0x4>;
+            interrupts = <0x0 0x27 0x4>;
+            direction = "send";
+        };
+        snrtos1@5 {
+            status = "disabled";
+            compatible = "socionext,ipcu-device";
+            dst-unit = <0x1>;
+            dst-mb = <0x5>;
+            src-int-ch = <0xd>;
+            dst-int-ch = <0x5>;
+            interrupts = <0x0 0x28 0x4>;
+            direction = "send";
+        };
+        snrtos1@6 {
+            status = "disabled";
+            compatible = "socionext,ipcu-device";
+            dst-unit = <0x1>;
+            dst-mb = <0x6>;
+            src-int-ch = <0xe>;
+            dst-int-ch = <0x6>;
+            interrupts = <0x0 0x29 0x4>;
+            direction = "send";
+        };
+        snrtos1@7 {
+            status = "disabled";
+            compatible = "socionext,ipcu-device";
+            dst-unit = <0x1>;
+            dst-mb = <0x7>;
+            src-int-ch = <0xf>;
+            dst-int-ch = <0x7>;
+            interrupts = <0x0 0x2a 0x4>;
+            direction = "send";
+        };
+        snrtos2@1 {
+            status = "disabled";
+            compatible = "socionext,ipcu-device";
+            dst-unit = <0x2>;
+            dst-mb = <0x1>;
+            src-int-ch = <0x9>;
+            dst-int-ch = <0x1>;
+            interrupts = <0x0 0x34 0x4>;
+            direction = "send";
+        };
+        snrtos2@2 {
+            status = "disabled";
+            compatible = "socionext,ipcu-device";
+            dst-unit = <0x2>;
+            dst-mb = <0x2>;
+            src-int-ch = <0xa>;
+            dst-int-ch = <0x2>;
+            interrupts = <0x0 0x2d 0x4>;
+            direction = "recv";
+        };
+        snrtos2@3 {
+            status = "disabled";
+            compatible = "socionext,ipcu-device";
+            dst-unit = <0x2>;
+            dst-mb = <0x3>;
+            src-int-ch = <0xb>;
+            dst-int-ch = <0x3>;
+            interrupts = <0x0 0x2e 0x4>;
+            direction = "recv";
+        };
+        snrtos2@4 {
+            status = "disabled";
+            compatible = "socionext,ipcu-device";
+            dst-unit = <0x2>;
+            dst-mb = <0x4>;
+            src-int-ch = <0xc>;
+            dst-int-ch = <0x4>;
+            interrupts = <0x0 0x2f 0x4>;
+            direction = "recv";
+        };
+        snrtos2@5 {
+            status = "disabled";
+            compatible = "socionext,ipcu-device";
+            dst-unit = <0x2>;
+            dst-mb = <0x5>;
+            src-int-ch = <0xd>;
+            dst-int-ch = <0x5>;
+            interrupts = <0x0 0x30 0x4>;
+            direction = "recv";
+        };
+        snrtos2@6 {
+            status = "disabled";
+            compatible = "socionext,ipcu-device";
+            dst-unit = <0x2>;
+            dst-mb = <0x6>;
+            src-int-ch = <0xe>;
+            dst-int-ch = <0x6>;
+            interrupts = <0x0 0x31 0x4>;
+            direction = "recv";
+        };
+        snrtos2@7 {
+            status = "disabled";
+            compatible = "socionext,ipcu-device";
+            dst-unit = <0x2>;
+            dst-mb = <0x7>;
+            src-int-ch = <0xf>;
+            dst-int-ch = <0x7>;
+            interrupts = <0x0 0x32 0x4>;
+            direction = "recv";
+        };
+    };
+    aliases {
+        serial0 = "/soc/usio_uart@e700010";
+        serial1 = "/soc/usio_uart@e700070";
+    };
+    chosen {
+        bootargs = "rdinit=/sbin/finit root=/dev/mtdblock0 slram=slram0,0x4012A0000,+0x00400000,slram1,0x4016A0000,+0x02060000 rootwait nr_cpu=1 nokaslr loglevel=0 console=null";
+        stdout-path = "serial1:115200n8";
+    };
+    clocks {
+        uclk48xi {
+            compatible = "fixed-clock";
+            #clock-cells = "", "", "", "";
+            clock-frequency = <0x2dc6c00>;
+            phandle = <0x2>;
+        };
+        uclk48xi_div2 {
+            compatible = "fixed-factor-clock";
+            #clock-cells = "", "", "", "";
+            clocks = <0x2>;
+            clock-div = <0x2>;
+            clock-mult = <0x1>;
+            phandle = <0xb>;
+        };
+        genclk {
+            compatible = "fixed-clock";
+            #clock-cells = "", "", "", "";
+            clock-frequency = <0x19bfcc0>;
+            phandle = <0x4>;
+        };
+        aumclk {
+            compatible = "fixed-clock";
+            #clock-cells = "", "", "", "";
+            clock-frequency = <0xbaeb900>;
+            phandle = <0x3>;
+        };
+    };
+    memory@4,03700000 {
+        device_type = "memory";
+        reg = <0x4 0x3700000 0x0 0xa000000>;
+    };
+    shared_commem {
+        compatible = "socionext, shared-commem";
+        address64 = <>;
+        buf-addr = <0x4 0xac000008>;
+        buf-size = <0x4 0xac000010>;
+        sync-addr = <0x4 0xac000018>;
+        sync-size = <0x4 0xac000020>;
+        video-addr = <0x4 0xac000028>;
+        video-size = <0x4 0xac000030>;
+        audio-addr = <0x4 0xac000038>;
+        audio-size = <0x4 0xac000040>;
+        status = "disable";
+    };
+    nor_mem@20000000 {
+        compatible = "simple-bus";
+        status = "disabled";
+        #address-cells = <0x1>;
+        #size-cells = <0x1>;
+        ranges = <0x0 0x0 0x0 0xfffffffe>;
+        flash@20000000 {
+            compatible = "cfi-flash";
+            #address-cells = <0x1>;
+            #size-cells = <0x1>;
+            reg = <0x20000000 0x10000000>;
+            bank-width = <0x2>;
+            partition@0 {
+                reg = <0x0 0x1000000>;
+                label = "nor-top";
+            };
+        };
+    };
+    snipcufs_rtos@0 {
+        compatible = "socionext,ipcufs-rtos";
+        ipcu_unit = "", "", "", "";
+        ipcu_mb = <0x7 0x6>;
+        reg = <0x4 0xac000008 0x0 0x1000>;
+    };
+    gpio-leds {
+        compatible = "gpio-leds";
+        led10 {
+            status = "disabled";
+            label = "led14";
+            gpios = <0xe 0x2d 0x0>;
+            linux,default-trigger = "off";
+        };
+    };
+};

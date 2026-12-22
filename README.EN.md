@@ -19,6 +19,7 @@ The repository is organised as **top-level project folders**: each folder is a s
 | Full delivery package | [`S5M2X_V27_字节级全量交付包/`](S5M2X_V27_字节级全量交付包/README.md): **20,964 master rows**, 38-sheet XLSX, **53,653-line report / chapters 1–123**, 5,180 files (~101.5 MB) |
 | Latest hardware progress | **FULL 1080p 60p true PDAF** (2026-12-21, all frame rates); **native precision-AF 4-module 660 B stack active in camera DRAM** (2026-12-22, 7/7 read-backs); **built-in ARRI LogC3** (2026-12-17, S1M2E native 1:1) |
 | Emulator | Custom QEMU `s5m2` model boots real firmware to the first screen; power-on / storage / USB / lens / audio / sensor / ICC lines closed and unified ([`519-…`](杂项/docs/519-模拟器1比1差距矩阵与补齐计划-20261209.md), [`530-模拟器整体收束与回归-20261210.md`](杂项/docs/530-模拟器整体收束与回归-20261210.md)) |
+| OpenHarmony | New root [`OpenHarmony/`](OpenHarmony/README.md): Linux 6.6.166 LTS + OpenHarmony lightweight softbus / QCA9377 wireless / GPL RTOS-bridge work; stages 1–2 pass in local QEMU, not yet on hardware |
 | Read-only tools | **CamTop v2.8** ([`CamTop性能监测软件/`](CamTop性能监测软件/README.md), macOS 14+ / Apple Silicon); USB-C console tools and read-only probes |
 | Research boundary | Hardware work is read-only by default; reversible DRAM patches (battery pull restores stock) are marked; no NAND writes or custom firmware flashing |
 
@@ -40,53 +41,59 @@ The repository is organised as **top-level project folders**: each folder is a s
 - **What is inside**: `video_isp_patch/` (generators/validators and `data/` for 13 patches: PDAF F18, GyroEIS Walk ramp, full-range `BIS+OIS+EIS=1000` matrix, Walking IIR, V-Log CNR 4KB, 13-step 3DNR, `eis.c` damping, 17³ cinema TDL); `video_stabilize.py` (Google L1-Optimal + MeshFlow + Lanczos-4); `gyro_stab.c` and Mac/aarch64 builds; `video_denoise.py` (5-frame 2D DFT denoiser); `results/` comparison clips, `.gcsv`, cinema `.cube`.
 - **Progress**: 13/13 in-camera patch items pass local-QEMU write-back validation; L1+MeshFlow self-test jitter RMS 7.08→0; gyro/denoise self-tests pass. **Not flashed to the camera.** ⚠ mutually exclusive with Google HDR TDL (`§122.6`).
 
-### 3. [`af-research/`](af-research/README.md) — autofocus research
+### 3. [`OpenHarmony/`](OpenHarmony/README.md) — Linux 6.6.166 LTS + OpenHarmony lightweight softbus and wireless work
+
+- **What it is**: upgrades Core 3 from Linux 4.19 to Linux 6.6.166 LTS + an OpenHarmony lightweight softbus/control plane while keeping the factory Core 0–2 RTOS imaging pipeline; includes QCA9377 wireless, GPL rewrites of the RTOS bridge drivers, SD→NAS sync and a LUMIX-Lab-style control API.
+- **What is inside**: `01-架构与协议调研/` (27 feasibility/protocol/display/memory reports and `H1-OH.md`); `02-OH-L2主系统与去界面路线/` (OH-L2 summary, reports 439–457, demo/research/scripts and `svc.jsonl`); `03-代码原型与模拟器脚本/` (ICC/ICSM/exmem port and bus prototypes, 48 checks); `04-外部鸿蒙生态联动/`; two `05-*` protocol/engineering documents; `drivers-and-kernel/` (4.19 SDIO/BT patches, GPL bridge-driver sources and `.ko`s, 5.10 platform driver sources, 6.6 kernel/DTB/initramfs/userland prebuilds); `tools/` (`run-k66-emu-nas.sh`, `lumix-oh-ctl.py`, `lumix-dbg.py`).
+- **Progress**: local QEMU path closed for stage 1 (SDIO 200MHz, open `.ko` loading, Bluetooth 5.0 replies) and stage 2 (`Image-6.6.166-s5m2x` + `ath10k_sdio`/`hci_qca` + GICv3 SGI 15 + clean initramfs ~12 MB RAM + SD→WebDAV/NAS). **All local-QEMU/offline verification; no hardware writes yet.** Pruning/sanitising notes: [`OpenHarmony/PUBLISH-NOTES.md`](OpenHarmony/PUBLISH-NOTES.md).
+
+### 4. [`af-research/`](af-research/README.md) — autofocus research
 
 - **What it is**: autofocus studies from Sony/Nikon/S1R2 comparisons to native S5M2X AF modifications: reports 000–004b plus `af-global/`, `docs/`, `visual/`, `tools/`, `evidence/`, `work/`.
 - **What is inside**: 000–004b; AF reports, figures and evidence; the **`机内原生精准追焦优化/`** topic with reports 853/826, `manifest-precision.json`, `src/` (`cell_hyst.S`, `mov_lock.S`, `slot_hyst.S`, `tail_zero.S`, `roi2x.S`, `point_or.S`) and `scripts/`.
 - **Progress**: **4-module 660 B precision-AF stack** (`PDAF-F18`, `CellHyst`, `MovLock`, `SlotHyst`) passed Unicorn regression, local x27 boot (`diff_px=0`) and **2026-12-22 real-camera `04DA:2370` EL3 v4 pure-DRAM 7/7 read-back**. P0 (60 Hz PDAF + S1R2 AF-C), `TailZero`, `B3v2`, `ROI2x` passed Unicorn and are packaged offline but **not yet on hardware**. S1R2 `59_hm_d_reid.bin` / eye-model work is research-only. Independent of, and stackable with, [`1080p-full-60p-pdaf/`](1080p-full-60p-pdaf/README.md).
 
-### 4. [`ai-recognition/`](ai-recognition/README.md) — AI recognition and Sony AF
+### 5. [`ai-recognition/`](ai-recognition/README.md) — AI recognition and Sony AF
 
 - **What it is**: S5M2X in-camera AI recognition ("who AI sees → whom AF tracks"), Sony AF porting/simulation and optimisation options, plus the external-AI AF master plan 517.
 - **What is inside**: reports 470–499 / 514–517, [`AI识别全景-合订本.md`](ai-recognition/AI识别全景-合订本.md), HTML graphs and five XLSX tables, `sections/ data/ evidence/ tools/`, [`517-外置AI识别-总方案.md`](ai-recognition/517-外置AI识别-总方案.md).
 - **Progress**: static architecture complete (two AI stacks, seven models, 320×212 input, two inference stages, 13×5 selection, AI→AF hand-off, full-pipeline optimisation and failure/retry analysis); patches A/B1/B2/B3 and AF v2 have Unicorn/x27 validation, some still need hardware A/B; **no hardware writes**.
 
-### 5. [`arrilogc3/`](arrilogc3/README.md) — native ARRI LogC3
+### 6. [`arrilogc3/`](arrilogc3/README.md) — native ARRI LogC3
 
 - **What it is**: feasibility, curve calibration, S1M2E parameter alignment, in-camera LUT/recording chain and hardware validation of built-in ARRI LogC3.
 - **What is inside**: reports 164 / 176 / 543 / 544 and 591–667; `paired/`; [`s1m2e_1to1/`](arrilogc3/s1m2e_1to1/) reproduction pack; install guide, `arrilog-extract/`, `tools/`, `images/`, `emu/`.
 - **Progress**: **2026-12-17 built-in ARRI LogC3 verified on hardware** (S1M2E native 1:1); three installation routes and the 667 tutorial. Large LUTs / third-party packages are not published; binary fragments rebuild from CSV.
 
-### 6. [`lumix-core/`](lumix-core/README.md) — S5M2X feature base
+### 7. [`lumix-core/`](lumix-core/README.md) — S5M2X feature base
 
 - **What it is**: an offline prototype for features and UI: plugin host, Chinese menu web app, device-side menu and OSD-overlay experiments.
 - **What is inside**: `core.c`, `plugins/`, `Makefile`; [`menu/Lumix-Core.html`](lumix-core/menu/Lumix-Core.html) (1140 factory items + 8 themes) and build scripts; `device/` (aarch64 static device menu, local emulator only); `images/overlay6–8`.
 - **Progress**: host/web menu works; the device menu boots and navigates in the local emulator (960×640, diff checks pass); camera-UI coexistence and hardware-key tests have initial emulator results. **Never connected to a real camera; framebuffer/key/table addresses remain x27 assumptions.** Factory functions are browse-only; input ownership and popup avoidance are unresolved.
 
-### 7. [`CamTop性能监测软件/`](CamTop性能监测软件/README.md) — read-only performance monitor
+### 8. [`CamTop性能监测软件/`](CamTop性能监测软件/README.md) — read-only performance monitor
 
 - **What it is**: a native macOS 14+ / Apple Silicon **read-only** monitor of RTOS cores 0–2, Linux CPU3, 508 RTOS tasks, SMU ledgers and task stacks over the USB-C debug console (`04da:2380`).
 - **What is inside**: [`源码/`](CamTop性能监测软件/源码/) (Swift + build.py + on-camera read-only `readmem` tools); [`软件/CamTop.app`](CamTop性能监测软件/软件/CamTop.app) and `CamTop-Mac.zip`; `文档/`; `预览/` (real sampling charts and UI).
 - **Progress**: **v2.8 (build 20)**; hardware acceptance 2026-12-21 passed (true state43 states, single-process `rdy`/`tick`, GPU2D busy duty). 16 tests PASS, `--offline-check` PASS. Reads only `/dev/exmem` + `/proc`; **no writes to camera RAM/NAND/firmware/SD**; log replay offline.
 
-### 8. [`1080p-full-60p-pdaf/`](1080p-full-60p-pdaf/README.md) — FULL 1080p 60p true PDAF (sensor readout)
+### 9. [`1080p-full-60p-pdaf/`](1080p-full-60p-pdaf/README.md) — FULL 1080p 60p true PDAF (sensor readout)
 
 - **What it is**: switches FULL 1920×1080 >30p sensor readout from factory h2v2 `SDM18` to native `ims25` 1×3 `SDM10`, restoring phase information.
 - **What is inside**: [`FULL_1080P60_TRUE_PDAF_GUIDE_20261221.md`](1080p-full-60p-pdaf/FULL_1080P60_TRUE_PDAF_GUIDE_20261221.md); success path/tools, offline analyses (246), stage reports (192), logs (1,194), tools, history and duplicate manifest — 1,724 files.
 - **Progress**: **2026-12-21 hardware multi-rate validation passed** (59.94p / 50p / 48p / 47.95p / VFR; focus + full frame + tracking); recipe 29 patches / 172 B, merged into delivery package [`§121`](S5M2X_V27_字节级全量交付包/03_报告/S5M2X_V27_字节级寄存器级全拆解.md) and `PD2121-*`. 100% DRAM-only; battery pull reverts. **Closed.**
 
-### 9. [`S5M2X_V27_字节级全量交付包/`](S5M2X_V27_字节级全量交付包/README.md) — the 443 full delivery package
+### 10. [`S5M2X_V27_字节级全量交付包/`](S5M2X_V27_字节级全量交付包/README.md) — the 443 full delivery package
 
 - **What it is**: the single authoritative full package: byte/register-level disassembly, measurements, graphs, reviews and pseudocode.
 - **What is inside**: `01_图谱` (interactive HTML), `02_总表` (38-sheet XLSX), `03_报告` (53,653 lines, chapters 1–123), `04_QA`, `05_数据/master_rows.csv` (20,964 × 18), `06_修改索引`, `07_版本差分`, `08–24`, `36_全面深挖20261213/`, `37_参数复核20261215/` (review + 1,414 functions / 375,694 instructions).
 - **Progress**: 2026-12-21 added FULL 1080p60 true PDAF (21 `PD2121-*` + §121); **2026-12-22 added, append-only**, 60 rows `GC22-*` / `STAB22-*` / `AF22-*` (20,904→20,964) and **§122–§123**, with XLSX details/WF/overview/indexes synchronised. **Previous 20,904 rows and existing chapters are preserved; new data is appended.** No firmware, keys, EEPROM dumps or credentials; see [`PUBLISH-NOTES.md`](S5M2X_V27_字节级全量交付包/PUBLISH-NOTES.md).
 - **Key boundary**: Google HDR 17³ TDL and cinema 17³ TDL share the same planes and are mutually exclusive ([`§122.6`](S5M2X_V27_字节级全量交付包/03_报告/S5M2X_V27_字节级寄存器级全拆解.md)); `37_参数复核20261215/` reviewed the old 20,883-row snapshot and is unchanged; newer chapters/reviews override older conflicts.
 
-### 10. [`杂项/`](杂项/README.md) — shared reference and historical archive
+### 11. [`杂项/`](杂项/README.md) — shared reference and historical archive
 
 - **What it is**: the 2026-12-22 consolidation of root-level shared material; only project folders and GitHub standard files remain at the root.
-- **What is inside**: [`docs/`](杂项/docs/README.md) (596 numbered main-series reports + README/INDEX/UPDATE-CHECKLIST + handbook 852); [`projects/`](杂项/projects/README.md) (10 projects: handover, af-tracker-v3, af-native-s5x27, openharmony, ...); `images/`, `visual/`, `tools/`, `data/`.
+- **What is inside**: [`docs/`](杂项/docs/README.md) (596 numbered main-series reports + README/INDEX/UPDATE-CHECKLIST + handbook 852); [`projects/`](杂项/projects/README.md) (8 projects: handover, af-tracker-v3, af-native-s5x27, ...); `images/`, `visual/`, `tools/`, `data/`.
 - **Progress**: migrated with the 2026-12-22 root reorganisation; all repo-relative links and indexes updated. Shared tools/old reports go here; **new projects go at the repository root**.
 
 ---
@@ -99,6 +106,7 @@ The repository is organised as **top-level project folders**: each folder is a s
 - **FULL 1080p 60p**: no longer ports S9 #19; native `ims25` 1×3 SDM10 + OB/TG/param, 29 patches / 172 B; hardware multi-rate passed (`§121`).
 - **Native precision AF**: 4-module 660 B stack read back 7/7 from hardware DRAM; P0 / TailZero / B3v2 / ROI2x Unicorn/x27 validated and packaged offline (`§123`, 853).
 - **Computational photography and stabilisation**: Google HDR+ / Night Sight / Super Res / LiveComposite local engines; 13 video-ISP/MAX-LOCK patch items and offline super stabilisation (`§122`, 852).
+- **OpenHarmony system work**: Linux 4.19 SDIO 200MHz / Bluetooth 5.0 unlocked; Linux 6.6.166 kernel + rewritten GPL RTOS bridges + OpenHarmony lightweight softbus + SD→NAS pipeline pass local QEMU, not yet on hardware.
 - **Emulator and tools**: real-firmware QEMU boot and multiple subsystems; CamTop v2.8 read-only monitor; read-only UPD/PTP/exFAT tools in `杂项/tools`.
 
 ---
@@ -109,8 +117,9 @@ The repository is organised as **top-level project folders**: each folder is a s
 2. **Autofocus** → [`af-research/README.md`](af-research/README.md) → [`机内原生精准追焦优化/README.md`](af-research/机内原生精准追焦优化/README.md) → 853 → delivery package `§123`.
 3. **Google Camera / stabilisation** → [`谷歌相机算法/README.md`](谷歌相机算法/README.md), [`防抖算法/README.md`](防抖算法/README.md) → 852 → delivery package `§122`.
 4. **AI recognition / ARRI LogC3 / feature base** → [`ai-recognition/`](ai-recognition/README.md), [`arrilogc3/`](arrilogc3/README.md), [`lumix-core/`](lumix-core/README.md).
-5. **Numbered historical reports** → [`杂项/docs/README.md`](杂项/docs/README.md) and [`杂项/docs/INDEX.md`](杂项/docs/INDEX.md).
-6. **Version diffs, reviews and pseudocode** → [`杂项/docs/443-S5M2X_V27_字节级寄存器级全拆解.md`](杂项/docs/443-S5M2X_V27_字节级寄存器级全拆解.md) pointer → delivery package `37_参数复核20261215/`.
+5. **OpenHarmony system work** → [`OpenHarmony/README.md`](OpenHarmony/README.md) → `drivers-and-kernel/README.md` → project `02-OH-L2…/reports/`.
+6. **Numbered historical reports** → [`杂项/docs/README.md`](杂项/docs/README.md) and [`杂项/docs/INDEX.md`](杂项/docs/INDEX.md).
+7. **Version diffs, reviews and pseudocode** → [`杂项/docs/443-S5M2X_V27_字节级寄存器级全拆解.md`](杂项/docs/443-S5M2X_V27_字节级寄存器级全拆解.md) pointer → delivery package `37_参数复核20261215/`.
 
 ---
 
@@ -173,6 +182,7 @@ The repository is organised as **top-level project folders**: each folder is a s
 | 2026-12-22 | Add「谷歌相机算法」「防抖算法」top-level folders + native precision-AF topic + root cleanup | **Added** `谷歌相机算法/` (HDR+ / Night Sight / Super Res 2× / LiveComposite streaming kernel / 59-entry dual-slot menu and OSD), `防抖算法/` (13 video-ISP / MAX-LOCK patches, L1-Optimal + MeshFlow, Gyroflow quaternion core, 5-frame DFT denoiser), `af-research/机内原生精准追焦优化/` (4-module 660 B + P0/B3v2/ROI2x, reports 826/853) and `杂项/docs/852… handbook`; non-project shared folders `docs/projects/images/visual/tools/data` consolidated under `杂项/`, project folders stay at root; repo-relative links synchronised, scan CLEAN. || `fe0e9f1` |
 | 2026-12-22 | Delivery package supplement: GC22 / STAB22 / AF22 + §122–§123 | **Delivery package sync**: `master_rows.csv` +60 rows (20,904→20,964; `GC22-*` 22 / `STAB22-*` 16 / `AF22-*` 22); `03_报告` adds chapter 122 (Google HDR+ / video ISP / super stabilisation) and chapter 123 (in-camera native precision AF); `02_总表` XLSX detail/WF/overview/register/component/evidence indexes rebuilt; README, recipient README, PUBLISH-NOTES, modification index and MANIFEST synchronised; ⚠ Google HDR TDL and cinema TDL share the same planes and are mutually exclusive (§122.6) || `ca66d44` |
 | 2026-12-22 | Home README rewritten | Project-folder oriented: what each folder is / contains / progress, plus current results, reading paths, safety/compliance; old chapter-by-chapter findings list removed in favour of project READMEs and the delivery package. README.EN mirrors it. || `f970eee` |
+| 2026-12-22 | Add root `OpenHarmony/` project | Merged Linux 6.6.166 LTS / OpenHarmony lightweight softbus / QCA9377 wireless / GPL RTOS-bridge / SD→NAS material; removed old `杂项/projects/openharmony/` and `oh-l2/` copies; excluded `.git`, the 16MB patched `compress_pr` firmware fragment and `.dis` drafts; sanitised text, stripped debug info from `.ko`s and sanitised kernel build strings; README/index synced. | — |
 
 ---
 

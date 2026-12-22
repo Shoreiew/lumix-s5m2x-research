@@ -1,0 +1,27 @@
+--- a/arch/arm64/boot/dts/socionext/pvc04v-MC8223X.dts
++++ b/arch/arm64/boot/dts/socionext/pvc04v-MC8223X.dts
+@@ -196,10 +196,10 @@
+ sd0: mmc0@19830000 {
+ 	status = "okay";
+ //	vmmc-supply = <&vcc_sd0>;
+-//	sd-uhs-sdr104;
+-//	sd-uhs-sdr50;
+-	sd-uhs-sdr25;
+-	max-clock-with-jitter;
++	/* Step 1: unlock SDR50 (80MHz with jitter, 100MHz without jitter).
++	 * Step 2: after verifying CRC/stability, uncomment sd-uhs-sdr104. */
++	sd-uhs-sdr50;
++//	sd-uhs-sdr104;
+ };
+--- a/drivers/mmc/host/sdhci-milbeaut.c
++++ b/drivers/mmc/host/sdhci-milbeaut.c
+@@ -821,12 +821,13 @@
+-#ifdef CONFIG_PVC_SELECT_SDIO_SPEED
+-	if (!priv->sd40_macro) {
+-		host->caps1 &= ~(SDHCI_SUPPORT_SDR50 | SDHCI_SUPPORT_SDR104);
+-	}
+-#else
+-	host->caps1 |= (SDHCI_SUPPORT_SDR50 | SDHCI_SUPPORT_SDR104);
+-#endif
++	/* Unlock UHS-I SDR50/SDR104 for QCA9377 SDIO 3.0 on mmc0 */
++	host->caps1 |= (SDHCI_SUPPORT_SDR50 | SDHCI_SUPPORT_SDR104);

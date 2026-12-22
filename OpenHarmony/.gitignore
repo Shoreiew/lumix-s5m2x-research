@@ -1,0 +1,20 @@
+# OS / Editor / Python
+.DS_Store
+__pycache__/
+*.pyc
+*.pyo
+*.swp
+*.tmp
+*.log
+
+# Local test images, keys, and secrets
+*.img
+*.key
+*_ed25519*
+*.pem
+*KEY_DC-*
+.env
+
+# Exclude proprietary firmware binary blobs (do not upload to public GitHub)
+02-OH-L2主系统与去界面路线/patch/*.bin
+work/re-ko/*.dis

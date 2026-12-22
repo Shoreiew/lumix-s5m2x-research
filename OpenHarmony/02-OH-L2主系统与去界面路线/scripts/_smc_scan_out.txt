@@ -1,0 +1,181 @@
+===== SMC VA 0x11cf4347c (off 0x50d47c) insn 0xd4000003 imm16=0 =====
+  0x11cf4337c: strb     w0, [sp, #0x1d]
+  0x11cf43380: add      x0, sp, #0x1c
+  0x11cf43384: bl       #0x11d38d540
+  0x11cf43388: add      x1, sp, #0x1c
+  0x11cf4338c: mov      w0, #0
+  0x11cf43390: bl       #0x11cf430f0
+  0x11cf43394: ldrb     w0, [sp, #0x1c]
+  0x11cf43398: orr      w0, w0, #2
+  0x11cf4339c: strb     w0, [sp, #0x1c]
+  0x11cf433a0: adrp     x0, #0x11cf43000
+  0x11cf433a4: ldr      x19, [x0, #0x458]
+  0x11cf433a8: mov      x0, x19
+  0x11cf433ac: bl       #0x11d179150
+  0x11cf433b0: ldr      w0, [x19, #4]
+  0x11cf433b4: cbz      w0, #0x11cf433e8
+  0x11cf433b8: ldrb     w0, [sp, #0x1c]
+  0x11cf433bc: and      w0, w0, #0x7f
+  0x11cf433c0: strb     w0, [sp, #0x1c]
+  0x11cf433c4: add      x0, sp, #0x1c
+  0x11cf433c8: bl       #0x11d38d540
+  0x11cf433cc: bl       #0x11cf48750
+  0x11cf433d0: add      x1, sp, #0x1c
+  0x11cf433d4: mov      w0, #1
+  0x11cf433d8: bl       #0x11cf430f0
+  0x11cf433dc: bl       #0x11cf43220
+  0x11cf433e0: strb     w0, [sp, #0x1b]
+  0x11cf433e4: b        #0x11cf4332c
+  0x11cf433e8: ldrsb    w0, [sp, #0x1c]
+  0x11cf433ec: tbz      w0, #0x1f, #0x11cf433b8
+  0x11cf433f0: adrp     x0, #0x11cf43000
+  0x11cf433f4: ldr      x1, [x0, #0x468]
+  0x11cf433f8: add      x1, x1, #0x18, lsl #12
+  0x11cf433fc: ldrh     w0, [x1, #0x1182]
+  0x11cf43400: cmp      w0, #6
+  0x11cf43404: mov      w2, #6
+  0x11cf43408: csel     w0, w0, w2, ls
+  0x11cf4340c: and      x0, x0, #0xffff
+  0x11cf43410: adrp     x2, #0x11cf43000
+  0x11cf43414: ldr      x2, [x2, #0x460]
+  0x11cf43418: ldrb     w0, [x2, x0]
+  0x11cf4341c: ldrh     w1, [x1, #0x1184]
+  0x11cf43420: mov      w2, #0x3c
+  0x11cf43424: mul      w1, w1, w2
+  0x11cf43428: mul      w0, w0, w1
+  0x11cf4342c: mov      w1, #0xffff
+  0x11cf43430: cmp      w0, w1
+  0x11cf43434: csel     w1, w0, w1, ls
+  0x11cf43438: mov      w0, #1
+  0x11cf4343c: bl       #0x11d38d240
+  0x11cf43440: b        #0x11cf433c4
+  0x11cf43444: nop      
+  0x11cf43448: fccmp    d23, d31, #0xc, ne
+  0x11cf4344c: udf      #1
+  0x11cf43450: b        #0x1244c2eb0
+  0x11cf43454: udf      #1
+  0x11cf43458: b        #0x1244c2cd8
+  0x11cf4345c: udf      #1
+  0x11cf43460: fccmp    d27, d22, #0, lo
+  0x11cf43464: udf      #1
+  0x11cf43468: fmlal    v0.2s, v0.2h, v7.h[0]
+  0x11cf4346c: udf      #1
+  0x11cf43470: mov      w1, #2
+  0x11cf43474: movk     w1, #0x8400, lsl #16
+  0x11cf43478: mov      x0, x1
+  0x11cf4347c: smc      #0 <<<< SMC
+
+===== SMC VA 0x11d3d6e94 (off 0x9a0e94) insn 0xd4000003 imm16=0 =====
+  0x11d3d6d94: cmp      w0, #0
+  0x11d3d6d98: cset     w0, ne
+  0x11d3d6d9c: str      w0, [x19, #0x14]
+  0x11d3d6da0: mov      w0, #0
+  0x11d3d6da4: ldp      x19, x30, [sp], #0x30
+  0x11d3d6da8: ret      
+  0x11d3d6dac: mov      w0, #1
+  0x11d3d6db0: ret      
+  0x11d3d6db4: udf      #0
+  0x11d3d6db8: udf      #0
+  0x11d3d6dbc: udf      #0
+  0x11d3d6dc0: str      x30, [sp, #-0x20]!
+  0x11d3d6dc4: sub      w0, w0, #1
+  0x11d3d6dc8: strb     w0, [sp, #0x1c]
+  0x11d3d6dcc: add      x0, sp, #0x18
+  0x11d3d6dd0: str      wzr, [sp, #0x18]
+  0x11d3d6dd4: bl       #0x11d3d3460
+  0x11d3d6dd8: cmp      w0, #4
+  0x11d3d6ddc: cset     w0, ne
+  0x11d3d6de0: lsl      w0, w0, #1
+  0x11d3d6de4: ldr      x30, [sp], #0x20
+  0x11d3d6de8: ret      
+  0x11d3d6dec: udf      #0
+  0x11d3d6df0: stp      x19, x20, [sp, #-0x40]!
+  0x11d3d6df4: mov      w19, w0
+  0x11d3d6df8: stp      xzr, xzr, [sp, #0x28]
+  0x11d3d6dfc: add      x20, sp, #0x28
+  0x11d3d6e00: mov      x1, x20
+  0x11d3d6e04: mov      w0, #0
+  0x11d3d6e08: str      x30, [sp, #0x10]
+  0x11d3d6e0c: str      xzr, [sp, #0x38]
+  0x11d3d6e10: bl       #0x11d3d3580
+  0x11d3d6e14: sub      w1, w19, #1
+  0x11d3d6e18: ldr      w2, [x20, x1, lsl #2]
+  0x11d3d6e1c: cmp      w2, #1
+  0x11d3d6e20: b.ne     #0x11d3d6e68
+  0x11d3d6e24: mov      x0, x1
+  0x11d3d6e28: adrp     x2, #0x11d3d6000
+  0x11d3d6e2c: ldr      x2, [x2, #0xe78]
+  0x11d3d6e30: ldr      x2, [x2, x1, lsl #3]
+  0x11d3d6e34: nop      
+  0x11d3d6e38: ldr      w1, [x2]
+  0x11d3d6e3c: tbnz     w1, #0, #0x11d3d6e38
+  0x11d3d6e40: strb     w0, [sp, #0x24]
+  0x11d3d6e44: add      x0, sp, #0x20
+  0x11d3d6e48: str      wzr, [sp, #0x20]
+  0x11d3d6e4c: bl       #0x11d3d34f0
+  0x11d3d6e50: cmp      w0, #4
+  0x11d3d6e54: b.ne     #0x11d3d6e68
+  0x11d3d6e58: mov      w0, #0
+  0x11d3d6e5c: ldr      x30, [sp, #0x10]
+  0x11d3d6e60: ldp      x19, x20, [sp], #0x40
+  0x11d3d6e64: ret      
+  0x11d3d6e68: mov      w0, #3
+  0x11d3d6e6c: ldr      x30, [sp, #0x10]
+  0x11d3d6e70: ldp      x19, x20, [sp], #0x40
+  0x11d3d6e74: ret      
+
+===== SMC VA 0x11d3d6ef4 (off 0x9a0ef4) insn 0xd4000003 imm16=0 =====
+  0x11d3d6df4: mov      w19, w0
+  0x11d3d6df8: stp      xzr, xzr, [sp, #0x28]
+  0x11d3d6dfc: add      x20, sp, #0x28
+  0x11d3d6e00: mov      x1, x20
+  0x11d3d6e04: mov      w0, #0
+  0x11d3d6e08: str      x30, [sp, #0x10]
+  0x11d3d6e0c: str      xzr, [sp, #0x38]
+  0x11d3d6e10: bl       #0x11d3d3580
+  0x11d3d6e14: sub      w1, w19, #1
+  0x11d3d6e18: ldr      w2, [x20, x1, lsl #2]
+  0x11d3d6e1c: cmp      w2, #1
+  0x11d3d6e20: b.ne     #0x11d3d6e68
+  0x11d3d6e24: mov      x0, x1
+  0x11d3d6e28: adrp     x2, #0x11d3d6000
+  0x11d3d6e2c: ldr      x2, [x2, #0xe78]
+  0x11d3d6e30: ldr      x2, [x2, x1, lsl #3]
+  0x11d3d6e34: nop      
+  0x11d3d6e38: ldr      w1, [x2]
+  0x11d3d6e3c: tbnz     w1, #0, #0x11d3d6e38
+  0x11d3d6e40: strb     w0, [sp, #0x24]
+  0x11d3d6e44: add      x0, sp, #0x20
+  0x11d3d6e48: str      wzr, [sp, #0x20]
+  0x11d3d6e4c: bl       #0x11d3d34f0
+  0x11d3d6e50: cmp      w0, #4
+  0x11d3d6e54: b.ne     #0x11d3d6e68
+  0x11d3d6e58: mov      w0, #0
+  0x11d3d6e5c: ldr      x30, [sp, #0x10]
+  0x11d3d6e60: ldp      x19, x20, [sp], #0x40
+  0x11d3d6e64: ret      
+  0x11d3d6e68: mov      w0, #3
+  0x11d3d6e6c: ldr      x30, [sp, #0x10]
+  0x11d3d6e70: ldp      x19, x20, [sp], #0x40
+  0x11d3d6e74: ret      
+
+===== SMC VA 0x11e9edb50 (off 0x1fb7b50) insn 0xd41ce4c3 imm16=59174 =====
+
+===== SMC VA 0x11ea84b34 (off 0x204eb34) insn 0xd4018043 imm16=3074 =====
+
+===== HVC VA 0x11e3dee18 (off 0x19a8e18) insn 0xd402d402 imm16=5792 =====
+
+===== HVC VA 0x11e3e53e8 (off 0x19af3e8) insn 0xd402d402 imm16=5792 =====
+
+===== HVC VA 0x11e82ef1c (off 0x1df8f1c) insn 0xd402a702 imm16=5432 =====
+  0x11e82ee1c: adds     w2, w16, #0xe4
+
+===== HVC VA 0x11e9e9a88 (off 0x1fb3a88) insn 0xd40c7ca2 imm16=25573 =====
+  0x11e9e9988: udf      #0x86df
+
+===== HVC VA 0x11ea7a648 (off 0x2044648) insn 0xd406c642 imm16=13874 =====
+  0x11ea7a548: add      x28, x26, w16, sxtw #3
+
+===== HVC VA 0x11ea987ac (off 0x20627ac) insn 0xd4108a02 imm16=33872 =====
+  0x11ea986ac: stp      q4, q22, [x7], #0xb0
+

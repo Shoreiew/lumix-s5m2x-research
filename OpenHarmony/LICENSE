@@ -1,0 +1,9 @@
+GNU GENERAL PUBLIC LICENSE
+Version 2, June 1991
+
+This project's Linux kernel modules (pvc_dfs_lock_oss, iefwcpuicsmdrv_oss,
+iefwcpuiccdrv_oss), kernel patches, and userspace C daemons (oh_dsoftbus_lite,
+s5m2x-nas-sync) are licensed under the GNU General Public License v2.0
+(SPDX-License-Identifier: GPL-2.0).
+
+See https://www.gnu.org/licenses/old-licenses/gpl-2.0.en.html for the full license text.

@@ -19,6 +19,7 @@
 | 全量交付包 | [`S5M2X_V27_字节级全量交付包/`](S5M2X_V27_字节级全量交付包/README.md)：**20,964 行**主表、38 表 XLSX、**53,653 行 / 第 1–123 章**主报告，5,180 文件（约 101.5 MB） |
 | 最新真机进展 | **FULL 1080p 60p 真 PDAF**（2026-12-21，全制式）；**机内原生精准追焦四模块 660 B 真机 DRAM 生效**（2026-12-22，7/7 回读）；**S5M2X 内建 ARRI LogC3**（2026-12-17，S1M2E 原生 1:1） |
 | 模拟器 | 自制 QEMU `s5m2` 模型能跑真固件到首屏；上电／存储／USB／镜头／音频／传感器／ICC 七线已收束并统一构建（[`杂项/docs/519-模拟器1比1差距矩阵与补齐计划-20261209.md`](杂项/docs/519-模拟器1比1差距矩阵与补齐计划-20261209.md)、[`530-模拟器整体收束与回归-20261210.md`](杂项/docs/530-模拟器整体收束与回归-20261210.md)） |
+| OpenHarmony | 根目录新增 [`OpenHarmony/`](OpenHarmony/README.md)：Linux 6.6.166 LTS + OpenHarmony 轻量软总线 / QCA9377 无线 / GPL RTOS 桥接改造；阶段 1–2 在本地 QEMU 验证通过，尚未上真机 |
 | 只读工具 | **CamTop v2.8**（[`CamTop性能监测软件/`](CamTop性能监测软件/README.md)，macOS 14+ / Apple Silicon）；USB-C 控制台工具与只读探针 |
 | 研究边界 | 真机以只读为主；可回滚的 DRAM 补丁（拔电池恢复）单独标注；不写 NAND、不刷自制固件；危险步骤见各项目 README / 交付包说明 |
 
@@ -27,7 +28,7 @@
 
 ## 二、按文件夹看项目
 
-> 顺序按“影像算法 → 对焦/AI → 色彩/系统/工具 → 全量交付 → 共享资料”。每个项目自己的 README 是第一手入口。
+> 顺序按“影像算法 → OpenHarmony 系统改造 → 对焦/AI → 色彩/系统/工具 → 全量交付 → 共享资料”。每个项目自己的 README 是第一手入口。
 >
 > 根目录同时保留 GitHub 标准文件：`README.md`（本文件）、`README.EN.md`、`README.zh-CN.md`、`LICENSE`、`.gitignore`。
 
@@ -43,53 +44,59 @@
 - **有什么**：`video_isp_patch/`（13 项硬件补丁的生成/校验脚本和 `data/`：PDAF F18、GyroEIS Walk 斜坡、全焦段 `BIS+OIS+EIS=1000` 矩阵、Walking IIR、V-Log 纯净 CNR 4KB、3DNR 13 档、`eis.c` 阻尼、17³ cinema TDL）；`video_stabilize.py`（Google L1-Optimal + MeshFlow + Lanczos-4）；`gyro_stab.c` 及 Mac/aarch64 产物（四元数零相位 SLERP + 去果冻）；`video_denoise.py`（5 帧 2D DFT 时域降噪）；`results/` 对比视频、陀螺仪 `.gcsv`、电影感 `.cube`。
 - **进度**：13 项机内补丁在本地 QEMU 模拟器 13/13 写回校验通过；L1+MeshFlow 高频抖动自测 RMS 7.08→0；gyro / denoise 自测通过。**尚未刷入真机**。⚠ 与 `谷歌相机算法/` 的 Google HDR TDL 二选一（见交付包 `§122.6`）。
 
-### 3. [`af-research/`](af-research/README.md) — 对焦系统专题
+### 3. [`OpenHarmony/`](OpenHarmony/README.md) — Linux 6.6.166 LTS + OpenHarmony 轻量软总线与无线改造
+
+- **是什么**：在保留 Core 0–2 原厂 RTOS 影像管线的前提下，把 Core 3 的 Linux 4.19 升级为 Linux 6.6.166 LTS + OpenHarmony 轻量软总线/控制面；含 QCA9377 无线、闭源 RTOS 桥接驱动开源重写、SD→NAS 直传与类 LUMIX Lab 控制面。
+- **有什么**：`01-架构与协议调研/`（可行性、协议、上屏/内存边界等 27 份报告与 `H1-OH.md`）；`02-OH-L2主系统与去界面路线/`（OH-L2 综合报告、439–457 系列、demo/research/scripts/svc.jsonl）；`03-代码原型与模拟器脚本/`（ICC/ICSM/exmem 接管层与总线原型、48 项验收）；`04-外部鸿蒙生态联动/`；`05-App控制协议与OpenAPI文档.md`、`05-内核升级与无线驱动重写工程清单.md`；`drivers-and-kernel/`（4.19 SDIO/BT 补丁、3 个 GPL 桥接驱动源码与 `.ko`、5.10 平台驱动源码、6.6 内核/DTB/initramfs/用户态预编译）；`tools/`（`run-k66-emu-nas.sh`、`lumix-oh-ctl.py`、`lumix-dbg.py`）。
+- **进度**：本地 QEMU 中阶段 1 已全链路闭环（SDIO 200MHz、开源 `.ko` 加载、蓝牙 5.0 应答）；阶段 2 `Image-6.6.166-s5m2x` + `ath10k_sdio`/`hci_qca` + GICv3 SGI 15 + 纯净 initramfs（~12 MB RAM）+ SD→WebDAV/NAS 全链路通过。**均为本地模拟器/离线验证，未上真机写入**；真机红线不变。删减与脱敏说明见 [`OpenHarmony/PUBLISH-NOTES.md`](OpenHarmony/PUBLISH-NOTES.md)。
+
+### 4. [`af-research/`](af-research/README.md) — 对焦系统专题
 
 - **是什么**：从索尼、尼康、S1R2 对标到 S5M2X 原生追焦改造的对焦专题；主报告 000–004b，外加 `af-global/`、`docs/`、`visual/`、`tools/`、`evidence/`、`work/` 等资料。
 - **有什么**：000–004b 对焦总览/对比/原理；AF 报告、图表与调研证据；**`机内原生精准追焦优化/`** 新专题：853 总报告、826 回归报告、`manifest-precision.json`、`src/`（`cell_hyst.S` / `mov_lock.S` / `slot_hyst.S` / `tail_zero.S` / `roi2x.S` / `point_or.S`）与 `scripts/` 验证脚本。
 - **进度**：**4 模块 660 B 精准对焦栈**（`PDAF-F18`、`CellHyst`、`MovLock`、`SlotHyst`）已完成 Unicorn 回归、本地 x27 首启（`diff_px=0`）与 **2026-12-22 真机 `04DA:2370` EL3 v4 纯 DRAM 7/7 回读**；P0（60Hz PDAF + S1R2 AF-C）、`TailZero`、`B3v2`、`ROI2x` 已完成 Unicorn 验证并离线打包，**尚未上真机**；S1R2 `59_hm_d_reid.bin` / 眼部模型仅调研评估。与 [`1080p-full-60p-pdaf/`](1080p-full-60p-pdaf/README.md) 的硬件读出专题职责独立、可叠加。
 
-### 4. [`ai-recognition/`](ai-recognition/README.md) — AI 识别与 Sony AF 专题
+### 5. [`ai-recognition/`](ai-recognition/README.md) — AI 识别与 Sony AF 专题
 
 - **是什么**：S5M2X 机内 AI 识别（“AI 看见谁 → AF 对谁”）的全景分析、Sony AF 移植/仿真与优化路线；与 `517-外置AI识别-总方案.md` 一并归档。
 - **有什么**：470–499 / 514–517 系列报告，[`AI识别全景-合订本.md`](ai-recognition/AI识别全景-合订本.md)，多份 HTML 图谱与 5 份 XLSX 数据表，`sections/ data/ evidence/ tools/`；[`517-外置AI识别-总方案.md`](ai-recognition/517-外置AI识别-总方案.md)。
 - **进度**：已完成静态架构梳理（两套 AI 栈、7 个模型、320×212 输入、两阶段推理、13×5 选格、AI→AF 交接、全链路优化与失败重试分析）；原生补丁 A/B1/B2/B3、AF v2 等完成 Unicorn/x27 级离线验证，**部分待真机 A/B，未进行真机写入**。CFA/分辨率/路线以各报告为准。
 
-### 5. [`arrilogc3/`](arrilogc3/README.md) — 原生 ARRI LogC3
+### 6. [`arrilogc3/`](arrilogc3/README.md) — 原生 ARRI LogC3
 
 - **是什么**：S5M2X 内建 ARRI LogC3 的可行性、曲线标定、S1M2E 参数对齐、机内 LUT / 原生录制链与真机验证。
 - **有什么**：164 / 176 / 543 / 544 与 591–667 系列报告；`paired/` 对齐计划/脚本/数据；[`s1m2e_1to1/`](arrilogc3/s1m2e_1to1/) 复现包（`apply_camera.py`、`prepare_data.py`、CSV 数据源、manifest、runbook）；[`ARRILogC3-安装学习指南.md`](arrilogc3/ARRILogC3-安装学习指南.md)、`arrilog-extract/`、`tools/`、`images/`、`emu/`。
 - **进度**：**2026-12-17 S5M2X 内建 ARRI LogC3 真机通过**（S1M2E 原生 1:1）；提供三条安装路线与“怎么改”的 667 教程/复现包。大体积 LUT 与官方第三方包不公开，二进制片段由 CSV 重建。
 
-### 6. [`lumix-core/`](lumix-core/README.md) — S5M2X 功能底座
+### 7. [`lumix-core/`](lumix-core/README.md) — S5M2X 功能底座
 
 - **是什么**：S5M2X 功能与 UI 的离线原型：插件宿主、中文菜单网页、设备端菜单与 OSD 叠加实验。
 - **有什么**：`core.c`、`plugins/`、`Makefile`；[`menu/Lumix-Core.html`](lumix-core/menu/Lumix-Core.html)（1140 项原厂菜单 + 8 套主题，单文件离线网页）与构建/校验脚本；`device/`（aarch64 静态设备端菜单，仅本地模拟器）；`images/overlay6–8` 等 OSD 安全区实验截图。
 - **进度**：宿主/网页菜单已完成，设备端菜单在本地模拟器上屏并可操作（960×640，`diff` 对照通过）；相机界面共存、硬件按键测试在模拟器上有初步结果。**未连接真机，真机帧缓冲/按键/表单尚未验证**；“原厂功能”只可浏览，不能修改；输入归属、UI 弹窗避让等仍待解决。
 
-### 7. [`CamTop性能监测软件/`](CamTop性能监测软件/README.md) — 只读性能监测器
+### 8. [`CamTop性能监测软件/`](CamTop性能监测软件/README.md) — 只读性能监测器
 
 - **是什么**：macOS 14+ / Apple Silicon 原生**只读**性能与内存监视器，经 USB-C 调试控制台（`04da:2380`）读取 RTOS 三核、Linux CPU3、508 个任务、SMU 账本与任务栈。
 - **有什么**：[`源码/`](CamTop性能监测软件/源码/)（Swift + build.py + 相机端只读 `readmem` 工具）；[`软件/CamTop.app`](CamTop性能监测软件/软件/CamTop.app) 与 `CamTop-Mac.zip`；`文档/`（SMU/RTOS 内存、性能影响、任务身份、等待口径与复核）；`预览/`（真实采样图表和界面）。
 - **进度**：**v2.8（build 20）**，2026-12-21 真机验收通过：state43 真状态、`rdy`/`tick` 单进程采样、GPU2D 真实占空等；16 项测试 PASS、`--offline-check` PASS。只读 `/dev/exmem` + `/proc`，**不写相机 RAM/NAND/固件/SD**；无相机时可日志回放。
 
-### 8. [`1080p-full-60p-pdaf/`](1080p-full-60p-pdaf/README.md) — FULL 1080p 60p 真 PDAF（硬件读出）
+### 9. [`1080p-full-60p-pdaf/`](1080p-full-60p-pdaf/README.md) — FULL 1080p 60p 真 PDAF（硬件读出）
 
 - **是什么**：FULL 图像区域 1920×1080 >30p 时，把传感器读出从原厂 h2v2 的 `SDM18` 切到 `ims25` 1×3 的 `SDM10`，恢复相位信息的硬件读出专题。
 - **有什么**：置顶 [`FULL_1080P60_TRUE_PDAF_GUIDE_20261221.md`](1080p-full-60p-pdaf/FULL_1080P60_TRUE_PDAF_GUIDE_20261221.md)；01 成功路径与工具、02 离线分析（246 份）、03 阶段报告/总纲（192 份）、04 实验数据/日志（1,194 份）、05 工具、06 历史文档、07 重复文件清单；总计 1,724 文件。
 - **进度**：**2026-12-21 真机多制式实拍通过**（59.94p / 50p / 48p / 47.95p / VFR；合焦 + 满幅 + 追焦）；配方 29 段 / 172 B，核心结论已并入交付包 [`§121`](S5M2X_V27_字节级全量交付包/03_报告/S5M2X_V27_字节级寄存器级全拆解.md) 与 `PD2121-*` 行。100% DRAM-only，不写 NAND/EEPROM，拔电池回滚。**已收束**。
 
-### 9. [`S5M2X_V27_字节级全量交付包/`](S5M2X_V27_字节级全量交付包/README.md) — 443 全量交付包（权威数据）
+### 10. [`S5M2X_V27_字节级全量交付包/`](S5M2X_V27_字节级全量交付包/README.md) — 443 全量交付包（权威数据）
 
 - **是什么**：本仓库的**单一全量成果包**（原名 443 交付包）：字节/寄存器级拆解、实测、图表、复核与反编译的权威入口；不是单独的“项目文档”，而是所有项目可回流的数据底账。
 - **有什么**：`01_图谱`（单文件交互 HTML）、`02_总表`（38 表 XLSX）、`03_报告`（单一全量报告，53,653 行，第 1–123 章）、`04_QA`、`05_数据/master_rows.csv`（20,964 行 × 18 列）、`06_修改索引`、`07_版本差分`、`08–24` 各域证据、`36_全面深挖20261213/`、`37_参数复核20261215/`（复核 + 1,414 函数/375,694 指令伪代码）。
 - **进度**：2026-12-21 并入 FULL 1080p60 真 PDAF（`PD2121-*` 21 行 + §121）；**2026-12-22 只增不改地并入**新增的 60 行 `GC22-*` / `STAB22-*` / `AF22-*`（20,904→20,964）及 **§122–§123**，并同步 XLSX 明细/WF 表/总览与索引。**原有 20,904 行记录与既有章节保留，新增为追加**。不包含固件本体、密钥、EEPROM dump 与凭据；合规排除项见包内 [`PUBLISH-NOTES.md`](S5M2X_V27_字节级全量交付包/PUBLISH-NOTES.md)。
 - **重要边界**：Google HDR 17³ TDL 与 cinema 17³ TDL 写同一组平面，只能二选一（[`§122.6`](S5M2X_V27_字节级全量交付包/03_报告/S5M2X_V27_字节级寄存器级全拆解.md)）；`37_参数复核20261215/` 以旧 20,883 行快照复核，新的增补不改写其结论；与旧章节冲突时按新章节/复核口径。
 
-### 10. [`杂项/`](杂项/README.md) — 共享资料与历史归档
+### 11. [`杂项/`](杂项/README.md) — 共享资料与历史归档
 
 - **是什么**：2026-12-22 将原根目录的共享资料归并到这里，根目录只保留项目文件夹与 GitHub 标准文件。
-- **有什么**：[`docs/`](杂项/docs/README.md)（主系列 596 份编号报告，以及 `README.md`/`INDEX.md`/`UPDATE-CHECKLIST.md` 与 852 总手册）；[`projects/`](杂项/projects/README.md)（10 个项目：handover、af-tracker-v3、af-native-s5x27、openharmony 等）；`images/`、`visual/`、`tools/`（UPD/PTP/exFAT/PICO/blindkey/rtosdump/ddrtrain）、`data/`。
+- **有什么**：[`docs/`](杂项/docs/README.md)（主系列 596 份编号报告，以及 `README.md`/`INDEX.md`/`UPDATE-CHECKLIST.md` 与 852 总手册）；[`projects/`](杂项/projects/README.md)（8 个项目：handover、af-tracker-v3、af-native-s5x27 等）；`images/`、`visual/`、`tools/`（UPD/PTP/exFAT/PICO/blindkey/rtosdump/ddrtrain）、`data/`。
 - **进度**：已随 2026-12-22 根目录整理迁移，全库相对链接与索引同步；后续共享工具/旧报告放这里，**新项目仍直接放根目录**。
 
 ---
@@ -102,6 +109,7 @@
 - **FULL 1080p 60p**：不再移植 S9 #19，改用本机 `ims25` 1×3 的 SDM10 + OB/TG/param 的 29 段 172 B；真机多制式通过（`§121`）。
 - **机内原生精准追焦**：4 模块 660 B 真机 DRAM 7/7 回读；P0 / TailZero / B3v2 / ROI2x 在 Unicorn/x27 验证并离线打包（`§123`、853）。
 - **计算摄影与防抖**：Google HDR+ / Night Sight / Super Res / LiveComposite 本地引擎；13 项视频 ISP/MAX-LOCK 防抖补丁与离线超级防抖（`§122`、852）。
+- **OpenHarmony 系统改造**：Linux 4.19 SDIO 200MHz/蓝牙 5.0 解锁；Linux 6.6.166 内核 + 重写 GPL RTOS 桥接 + OpenHarmony 轻量软总线 + SD→NAS 全链路，本地 QEMU 已通过，未上真机。
 - **模拟器与工具**：真固件 QEMU 首屏与多子系统；CamTop v2.8 只读性能监测；`杂项/tools` 的 UPD/PTP/exFAT 等只读工具链。
 
 ---
@@ -112,8 +120,9 @@
 2. **对焦** → [`af-research/README.md`](af-research/README.md) → [`机内原生精准追焦优化/README.md`](af-research/机内原生精准追焦优化/README.md) → 853 → 交付包 `§123`。
 3. **Google Camera / 防抖** → [`谷歌相机算法/README.md`](谷歌相机算法/README.md)、[`防抖算法/README.md`](防抖算法/README.md) → 852 → 交付包 `§122`。
 4. **AI 识别 / ARRI LogC3 / 功能底座** → [`ai-recognition/`](ai-recognition/README.md)、[`arrilogc3/`](arrilogc3/README.md)、[`lumix-core/`](lumix-core/README.md)。
-5. **历史编号报告** → [`杂项/docs/README.md`](杂项/docs/README.md) 与 [`杂项/docs/INDEX.md`](杂项/docs/INDEX.md)（文档索引/分类）。
-6. **版本差分、复核与反编译** → [`杂项/docs/443-S5M2X_V27_字节级寄存器级全拆解.md`](杂项/docs/443-S5M2X_V27_字节级寄存器级全拆解.md) 摘要指针 → 交付包 `37_参数复核20261215/`。
+5. **OpenHarmony 系统改造** → [`OpenHarmony/README.md`](OpenHarmony/README.md) → `drivers-and-kernel/README.md` → 项目内 `02-OH-L2…/reports/`。
+6. **历史编号报告** → [`杂项/docs/README.md`](杂项/docs/README.md) 与 [`杂项/docs/INDEX.md`](杂项/docs/INDEX.md)（文档索引/分类）。
+7. **版本差分、复核与反编译** → [`杂项/docs/443-S5M2X_V27_字节级寄存器级全拆解.md`](杂项/docs/443-S5M2X_V27_字节级寄存器级全拆解.md) 摘要指针 → 交付包 `37_参数复核20261215/`。
 
 ---
 
@@ -176,6 +185,7 @@
 | 2026-12-22 | 新增「谷歌相机算法」「防抖算法」一级目录 + 机内原生精准追焦专题 + 根目录整理 | **新增** `谷歌相机算法/`（HDR+ / Night Sight / Super Res 2× / LiveComposite 流式核 / 59 项双槽菜单与 OSD）、`防抖算法/`（13 项视频 ISP + MAX-LOCK 防抖 / L1-Optimal + MeshFlow / Gyroflow 四元数 / 5 帧 DFT 降噪）、`af-research/机内原生精准追焦优化/`（4 模块 660 B + P0/B3v2/ROI2x，826/853）、`杂项/docs/852…总手册`；非项目共享目录 `docs/projects/images/visual/tools/data` 统一归入 `杂项/`，项目目录保留根目录；全库相对链接同步，扫描 CLEAN。 || `fe0e9f1` |
 | 2026-12-22 | 443 交付包增补 GC22 / STAB22 / AF22 + §122–§123 | **交付包同步**：`master_rows.csv` +60 行（20,904→20,964；`GC22-*` 22 / `STAB22-*` 16 / `AF22-*` 22）；`03_报告` 追加第 122 章（Google HDR+ / 视频 ISP / 超级防抖）与第 123 章（机内原生精准追焦优化）；`02_总表` XLSX 全部明细/WF 表/总览/寄存器·组件·证据索引重建；README、接收说明、PUBLISH-NOTES、修改索引、MANIFEST 同步；⚠ Google HDR TDL 与 cinema TDL 共用同一组平面，只能二选一（§122.6） || `ca66d44` |
 | 2026-12-22 | 首页 README 重写 | 首页改为项目文件夹导向：逐项说明“是什么 / 有什么 / 进度”，补充当前成果、推荐阅读路径与安全合规；旧的按章节发现列表不再重复，详细内容由各项目 README 与交付包维护。README.EN 同步。 || `f970eee` |
+| 2026-12-22 | 新增根目录 `OpenHarmony/` 项目 | 并入 Linux 6.6.166 LTS / OpenHarmony 轻量软总线 / QCA9377 无线 / GPL RTOS 桥接 / SD→NAS 全链路资料；原 `杂项/projects/openharmony/` 与 `oh-l2/` 合并移除；清理 `.git`、已打补丁的 `compress_pr` 16MB 固件片段、`.dis` 草稿；文本脱敏、`.ko` 去调试信息、内核构建字符串脱敏；首页与中英文索引同步。 | — |
 
 ---
 

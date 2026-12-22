@@ -8,12 +8,12 @@
 | [af-tracker-v3](af-tracker-v3/) | AF Lab 离线追焦实验软件 v3.0–v3.5（2026-12-14～15；回放 HTML + 源码/测试/矩阵/性能数据） | 86 | 6.4 MB |
 | [af-native-s5x27](af-native-s5x27/) | 机内原生追焦 N1 / N1-O / N1-B 原生试验与选槽复核（2026-12-14～15） | 16 | 0.5 MB |
 | [handover](handover/) | 项目交接文档（2026-12-05～12-11） | 193 | 4.2 MB |
-| [oh-l2](oh-l2/) | OpenHarmony L2 显示/服务层移植研究（2026-12-07；内部运行目录未发布） | 52 | 0.5 MB |
-| [openharmony](openharmony/) | OpenHarmony 协议栈/总线原型（2026-12） | 34 | 0.5 MB |
 | [win-service-handoff](win-service-handoff/) | Windows 服务模式只读工具链交接（2026-11-30） | 17 | 0.1 MB |
 | [v5-package-docs](v5-package-docs/) | S5M2 V5 打包分发文档（2026-12-04～07） | 6 | 0.4 MB |
 | [misc-learning](misc-learning/) | 额外学习文档（2026-12-05～10；ARRI 相关已移入一级目录 `arrilogc3/`） | 4 | 0.1 MB |
 | [camprof](camprof/) | camprof：CPU/内存采样工具数据（2026-12-12） | 167 | 18 MB |
+
+> **2026-12-22：** OpenHarmony 项目已提升为仓库根目录一级项目 [`../../OpenHarmony/README.md`](../../OpenHarmony/README.md)；原 `oh-l2/`、`openharmony/` 两个副本已合并到新目录，旧目录不再保留。
 
 ## 与 docs/ 的关系
 

@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>H1 线总体态势 · 2026-12-06</title>
+<style>
+  :root{
+    --bg:#0e1116; --panel:#161b22; --panel2:#1c2230; --line:#2d3748;
+    --txt:#e6edf3; --dim:#8b949e; --green:#3fb950; --blue:#58a6ff;
+    --orange:#f0883e; --red:#f85149; --purple:#bc8cff; --gray:#484f58;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;padding:32px;background:var(--bg);color:var(--txt);
+       font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;line-height:1.6}
+  h1{font-size:26px;margin:0 0 6px}
+  h2{font-size:19px;margin:38px 0 14px;padding-left:10px;border-left:4px solid var(--blue)}
+  .sub{color:var(--dim);font-size:13px;margin-bottom:8px}
+  .wrap{max-width:1180px;margin:0 auto}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin:14px 0}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  @media(max-width:900px){.grid2{grid-template-columns:1fr}}
+
+  /* 架构图 */
+  .layer{border:1px dashed var(--line);border-radius:8px;padding:12px;margin:8px 0;position:relative}
+  .layer .tag{position:absolute;top:-10px;left:12px;background:var(--bg);padding:0 8px;
+              font-size:12px;color:var(--dim);letter-spacing:1px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .box{flex:1;min-width:150px;border-radius:8px;padding:10px 12px;font-size:13px;
+       border:1px solid var(--line);background:var(--panel2)}
+  .box b{display:block;font-size:14px;margin-bottom:3px}
+  .box small{color:var(--dim);font-size:11.5px;line-height:1.45;display:block}
+  .keep{border-color:var(--orange);box-shadow:inset 0 0 0 1px rgba(240,136,62,.25)}
+  .swap{border-color:var(--green);box-shadow:inset 0 0 0 1px rgba(63,185,80,.25)}
+  .arrow{text-align:center;color:var(--dim);font-size:18px;line-height:1;margin:2px 0}
+
+  /* 内存条 */
+  .bar{display:flex;height:52px;border-radius:6px;overflow:hidden;border:1px solid var(--line);margin:10px 0 4px}
+  .seg{position:relative;display:flex;align-items:center;justify-content:center;
+       font-size:11px;color:#0b0f14;font-weight:600;white-space:nowrap;overflow:hidden}
+  .legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--dim);margin-top:8px}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+
+  /* 清单 */
+  ul.check{list-style:none;padding:0;margin:0}
+  ul.check li{padding:6px 0 6px 26px;position:relative;font-size:13.5px;border-bottom:1px solid rgba(45,55,72,.5)}
+  ul.check li:last-child{border-bottom:none}
+  ul.check li.ok::before{content:"✔";position:absolute;left:0;color:var(--green);font-weight:700}
+  ul.check li.no::before{content:"✖";position:absolute;left:0;color:var(--red);font-weight:700}
+  ul.check li.wait::before{content:"◐";position:absolute;left:0;color:var(--orange);font-weight:700}
+  ul.check li small{color:var(--dim);display:block;font-size:11.5px}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+  th{color:var(--dim);font-weight:600;font-size:12px;letter-spacing:.5px}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .pill{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:600}
+  .p-ok{background:rgba(63,185,80,.15);color:var(--green);border:1px solid rgba(63,185,80,.4)}
+  .p-no{background:rgba(248,81,73,.15);color:var(--red);border:1px solid rgba(248,81,73,.4)}
+  .p-wait{background:rgba(240,136,62,.15);color:var(--orange);border:1px solid rgba(240,136,62,.4)}
+  .foot{color:var(--gray);font-size:11.5px;margin-top:30px;text-align:center}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<h1>H1 线总体态势</h1>
+<div class="sub">DC-S5M2X · Socionext SC2006B / Milbeaut M20V · 截至 2026-12-06</div>
+
+<!-- ============ 1. 目标 ============ -->
+<h2>一、这条线要干什么</h2>
+<div class="panel">
+  <div style="font-size:15px;margin-bottom:10px">
+    <b style="color:var(--green)">目标</b>：把相机的 <b>Linux + 应用层</b> 换成 <b>OpenHarmony</b>，
+    <b style="color:var(--orange)">保留 RTOS 与成像核心</b>（因为它们跑不了、也不该动）。
+  </div>
+  <div class="sub" style="margin:0">
+    依据：报告 434 —— RTOS 对外只暴露 396 个函数 / 158 KB / 52 个 T-Kernel 系统调用，
+    <b>0 个直接访问外设寄存器</b>；真正的成像逻辑在 36 MB 的应用里。
+    所以「全栈替换 RTOS」是 T2/T3，「保留 RTOS、换掉应用层」才是现实路径。
+  </div>
+</div>
+
+<!-- ============ 2. 架构图 ============ -->
+<h2>二、架构与替换边界</h2>
+<div class="panel">
+
+  <div class="layer">
+    <span class="tag">硬件</span>
+    <div class="row">
+      <div class="box"><b>SC2006B / M20V</b><small>4 × Cortex-A53<br>8 GiB LPDDR4X（NS 可见 2 GiB）</small></div>
+      <div class="box"><b>IMX410 系传感器</b><small>PDAF 像素 · 松下定制</small></div>
+      <div class="box"><b>DISP / ISP / NoC</b><small>Milbeaut 影像链路</small></div>
+    </div>
+  </div>
+
+  <div class="arrow">▼</div>
+
+  <div class="layer">
+    <span class="tag">现状（出厂固件）</span>
+    <div class="row">
+      <div class="box keep"><b>Core 0–2 · T-Kernel RTOS</b>
+        <small>成像管线 / 传感器时序 / 存储 / 对焦<br>rtos.bin 1.65 MiB + BSS 54.9 MiB</small></div>
+      <div class="box swap"><b>Core 3 · Linux 4.19.124</b>
+        <small>网络 / 文件 / UI 后端 / 固件升级<br>只有 1 核 + <b>160 MiB</b> 内存</small></div>
+    </div>
+  </div>
+
+  <div class="arrow">▼</div>
+
+  <div class="layer">
+    <span class="tag">目标形态</span>
+    <div class="row">
+      <div class="box keep"><b>Core 0–2 · T-Kernel RTOS（不动）</b>
+        <small>保持原样，继续管成像</small></div>
+      <div class="box swap"><b>Core 3 · OpenHarmony</b>
+        <small>ArkUI 界面 / 分布式 / 应用生态<br>内存目标 <b>248 MiB</b></small></div>
+    </div>
+  </div>
+
+  <div class="sub" style="margin-top:12px">
+    <span style="color:var(--orange)">■</span> 保留　
+    <span style="color:var(--green)">■</span> 替换　
+    —— 替换边界在 <b>Linux 内核 + 用户态</b>，RTOS 侧一行不改。
+  </div>
+</div>
+
+<!-- ============ 3. 两条战线 ============ -->
+<h2>三、两条战线与完成度</h2>
+<div class="grid2">
+
+  <!-- 战线 A -->
+  <div class="panel">
+    <div style="font-size:15px;font-weight:700;margin-bottom:4px">
+      战线 A · 让 OH 跑在相机 4.19 内核上
+    </div>
+    <div class="sub">报告 423 / 435 / 436</div>
+    <ul class="check">
+      <li class="ok">4.19 内核重编，打开 binder / ashmem
+        <small>出厂 .config 可重编，0 error；/dev/binder、/dev/ashmem 就位</small></li>
+      <li class="ok">SD 卡通道打通（三分区）
+        <small>p1 system / p2 vendor / p3 userdata 全部挂载成功，<b>/data 首次可写</b></small></li>
+      <li class="ok">OH 第二级 init 在 4.19 上跑起来
+        <small>param 服务 / module manager / SELinux 适配层 / 153 个 cfg 全部解析</small></li>
+      <li class="ok">移植 OH 私有 binder ioctl（nr 30）
+        <small>0xc008621e = BINDER_FEATURE_SET；补上后 samgr 从「340 ms 就死」变成进入 Init() 并驻留</small></li>
+      <li class="ok">关掉 critical 后 OH init 可持续运行
+        <small>内核 panic 0 次，到 148.9 s 仍在主循环，约 30 个服务成功 start</small></li>
+      <li class="wait">补 BINDER_SET_CONTEXT_MGR_EXT（nr 13）
+        <small>samgr 下一个缺口，upstream 4.19 本来有，直接搬</small></li>
+      <li class="no">init 派生的服务集体 exit 21 / 127
+        <small>手工直跑 samgr（uid 0 与 5555 都试过）都不退出；失败点在 init 子进程启动路径</small></li>
+      <li class="no">access_tokenid 驱动 + SELinux
+        <small>OH 5.10 有、相机 4.19 没有；与 binder ioctl 互不替代</small></li>
+    </ul>
+  </div>
+
+  <!-- 战线 B -->
+  <div class="panel">
+    <div style="font-size:15px;font-weight:700;margin-bottom:4px">
+      战线 B · 摸清 RTOS 内存上限，给 OH 腾内存
+    </div>
+    <div class="sub">报告 419 / 437</div>
+    <ul class="check">
+      <li class="ok">静态账：RTOS 真正占死只有 75.5 MiB
+        <small>镜像 1.65 + BSS 54.9 + TCB 0.16 + 栈 18.8</small></li>
+      <li class="ok">运行时实测（QMP dump，RTOS 三核在跑）
+        <small>洞 E 0/14594 页、洞 B 272/19331 页、BSS 85/14059 页</small></li>
+      <li class="ok">重载复测（--camera-ui：DISP+GPU+传感器）
+        <small><b>洞 E 仍 0/14594 页</b>；洞 B 涨到 755 页（+178%）⇒ 放弃</small></li>
+      <li class="ok">修正 265：洞 B 不是纯真空
+        <small>发现 0x4_11F94000 处 214 页稀疏记录表，4 MiB 采样看不到</small></li>
+      <li class="ok">验证 4.19 接受不连续 memory 节点
+        <small>160 + 56 = 216 MiB 被完整接纳，可用量精确 +56 MiB</small></li>
+      <li class="ok">组合方案 248 MiB 在 RTOS 运行下通过
+        <small>Memory: 206312K/253952K，RTOS CPU1/2/3 全部到 trampoline，无 ASSERT</small></li>
+      <li class="wait">真机落地（改 program #4 DTB）
+        <small>只改一个组件，在 335 的可恢复边界内</small></li>
+      <li class="no">极端负载（真录像/连拍）下洞 E 复测
+        <small>目前只到「外设全开 + runlevel 5」，没有真正录像</small></li>
+    </ul>
+  </div>
+</div>
+
+<!-- ============ 4. 内存图 ============ -->
+<h2>四、内存地图：160 → 248 MiB 是怎么来的</h2>
+<div class="panel">
+  <div class="sub" style="margin-top:0">
+    NS 2 GiB 里 Linux 只拿到 160 MiB。下图是 <b>0x4_03700000 → 0x4_1ECB2200</b> 这段 438 MiB 的放大视图。
+  </div>
+
+  <div class="bar">
+    <div class="seg" style="width:36.556%;background:#58a6ff" title="Linux 160 MiB">Linux 160</div>
+    <div class="seg" style="width:7.632%;background:#3fb950" title="洞 A 33.4 MiB">+32</div>
+    <div class="seg" style="width:0.703%;background:#484f58" title="eep_fix"></div>
+    <div class="seg" style="width:0.927%;background:#f0883e" title="RTOS 镜像 1.65 MiB"></div>
+    <div class="seg" style="width:17.071%;background:#30363d;color:#8b949e" title="洞 B 75.5 MiB（碎片化，放弃）">洞 B 75.5（放弃）</div>
+    <div class="seg" style="width:12.743%;background:#f0883e" title="RTOS BSS 54.9 MiB">BSS 54.9</div>
+    <div class="seg" style="width:0.069%;background:#f0883e" title="TCB"></div>
+    <div class="seg" style="width:4.295%;background:#f0883e" title="任务栈 18.8 MiB">栈</div>
+    <div class="seg" style="width:13.025%;background:#3fb950" title="洞 E 57 MiB">+56 洞 E</div>
+    <div class="seg" style="width:7.883%;background:#f0883e" title="compress_pr 34.5 MiB">app 34.5</div>
+  </div>
+
+  <div class="legend">
+    <span><i class="dot" style="background:#58a6ff"></i>Linux 现有 160 MiB</span>
+    <span><i class="dot" style="background:#3fb950"></i>本轮回收（+88 MiB）</span>
+    <span><i class="dot" style="background:#f0883e"></i>RTOS 活跃对象（不可动）</span>
+    <span><i class="dot" style="background:#30363d"></i>洞 B（随负载膨胀，放弃）</span>
+  </div>
+
+  <table style="margin-top:18px">
+    <tr><th>区域</th><th>地址范围</th><th class="num">大小</th><th class="num">被写页</th><th>处置</th></tr>
+    <tr><td>Linux 现有</td><td>0x4_03700000–0x4_0D700000</td><td class="num">160.0 MiB</td><td class="num">—</td><td><span class="pill p-ok">保留</span></td></tr>
+    <tr><td>洞 A</td><td>0x4_0D700000–0x4_0F870000</td><td class="num">33.4 MiB</td><td class="num">伪值区</td><td><span class="pill p-ok">+32 MiB</span></td></tr>
+    <tr><td>RTOS 镜像</td><td>0x4_0F926000–0x4_0FACBA00</td><td class="num">1.65 MiB</td><td class="num">406/421</td><td><span class="pill p-no">不可动</span></td></tr>
+    <tr><td>洞 B</td><td>0x4_0FACBA00–0x4_1464EE20</td><td class="num">75.5 MiB</td><td class="num">272 → 755</td><td><span class="pill p-no">放弃</span></td></tr>
+    <tr><td>RTOS BSS</td><td>0x4_1464EE20–0x4_17D3A5F0</td><td class="num">54.9 MiB</td><td class="num">85 → 521</td><td><span class="pill p-no">不可动</span></td></tr>
+    <tr><td>TCB + 栈</td><td>0x4_17D3A5F0–0x4_19133810</td><td class="num">20.0 MiB</td><td class="num">240 / 669</td><td><span class="pill p-no">不可动</span></td></tr>
+    <tr><td><b>洞 E</b></td><td>0x4_19133810–0x4_1CA36000</td><td class="num">57.0 MiB</td><td class="num"><b>0 → 0</b></td><td><span class="pill p-ok">+56 MiB</span></td></tr>
+    <tr><td>compress_pr</td><td>0x4_1CA36000–0x4_1ECB2200</td><td class="num">34.5 MiB</td><td class="num">8603/8828</td><td><span class="pill p-no">不可动</span></td></tr>
+  </table>
+
+  <div style="margin-top:16px;padding:12px 14px;background:rgba(63,185,80,.08);
+              border:1px solid rgba(63,185,80,.3);border-radius:8px;font-size:14px">
+    <b style="color:var(--green)">结果</b>：160 MiB → <b>248 MiB</b>（+55%）。
+    实测 <code>Memory: 206312K/253952K available</code>，可用量 +90112K = +88 MiB，与预测完全一致；
+    RTOS 三核照常启动，无 ASSERT。
+  </div>
+</div>
+
+<!-- ============ 5. 关键机制 ============ -->
+<h2>五、为什么「加内存」不需要动 U-Boot</h2>
+<div class="panel">
+  <div class="sub" style="margin-top:0">这是整条路线能低成本落地的原因。</div>
+  <div class="row">
+    <div class="box"><b>① U-Boot 只追加、不覆盖</b>
+      <small>booti 的 fdt_fixup_memory_banks() 会新建一个 /memory 节点，
+      不改内核 DTB 里原有的 memory@...</small></div>
+    <div class="box"><b>② Linux 4.19 扫描所有节点</b>
+      <small>early_init_dt_scan_memory 遍历所有 device_type="memory"，
+      memblock 取并集 ⇒ 不连续 bank 也被接纳</small></div>
+    <div class="box"><b>③ 所以只改一个组件</b>
+      <small>只需改 program #4（内核 DTB），不必动 program #2（U-Boot），
+      NAND 写入面缩到一级</small></div>
+  </div>
+  <div class="sub" style="margin-top:12px">
+    实测：1 节点 160 MiB → <code>163840K</code>；2 节点 160+56 MiB → <code>221184K</code>，精确 +56 MiB。
+  </div>
+</div>
+
+<!-- ============ 6. 阻塞 ============ -->
+<h2>六、现在还卡在哪</h2>
+<div class="panel">
+  <table>
+    <tr><th>阻塞</th><th>性质</th><th>下一步</th></tr>
+    <tr>
+      <td><b>init 派生的服务集体 exit 21/127</b><br>
+          <small style="color:var(--dim)">约 30 个服务在启动早期退出；手工直跑同一个 samgr 却不退出</small></td>
+      <td><span class="pill p-wait">主线</span></td>
+      <td>给 init 子进程路径做 ftrace（sys_enter），抓 exit_group 前最后几个系统调用</td>
+    </tr>
+    <tr>
+      <td><b>BINDER_SET_CONTEXT_MGR_EXT（nr 13）</b><br>
+          <small style="color:var(--dim)">samgr 成为 context manager 的最后一道 binder 口</small></td>
+      <td><span class="pill p-ok">易解</span></td>
+      <td>upstream 4.19 本来有这个提交，直接搬 binder_ioctl_set_ctx_mgr_ext()</td>
+    </tr>
+    <tr>
+      <td><b>access_tokenid 驱动 + SELinux</b><br>
+          <small style="color:var(--dim)">OH 5.10 有、相机 4.19 全无</small></td>
+      <td><span class="pill p-wait">中等</span></td>
+      <td>SELinux 开配置即可；access_tokenid 是小字符设备驱动，需移植</td>
+    </tr>
+    <tr>
+      <td><b>248 MiB 落到真机</b><br>
+          <small style="color:var(--dim)">模拟器侧已全部验证完毕</small></td>
+      <td><span class="pill p-wait">待决策</span></td>
+      <td>改 program #4 两处；回滚靠 SD 盲刷（335 可恢复边界内）</td>
+    </tr>
+  </table>
+</div>
+
+<div class="foot">
+  H1 线 · 报告 423 / 435 / 436 / 437 · 本图不含密钥、序列号、公网地址与 S9 内容
+</div>
+
+</div>
+</body>
+</html>
