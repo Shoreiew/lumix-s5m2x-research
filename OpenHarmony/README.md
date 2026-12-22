@@ -8,17 +8,8 @@
 
 ![原厂 Linux 4.19 与本项目 Linux 6.6.166 + OpenHarmony 轻量软总线对比](images/linux-6.6-vs-4.19-advantages.png)
 
-> 对比图：保留 Core 0–2 原厂 RTOS 影像管线，仅升级 Core 3 Linux。数据来自本 README 与 `drivers-and-kernel/README.md`；均为本地 QEMU / 离线验证，尚未上真机。图源：[SVG](images/linux-6.6-vs-4.19-advantages.svg)。
+> 对比图：保留 Core 0–2 原厂 RTOS 影像管线，仅升级 Core 3 Linux。数据口径见 [`drivers-and-kernel/README.md`](drivers-and-kernel/README.md) 与项目记录；均为本地 QEMU / 离线验证，尚未上真机。图源：[SVG](images/linux-6.6-vs-4.19-advantages.svg)。
 
-DC-S5M2X 采用非对称多核架构：**Core 0–2 运行松下原厂 T-Kernel RTOS（负责传感器、PDAF 对焦、防抖与 4K/6K 录制）**，**Core 3 运行 Linux**。本项目**完全保留原厂 Core 0–2 RTOS 影像管线零损**，仅将 Core 3 的陈旧原厂 Linux 4.19.124 升级为**纯净、零垃圾的 Linux 6.6.166 LTS + OpenHarmony 轻量软总线**：
-
-| 维度 | 原厂 Linux 4.19.124（2018） | 本项目 Linux 6.6.166 + OH 软总线 |
-|---|---|---|
-| **内核与无线栈** | 4.19 旧内核、QCA9377 SDIO 锁死 `44.4 MHz`、私有蓝牙栈 | **Linux 6.6.166 LTS**，主线内置 `ath10k_sdio`（解锁 `200 MHz`）+ `hci_qca`（BT 5.0）+ `USB NCM` |
-| **RTOS 跨核桥接** | 3 个闭源 `.ko`（`pvc_dfs_lock` / `icsm` / `icc`） | **100% 开源 GPL C 重写**，完整 16 槽硬件环 + 跨核自旋锁 + **Linux 6.6 原生 GICv3 SGI 15 `percpu-irq`** |
-| **系统纯净度与体积** | 25+ 闭源守护进程、2012 年老 OpenSSH 6.1p1、`~48 MB` RAM | **2.57 MB** 纯净 initramfs、仅 **3 个常驻进程**、开机仅占 **12 MB RAM**（72 MB 可用） |
-| **SD 卡读取与 NAS 直传** | 绕 `cam.cgi` + `dlna:60606` + `/tmp` 二次拷贝 | 内核内置 `vfat`/`exfat` **严格只读挂载 `/mnt/sd1`**；`s5m2x-nas-sync`（内置 `mbedTLS 3.6.7` TLS 1.3）64 KB 流式 WebDAV 直传局域网 `:5005` / 飞牛 FN Connect `:443` |
-| **类 LUMIX Lab 控制面** | 松下私有封闭协议 | 单进程 `oh_dsoftbus_lite`：`UDP:5684` 自动发现 + `TCP:37025` 控制面 + **`HTTP:8080` REST/媒体流**（`SD_GET` / `SHUTTER` / `SET_PARAM` / `LUT_PUT` / `NAS_SYNC`） |
 
 ---
 
