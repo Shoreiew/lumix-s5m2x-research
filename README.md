@@ -1,3 +1,5 @@
+> **欢迎交流！B站：醒目不醒目**
+
 # LUMIX DC-S5M2X 逆向研究
 
 面向 **Panasonic LUMIX DC-S5M2X**（平台码 `MC8223X`，固件 V2.7，SoC `SC2006B / Milbeaut M20V`）的固件逆向、影像/对焦算法、模拟器与只读工具仓库。

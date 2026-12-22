@@ -1,3 +1,5 @@
+> **欢迎交流！B站：醒目不醒目**
+
 # LUMIX DC-S5M2X reverse engineering
 
 Independent research on the **Panasonic LUMIX DC-S5M2X** (platform code `MC8223X`, firmware V2.7, SoC `SC2006B / Milbeaut M20V`): firmware internals, imaging and autofocus algorithms, a QEMU emulator and read-only tooling.
