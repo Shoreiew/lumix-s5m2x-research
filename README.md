@@ -185,7 +185,7 @@
 | 2026-12-22 | 新增「谷歌相机算法」「防抖算法」一级目录 + 机内原生精准追焦专题 + 根目录整理 | **新增** `谷歌相机算法/`（HDR+ / Night Sight / Super Res 2× / LiveComposite 流式核 / 59 项双槽菜单与 OSD）、`防抖算法/`（13 项视频 ISP + MAX-LOCK 防抖 / L1-Optimal + MeshFlow / Gyroflow 四元数 / 5 帧 DFT 降噪）、`af-research/机内原生精准追焦优化/`（4 模块 660 B + P0/B3v2/ROI2x，826/853）、`杂项/docs/852…总手册`；非项目共享目录 `docs/projects/images/visual/tools/data` 统一归入 `杂项/`，项目目录保留根目录；全库相对链接同步，扫描 CLEAN。 || `fe0e9f1` |
 | 2026-12-22 | 443 交付包增补 GC22 / STAB22 / AF22 + §122–§123 | **交付包同步**：`master_rows.csv` +60 行（20,904→20,964；`GC22-*` 22 / `STAB22-*` 16 / `AF22-*` 22）；`03_报告` 追加第 122 章（Google HDR+ / 视频 ISP / 超级防抖）与第 123 章（机内原生精准追焦优化）；`02_总表` XLSX 全部明细/WF 表/总览/寄存器·组件·证据索引重建；README、接收说明、PUBLISH-NOTES、修改索引、MANIFEST 同步；⚠ Google HDR TDL 与 cinema TDL 共用同一组平面，只能二选一（§122.6） || `ca66d44` |
 | 2026-12-22 | 首页 README 重写 | 首页改为项目文件夹导向：逐项说明“是什么 / 有什么 / 进度”，补充当前成果、推荐阅读路径与安全合规；旧的按章节发现列表不再重复，详细内容由各项目 README 与交付包维护。README.EN 同步。 || `f970eee` |
-| 2026-12-22 | 新增根目录 `OpenHarmony/` 项目 | 并入 Linux 6.6.166 LTS / OpenHarmony 轻量软总线 / QCA9377 无线 / GPL RTOS 桥接 / SD→NAS 全链路资料；原 `杂项/projects/openharmony/` 与 `oh-l2/` 合并移除；清理 `.git`、已打补丁的 `compress_pr` 16MB 固件片段、`.dis` 草稿；文本脱敏、`.ko` 去调试信息、内核构建字符串脱敏；首页与中英文索引同步。 | — |
+| 2026-12-22 | 新增根目录 `OpenHarmony/` 项目 | 并入 Linux 6.6.166 LTS / OpenHarmony 轻量软总线 / QCA9377 无线 / GPL RTOS 桥接 / SD→NAS 全链路资料；原 `杂项/projects/openharmony/` 与 `oh-l2/` 合并移除；清理 `.git`、已打补丁的 `compress_pr` 16MB 固件片段、`.dis` 草稿；文本脱敏、`.ko` 去调试信息、内核构建字符串脱敏；首页与中英文索引同步。 || `1fd8c0a` |
 
 ---
 
