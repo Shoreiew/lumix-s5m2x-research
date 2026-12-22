@@ -6,6 +6,10 @@
 
 ## 1. 核心架构与改造亮点
 
+![原厂 Linux 4.19 与本项目 Linux 6.6.166 + OpenHarmony 轻量软总线对比](images/linux-6.6-vs-4.19-advantages.png)
+
+> 对比图：保留 Core 0–2 原厂 RTOS 影像管线，仅升级 Core 3 Linux。数据来自本 README 与 `drivers-and-kernel/README.md`；均为本地 QEMU / 离线验证，尚未上真机。图源：[SVG](images/linux-6.6-vs-4.19-advantages.svg)。
+
 DC-S5M2X 采用非对称多核架构：**Core 0–2 运行松下原厂 T-Kernel RTOS（负责传感器、PDAF 对焦、防抖与 4K/6K 录制）**，**Core 3 运行 Linux**。本项目**完全保留原厂 Core 0–2 RTOS 影像管线零损**，仅将 Core 3 的陈旧原厂 Linux 4.19.124 升级为**纯净、零垃圾的 Linux 6.6.166 LTS + OpenHarmony 轻量软总线**：
 
 | 维度 | 原厂 Linux 4.19.124（2018） | 本项目 Linux 6.6.166 + OH 软总线 |
@@ -38,10 +42,11 @@ OpenHarmony/
 │   ├── phase2-kernel-5.10/                  # SC2006B / M20V 平台驱动与参考 DTB
 │   ├── phase2-oh-services/                  # oh_dsoftbus_lite.c + s5m2x-nas-sync.c 源码
 │   └── phase2-prebuilt-k66-arm64/           # Linux 6.6.166 内核、纯净 DTB、2.57MB initramfs 与预编译组件
-└── tools/
+├── tools/
     ├── run-k66-emu-nas.sh                   # 本地 QEMU 一键启动脚本（含 SLIRP 联网与 SD1 挂载）
     ├── lumix-oh-ctl.py                      # macOS / Linux / Windows 配套控制端（发现/参数/下片/LUT/NAS同步）
     └── lumix-dbg.py                         # 统一调试工具（QEMU QMP / SSH / HDC）
+└── images/                                  # 对比图与说明图（SVG + PNG）
 ```
 
 ---

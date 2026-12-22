@@ -50,6 +50,10 @@
 - **有什么**：`01-架构与协议调研/`（可行性、协议、上屏/内存边界等 27 份报告与 `H1-OH.md`）；`02-OH-L2主系统与去界面路线/`（OH-L2 综合报告、439–457 系列、demo/research/scripts/svc.jsonl）；`03-代码原型与模拟器脚本/`（ICC/ICSM/exmem 接管层与总线原型、48 项验收）；`04-外部鸿蒙生态联动/`；`05-App控制协议与OpenAPI文档.md`、`05-内核升级与无线驱动重写工程清单.md`；`drivers-and-kernel/`（4.19 SDIO/BT 补丁、3 个 GPL 桥接驱动源码与 `.ko`、5.10 平台驱动源码、6.6 内核/DTB/initramfs/用户态预编译）；`tools/`（`run-k66-emu-nas.sh`、`lumix-oh-ctl.py`、`lumix-dbg.py`）。
 - **进度**：本地 QEMU 中阶段 1 已全链路闭环（SDIO 200MHz、开源 `.ko` 加载、蓝牙 5.0 应答）；阶段 2 `Image-6.6.166-s5m2x` + `ath10k_sdio`/`hci_qca` + GICv3 SGI 15 + 纯净 initramfs（~12 MB RAM）+ SD→WebDAV/NAS 全链路通过。**均为本地模拟器/离线验证，未上真机写入**；真机红线不变。删减与脱敏说明见 [`OpenHarmony/PUBLISH-NOTES.md`](OpenHarmony/PUBLISH-NOTES.md)。
 
+![OpenHarmony：原厂 Linux 4.19 与 Linux 6.6.166 + OpenHarmony 轻量软总线对比](OpenHarmony/images/linux-6.6-vs-4.19-advantages.png)
+
+> 对比图数据见 [OpenHarmony/README.md](OpenHarmony/README.md)；均为本地 QEMU / 离线验证，尚未上真机。
+
 ### 4. [`af-research/`](af-research/README.md) — 对焦系统专题
 
 - **是什么**：从索尼、尼康、S1R2 对标到 S5M2X 原生追焦改造的对焦专题；主报告 000–004b，外加 `af-global/`、`docs/`、`visual/`、`tools/`、`evidence/`、`work/` 等资料。
@@ -186,6 +190,7 @@
 | 2026-12-22 | 443 交付包增补 GC22 / STAB22 / AF22 + §122–§123 | **交付包同步**：`master_rows.csv` +60 行（20,904→20,964；`GC22-*` 22 / `STAB22-*` 16 / `AF22-*` 22）；`03_报告` 追加第 122 章（Google HDR+ / 视频 ISP / 超级防抖）与第 123 章（机内原生精准追焦优化）；`02_总表` XLSX 全部明细/WF 表/总览/寄存器·组件·证据索引重建；README、接收说明、PUBLISH-NOTES、修改索引、MANIFEST 同步；⚠ Google HDR TDL 与 cinema TDL 共用同一组平面，只能二选一（§122.6） || `ca66d44` |
 | 2026-12-22 | 首页 README 重写 | 首页改为项目文件夹导向：逐项说明“是什么 / 有什么 / 进度”，补充当前成果、推荐阅读路径与安全合规；旧的按章节发现列表不再重复，详细内容由各项目 README 与交付包维护。README.EN 同步。 || `f970eee` |
 | 2026-12-22 | 新增根目录 `OpenHarmony/` 项目 | 并入 Linux 6.6.166 LTS / OpenHarmony 轻量软总线 / QCA9377 无线 / GPL RTOS 桥接 / SD→NAS 全链路资料；原 `杂项/projects/openharmony/` 与 `oh-l2/` 合并移除；清理 `.git`、已打补丁的 `compress_pr` 16MB 固件片段、`.dis` 草稿；文本脱敏、`.ko` 去调试信息、内核构建字符串脱敏；首页与中英文索引同步。 || `1fd8c0a` |
+| 2026-12-22 | OpenHarmony 对比图 | 新增 `OpenHarmony/images/linux-6.6-vs-4.19-advantages.png` / `.svg`：原厂 Linux 4.19 与 Linux 6.6.166 + OpenHarmony 轻量软总线 5 个维度对比（SDIO、内存、常驻进程、GPL 桥接、控制面），已嵌入 OpenHarmony README 与首页。 | — |
 
 ---
 

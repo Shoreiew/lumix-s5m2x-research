@@ -47,6 +47,10 @@ The repository is organised as **top-level project folders**: each folder is a s
 - **What is inside**: `01-架构与协议调研/` (27 feasibility/protocol/display/memory reports and `H1-OH.md`); `02-OH-L2主系统与去界面路线/` (OH-L2 summary, reports 439–457, demo/research/scripts and `svc.jsonl`); `03-代码原型与模拟器脚本/` (ICC/ICSM/exmem port and bus prototypes, 48 checks); `04-外部鸿蒙生态联动/`; two `05-*` protocol/engineering documents; `drivers-and-kernel/` (4.19 SDIO/BT patches, GPL bridge-driver sources and `.ko`s, 5.10 platform driver sources, 6.6 kernel/DTB/initramfs/userland prebuilds); `tools/` (`run-k66-emu-nas.sh`, `lumix-oh-ctl.py`, `lumix-dbg.py`).
 - **Progress**: local QEMU path closed for stage 1 (SDIO 200MHz, open `.ko` loading, Bluetooth 5.0 replies) and stage 2 (`Image-6.6.166-s5m2x` + `ath10k_sdio`/`hci_qca` + GICv3 SGI 15 + clean initramfs ~12 MB RAM + SD→WebDAV/NAS). **All local-QEMU/offline verification; no hardware writes yet.** Pruning/sanitising notes: [`OpenHarmony/PUBLISH-NOTES.md`](OpenHarmony/PUBLISH-NOTES.md).
 
+![OpenHarmony: factory Linux 4.19 vs Linux 6.6.166 + OpenHarmony lightweight softbus](OpenHarmony/images/linux-6.6-vs-4.19-advantages.png)
+
+> Chart data: [OpenHarmony/README.md](OpenHarmony/README.md); all local QEMU / offline validation, not yet on hardware.
+
 ### 4. [`af-research/`](af-research/README.md) — autofocus research
 
 - **What it is**: autofocus studies from Sony/Nikon/S1R2 comparisons to native S5M2X AF modifications: reports 000–004b plus `af-global/`, `docs/`, `visual/`, `tools/`, `evidence/`, `work/`.
@@ -183,6 +187,7 @@ The repository is organised as **top-level project folders**: each folder is a s
 | 2026-12-22 | Delivery package supplement: GC22 / STAB22 / AF22 + §122–§123 | **Delivery package sync**: `master_rows.csv` +60 rows (20,904→20,964; `GC22-*` 22 / `STAB22-*` 16 / `AF22-*` 22); `03_报告` adds chapter 122 (Google HDR+ / video ISP / super stabilisation) and chapter 123 (in-camera native precision AF); `02_总表` XLSX detail/WF/overview/register/component/evidence indexes rebuilt; README, recipient README, PUBLISH-NOTES, modification index and MANIFEST synchronised; ⚠ Google HDR TDL and cinema TDL share the same planes and are mutually exclusive (§122.6) || `ca66d44` |
 | 2026-12-22 | Home README rewritten | Project-folder oriented: what each folder is / contains / progress, plus current results, reading paths, safety/compliance; old chapter-by-chapter findings list removed in favour of project READMEs and the delivery package. README.EN mirrors it. || `f970eee` |
 | 2026-12-22 | Add root `OpenHarmony/` project | Merged Linux 6.6.166 LTS / OpenHarmony lightweight softbus / QCA9377 wireless / GPL RTOS-bridge / SD→NAS material; removed old `杂项/projects/openharmony/` and `oh-l2/` copies; excluded `.git`, the 16MB patched `compress_pr` firmware fragment and `.dis` drafts; sanitised text, stripped debug info from `.ko`s and sanitised kernel build strings; README/index synced. || `1fd8c0a` |
+| 2026-12-22 | OpenHarmony comparison chart | Added `OpenHarmony/images/linux-6.6-vs-4.19-advantages.png` / `.svg`: factory Linux 4.19 vs Linux 6.6.166 + OpenHarmony lightweight softbus across five dimensions (SDIO, memory, daemons, GPL bridges, control plane); embedded in the OpenHarmony README and homepage. | — |
 
 ---
 

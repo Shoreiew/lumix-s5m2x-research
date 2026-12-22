@@ -1,0 +1,149 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1250" viewBox="0 0 1600 1250">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#08111F"/>
+      <stop offset="1" stop-color="#0C1727"/>
+    </linearGradient>
+    <linearGradient id="newCard" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0F2A2E"/>
+      <stop offset="1" stop-color="#0E2329"/>
+    </linearGradient>
+    <linearGradient id="oldCard" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#222235"/>
+      <stop offset="1" stop-color="#1A1E2D"/>
+    </linearGradient>
+    <linearGradient id="titleAccent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FBBF24"/>
+      <stop offset="0.45" stop-color="#F472B6"/>
+      <stop offset="1" stop-color="#22D3EE"/>
+    </linearGradient>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+
+  <rect width="1600" height="1250" fill="url(#bg)"/>
+  <rect x="0" y="0" width="1600" height="10" fill="url(#titleAccent)"/>
+
+  <!-- header -->
+  <rect x="64" y="46" width="446" height="40" rx="20" fill="#13243A" stroke="#2C5277"/>
+  <text x="88" y="73" fill="#7DD3FC" font-family="PingFang SC,H Hiragino Sans GB,Noto Sans CJK SC,Arial,sans-serif" font-size="19" font-weight="600">LUMIX DC-S5M2X · 系统改造对比</text>
+
+  <text x="64" y="142" fill="#F8FAFC" font-family="PingFang SC,H Hiragino Sans GB,Noto Sans CJK SC,Arial,sans-serif" font-size="43" font-weight="800">原厂 Linux 4.19 → Linux 6.6.166 LTS + OpenHarmony</text>
+  <text x="64" y="190" fill="#93A4BC" font-family="PingFang SC,H Hiragino Sans GB,Noto Sans CJK SC,Arial,sans-serif" font-size="23">保留 Core 0–2 原厂 RTOS 影像管线（传感器 · PDAF · 防抖 · 4K/6K 录制）· 仅升级 Core 3 Linux</text>
+
+  <!-- stat cards -->
+  <g font-family="PingFang SC,H Hiragino Sans GB,Noto Sans CJK SC,Arial,sans-serif">
+    <rect x="64" y="224" width="352" height="122" rx="18" fill="#122135" stroke="#2B415E" filter="url(#shadow)"/>
+    <text x="88" y="261" fill="#93A4BC" font-size="18">SDIO 无线时钟</text>
+    <text x="88" y="316" fill="#F8FAFC" font-size="36" font-weight="800">44.4 <tspan fill="#FBBF24">→</tspan> 200 <tspan font-size="22" fill="#93A4BC">MHz</tspan></text>
+    <text x="88" y="337" fill="#34D399" font-size="16">QCA9377 无线解锁</text>
+
+    <rect x="440" y="224" width="352" height="122" rx="18" fill="#122135" stroke="#2B415E" filter="url(#shadow)"/>
+    <text x="464" y="261" fill="#93A4BC" font-size="18">开机内存占用</text>
+    <text x="464" y="316" fill="#F8FAFC" font-size="36" font-weight="800">~48 <tspan fill="#FBBF24">→</tspan> 12 <tspan font-size="22" fill="#93A4BC">MB</tspan></text>
+    <text x="464" y="337" fill="#34D399" font-size="16">72 MB 可用</text>
+
+    <rect x="816" y="224" width="352" height="122" rx="18" fill="#122135" stroke="#2B415E" filter="url(#shadow)"/>
+    <text x="840" y="261" fill="#93A4BC" font-size="18">常驻守护进程</text>
+    <text x="840" y="316" fill="#F8FAFC" font-size="36" font-weight="800">25+ <tspan fill="#FBBF24">→</tspan> 3</text>
+    <text x="840" y="337" fill="#34D399" font-size="16">2.57 MB 纯净 initramfs</text>
+
+    <rect x="1192" y="224" width="344" height="122" rx="18" fill="#122135" stroke="#2B415E" filter="url(#shadow)"/>
+    <text x="1216" y="261" fill="#93A4BC" font-size="18">RTOS 桥接闭源 .ko</text>
+    <text x="1216" y="316" fill="#F8FAFC" font-size="36" font-weight="800">3 <tspan fill="#FBBF24">→</tspan> 0</text>
+    <text x="1216" y="337" fill="#34D399" font-size="16">GPL C 重写 · GICv3 SGI 15</text>
+  </g>
+
+  <!-- column headers -->
+  <g font-family="PingFang SC,H Hiragino Sans GB,Noto Sans CJK SC,Arial,sans-serif">
+    <rect x="64" y="382" width="690" height="46" rx="14" fill="#2B2438" stroke="#5A4A2B"/>
+    <text x="409" y="413" fill="#FCD34D" font-size="23" font-weight="700" text-anchor="middle">原厂 Linux 4.19.124（2018）</text>
+    <rect x="846" y="382" width="690" height="46" rx="14" fill="#123236" stroke="#1F6B68"/>
+    <text x="1191" y="413" fill="#6EE7B7" font-size="23" font-weight="700" text-anchor="middle">Linux 6.6.166 LTS + OpenHarmony 轻量软总线</text>
+  </g>
+
+  <!-- comparison rows -->
+  <g font-family="PingFang SC,H Hiragino Sans GB,Noto Sans CJK SC,Arial,sans-serif">
+    <!-- row 1 -->
+    <rect x="64" y="444" width="690" height="116" rx="16" fill="url(#oldCard)" stroke="#3A3D5A"/>
+    <rect x="64" y="444" width="6" height="116" rx="3" fill="#FBBF24"/>
+    <text x="88" y="472" fill="#C4B5FD" font-size="16" font-weight="700">内核 / 无线栈</text>
+    <text x="88" y="503" fill="#E2E8F0" font-size="22">Linux 4.19 旧内核 · 私有蓝牙栈</text>
+    <text x="88" y="534" fill="#CBD5E1" font-size="20">QCA9377 SDIO 锁死 44.4 MHz</text>
+    <rect x="846" y="444" width="690" height="116" rx="16" fill="url(#newCard)" stroke="#1F6B68"/>
+    <rect x="846" y="444" width="6" height="116" rx="3" fill="#34D399"/>
+    <text x="870" y="472" fill="#67E8F9" font-size="16" font-weight="700">内核 / 无线栈</text>
+    <text x="870" y="503" fill="#E2E8F0" font-size="22">Linux 6.6.166 LTS</text>
+    <text x="870" y="534" fill="#CBD5E1" font-size="20">ath10k_sdio 200 MHz + hci_qca（BT 5.0）+ USB NCM</text>
+    <circle cx="800" cy="502" r="25" fill="#1D4ED8"/>
+    <path d="M787 502 H813 M805 494 L814 502 L805 510" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- row 2 -->
+    <rect x="64" y="576" width="690" height="116" rx="16" fill="url(#oldCard)" stroke="#3A3D5A"/>
+    <rect x="64" y="576" width="6" height="116" rx="3" fill="#FBBF24"/>
+    <text x="88" y="604" fill="#C4B5FD" font-size="16" font-weight="700">RTOS 跨核桥接</text>
+    <text x="88" y="635" fill="#E2E8F0" font-size="22">3 个闭源 .ko：pvc_dfs_lock / icsm / icc</text>
+    <text x="88" y="666" fill="#CBD5E1" font-size="20">跨核机制被闭源模块封装</text>
+    <rect x="846" y="576" width="690" height="116" rx="16" fill="url(#newCard)" stroke="#1F6B68"/>
+    <rect x="846" y="576" width="6" height="116" rx="3" fill="#34D399"/>
+    <text x="870" y="604" fill="#67E8F9" font-size="16" font-weight="700">RTOS 跨核桥接</text>
+    <text x="870" y="635" fill="#E2E8F0" font-size="22">100% 开源 GPL C 重写</text>
+    <text x="870" y="666" fill="#CBD5E1" font-size="20">16 槽硬件环 + 跨核自旋锁 + GICv3 SGI 15 percpu-irq</text>
+    <circle cx="800" cy="634" r="25" fill="#1D4ED8"/>
+    <path d="M787 634 H813 M805 626 L814 634 L805 642" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- row 3 -->
+    <rect x="64" y="708" width="690" height="116" rx="16" fill="url(#oldCard)" stroke="#3A3D5A"/>
+    <rect x="64" y="708" width="6" height="116" rx="3" fill="#FBBF24"/>
+    <text x="88" y="736" fill="#C4B5FD" font-size="16" font-weight="700">系统纯净度 / 内存</text>
+    <text x="88" y="767" fill="#E2E8F0" font-size="22">25+ 闭源守护进程 · OpenSSH 6.1p1（2012）</text>
+    <text x="88" y="798" fill="#CBD5E1" font-size="20">开机约 48 MB RAM</text>
+    <rect x="846" y="708" width="690" height="116" rx="16" fill="url(#newCard)" stroke="#1F6B68"/>
+    <rect x="846" y="708" width="6" height="116" rx="3" fill="#34D399"/>
+    <text x="870" y="736" fill="#67E8F9" font-size="16" font-weight="700">系统纯净度 / 内存</text>
+    <text x="870" y="767" fill="#E2E8F0" font-size="22">2.57 MB 纯净 initramfs · 仅 3 个常驻进程</text>
+    <text x="870" y="798" fill="#CBD5E1" font-size="20">开机 12 MB RAM（72 MB 可用）</text>
+    <circle cx="800" cy="766" r="25" fill="#1D4ED8"/>
+    <path d="M787 766 H813 M805 758 L814 766 L805 774" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- row 4 -->
+    <rect x="64" y="840" width="690" height="116" rx="16" fill="url(#oldCard)" stroke="#3A3D5A"/>
+    <rect x="64" y="840" width="6" height="116" rx="3" fill="#FBBF24"/>
+    <text x="88" y="868" fill="#C4B5FD" font-size="16" font-weight="700">SD 卡 / NAS 直传</text>
+    <text x="88" y="899" fill="#E2E8F0" font-size="22">cam.cgi + dlna:60606</text>
+    <text x="88" y="930" fill="#CBD5E1" font-size="20">经 /tmp 二次拷贝，链路依赖多个服务</text>
+    <rect x="846" y="840" width="690" height="116" rx="16" fill="url(#newCard)" stroke="#1F6B68"/>
+    <rect x="846" y="840" width="6" height="116" rx="3" fill="#34D399"/>
+    <text x="870" y="868" fill="#67E8F9" font-size="16" font-weight="700">SD 卡 / NAS 直传</text>
+    <text x="870" y="899" fill="#E2E8F0" font-size="22">内核 vfat/exfat 严格只读挂载 /mnt/sd1</text>
+    <text x="870" y="930" fill="#CBD5E1" font-size="17">mbedTLS 3.6.7 · TLS 1.3 · 64 KB WebDAV → :5005 / FN Connect :443</text>
+    <circle cx="800" cy="898" r="25" fill="#1D4ED8"/>
+    <path d="M787 898 H813 M805 890 L814 898 L805 906" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+    <!-- row 5 -->
+    <rect x="64" y="972" width="690" height="116" rx="16" fill="url(#oldCard)" stroke="#3A3D5A"/>
+    <rect x="64" y="972" width="6" height="116" rx="3" fill="#FBBF24"/>
+    <text x="88" y="1000" fill="#C4B5FD" font-size="16" font-weight="700">类 LUMIX Lab 控制面</text>
+    <text x="88" y="1031" fill="#E2E8F0" font-size="22">松下私有封闭协议</text>
+    <text x="88" y="1062" fill="#CBD5E1" font-size="20">缺少公开、轻量的发现 / 控制 / 媒体接口</text>
+    <rect x="846" y="972" width="690" height="116" rx="16" fill="url(#newCard)" stroke="#1F6B68"/>
+    <rect x="846" y="972" width="6" height="116" rx="3" fill="#34D399"/>
+    <text x="870" y="1000" fill="#67E8F9" font-size="16" font-weight="700">类 LUMIX Lab 控制面</text>
+    <text x="870" y="1027" fill="#E2E8F0" font-size="21">单进程 oh_dsoftbus_lite</text>
+    <text x="870" y="1054" fill="#CBD5E1" font-size="18">UDP:5684 发现 · TCP:37025 控制 · HTTP:8080 REST/媒体</text>
+    <text x="870" y="1077" fill="#94A3B8" font-size="16">SD_GET / SHUTTER / SET_PARAM / LUT_PUT / NAS_SYNC</text>
+    <circle cx="800" cy="1030" r="25" fill="#1D4ED8"/>
+    <path d="M787 1030 H813 M805 1022 L814 1030 L805 1038" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- footer -->
+  <line x1="64" y1="1120" x2="1536" y2="1120" stroke="#24364E" stroke-width="2"/>
+  <rect x="64" y="1142" width="255" height="38" rx="19" fill="#0F2A21" stroke="#1A6A50"/>
+  <circle cx="86" cy="1161" r="6" fill="#34D399"/>
+  <text x="100" y="1168" fill="#6EE7B7" font-family="PingFang SC,H Hiragino Sans GB,Noto Sans CJK SC,Arial,sans-serif" font-size="18" font-weight="600">本地 QEMU / 离线验证通过</text>
+  <rect x="334" y="1142" width="238" height="38" rx="19" fill="#30241A" stroke="#6B4B21"/>
+  <text x="453" y="1168" fill="#FCD34D" font-family="PingFang SC,H Hiragino Sans GB,Noto Sans CJK SC,Arial,sans-serif" font-size="18" font-weight="600" text-anchor="middle">尚未上真机写入</text>
+  <text x="1536" y="1168" fill="#7F90A8" font-family="PingFang SC,H Hiragino Sans GB,Noto Sans CJK SC,Arial,sans-serif" font-size="17" text-anchor="end">来源：OpenHarmony/README.md · drivers-and-kernel/README.md · 2026-12-22</text>
+  <text x="64" y="1214" fill="#60738C" font-family="PingFang SC,H Hiragino Sans GB,Noto Sans CJK SC,Arial,sans-serif" font-size="16">口径：项目 README 汇总 / 本地 QEMU 验证；Core 0–2 原厂 T-Kernel RTOS 影像管线零损保留。</text>
+</svg>
