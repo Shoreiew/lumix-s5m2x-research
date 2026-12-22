@@ -3,7 +3,7 @@
 """Re-check: which state can be attributed to CPU occupancy? 2026-12-20."""
 import csv, re, statistics, collections
 from pathlib import Path
-BASE=Path('/Users/yp/Documents/lumix/work/camprof/camtop/ab-histogram-20261220')
+BASE=Path(__file__).resolve().parent
 LOGS=Path.home()/'CamTop记录'
 SCANS={'ON1':'CamTop-任务-20261220-081720.csv','OFF1':'CamTop-任务-20261220-082010.csv',
        'OFF2':'CamTop-任务-20261220-082108.csv','ON2':'CamTop-任务-20261220-084252.csv',

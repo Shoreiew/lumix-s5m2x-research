@@ -36,12 +36,12 @@ vmlinux*
 # keys and credentials: never commit these
 keys/
 *KEY*
-!docs/216-sys_key_service2函数体逆向.md
+!杂项/docs/216-sys_key_service2函数体逆向.md
 # the blind-key scanner is a tool, not key material (audited: no key bytes)
-!tools/blindkey/
-!tools/blindkey/**
+!杂项/tools/blindkey/
+!杂项/tools/blindkey/**
 # a report about the tool is documentation, not key material
-!docs/259-blindkey-fetch*.md
+!杂项/docs/259-blindkey-fetch*.md
 *.key
 *.pem
 *.pfx
@@ -61,7 +61,7 @@ credentials*
 
 # 研究资料文件名含 key 的误伤（已人工核对：非密钥材料）
 !arrilogc3/paired/keys611.csv
-!projects/win-service-handoff/reports/34_public_key_recovery.md
+!杂项/projects/win-service-handoff/reports/34_public_key_recovery.md
 !delivery/443-S5M2X_V27-20261214/36_全面深挖20261213/02_核心系统/evidence/dtb_key_props.csv
 
 # 内部工作目录（agent 运行记录 / 记忆）：不进公开树
@@ -77,3 +77,8 @@ credentials*
 # CamTop：预编译的相机端只读小工具是 App 运行必需资源（非固件/非密钥材料）
 !CamTop性能监测软件/源码/tools/*.elf
 !CamTop性能监测软件/软件/CamTop.app/Contents/Resources/*.elf
+
+# 谷歌相机算法 / 防抖算法：生成的硬件补丁与 ISP 曲线表是项目交付内容（小体积、非固件本体）
+!谷歌相机算法/google_hdr_patch/data/*.bin
+!谷歌相机算法/results/isp_tables/*.bin
+!防抖算法/video_isp_patch/data/*.bin

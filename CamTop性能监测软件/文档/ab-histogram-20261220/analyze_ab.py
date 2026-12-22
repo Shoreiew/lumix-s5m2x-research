@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 import csv, re, statistics
 from pathlib import Path
-BASE=Path('/Users/yp/Documents/lumix/work/camprof/camtop/ab-histogram-20261220')
+BASE=Path(__file__).resolve().parent
 LOGS=Path.home()/'CamTop记录'
 
 def category(n, e):

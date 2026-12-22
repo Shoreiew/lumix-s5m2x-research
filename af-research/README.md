@@ -1,7 +1,8 @@
 # af-research 子系列：S5M2X 对焦系统独立研究
 
 > **2026-12-18：** 本专题已从 `af-research/` 提升为仓库根目录一级目录 `af-research/`；主系列编号报告仍在 `docs/`。目录内相对链接保持有效；跨目录引用请用 `../docs/`、`../projects/`。
-> **2026-12-21：** FULL 1080p 60p 真 PDAF 已解决（专题收尾）→ 最终方案已并入 443 交付包 [`03_报告` §121](../S5M2X_V27_字节级全量交付包/03_报告/S5M2X_V27_字节级寄存器级全拆解.md)（`PD2121-*` 21 行主表）。
+> **2026-12-21：** FULL 1080p 60p 真 PDAF（传感器 `h=2 → h1v3` 硬件读出专题）已独立归档于 [`../1080p-full-60p-pdaf/`](../1080p-full-60p-pdaf/README.md) 并并入 443 交付包 [`03_报告` §121](../S5M2X_V27_字节级全量交付包/03_报告/S5M2X_V27_字节级寄存器级全拆解.md)。
+> **2026-12-22：** **机内原生精准追焦优化专题**（软件/算法侧，与 `../1080p-full-60p-pdaf/` 硬件读出专题明确区分，可无冲突叠加）已合并至本目录 [`机内原生精准追焦优化/`](机内原生精准追焦优化/README.md) —— 含 4 模块 660 B 真机 DRAM 实证（`PDAF-F18` / `CellHyst` / `MovLock` / `SlotHyst`）、P0（60p 全速 60Hz PDAF + S1R2 AF-C）、`TailZero`、`B3v2`、`ROI2x` 及 S1R2 `ReID` 调研总报告 [853](机内原生精准追焦优化/853-机内原生精准追焦全栈优化与真机验证总报告-20261222.md)。
 
 > 对象：Panasonic LUMIX DC-S5M2X（MC8223X，Socionext SC2006B / Milbeaut M20V）
 > 固件基线：V2.7（`compress_pr_app.bin`，36,160,000 B，加载基址 `0x1_1CA36000`）
@@ -35,6 +36,8 @@
 | 003 | [四个为什么](003-四个为什么.md) | mode 18 / mode 23、四类门控、`0x388100` 资格检查、13×5 几何函数 |
 | 004 | [尼康对焦运作逻辑](004-尼康对焦运作逻辑.md) | Z6 3.80 eg 模块：基址、T-Kernel 任务清单、AF 调试转储链、未确认项 |
 | 004b | [尼康AF任务入口](004b-尼康AF任务入口.md) | dec 容器布局、ex1620 切分、任务清单无运行时消费者；三个入口仍未找到 |
+| 826 | [移动框历史判分与选槽回归](机内原生精准追焦优化/826-AF移动框历史判分与选槽回归-20261216.md) | 旧 N1-B 移动框反例、下游 3 消费者与 `X4` 闭合（§7） |
+| **853** | [**机内原生精准追焦全栈优化与真机验证总报告**](机内原生精准追焦优化/853-机内原生精准追焦全栈优化与真机验证总报告-20261222.md) | **4 模块 660 B 真机 DRAM 7/7 实证 + P0/TailZero/B3v2/ROI2x + S1R2 ReID 评估** |
 
 ## 目录
 
@@ -52,6 +55,13 @@ af-research/
 │   ├── eep-runtime-probe.txt
 │   ├── eep-patch-diff.txt
 │   └── roi-calc.txt
+├── 机内原生精准追焦优化/    ★ 机内原生精准追焦优化专题（与 ../1080p-full-60p-pdaf/ 区分）
+│   ├── README.md                 专题导航与 1080p60 PDAF 硬件专题区分表
+│   ├── 853-机内原生精准追焦全栈优化与真机验证总报告-20261222.md
+│   ├── 826-AF移动框历史判分与选槽回归-20261216.md
+│   ├── manifest-precision.json   660 B 四模块偏移与哈希清单（无二进制）
+│   ├── src/                      ARM64 汇编源码（cell_hyst / mov_lock / slot_hyst / tail_zero / roi2x / point_or）
+│   └── scripts/                  离线编译、Unicorn 回归与本地 x27 冒烟脚本
 ├── tools/                        只读分析脚本（反汇编 / eep 定位 / 运行时探针）
 └── work/
     ├── why4/                     003 的反汇编 dump + evidence.csv + repro.ps1
@@ -88,4 +98,4 @@ QEMU/gdb 物理内存读写链路（eep 参数块未在运行时定位），L3 �
 - 想复现 003 的结论：`work/why4/README.md` → `evidence.csv` → `repro.ps1`（需要本地解包固件）。
 - 想核对尼康任务清单：`work/nikondeep/task_table.csv` + `EVIDENCE.md`。
 
-> 维护约定：本子系列与主系列共用 [../UPDATE-CHECKLIST.md](../docs/UPDATE-CHECKLIST.md) 的五步流程。
+> 维护约定：本子系列与主系列共用 [../UPDATE-CHECKLIST.md](../杂项/docs/UPDATE-CHECKLIST.md) 的五步流程。

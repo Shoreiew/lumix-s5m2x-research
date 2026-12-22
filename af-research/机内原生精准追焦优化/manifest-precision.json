@@ -1,0 +1,40 @@
+{
+  "model": "MC8223X V2.7",
+  "purpose": "Offline emulator validation only",
+  "variant": "precision",
+  "total_payload_bytes": 660,
+  "component_bytes": 16777216,
+  "stock": "75a4946f2b762f0bee32fcd501fcdac0ff7e00f4ba31ab46fa84e2b69eb3b333",
+  "image": "c3568ffa77cd12fef9fbc29b8baaa3d524618269d14b4fc4e79b016c1a90cf62",
+  "component": "e59d182fee728251f0b23983576ff23d36e7d279034073600cabc8148af9d394",
+  "modules": [
+    {
+      "name": "mov_lock",
+      "seam": "0x395538",
+      "body": "0x1b78",
+      "bytes": 260,
+      "sha256": "fc023f22928da1cee02e278db417e5469e91b943bab09c06432fc4ece12319e8"
+    },
+    {
+      "name": "slot_hyst",
+      "seam": "0x3211d4",
+      "body": "0x1d20",
+      "bytes": 284,
+      "sha256": "b67bbe074ea65b7a24b4416c3d1b78ba6a20b74a1091e8f3850e49d90d117fef"
+    },
+    {
+      "name": "cell_hyst",
+      "seam": "0x393bb8",
+      "body": "0x1e60",
+      "bytes": 112,
+      "sha256": "8cf0fa808487692de4f109a4df7b46cbacf38ec28390b78bf769e25847fc9142"
+    },
+    {
+      "name": "pdaf_f18",
+      "seam": "0x3745a8",
+      "bytes": 4,
+      "orig": "034c7879",
+      "patched": "03e18052"
+    }
+  ]
+}

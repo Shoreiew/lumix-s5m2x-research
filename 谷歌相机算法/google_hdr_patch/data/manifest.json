@@ -1,0 +1,22 @@
+{
+  "app_sha256": "75a4946f2b762f0b",
+  "rec0_ghdr_sha256": "44e1030d4347080a",
+  "rec1_ghdr_sha256": "44e1030d4347080a",
+  "tdl_ghdr_sha256": "06ca844ca759ae14",
+  "gamma_samples_y_old": [
+    0,
+    165,
+    324,
+    523,
+    798,
+    1302
+  ],
+  "gamma_samples_y_new": [
+    0,
+    151,
+    328,
+    589,
+    927,
+    1302
+  ]
+}
